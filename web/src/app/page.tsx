@@ -203,11 +203,6 @@ export default function Home() {
   }
 
   return <main className={`app-shell stage-${stage}`}>
-    <header className="topbar">
-      <button className="brand" onClick={() => setStage("career")} aria-label="Ruta, volver al inicio"><span className="brand-mark">r</span><span>ruta<span className="brand-dot">.</span></span></button>
-      <div className="topbar-right"><span className="topbar-period">Oferta 2024–2</span></div>
-    </header>
-
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <div className="career-content">
         <h1 id="career-title">Elige tu carrera</h1>
