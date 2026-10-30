@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+web/mvp-preview.png
+.env
+.env.*
+!.env.example

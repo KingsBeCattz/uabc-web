@@ -1,0 +1,58 @@
+# Ruta · MVP local de horarios UABC
+
+Planificador independiente de horarios con **Next.js** y datos extraídos del PDF `Horarios-2024-2.pdf`. El documento contiene la cuadrícula histórica **2024-2** de la Facultad de Ingeniería Mexicali. La aplicación no se conecta a UABC, no consulta cupos actuales y no inscribe ni puja materias.
+
+## Ejecutar
+
+Requisitos: Node.js compatible con Next.js 16 y Python 3.10 o posterior. El optimizador usa Google OR-Tools; la extracción usa PyMuPDF.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+cd web
+npm ci
+npm run dev
+```
+
+Abrir `http://localhost:3000`. Para comprobar la lógica y compilar:
+
+```powershell
+cd web
+npm test
+npm run build
+cd ..
+.venv\Scripts\python -m unittest discover -s scripts -p "test_*.py"
+```
+
+Para regenerar el catálogo a partir del PDF en la raíz:
+
+```powershell
+.venv\Scripts\python scripts/extract_2024_2.py
+```
+
+**Flujo de datos:** `Horarios-2024-2.pdf` → `scripts/extract_2024_2.py` (PyMuPDF, texto y posiciones de columnas) → `web/src/data/oferta-2024-2.json` → `coursesForCareer` (combina componentes C/T/L/P) → `/api/solve` → `scripts/solve_ortools.py` (Google OR-Tools CP-SAT) → calendario. El JSON extraído ya está incluido en el repositorio; no se vuelve a leer el PDF cada vez que alguien genera un horario.
+
+## Qué incluye el MVP
+
+- Interfaz en tres pasos: elegir carrera, seleccionar materias y filtros, y revisar hasta tres horarios en un calendario semanal.
+- **Tronco común** y cinco carreras: Ingeniería Civil, Ingeniería en Computación, Ingeniería en Mecatrónica, Ingeniería Industrial y Bioingeniería.
+- Catálogo 2024-2 extraído de 143 páginas de esas categorías dentro de un PDF de 250 páginas: **1,769 filas leídas y 1,692 componentes únicos** tras unir sesiones repetidas del mismo control.
+- Selección de hasta cinco materias, horas de entrada/salida, día libre obligatorio y bloque libre diario.
+- Optimización con Google OR-Tools CP-SAT, hasta tres alternativas completas sin choques, calendario semanal y números de control/página de origen.
+- Acción **«Me ganaron»**: excluye el control principal de ese grupo y recalcula. Se pueden fijar grupos confirmados; modos **Conservar** y **Desde cero**.
+- Si las materias seleccionadas no caben juntas, identifica un conjunto de materias en conflicto y ofrece quitar la menor cantidad necesaria para obtener un horario.
+- Si solo fallan los filtros de hora, día libre o bloque libre, propone en el calendario un horario con todas las materias y sin choques. Marca las clases fuera de los filtros y muestra cuánto habría que adelantar la entrada, retrasar la salida o usar el tiempo libre.
+
+## Límites importantes
+
+- El único archivo adjunto es de **2024-2**. Para cubrir 2024-1 hace falta otro PDF. Los datos no describen la oferta 2026 ni la disponibilidad actual.
+- `CAP` es la capacidad histórica publicada; el PDF no permite saber cuántos lugares quedan. El MVP no predice la probabilidad de ganar una puja ni asigna puntos.
+- El PDF lista componentes `C`, `T`, `L` y `P` sin una regla de enlace explícita. El MVP combina un control por tipo dentro del mismo grupo de página. Hay que verificar con la institución si esa asociación coincide con la inscripción real.
+- El parser repara acentos comunes dañados en la capa de texto del PDF. Si aparece un nombre extraño, abrir la página citada en la interfaz y corregir la regla de extracción.
+- Los planes viven solo en la sesión del navegador. La API local ejecuta Python para optimizar; todavía no hay cuentas, base de datos ni despliegue.
+
+## Documentos
+
+- [Modelo matemático](MATEMATICAS_MVP.md): variables, restricciones, puntuación y reoptimización.
+- [Arquitectura](ARQUITECTURA.md): requisitos y evolución prevista.
+- [VPS](INFRAESTRUCTURA_VPS.md) y [AWS](INFRAESTRUCTURA_AWS.md): despliegues futuros y costos estimados.
