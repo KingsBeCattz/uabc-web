@@ -13,7 +13,7 @@ const initialPreferences: Preferences = {
   start: "07:00", end: "22:00", blockedDay: "ninguno",
   freeStart: "13:00", freeEnd: "14:00", requireFreeBlock: false,
 };
-const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
 const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
   viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
@@ -57,14 +57,14 @@ function Calendar({ plan, preview = false, preferences, relaxed = false }: { pla
   return (
     <div className={`calendar-frame ${preview ? "calendar-preview" : ""}`}>
       <div className="calendar-scroll" role="region" aria-label="Calendario semanal" tabIndex={0}>
-        <div className="calendar-grid">
+        <div className="calendar-grid" style={{ minHeight: `${38 + (endHour - startHour) * 54}px` }}>
           <div className="calendar-corner"><span>HORA</span></div>
           {days.map((day) => <div className={`calendar-day-head ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}><span>{dayLabels[day].slice(0, 3).toUpperCase()}</span><strong>{dayLabels[day]}</strong></div>)}
           <div className="calendar-hours">
             {Array.from({ length: endHour - startHour }, (_, hour) =>
               <span key={hour} style={{ top: position((hour + startHour) * 60) }}>{String(hour + startHour).padStart(2, "0")}:00</span>)}
           </div>
-          {days.map((day) => <div className={`calendar-day ${day === "sabado" || day === "domingo" ? "weekend" : ""} ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
+          {days.map((day) => <div className={`calendar-day ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
             {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: position((hour + startHour) * 60) }} />)}
             {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.start)) }}>{day === "lunes" && <span>Entrada {preferences.start}</span>}</div>}
             {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.end)) }}>{day === "lunes" && <span>Salida {preferences.end}</span>}</div>}

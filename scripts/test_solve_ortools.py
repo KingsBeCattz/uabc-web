@@ -80,6 +80,11 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(result["plans"][0]["bundleIds"], ["remaining"])
         self.assertEqual(result["plans"][0]["deviation"]["lateMinutes"], 60)
 
+    def test_weekend_groups_never_enter_a_calendar(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [option("saturday", "M1", "sabado", "10:00", "11:00")]}]
+        result = optimize(self.request(courses))
+        self.assertEqual(result["plans"], [])
+
     def test_infeasible_selection_explains_conflict_and_offers_workable_removal(self):
         courses = [
             {"clave": "M1", "materia": "Materia 1", "bundles": [option("A", "M1", "lunes", "08:00", "09:00")]},

@@ -60,7 +60,7 @@ export const catalogMeta = {
   rawRows: rawCatalog.filasExtraidas,
   offerings: rawCatalog.ofertas.length,
 };
-export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
 const allOfferings = rawCatalog.ofertas as Offering[];
 
 export function toMinutes(time: string): number {
@@ -80,6 +80,7 @@ function bundleFromComponents(groupKey: string, components: Offering[]): Bundle 
   const sessions: Session[] = [];
   for (const component of components) {
     for (const session of component.sesiones) {
+      if (!weekdays.includes(session.dia)) return null;
       if (sessions.some((existing) => sameSession(existing, session))) continue;
       if (sessions.some((existing) => overlaps(existing, session))) return null;
       sessions.push(session);

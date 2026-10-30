@@ -15,7 +15,7 @@ from typing import Any
 from ortools.sat.python import cp_model
 
 
-DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo")
+DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes")
 
 
 def minutes(value: str) -> int:
@@ -40,6 +40,8 @@ def allowed(option: dict, preferences: dict, lost_controls: set[str]) -> bool:
     free_start = minutes(preferences["freeStart"])
     free_end = minutes(preferences["freeEnd"])
     for session in option["sessions"]:
+        if session["dia"] not in DAYS:
+            return False
         if session["dia"] == day_off:
             return False
         if minutes(session["inicio"]) < first or minutes(session["fin"]) > last:
@@ -116,6 +118,7 @@ def suggest_relaxed(request: dict[str, Any]) -> dict[str, Any] | None:
     available = [
         [option for option in course["bundles"]
          if not lost_controls.intersection(option["controls"])
+         and all(session["dia"] in DAYS for session in option["sessions"])
          and (course["clave"] not in confirmed or confirmed[course["clave"]] == option["id"])]
         for course in courses
     ]

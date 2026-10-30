@@ -23,7 +23,7 @@ function validBody(value: unknown): value is RequestBody {
   if (!value || typeof value !== "object") return false;
   const body = value as Partial<RequestBody>;
   const p = body.preferences;
-  const days = ["ninguno", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+  const days = ["ninguno", "lunes", "martes", "miercoles", "jueves", "viernes"];
   return typeof body.career === "string" && careers.includes(body.career)
     && Array.isArray(body.selected) && body.selected.length > 0 && body.selected.length <= 5
     && body.selected.every((key) => typeof key === "string") && new Set(body.selected).size === body.selected.length
