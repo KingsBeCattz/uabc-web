@@ -18,7 +18,6 @@ const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
   viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
 };
-const colors = ["jade", "coral", "violet", "sky", "amber"];
 
 function prettyCareer(name: string) {
   const labels: Record<string, string> = {
@@ -49,7 +48,6 @@ function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string 
 }
 
 function Calendar({ plan, preview = false, preferences, relaxed = false }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean }) {
-  const colorByBundle = new Map(plan?.bundles.map((bundle, index) => [bundle.id, colors[index % colors.length]]) ?? []);
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1);
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 6, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
@@ -73,7 +71,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false }: { pla
             {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: position(Math.max(toMinutes(preferences.freeStart), startHour * 60)), height: duration(Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) }} title="Bloque libre solicitado" />}
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
-              return <div className={`calendar-event ${colorByBundle.get(bundle.id)} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
+              return <div className={`calendar-event ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
                 style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${session.inicio}–${session.fin} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
                 <strong>{bundle.materia}</strong><span>{session.inicio}–{session.fin}</span><small>{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</small>
               </div>;
@@ -81,7 +79,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false }: { pla
           </div>)}
         </div>
       </div>
-      {preview && <div className="calendar-empty-note"><span className="empty-note-icon">✦</span><strong>Tu semana empieza aquí</strong><p>Elige materias y ajusta tus filtros. OR-Tools colocará los grupos cuando generes el horario.</p></div>}
+      {preview && <div className="calendar-empty-note">El horario aparecerá al generar.</div>}
     </div>
   );
 }
@@ -207,39 +205,31 @@ export default function Home() {
   return <main className={`app-shell stage-${stage}`}>
     <header className="topbar">
       <button className="brand" onClick={() => setStage("career")} aria-label="Ruta, volver al inicio"><span className="brand-mark">r</span><span>ruta<span className="brand-dot">.</span></span></button>
-      <div className="topbar-right"><span className="topbar-tag">PLANIFICADOR DE HORARIOS</span><span className="topbar-period">OFERTA 2024–2</span></div>
+      <div className="topbar-right"><span className="topbar-period">Oferta 2024–2</span></div>
     </header>
 
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
-      <div className="career-orbit orbit-one" aria-hidden="true" /><div className="career-orbit orbit-two" aria-hidden="true" />
       <div className="career-content">
-        <div className="career-kicker"><span>01 / 03</span><span>EMPIEZA TU PLAN</span></div>
-        <div className="career-icon" aria-hidden="true">✦</div>
-        <h1 id="career-title">Tu horario, <em>a tu manera.</em></h1>
-        <p>Primero dinos qué estudias. Después eliges las materias y nosotros encontramos las combinaciones que sí caben en tu semana.</p>
-        <label className="career-label" htmlFor="career-select">ELIGE TU CARRERA</label>
+        <h1 id="career-title">Elige tu carrera</h1>
+        <label className="career-label" htmlFor="career-select">Carrera</label>
         <select id="career-select" className="career-select" value={career} onChange={(event) => changeCareer(event.target.value)}>
           <option value="">Selecciona una carrera</option>
           {careers.map((name) => <option key={name} value={name}>{prettyCareer(name)}</option>)}
         </select>
         <button className="primary-button career-next" disabled={!career} onClick={() => setStage("setup")}>Continuar <span aria-hidden="true">↗</span></button>
-        <div className="career-footnote"><span className="footnote-dot" /> Datos históricos de Ingeniería UABC Mexicali · 2024-2</div>
       </div>
     </section>}
 
     {stage !== "career" && <div className="workspace-page">
       <div className="workspace-intro">
-        <div><div className="breadcrumb"><button onClick={() => setStage("career")}>Carrera</button><span>/</span><span>{stage === "setup" ? "Armar horario" : "Tu horario"}</span></div>
-          <h1>{stage === "setup" ? <>Diseña tu <em>semana ideal.</em></> : result?.relaxed ? <>Una semana <em>posible.</em></> : <>Tu semana, <em>resuelta.</em></>}</h1>
-          <p>{stage === "setup" ? "Elige hasta cinco materias, define tus límites y deja que el optimizador encuentre los grupos." : "Explora alternativas, confirma grupos y recalcula si alguien se te adelantó."}</p>
-        </div>
-        <div className="intro-career"><span>CARRERA</span><strong>{prettyCareer(career)}</strong><button onClick={() => setStage("career")}>Cambiar</button></div>
+        <div><h1>{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</h1></div>
+        <div className="intro-career"><strong>{prettyCareer(career)}</strong><button onClick={() => setStage("career")}>Cambiar</button></div>
       </div>
 
       {stage === "setup" && <>
         <div className="setup-layout">
           <aside className="panel course-panel" aria-labelledby="courses-title">
-            <div className="panel-heading"><div><span className="eyebrow">PASO 02 · OFERTA ACADÉMICA</span><h2 id="courses-title">Materias disponibles</h2></div><span className="counter">{selected.length}/5</span></div>
+            <div className="panel-heading"><h2 id="courses-title">Materias</h2><span className="counter">{selected.length}/5</span></div>
             <label className="search-wrap"><span className="sr-only">Buscar materia o clave</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" /></label>
             <div className="course-list" role="list" aria-label="Materias disponibles">
               {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course) => <button role="listitem" className={`course-card ${selected.includes(course.clave) ? "is-selected" : ""}`} key={course.clave} onClick={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
@@ -252,14 +242,13 @@ export default function Home() {
           </aside>
 
           <section className="preview-panel" aria-labelledby="preview-title">
-            <div className="calendar-panel-heading"><div><span className="eyebrow">VISTA DE TU SEMANA</span><h2 id="preview-title">Lienzo de horario</h2></div><span className="preview-badge"><span /> Esperando materias</span></div>
+            <div className="calendar-panel-heading"><h2 id="preview-title">Semana</h2><span className="preview-badge">Vista previa</span></div>
             <Calendar preview />
-            <div className="selected-strip"><div><strong>Materias elegidas</strong><span>{selected.length ? "Los horarios reales aparecen al generar." : "Selecciona materias para comenzar."}</span></div><div className="selected-chips">{selectedCourses.map((course, index) => <button key={course.clave} className={`selected-chip ${colors[index % colors.length]}`} onClick={() => toggleCourse(course)} title={`Quitar ${course.materia}`}>{course.materia}<span>×</span></button>)}</div></div>
+            <div className="selected-strip"><strong>Elegidas</strong><div className="selected-chips">{selectedCourses.map((course) => <button key={course.clave} className="selected-chip" onClick={() => toggleCourse(course)} title={`Quitar ${course.materia}`}>{course.materia}<span>×</span></button>)}</div></div>
           </section>
 
           <aside className="panel filters-panel" aria-labelledby="filters-title">
-            <div className="panel-heading"><div><span className="eyebrow">HAZLO TUYO</span><h2 id="filters-title">Filtros</h2></div><span className="filter-icon" aria-hidden="true">☷</span></div>
-            <p className="filter-intro">Dinos cuándo puedes estar en la escuela. Estas condiciones se respetan en cada alternativa.</p>
+            <div className="panel-heading"><h2 id="filters-title">Filtros</h2></div>
             <div className="filter-section"><span className="filter-section-title">HORARIO EN CAMPUS</span>
               <label className="field"><span>Entrar después de</span><input type="time" value={preferences.start} onChange={(event) => changePreference("start", event.target.value)} /></label>
               <label className="field"><span>Salir antes de</span><input type="time" value={preferences.end} onChange={(event) => changePreference("end", event.target.value)} /></label>
@@ -273,33 +262,33 @@ export default function Home() {
           </aside>
         </div>
         {notice && <div className="notice" role="status">{notice}</div>}
-        <div className="setup-actions"><button className="text-button" onClick={() => setStage("career")}><span>←</span> Volver</button><div><span className="engine-note">✦ Motor Google OR-Tools CP-SAT</span><button className="primary-button" disabled={!selected.length || loading} onClick={() => generate()}>{loading ? "Calculando…" : "Generar horario"}<span aria-hidden="true">↗</span></button></div></div>
+        <div className="setup-actions"><button className="text-button" onClick={() => setStage("career")}>← Volver</button><button className="primary-button" disabled={!selected.length || loading} onClick={() => generate()}>{loading ? "Calculando…" : "Generar horario"}<span aria-hidden="true">→</span></button></div>
       </>}
 
       {stage === "results" && <div className="results-layout">
         <section className="result-main">
-          <div className="results-toolbar"><div><span className="eyebrow">PASO 03 · RESULTADOS</span><h2>{loading ? "Buscando tus mejores combinaciones…" : result?.relaxed ? "El horario más cercano a tus filtros" : result?.plans.length ? `${result.plans.length} alternativas para ti` : "Revisemos tu selección"}</h2></div><button className="text-button" onClick={() => { requestId.current++; setLoading(false); setStage("setup"); }}>← Editar materias y filtros</button></div>
-          {loading && <div className="loading-state" role="status"><div className="loading-symbol">✦</div><h3>Armando tu semana</h3><p>OR-Tools está revisando grupos, cruces y tus preferencias.</p></div>}
+          <div className="results-toolbar"><h2>{loading ? "Buscando horario…" : result?.relaxed ? "La opción más cercana" : result?.plans.length ? `${result.plans.length} alternativas` : "Sin combinación"}</h2><button className="text-button" onClick={() => { requestId.current++; setLoading(false); setStage("setup"); }}>← Editar</button></div>
+          {loading && <div className="loading-state" role="status"><h3>Calculando horario…</h3></div>}
           {!loading && notice && <div className="notice" role="status">{notice}</div>}
-          {!loading && result && !result.plans.length && <div className="no-results"><div className="no-results-icon">↗</div><h3>Todavía no caben juntas</h3><p>{result.explanation}</p>{result.suggestions?.length ? <div className="suggestions"><span>Opciones que sí generan un horario:</span>{result.suggestions.map((suggestion) => <button key={suggestion.removeKeys.join("-")} onClick={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span>→</span></button>)}</div> : <button className="secondary-button" onClick={() => setStage("setup")}>Ajustar materias o filtros</button>}</div>}
+          {!loading && result && !result.plans.length && <div className="no-results"><h3>Estas materias no caben juntas</h3><p>{result.explanation}</p>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <button key={suggestion.removeKeys.join("-")} onClick={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span>→</span></button>)}</div> : <button className="secondary-button" onClick={() => setStage("setup")}>Editar selección</button>}</div>}
           {!loading && activePlan && <>
-            {result?.relaxed && activePlan.deviation && <div className="relaxed-banner" role="status"><div className="relaxed-banner-title"><span aria-hidden="true">↗</span><div><strong>Te proponemos este horario con todas tus materias</strong><p>No hay uno que cumpla todos tus filtros. Este no tiene choques y se aparta lo mínimo encontrado; los bloques marcados en el calendario muestran dónde.</p></div></div><div className="deviation-list">
+            {result?.relaxed && activePlan.deviation && <div className="relaxed-banner" role="status"><div className="relaxed-banner-title"><div><strong>Fuera de tus filtros</strong><p>Este horario conserva tus materias y no tiene choques.</p></div></div><div className="deviation-list">
               {activePlan.deviation.startShiftMinutes > 0 && <span>Entrada más temprana: {formatDuration(activePlan.deviation.startShiftMinutes)} antes</span>}
               {activePlan.deviation.endShiftMinutes > 0 && <span>Salida más tardía: {formatDuration(activePlan.deviation.endShiftMinutes)} después</span>}
               {activePlan.deviation.dayOffMinutes > 0 && <span>{formatDuration(activePlan.deviation.dayOffMinutes)} de clase en tu día libre</span>}
               {activePlan.deviation.freeBlockMinutes > 0 && <span>{formatDuration(activePlan.deviation.freeBlockMinutes)} dentro del bloque libre</span>}
             </div></div>}
             <div className="result-tabs">{result?.plans.map((plan, index) => <button className={index === activeIndex ? "active" : ""} key={plan.id} onClick={() => setActiveIndex(index)}>Opción {index + 1}<span>{plan.daysUsed} días · {formatDuration(plan.gapMinutes)} libres</span></button>)}</div>
-            <div className="result-calendar-header"><div><strong>Semana de clases</strong><span>Horario semanal · oferta 2024-2</span></div><span className="calendar-legend"><i /> {result?.relaxed ? "Borde rojo: fuera de filtros" : "Clases elegidas"}</span></div>
+            <div className="result-calendar-header"><strong>Semana</strong><span className="calendar-legend">{result?.relaxed ? "Borde doble: fuera de filtros" : "Clases elegidas"}</span></div>
             <Calendar plan={activePlan} preferences={preferences} relaxed={result?.relaxed} />
           </>}
           {!loading && !result && !notice && <div className="no-results"><h3>No se pudo cargar el horario</h3><button className="secondary-button" onClick={() => setStage("setup")}>Volver a intentar</button></div>}
         </section>
         <aside className="result-sidebar">
-          <div className="panel result-summary"><span className="eyebrow">TU PLAN EN NÚMEROS</span><h2>Un vistazo rápido</h2><div className="metric"><span>Materias</span><strong>{selected.length}</strong></div><div className="metric"><span>Días en campus</span><strong>{activePlan?.daysUsed ?? "—"}</strong></div><div className="metric"><span>Tiempo entre clases</span><strong>{activePlan ? formatDuration(activePlan.gapMinutes) : "—"}</strong></div><div className="metric"><span>Tiempo en campus</span><strong>{activePlan ? formatDuration(activePlan.campusMinutes) : "—"}</strong></div>{result?.relaxed && activePlan?.deviation && <div className="metric deviation-metric"><span>Minutos de clase fuera de filtros</span><strong>{formatDuration(activePlan.deviation.totalMinutes)}</strong></div>}</div>
-          {activePlan && <div className="panel result-groups"><span className="eyebrow">GRUPOS DEL HORARIO</span><h2>Tu selección</h2><p>Si pierdes un grupo, lo quitamos y calculamos otra opción.</p>
+          <div className="panel result-summary"><h2>Resumen</h2><div className="metric"><span>Materias</span><strong>{selected.length}</strong></div><div className="metric"><span>Días en campus</span><strong>{activePlan?.daysUsed ?? "—"}</strong></div><div className="metric"><span>Tiempo entre clases</span><strong>{activePlan ? formatDuration(activePlan.gapMinutes) : "—"}</strong></div><div className="metric"><span>Tiempo en campus</span><strong>{activePlan ? formatDuration(activePlan.campusMinutes) : "—"}</strong></div>{result?.relaxed && activePlan?.deviation && <div className="metric deviation-metric"><span>Clase fuera de filtros</span><strong>{formatDuration(activePlan.deviation.totalMinutes)}</strong></div>}</div>
+          {activePlan && <div className="panel result-groups"><h2>Grupos</h2>
             <div className="mode-control"><span>Al recalcular</span><div><button className={mode === "conservar" ? "active" : ""} onClick={() => setMode("conservar")}>Conservar</button><button className={mode === "desde-cero" ? "active" : ""} onClick={() => setMode("desde-cero")}>Desde cero</button></div></div>
-            {activePlan.bundles.map((bundle, index) => <div className="group-card" key={bundle.id}><div className="group-card-title"><i className={colors[index % colors.length]} /><strong>{bundle.materia}</strong></div><span>Control {bundle.primaryControl} · PDF p. {bundle.sourcePages.join(", ")}</span><div className="group-actions"><button className={confirmed.get(bundle.clave) === bundle.id ? "confirmed" : ""} onClick={() => toggleConfirmed(bundle)}>{confirmed.get(bundle.clave) === bundle.id ? "✓ Confirmada" : "Confirmar"}</button><button disabled={loading} onClick={() => markLost(bundle)}>Me ganaron</button></div></div>)}
+            {activePlan.bundles.map((bundle) => <div className="group-card" key={bundle.id}><div className="group-card-title"><strong>{bundle.materia}</strong></div><span>Control {bundle.primaryControl} · PDF p. {bundle.sourcePages.join(", ")}</span><div className="group-actions"><button className={confirmed.get(bundle.clave) === bundle.id ? "confirmed" : ""} onClick={() => toggleConfirmed(bundle)}>{confirmed.get(bundle.clave) === bundle.id ? "✓ Confirmada" : "Confirmar"}</button><button disabled={loading} onClick={() => markLost(bundle)}>Me ganaron</button></div></div>)}
           </div>}
         </aside>
       </div>}

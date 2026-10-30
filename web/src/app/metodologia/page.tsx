@@ -4,8 +4,7 @@ export default function Methodology() {
   return <main className="method-page">
     <Link href="/">← Volver al planificador</Link>
     <div className="method-card">
-      <span className="mini-label">METODOLOGÍA DEL MVP</span>
-      <h1>Cómo construimos<br /><em>tu horario.</em></h1>
+      <h1>Cómo funciona</h1>
       <p>Un script Python usa PyMuPDF para extraer texto y columnas de <code>Horarios-2024-2.pdf</code>. Guarda materias, controles, sesiones y páginas en <code>oferta-2024-2.json</code>. El catálogo ya extraído se carga en la web; no se lee el PDF durante cada cálculo.</p>
       <p>Dentro del mismo grupo de página combinamos las sesiones C, T, L y P de cada materia; cuando hay varias opciones de un tipo, probamos cada una.</p>
       <p>La web envía tus preferencias a una ruta de Next.js. Esa ruta ejecuta Google OR-Tools CP-SAT en Python. El modelo elige una opción por materia, impide choques y minimiza huecos, tiempo en campus y días ocupados.</p>
