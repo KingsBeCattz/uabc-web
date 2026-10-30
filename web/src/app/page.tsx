@@ -19,7 +19,6 @@ const dayLabels: Record<Day, string> = {
   viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
 };
 const colors = ["jade", "coral", "violet", "sky", "amber"];
-const hourHeight = 60;
 
 function prettyCareer(name: string) {
   const labels: Record<string, string> = {
@@ -54,28 +53,28 @@ function Calendar({ plan, preview = false, preferences, relaxed = false }: { pla
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1);
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 6, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
-  const gridHeight = (endHour - startHour) * hourHeight;
+  const calendarSpan = (endHour - startHour) * 60;
+  const position = (minute: number) => `${(minute - startHour * 60) / calendarSpan * 100}%`;
+  const duration = (minute: number) => `${minute / calendarSpan * 100}%`;
   return (
     <div className={`calendar-frame ${preview ? "calendar-preview" : ""}`}>
       <div className="calendar-scroll" role="region" aria-label="Calendario semanal" tabIndex={0}>
         <div className="calendar-grid">
           <div className="calendar-corner"><span>HORA</span></div>
           {days.map((day) => <div className={`calendar-day-head ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}><span>{dayLabels[day].slice(0, 3).toUpperCase()}</span><strong>{dayLabels[day]}</strong></div>)}
-          <div className="calendar-hours" style={{ height: gridHeight }}>
+          <div className="calendar-hours">
             {Array.from({ length: endHour - startHour }, (_, hour) =>
-              <span key={hour} style={{ top: hour * hourHeight + 4 }}>{String(hour + startHour).padStart(2, "0")}:00</span>)}
+              <span key={hour} style={{ top: position((hour + startHour) * 60) }}>{String(hour + startHour).padStart(2, "0")}:00</span>)}
           </div>
-          {days.map((day) => <div className={`calendar-day ${day === "sabado" || day === "domingo" ? "weekend" : ""} ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day} style={{ height: gridHeight }}>
-            {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: hour * hourHeight }} />)}
-            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: (toMinutes(preferences.start) - startHour * 60) / 60 * hourHeight }}>{day === "lunes" && <span>Entrada {preferences.start}</span>}</div>}
-            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: (toMinutes(preferences.end) - startHour * 60) / 60 * hourHeight }}>{day === "lunes" && <span>Salida {preferences.end}</span>}</div>}
-            {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: (Math.max(toMinutes(preferences.freeStart), startHour * 60) - startHour * 60) / 60 * hourHeight, height: (Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) / 60 * hourHeight }} title="Bloque libre solicitado" />}
+          {days.map((day) => <div className={`calendar-day ${day === "sabado" || day === "domingo" ? "weekend" : ""} ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
+            {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: position((hour + startHour) * 60) }} />)}
+            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.start)) }}>{day === "lunes" && <span>Entrada {preferences.start}</span>}</div>}
+            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.end)) }}>{day === "lunes" && <span>Salida {preferences.end}</span>}</div>}
+            {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: position(Math.max(toMinutes(preferences.freeStart), startHour * 60)), height: duration(Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) }} title="Bloque libre solicitado" />}
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
-              const top = (toMinutes(session.inicio) - startHour * 60) / 60 * hourHeight;
-              const height = (toMinutes(session.fin) - toMinutes(session.inicio)) / 60 * hourHeight;
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
               return <div className={`calendar-event ${colorByBundle.get(bundle.id)} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
-                style={{ top, height: Math.max(height, 30) }} title={`${bundle.materia} · ${session.inicio}–${session.fin} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
+                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${session.inicio}–${session.fin} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
                 <strong>{bundle.materia}</strong><span>{session.inicio}–{session.fin}</span><small>{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</small>
               </div>;
             }))}
@@ -91,6 +90,7 @@ export default function Home() {
   const [stage, setStage] = useState<Stage>("career");
   const [career, setCareer] = useState("");
   const [query, setQuery] = useState("");
+  const [coursePage, setCoursePage] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [result, setResult] = useState<SolveResult | null>(null);
@@ -106,6 +106,7 @@ export default function Home() {
   const courses = useMemo(() => career ? coursesForCareer(career) : [], [career]);
   const selectedCourses = useMemo(() => selected.map((key) => courses.find((course) => course.clave === key)).filter((course): course is Course => Boolean(course)), [selected, courses]);
   const filteredCourses = useMemo(() => courses.filter((course) => `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))), [courses, query]);
+  const coursePageCount = Math.max(1, Math.ceil(filteredCourses.length / 5));
   const activePlan = result?.plans[activeIndex] ?? null;
 
   function resetPlan() {
@@ -119,6 +120,7 @@ export default function Home() {
     setCareer(value);
     setSelected([]);
     setQuery("");
+    setCoursePage(0);
     setLostControls(new Set());
     setConfirmed(new Map());
     setPrevious(new Map());
@@ -238,15 +240,15 @@ export default function Home() {
         <div className="setup-layout">
           <aside className="panel course-panel" aria-labelledby="courses-title">
             <div className="panel-heading"><div><span className="eyebrow">PASO 02 · OFERTA ACADÉMICA</span><h2 id="courses-title">Materias disponibles</h2></div><span className="counter">{selected.length}/5</span></div>
-            <label className="search-wrap"><span className="sr-only">Buscar materia o clave</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" /></label>
+            <label className="search-wrap"><span className="sr-only">Buscar materia o clave</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" /></label>
             <div className="course-list" role="list" aria-label="Materias disponibles">
-              {filteredCourses.slice(0, 120).map((course) => <button role="listitem" className={`course-card ${selected.includes(course.clave) ? "is-selected" : ""}`} key={course.clave} onClick={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
+              {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course) => <button role="listitem" className={`course-card ${selected.includes(course.clave) ? "is-selected" : ""}`} key={course.clave} onClick={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
                 <span className="course-card-top"><span className="course-key">CLAVE {course.clave}</span><span className="course-check" aria-hidden="true">{selected.includes(course.clave) ? "✓" : "+"}</span></span>
                 <strong>{course.materia}</strong><small>{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</small>
               </button>)}
-              {filteredCourses.length > 120 && <p className="list-hint">Mostrando 120 de {filteredCourses.length}. Usa el buscador para encontrar más.</p>}
               {!filteredCourses.length && <p className="list-hint">No encontramos materias con esa búsqueda.</p>}
             </div>
+            <div className="course-pagination"><button aria-label="Página anterior de materias" disabled={coursePage === 0} onClick={() => setCoursePage((current) => current - 1)}>←</button><span>{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</span><button aria-label="Página siguiente de materias" disabled={coursePage >= coursePageCount - 1} onClick={() => setCoursePage((current) => current + 1)}>→</button></div>
           </aside>
 
           <section className="preview-panel" aria-labelledby="preview-title">

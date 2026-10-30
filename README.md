@@ -34,7 +34,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 
 ## Qué incluye el MVP
 
-- Interfaz en tres pasos: elegir carrera, seleccionar materias y filtros, y revisar hasta tres horarios en un calendario semanal.
+- Interfaz en tres pasos: elegir carrera, seleccionar materias y filtros, y revisar hasta tres horarios en un calendario semanal. En escritorio, preparación y resultados caben en una sola pantalla; el catálogo usa páginas de cinco materias.
 - **Tronco común** y cinco carreras: Ingeniería Civil, Ingeniería en Computación, Ingeniería en Mecatrónica, Ingeniería Industrial y Bioingeniería.
 - Catálogo 2024-2 extraído de 143 páginas de esas categorías dentro de un PDF de 250 páginas: **1,769 filas leídas y 1,692 componentes únicos** tras unir sesiones repetidas del mismo control.
 - Selección de hasta cinco materias, horas de entrada/salida, día libre obligatorio y bloque libre diario.
