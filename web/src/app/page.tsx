@@ -689,11 +689,11 @@ export default function Home() {
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
         {stage === "setup" && setupStep === "courses" && setupTransition === "idle" && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(() => navigateJourney(0))}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => navigateJourney(0)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
           <Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(() => requestBackNavigation(2))}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => requestBackNavigation(2)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
           <Button variant="primary" size="sm" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
