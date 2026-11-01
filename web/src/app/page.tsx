@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
@@ -12,6 +12,7 @@ import { courseStageForCareer, courseStages, curriculumSourceForCareer } from "@
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
+type SetupTransition = "idle" | "exit" | "resize" | "enter";
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 
 const initialPreferences: Preferences = {
@@ -19,11 +20,6 @@ const initialPreferences: Preferences = {
   freeStart: "13:00", freeEnd: "14:00", requireFreeBlock: false,
 };
 const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
-const setupPanelMotion = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 28 }),
-  show: { opacity: 1, x: 0 },
-  exit: (direction: number) => ({ opacity: 0, x: direction * -28 }),
-};
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
@@ -174,6 +170,8 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
 export default function Home() {
   const [stage, setStage] = useState<Stage>("career");
   const [setupStep, setSetupStep] = useState<SetupStep>("courses");
+  const [setupTransition, setSetupTransition] = useState<SetupTransition>("idle");
+  const nextSetupStep = useRef<SetupStep>("courses");
   const [career, setCareer] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -203,6 +201,16 @@ export default function Home() {
   const replacementCourses = courses.filter((course) => course.clave !== editingKey && !selected.includes(course.clave) && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(replacementQuery.toLocaleLowerCase("es")));
   const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
 
+  useEffect(() => {
+    if (setupTransition !== "resize" && setupTransition !== "enter") return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timeout = window.setTimeout(
+      () => setSetupTransition(setupTransition === "resize" ? "enter" : "idle"),
+      reducedMotion ? 0 : setupTransition === "resize" ? 550 : 460,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [setupTransition]);
+
   function resetPlan() {
     requestId.current++;
     if (loadingToast.current) toast.close(loadingToast.current);
@@ -216,14 +224,17 @@ export default function Home() {
   function changeCareer(value: string) {
     setCareer(value);
     setSetupStep("courses");
+    setSetupTransition("idle");
     setSelected([]);
     setQuery("");
     resetPlan();
   }
 
   function changeSetupStep(nextStep: SetupStep) {
+    if (setupTransition !== "idle" || nextStep === setupStep) return;
     setNotice("");
-    setSetupStep(nextStep);
+    nextSetupStep.current = nextStep;
+    setSetupTransition("exit");
   }
 
   function toggleCourse(course: Course) {
@@ -399,10 +410,14 @@ export default function Home() {
       </div>
 
       {stage === "setup" && <div className={`setup-morph-layout ${setupStep === "filters" ? "is-filters" : ""}`}>
-        <motion.div layout className="setup-bento-motion" transition={{ layout: { duration: 0.44, ease: easeOut } }}>
+        <motion.div layout className="setup-bento-motion" transition={{ layout: { duration: 0.52, ease: easeOut } }}>
           <Card className={`setup-bento ${setupStep === "filters" ? "filters-step" : ""}`}>
-            <AnimatePresence initial={false} mode="wait" custom={setupStep === "filters" ? 1 : -1}>
-      {setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" custom={-1} variants={setupPanelMotion} initial="enter" animate="show" exit="exit" transition={{ duration: 0.2, ease: easeOut }}>
+            <AnimatePresence initial={false} mode="wait" onExitComplete={() => {
+              if (setupTransition !== "exit") return;
+              setSetupStep(nextSetupStep.current);
+              setSetupTransition("resize");
+            }}>
+      {(setupTransition === "idle" || setupTransition === "enter") && (setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
         <div className="catalog-top">
           <div><Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography><Typography type="body-xs" color="muted">{courses.length} materias ofertadas · Plan {curriculumSource?.plan} · Oferta 2024-2</Typography></div>
           <div className="catalog-actions"><Chip size="sm" variant="soft">{selected.length}/5 elegidas</Chip><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Continuar a filtros →</Button></div>
@@ -426,17 +441,17 @@ export default function Home() {
         </div>
         {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
         <div className="catalog-bottom"><Typography type="body-xs" color="muted">La etapa viene del plan de estudios; algunas materias de la oferta no aparecen en él.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
-      </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" custom={setupStep === "filters" ? 1 : -1} variants={setupPanelMotion} initial="enter" animate="show" exit="exit" transition={{ duration: 0.2, ease: easeOut }}>
+      </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
             <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></div>
-      </motion.div>}
+      </motion.div>)}
             </AnimatePresence>
           </Card>
         </motion.div>
         <AnimatePresence initial={false}>
-        {setupStep === "filters" && <motion.section key="preview" className="preview-panel" aria-labelledby="preview-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28, delay: 0.06, ease: easeOut }}>
+        {setupStep === "filters" && (setupTransition === "idle" || setupTransition === "enter") && <motion.section key="preview" className="preview-panel" aria-labelledby="preview-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, delay: setupTransition === "enter" ? 0.08 : 0, ease: easeOut }}>
           <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
           <Calendar preview />
         </motion.section>}
