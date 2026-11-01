@@ -148,7 +148,7 @@ function JourneyProgress({ step, available, onNavigate }: { step: number; availa
   return <div className="journey-progress">
     <ProgressBar minValue={0} maxValue={journeySteps.length - 1} value={step}>
       <Label className="journey-progress-label">Paso {step + 1} de {journeySteps.length}: {journeySteps[step]}</Label>
-      <div className="journey-meter"><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></div>
+      <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
     </ProgressBar>
     <div className="journey-checkpoints">{journeySteps.map((name, index) =>
       <button type="button" className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name} aria-current={index === step ? "step" : undefined} disabled={!available[index] || index === step} onClick={() => onNavigate(index)}>
