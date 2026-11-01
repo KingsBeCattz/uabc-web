@@ -24,6 +24,8 @@ cd ..
 .venv\Scripts\python -m unittest discover -s scripts -p "test_*.py"
 ```
 
+Si aparece el aviso de desarrollo «Security Insight» con Next.js 16.4.0, hay un servidor antiguo todavía abierto. Detén ese proceso, vuelve a ejecutar `npm run dev` y recarga la pestaña. El proyecto usa Next.js 16.4.3 y tiene `devIndicators: false` en `web/next.config.ts`.
+
 Para regenerar el catálogo a partir del PDF en la raíz:
 
 ```powershell
