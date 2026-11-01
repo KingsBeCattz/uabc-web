@@ -2,6 +2,8 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, Slider, Spinner, Switch, Tabs, Typography } from "@heroui/react";
+import { Check, Plus } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
@@ -41,6 +43,16 @@ function formatDuration(value: number) {
 function formatClock(value: number) {
   return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
 }
+
+function courseTone(key: string) {
+  return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
+}
+
+const stepMotion = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 38 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -38 }),
+};
 
 function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string }, preferences: Preferences) {
   const start = toMinutes(session.inicio);
@@ -96,6 +108,7 @@ export default function Home() {
   const [career, setCareer] = useState("");
   const [query, setQuery] = useState("");
   const [coursePage, setCoursePage] = useState(0);
+  const [stepDirection, setStepDirection] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [result, setResult] = useState<SolveResult | null>(null);
@@ -131,6 +144,12 @@ export default function Home() {
     setConfirmed(new Map());
     setPrevious(new Map());
     resetPlan();
+  }
+
+  function changeSetupStep(nextStep: SetupStep) {
+    setNotice("");
+    setStepDirection(nextStep === "filters" ? 1 : -1);
+    setSetupStep(nextStep);
   }
 
   function toggleCourse(course: Course) {
@@ -216,7 +235,7 @@ export default function Home() {
     generate({ selected: nextSelected, confirmed: nextConfirmed });
   }
 
-  return <main className={`app-shell stage-${stage}`}>
+  return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage}`}>
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
@@ -241,19 +260,27 @@ export default function Home() {
       {stage === "setup" && <>
         <div className="setup-layout">
           <Card className={`course-panel ${setupStep === "filters" ? "filters-step" : ""}`} aria-labelledby="setup-panel-title">
+            <AnimatePresence initial={false} mode="wait" custom={stepDirection}>
+            <motion.div key={setupStep} className="step-content" custom={stepDirection} variants={stepMotion}
+              initial="enter" animate="center" exit="exit"
+              transition={{ duration: 0.24, ease: [0.25, 0.8, 0.25, 1] }}>
             {setupStep === "courses" ? <>
               <div className="panel-heading"><div><span className="panel-step">PASO 1 DE 2</span><Typography type="h3" id="setup-panel-title">Materias</Typography></div><Chip size="sm" variant="soft">{selected.length}/5</Chip></div>
               <Input aria-label="Buscar materia o clave" className="course-search" value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" />
               <div className="course-list" role="list" aria-label="Materias disponibles">
-                {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course) => <div role="listitem" key={course.clave}>
-                  <Card variant={selected.includes(course.clave) ? "secondary" : "default"} className="course-tile">
+                <AnimatePresence mode="popLayout">
+                {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course, index) => <motion.div role="listitem" key={course.clave} layout="position"
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.22, delay: index * 0.035 } }}
+                  exit={{ opacity: 0, x: -18, scale: 0.98, transition: { duration: 0.16 } }}>
+                  <Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
                     <Button variant="ghost" className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
-                      <span className="course-card-top"><span className="course-key">CLAVE {course.clave}</span><span aria-hidden="true">{selected.includes(course.clave) ? "✓" : "+"}</span></span>
+                      <span className="course-card-top"><span className="course-key">CLAVE {course.clave}</span><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
                       <strong>{course.materia}</strong><small>{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</small>
                     </Button>
                   </Card>
-                </div>)}
-                {!filteredCourses.length && <p className="list-hint">No encontramos materias con esa búsqueda.</p>}
+                </motion.div>)}
+                {!filteredCourses.length && <motion.p key="empty-search" className="list-hint" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>No encontramos materias con esa búsqueda.</motion.p>}
+                </AnimatePresence>
               </div>
               <div className="course-pagination"><Button size="sm" isIconOnly variant="ghost" aria-label="Página anterior de materias" isDisabled={coursePage === 0} onPress={() => setCoursePage((current) => current - 1)}>←</Button><span>{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</span><Button size="sm" isIconOnly variant="ghost" aria-label="Página siguiente de materias" isDisabled={coursePage >= coursePageCount - 1} onPress={() => setCoursePage((current) => current + 1)}>→</Button></div>
             </> : <>
@@ -284,13 +311,15 @@ export default function Home() {
             </>}
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
             <div className="panel-actions">
-              {setupStep === "courses" ? <><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Carrera</Button><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => { setNotice(""); setSetupStep("filters"); }}>Siguiente →</Button></>
-                : <><Button variant="ghost" size="sm" onPress={() => { setNotice(""); setSetupStep("courses"); }}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></>}
+              {setupStep === "courses" ? <><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Carrera</Button><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Siguiente →</Button></>
+                : <><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></>}
             </div>
+            </motion.div>
+            </AnimatePresence>
           </Card>
 
           <section className="preview-panel" aria-labelledby="preview-title">
-            <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography>{selectedCourses.length > 0 && <div className="selected-chips" aria-label="Materias elegidas">{selectedCourses.map((course) => <button key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`}><Chip size="sm" variant="secondary">{course.materia}<span aria-hidden="true">×</span></Chip></button>)}</div>}</div><Chip size="sm" variant="soft">Vista previa</Chip></div>
+            <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft">Vista previa</Chip></div>
             <Calendar preview />
           </section>
         </div>
@@ -326,5 +355,5 @@ export default function Home() {
       </div>}
       <footer className="app-footer"><span>ruta. · Planea mejor tu semestre</span><span>Fuente: {catalogMeta.source}. Oferta histórica, sin cupos actuales ni inscripción.</span><a href="/metodologia">Cómo funciona ↗</a></footer>
     </div>}
-  </main>;
+  </main></MotionConfig>;
 }
