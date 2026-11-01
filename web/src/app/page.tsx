@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { playSound } from "react-sounds";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   bundleTeacherNames, careers, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
@@ -491,6 +492,7 @@ export default function Home() {
       setSavedPlanId(null);
       setActiveIndex(0);
       setLoadingComplete(true);
+      void playSound(data.plans?.length ? "notification/success" : "notification/error", { volume: 0.16 }).catch(() => {});
       toast.update(toastId, data.plans?.length ? "Horario calculado" : "No encontramos una combinación", { variant: data.plans?.length ? "success" : "warning", isLoading: false, timeout: 0 });
       if (data.capped) setNotice("La búsqueda llegó a su límite de tiempo. Algunas opciones podrían mejorar al intentar de nuevo.");
       await new Promise<void>((resolve) => setTimeout(resolve, 1_200));
@@ -500,6 +502,7 @@ export default function Home() {
     } catch (error) {
       if (id === requestId.current) {
         setNotice(error instanceof Error ? error.message : "No se pudo calcular el horario.");
+        void playSound("notification/error", { volume: 0.16 }).catch(() => {});
         toast.update(toastId, "No pudimos crear el horario", { variant: "danger", isLoading: false, timeout: 5000 });
       }
     } finally {
@@ -581,6 +584,7 @@ export default function Home() {
     document.body.append(link);
     link.click();
     link.remove();
+    void playSound("notification/success", { volume: 0.16 }).catch(() => {});
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setSavedPlanId(plan.id);
     setDownloadNoticeId(++downloadNoticeSequence.current);
@@ -706,7 +710,7 @@ export default function Home() {
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
           <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+          <Button variant="primary" size="sm" data-audio-sound="none" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
 
@@ -780,7 +784,7 @@ export default function Home() {
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading || !selected.length} onPress={() => generate()}>Generar →</Button></div>
+            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" data-audio-sound="ui/submit" isDisabled={loading || !selected.length} onPress={() => generate()}>Generar →</Button></div>
       </motion.div>)}
             </AnimatePresence>
           </Card>

@@ -3,6 +3,9 @@
 
 :root {
   color-scheme: light;
+  --accent: #00723f;
+  --accent-foreground: #fff;
+  --uabc-green: #00723f;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -14,6 +17,9 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: #202020; }
+.audio-toggle { position: fixed; top: 16px; right: 24px; z-index: 30; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #d9e2dc; border-radius: 999px; background: #fff; color: var(--uabc-green); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.audio-toggle:hover { background: #f1f7f3; }
+.audio-toggle:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; }
 .app-shell { position: relative; min-height: 100dvh; }
 
 .career-screen { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
@@ -37,18 +43,18 @@ body { margin: 0; background: #fff; color: #202020; }
 .journey-progress-slot { width: min(480px,100%); height: 48px; }
 .journey-progress [data-slot="label"] { display: block; width: 100%; margin-bottom: var(--space-2); color: #737373; font-size: 11px; font-weight: 500; text-align: center; }
 .journey-progress .progress-bar__track { width: 80%; height: 2px; margin-inline: 10%; background: #e5e7eb; }
-.journey-progress .progress-bar__fill { background: #2781e8; border-radius: 999px; }
+.journey-progress .progress-bar__fill { background: var(--uabc-green); border-radius: 999px; }
 .journey-checkpoints { position: relative; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin-top: -7px; }
 .journey-checkpoint { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; padding: 0; border: 0; background: transparent; font: inherit; text-align: center; }
 .journey-checkpoint:not(:disabled) { cursor: pointer; }
 .journey-checkpoint:not(:disabled):hover .journey-name { color: #202020; }
-.journey-checkpoint:not(:disabled):hover .journey-dot { border-color: #2781e8; }
-.journey-checkpoint:focus-visible { outline: 2px solid #2781e8; outline-offset: 4px; border-radius: 4px; }
+.journey-checkpoint:not(:disabled):hover .journey-dot { border-color: var(--uabc-green); }
+.journey-checkpoint:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 4px; border-radius: 4px; }
 .journey-dot { width: 12px; height: 12px; border: 2px solid #d1d5db; border-radius: 50%; background: #fff; }
 .journey-name { color: #8a8a8a; font-size: 11px; line-height: 16px; white-space: nowrap; }
-.journey-checkpoint.is-complete .journey-dot { border-color: #2781e8; background: #2781e8; }
-.journey-checkpoint.is-current .journey-dot { border-color: #2781e8; }
-.journey-checkpoint.is-current:last-child .journey-dot { background: #2781e8; }
+.journey-checkpoint.is-complete .journey-dot { border-color: var(--uabc-green); background: var(--uabc-green); }
+.journey-checkpoint.is-current .journey-dot { border-color: var(--uabc-green); }
+.journey-checkpoint.is-current:last-child .journey-dot { background: var(--uabc-green); }
 .journey-checkpoint.is-current .journey-name { color: #202020; font-weight: 600; }
 .setup-morph-layout { display: flex; flex: none; align-items: stretch; gap: var(--space-6); min-height: 0; height: min(570px, calc(100dvh - var(--workspace-top) - 120px)); }
 .setup-bento-motion { flex: none; width: 100%; height: 100%; min-width: 0; overflow: hidden; border: 1px solid #e5e8e6; background: #fff; }
@@ -147,7 +153,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .selected-chip-button .subject-chip-text { overflow: hidden; margin: 0; color: inherit; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .remove-symbol { margin-left: 3px; font-size: 15px; line-height: 1; }
 .tone-0 { --subject-bg: #eaf5ed; --subject-border: #bcdcc4; --subject-ink: #275c39; }
-.tone-1 { --subject-bg: #eaf2fc; --subject-border: #bdd3ee; --subject-ink: #294e7c; }
+.tone-1 { --subject-bg: #f1f6e9; --subject-border: #d0dfba; --subject-ink: #4b6630; }
 .tone-2 { --subject-bg: #fff2e8; --subject-border: #f0cfb4; --subject-ink: #85512a; }
 .tone-3 { --subject-bg: #f2edfa; --subject-border: #d7c6ed; --subject-ink: #694b86; }
 .tone-4 { --subject-bg: #fbeff1; --subject-border: #edcbd2; --subject-ink: #8a4a5a; }
@@ -163,14 +169,14 @@ body { margin: 0; background: #fff; color: #202020; }
 .campus-range .slider__track { height: 8px; margin: 24px 0 4px; border-inline-width: 11px; border-radius: 999px; background: #e5e7eb; }
 .campus-range .slider__track[data-fill-start="true"],.campus-range .slider__track[data-fill-end="true"] { border-inline-color: transparent; }
 .campus-range-visual { position: absolute; top: 50%; height: 22px; transform: translateY(-50%); pointer-events: none; }
-.campus-range-visual::before { content: ""; position: absolute; inset: 0 -11px; border-radius: 999px; background: #2781e8; }
+.campus-range-visual::before { content: ""; position: absolute; inset: 0 -11px; border-radius: 999px; background: var(--uabc-green); }
 .campus-range-dot { position: absolute; top: 5px; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
 .campus-range-dot-start { left: -6px; }
 .campus-range-dot-end { right: -6px; }
 .campus-range .slider__thumb { width: 22px; height: 22px; border-radius: 999px; background: transparent; box-shadow: none; transition: none; }
 .campus-range .slider__thumb::after { display: none; }
 .campus-range .slider__thumb[data-focus-visible="true"] { outline: none; box-shadow: none; }
-.campus-range .slider__thumb[data-focus-visible="true"]::before { content: ""; position: absolute; inset: -4px; border: 2px solid #2781e8; border-radius: 999px; }
+.campus-range .slider__thumb[data-focus-visible="true"]::before { content: ""; position: absolute; inset: -4px; border: 2px solid var(--uabc-green); border-radius: 999px; }
 .range-values { display: flex; justify-content: space-between; gap: 12px; }
 .range-values>div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 112px; padding: var(--space-2) var(--space-3); border: 1px solid #e5e5e5; border-radius: 12px; }
 .range-values>div:last-child { text-align: right; }
@@ -317,6 +323,7 @@ body { margin: 0; background: #fff; color: #202020; }
   .plan-panel .calendar-frame { height: 550px; }
 }
 @media (max-width: 700px) {
+  .audio-toggle { top: auto; right: auto; bottom: 16px; left: 16px; }
   .results-notices { right: var(--space-4); bottom: 80px; }
   .teacher-stars svg { width: 12px; height: 12px; }
   .app-shell > .journey-progress { top: var(--space-4); }
