@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { playSound } from "react-sounds";
+import { play } from "cuelume";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   bundleTeacherNames, careers, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
@@ -129,7 +129,7 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
     .map((bundle) => [`${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`, bundle.grupoPagina])).entries()] : [];
   return <Modal state={state}>
     <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
-      <Modal.CloseTrigger />
+      <Modal.CloseTrigger data-cuelume-close="" />
       <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
       <Modal.Body className="teacher-modal-body">
         {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list">
@@ -148,7 +148,7 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
       </Modal.Body>
       <Modal.Footer className={`teacher-modal-footer${activeTeacher ? " has-profile" : ""}`}>
         <AnimatePresence initial={false} mode="popLayout">{activeTeacher && <motion.div key="teacher-tags" className="teacher-profile-chips teacher-footer-chips" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><Chip size="sm" variant="soft"><NotebookPen size={13} aria-hidden="true" />Tareas sencillas</Chip><Chip size="sm" variant="soft"><CalendarCheck2 size={13} aria-hidden="true" />Asistencia obligatoria</Chip><Chip size="sm" variant="soft"><Lightbulb size={13} aria-hidden="true" />Explica con ejemplos</Chip></motion.div>}</AnimatePresence>
-        <motion.div layout="position" transition={{ duration: 0.35, ease: easeOut }}><Button variant="primary" onPress={() => state.close()}>Listo</Button></motion.div>
+        <motion.div layout="position" transition={{ duration: 0.35, ease: easeOut }}><Button variant="primary" data-cuelume-close="" onPress={() => state.close()}>Listo</Button></motion.div>
       </Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>
   </Modal>;
@@ -161,7 +161,7 @@ function JourneyProgress({ step, available, onNavigate }: { step: number; availa
       <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
     </ProgressBar>
     <div className="journey-checkpoints">{journeySteps.map((name, index) =>
-      <button type="button" className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name} aria-current={index === step ? "step" : undefined} disabled={!available[index] || index === step} onClick={() => onNavigate(index)}>
+      <button type="button" className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name} aria-current={index === step ? "step" : undefined} disabled={!available[index] || index === step} data-cuelume-tap={index > step ? "" : undefined} data-cuelume-close={index < step ? "" : undefined} onClick={() => onNavigate(index)}>
         <span className="journey-dot" /><span className="journey-name">{name}</span>
       </button>,
     )}</div>
@@ -492,7 +492,7 @@ export default function Home() {
       setSavedPlanId(null);
       setActiveIndex(0);
       setLoadingComplete(true);
-      void playSound(data.plans?.length ? "notification/success" : "notification/error", { volume: 0.16 }).catch(() => {});
+      play(data.plans?.length ? "success" : "warning", { theme: "bubble" });
       toast.update(toastId, data.plans?.length ? "Horario calculado" : "No encontramos una combinación", { variant: data.plans?.length ? "success" : "warning", isLoading: false, timeout: 0 });
       if (data.capped) setNotice("La búsqueda llegó a su límite de tiempo. Algunas opciones podrían mejorar al intentar de nuevo.");
       await new Promise<void>((resolve) => setTimeout(resolve, 1_200));
@@ -502,7 +502,7 @@ export default function Home() {
     } catch (error) {
       if (id === requestId.current) {
         setNotice(error instanceof Error ? error.message : "No se pudo calcular el horario.");
-        void playSound("notification/error", { volume: 0.16 }).catch(() => {});
+        play("error", { theme: "bubble" });
         toast.update(toastId, "No pudimos crear el horario", { variant: "danger", isLoading: false, timeout: 5000 });
       }
     } finally {
@@ -584,7 +584,7 @@ export default function Home() {
     document.body.append(link);
     link.click();
     link.remove();
-    void playSound("notification/success", { volume: 0.16 }).catch(() => {});
+    play("success", { theme: "bubble", emphasis: "subtle" });
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setSavedPlanId(plan.id);
     setDownloadNoticeId(++downloadNoticeSequence.current);
@@ -670,14 +670,14 @@ export default function Home() {
       <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
         <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>{pendingBackStep === 1 ? "¿Volver a elegir materias?" : "¿Volver al formulario?"}</AlertDialog.Heading></AlertDialog.Header>
         <AlertDialog.Body><Typography type="body-sm" color="muted">{pendingBackStep === 1 ? "Se borrarán las materias elegidas, los filtros y las opciones calculadas. Empezarás de nuevo desde la elección de materias." : "Se perderán las opciones calculadas y tendrás que volver a rellenar el formulario."}</Typography></AlertDialog.Body>
-        <AlertDialog.Footer><Button variant="outline" onPress={() => { backAlertDialog.close(); setPendingBackStep(null); }}>Cancelar</Button><Button variant="primary" onPress={confirmBackNavigation}>Sí, volver</Button></AlertDialog.Footer>
+        <AlertDialog.Footer><Button variant="outline" data-cuelume-close="" onPress={() => { backAlertDialog.close(); setPendingBackStep(null); }}>Cancelar</Button><Button variant="primary" data-cuelume-close="" onPress={confirmBackNavigation}>Sí, volver</Button></AlertDialog.Footer>
       </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
     </AlertDialog>
     <AlertDialog isOpen={groupAlertDialog.isOpen} onOpenChange={groupAlertDialog.setOpen}>
       <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
         <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Cambiar de grupo?</AlertDialog.Heading></AlertDialog.Header>
         <AlertDialog.Body><Typography type="body-sm" color="muted">El grupo {editingBundle?.grupoPagina} de {editingBundle?.materia} quedará descartado y recalcularemos tus horarios. No podrás deshacer este cambio en esta búsqueda.</Typography></AlertDialog.Body>
-        <AlertDialog.Footer><Button variant="outline" onPress={() => groupAlertDialog.close()}>Cancelar</Button><Button variant="primary" onPress={confirmGroupChange}>Cambiar grupo y recalcular</Button></AlertDialog.Footer>
+        <AlertDialog.Footer><Button variant="outline" data-cuelume-close="" onPress={() => groupAlertDialog.close()}>Cancelar</Button><Button variant="primary" data-cuelume-tap="" onPress={confirmGroupChange}>Cambiar grupo y recalcular</Button></AlertDialog.Footer>
       </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
     </AlertDialog>
     <AnimatePresence initial={false} mode="wait">
@@ -692,7 +692,7 @@ export default function Home() {
             <ListBox.Item key={name} id={name} textValue={prettyCareer(name)}>{prettyCareer(name)}</ListBox.Item>
           )}</ListBox></Select.Popover>
         </Select>
-        <Button variant="primary" className="career-next" isDisabled={!career} onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Continuar <span aria-hidden="true">↗</span></Button>
+        <Button variant="primary" className="career-next" data-cuelume-tap="" isDisabled={!career} onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Continuar <span aria-hidden="true">↗</span></Button>
       </div>
     </motion.section>}
 
@@ -705,12 +705,12 @@ export default function Home() {
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
         {stage === "setup" && setupStep === "courses" && setupTransition === "idle" && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => navigateJourney(0)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" data-cuelume-close="" onPress={() => navigateJourney(0)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" data-cuelume-tap="" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" data-audio-sound="none" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" data-cuelume-close="" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" data-cuelume-tap="" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
 
@@ -718,13 +718,13 @@ export default function Home() {
         <Drawer.Backdrop>
           <Drawer.Content placement="right">
             <Drawer.Dialog className="filter-drawer-dialog">
-              <Drawer.CloseTrigger />
+              <Drawer.CloseTrigger data-cuelume-close="" />
               <Drawer.Header><Drawer.Heading>Filtros del horario</Drawer.Heading><Typography type="body-sm" color="muted">Ajusta tus preferencias y vuelve a generar.</Typography></Drawer.Header>
               <Drawer.Body className="filter-drawer-body">
                 <FilterFields preferences={draftPreferences} onChange={changeDraftPreference} onCampusHours={changeDraftCampusHours} idPrefix="drawer" />
                 {drawerError && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{drawerError}</Alert.Description></Alert.Content></Alert>}
               </Drawer.Body>
-              <Drawer.Footer><Button variant="outline" onPress={() => filterDrawer.close()}>Cancelar</Button><Button variant="primary" isDisabled={loading} onPress={recalculateFromDrawer}>Recalcular horario</Button></Drawer.Footer>
+              <Drawer.Footer><Button variant="outline" data-cuelume-close="" onPress={() => filterDrawer.close()}>Cancelar</Button><Button variant="primary" data-cuelume-tap="" isDisabled={loading} onPress={recalculateFromDrawer}>Recalcular horario</Button></Drawer.Footer>
             </Drawer.Dialog>
           </Drawer.Content>
         </Drawer.Backdrop>
@@ -784,7 +784,7 @@ export default function Home() {
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" data-audio-sound="ui/submit" isDisabled={loading || !selected.length} onPress={() => generate()}>Generar →</Button></div>
+            <div className="panel-actions"><Button variant="ghost" size="sm" data-cuelume-close="" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" data-cuelume-tap="" isDisabled={loading || !selected.length} onPress={() => generate()}>Generar →</Button></div>
       </motion.div>)}
             </AnimatePresence>
           </Card>
@@ -814,7 +814,7 @@ export default function Home() {
         </>}
         <Modal state={courseModal}>
           <Modal.Backdrop><Modal.Container size="sm"><Modal.Dialog>
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger data-cuelume-close="" />
             <Modal.Header><Modal.Heading>Eliminar {editingBundle?.materia ?? "materia"}</Modal.Heading></Modal.Header>
             <Modal.Body><Typography type="body-sm" color="muted">Puedes recalcular todas las opciones sin esta materia o solo quitarla de las opciones actuales.</Typography></Modal.Body>
             <Modal.Footer className="remove-course-actions"><Button variant="primary" onPress={() => removeSelectedCourse(true)}>Eliminar y recalcular</Button><Button variant="ghost" onPress={() => removeSelectedCourse(false)}>Solo eliminar</Button></Modal.Footer>

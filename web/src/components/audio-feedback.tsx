@@ -2,68 +2,56 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { playSound, SoundProvider, useSoundEnabled } from "react-sounds";
+import { bind, play, setEnabled, setTheme, setVolume, unlock } from "cuelume";
 
 const interactiveSelector = 'button, a, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';
-const preloadedSounds = ["ui/button_soft", "ui/item_select", "ui/submit"];
+const cuelumeSelector = '[data-cuelume-tap], [data-cuelume-type], [data-cuelume-select], [data-cuelume-toggle], [data-cuelume-open], [data-cuelume-close], [data-cuelume-navigate]';
+const soundPreferenceKey = "ruta-sound-enabled";
 
 function SoundControls() {
-  const [enabled, setEnabled] = useSoundEnabled();
-  const [mounted, setMounted] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
 
   useEffect(() => {
-    setMounted(true);
-    let lastPlayed = 0;
-    const play = (name: string, volume = 0.12) => {
-      const now = performance.now();
-      if (now - lastPlayed < 90) return;
-      lastPlayed = now;
-      void playSound(name, { volume }).catch(() => {});
-    };
+    setTheme("bubble");
+    setVolume(0.16);
+    const enabled = window.localStorage.getItem(soundPreferenceKey) !== "false";
+    setSoundOn(enabled);
+    setEnabled(enabled);
+    const unbind = bind();
+
+    // HeroUI also renders controls in portals; one delegated listener covers them.
     const onClick = (event: MouseEvent) => {
       const target = event.target;
-      if (!(target instanceof Element) || target.closest("[data-audio-toggle]")) return;
+      if (!(target instanceof Element) || target.closest("[data-audio-toggle], " + cuelumeSelector)) return;
       const control = target.closest(interactiveSelector);
       if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
-      const explicit = control.getAttribute("data-audio-sound");
-      if (explicit === "none") return;
-      if (explicit) { play(explicit); return; }
-      const role = control.getAttribute("role");
-      if (role === "switch" || role === "checkbox") play(control.getAttribute("aria-checked") === "true" ? "ui/toggle_off" : "ui/toggle_on");
-      else if (role === "option" || role === "tab" || role === "menuitem") play("ui/item_select");
-      else play("ui/button_soft");
+      const label = `${control.getAttribute("aria-label") ?? ""} ${control.textContent ?? ""}`.trim();
+      if (/^(volver|cancelar|cerrar|quitar|eliminar)/i.test(label)) play("close", { theme: "bubble", emphasis: "subtle" });
+      else if (control.matches('[role="tab"], [role="option"], [role="menuitem"]')) play("select", { theme: "bubble", emphasis: "subtle" });
+      else if (control.matches('[role="switch"], [role="checkbox"]')) play("toggle", { theme: "bubble", emphasis: "subtle" });
+      else play("tap", { theme: "bubble", emphasis: "subtle" });
     };
-    const onFocus = (event: FocusEvent) => {
-      const target = event.target;
-      if (target instanceof Element && target.matches('input:not([type="range"]), textarea, [role="combobox"]')) play("ui/input_focus", 0.08);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest('[role="slider"]')) play("ui/item_select", 0.1);
-    };
-    document.addEventListener("click", onClick, true);
-    document.addEventListener("focusin", onFocus, true);
-    document.addEventListener("pointerup", onPointerUp, true);
+    document.addEventListener("click", onClick);
     return () => {
-      document.removeEventListener("click", onClick, true);
-      document.removeEventListener("focusin", onFocus, true);
-      document.removeEventListener("pointerup", onPointerUp, true);
+      document.removeEventListener("click", onClick);
+      unbind();
     };
   }, []);
 
-  const soundOn = mounted ? enabled : true;
-  return <button type="button" className="audio-toggle" data-audio-toggle aria-label={soundOn ? "Silenciar efectos de sonido" : "Activar efectos de sonido"} aria-pressed={soundOn} onClick={() => {
-    setEnabled(!enabled);
-    if (!enabled) void playSound("ui/toggle_on", { volume: 0.14 }).catch(() => {});
-  }}>
+  async function toggleSound() {
+    const next = !soundOn;
+    setEnabled(next);
+    setSoundOn(next);
+    window.localStorage.setItem(soundPreferenceKey, String(next));
+    if (next && await unlock()) play("toggle", { theme: "bubble", emphasis: "subtle" });
+  }
+
+  return <button type="button" className="audio-toggle" data-audio-toggle aria-label={soundOn ? "Silenciar efectos de sonido" : "Activar efectos de sonido"} aria-pressed={soundOn} onClick={() => void toggleSound()}>
     {soundOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
     <span>{soundOn ? "Sonido" : "Silencio"}</span>
   </button>;
 }
 
 export function AudioFeedback({ children }: { children: ReactNode }) {
-  return <SoundProvider preload={preloadedSounds}>
-    {children}
-    <SoundControls />
-  </SoundProvider>;
+  return <>{children}<SoundControls /></>;
 }
