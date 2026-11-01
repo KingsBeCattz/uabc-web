@@ -43,6 +43,20 @@ function formatClock(value: number) {
   return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
 }
 
+function formatClock12(value: string) {
+  const [hour, minute] = value.split(":").map(Number);
+  return `${String(hour % 12 || 12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+function RollingClock({ value }: { value: string }) {
+  const display = formatClock12(value);
+  return <span className="rolling-clock" role="text" aria-label={display}>{Array.from(display).map((character, index) =>
+    character === ":" || character === " "
+      ? <span className={character === " " ? "clock-space" : "clock-separator"} aria-hidden="true" key={index}>{character === " " ? "\u00a0" : character}</span>
+      : <span className="clock-glyph" aria-hidden="true" key={index}><AnimatePresence initial={false}><motion.span key={character} initial={{ y: "-100%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "100%", opacity: 0 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>{character}</motion.span></AnimatePresence></span>,
+  )}</span>;
+}
+
 function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
 }
@@ -74,7 +88,7 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
           </>}
         </Slider.Track>
       </Slider>
-      <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold">{preferences.start}</Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold">{preferences.end}</Typography></div></div>
+      <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.start} /></Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.end} /></Typography></div></div>
       <Typography type="body-xs" color="muted" className="filter-help">Mueve los extremos para definir cuándo puedes estar en campus.</Typography>
     </div>
     <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
@@ -116,20 +130,20 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
           {days.map((day) => <div className={`calendar-day-head ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}><Typography type="body-xs" className="calendar-day-short">{dayLabels[day].slice(0, 3).toUpperCase()}</Typography><Typography type="body-xs" weight="semibold">{dayLabels[day]}</Typography></div>)}
           <div className="calendar-hours">
             {Array.from({ length: endHour - startHour }, (_, hour) =>
-              <Typography type="body-xs" key={hour} style={{ top: position((hour + startHour) * 60) }}>{String(hour + startHour).padStart(2, "0")}:00</Typography>)}
+              <Typography type="body-xs" key={hour} style={{ top: position((hour + startHour) * 60) }}>{formatClock12(formatClock((hour + startHour) * 60))}</Typography>)}
           </div>
           {days.map((day) => <div className={`calendar-day ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
             {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: position((hour + startHour) * 60) }} />)}
-            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.start)) }}>{day === "lunes" && <Typography type="body-xs">Entrada {preferences.start}</Typography>}</div>}
-            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.end)) }}>{day === "lunes" && <Typography type="body-xs">Salida {preferences.end}</Typography>}</div>}
+            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.start)) }}>{day === "lunes" && <Typography type="body-xs">Entrada {formatClock12(preferences.start)}</Typography>}</div>}
+            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.end)) }}>{day === "lunes" && <Typography type="body-xs">Salida {formatClock12(preferences.end)}</Typography>}</div>}
             {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: position(Math.max(toMinutes(preferences.freeStart), startHour * 60)), height: duration(Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) }} title="Bloque libre solicitado" />}
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
               return <div className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
-                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${session.inicio}–${session.fin} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
+                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${formatClock12(session.inicio)}–${formatClock12(session.fin)} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
                 {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect x="2" y="2" /></svg>}
-                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{session.inicio}–{session.fin}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}
+                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}
               </div>;
             }))}
           </div>)}
