@@ -101,8 +101,8 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
           </>}
         </Slider.Track>
       </Slider>
+      <Typography type="body-xs" color="muted" className="campus-duration">{formatDuration(toMinutes(preferences.end) - toMinutes(preferences.start))} en la escuela</Typography>
       <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.start} /></Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.end} /></Typography></div></div>
-      <div className="campus-duration"><Typography type="body-xs" color="muted">Tiempo disponible en la escuela</Typography><Typography type="body-sm" weight="semibold">{formatDuration(toMinutes(preferences.end) - toMinutes(preferences.start))}</Typography></div>
     </div>
     <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
       <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => onChange("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
@@ -128,7 +128,7 @@ function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string 
   return early + late + dayOff + freeBlock;
 }
 
-function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLabel = "El horario aparecerá al generar.", onCoursePress }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; emptyLabel?: string; onCoursePress?: (key: string) => void }) {
+function Calendar({ plan, preview = false, preferences, relaxed = false, onCoursePress }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; onCoursePress?: (key: string) => void }) {
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.min(14, Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1));
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 10, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
@@ -147,8 +147,8 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
           </div>
           {days.map((day) => <div className={`calendar-day ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
             {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: position((hour + startHour) * 60) }} />)}
-            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.start)) }} aria-label={`Límite de entrada: ${formatClock12(preferences.start)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Entrada {formatClock12(preferences.start)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de entrada que elegiste: {formatClock12(preferences.start)}</Tooltip.Content></Tooltip>}
-            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.end)) }} aria-label={`Límite de salida: ${formatClock12(preferences.end)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Salida {formatClock12(preferences.end)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de salida que elegiste: {formatClock12(preferences.end)}</Tooltip.Content></Tooltip>}
+            {(preview || relaxed) && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.start)) }} aria-label={`Límite de entrada: ${formatClock12(preferences.start)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Entrada {formatClock12(preferences.start)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de entrada que elegiste: {formatClock12(preferences.start)}</Tooltip.Content></Tooltip>}
+            {(preview || relaxed) && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.end)) }} aria-label={`Límite de salida: ${formatClock12(preferences.end)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Salida {formatClock12(preferences.end)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de salida que elegiste: {formatClock12(preferences.end)}</Tooltip.Content></Tooltip>}
             {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: position(Math.max(toMinutes(preferences.freeStart), startHour * 60)), height: duration(Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) }} title="Bloque libre solicitado" />}
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
@@ -162,7 +162,6 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
           </div>)}
         </div>
       </div>
-      {preview && emptyLabel && <Typography type="body-xs" className="calendar-empty-note">{emptyLabel}</Typography>}
     </div>
   );
 }
@@ -453,13 +452,13 @@ export default function Home() {
         <AnimatePresence initial={false}>
         {setupStep === "filters" && (setupTransition === "idle" || setupTransition === "enter") && <motion.section key="preview" className="preview-panel" aria-labelledby="preview-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, delay: setupTransition === "enter" ? 0.08 : 0, ease: easeOut }}>
           <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
-          <Calendar preview />
+          <Calendar preview preferences={preferences} />
         </motion.section>}
         </AnimatePresence>
       </div>}
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
-        {loading && <div className="loading-preview" aria-busy="true"><Calendar preview emptyLabel="" /></div>}
+        {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}
         {!loading && notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>
