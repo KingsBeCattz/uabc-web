@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
-  type Course, type Day, type Plan, type Preferences, type SolveResult,
+  type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   bundleTeacherNames, careers, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
@@ -214,7 +214,8 @@ function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string 
   return early + late + dayOff + freeBlock;
 }
 
-function Calendar({ plan, preview = false, preferences, relaxed = false, onCoursePress }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; onCoursePress?: (key: string) => void }) {
+function Calendar({ plan, preview = false, preferences, relaxed = false, onGroupAction }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; onGroupAction?: (bundle: Bundle, action: "change" | "remove") => void }) {
+  const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.min(14, Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1));
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 10, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
@@ -239,11 +240,18 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, onCours
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
-              return <button type="button" className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
-                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} onClick={() => onCoursePress?.(bundle.clave)} aria-label={`Editar ${bundle.materia}, ${dayLabels[day]} de ${formatClock12(session.inicio)} a ${formatClock12(session.fin)}`}>
+              const teachers = bundleTeacherNames(bundle);
+              return <Dropdown key={`${bundle.id}-${day}-${index}`}>
+                <Dropdown.Trigger className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""} ${hoveredGroup === bundle.id ? "group-highlighted" : ""}`}
+                  style={{ top: position(toMinutes(session.inicio)), height: duration(sessionMinutes) }} onHoverStart={() => setHoveredGroup(bundle.id)} onHoverEnd={() => setHoveredGroup(null)} onFocus={() => setHoveredGroup(bundle.id)} onBlur={() => setHoveredGroup(null)} aria-label={`${bundle.materia}, grupo ${bundle.grupoPagina}, ${teachers.join(" y ") || "profesor por confirmar"}, ${dayLabels[day]} de ${formatClock12(session.inicio)} a ${formatClock12(session.fin)}. Abrir opciones`}>
                 {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect className="outside-border-shield" x="2" y="2" /><rect className="outside-border-base" x="2" y="2" /><rect className="outside-border-dashes" x="2" y="2" /></svg>}
-                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}<span className="event-edit-hint" aria-hidden="true">Editar materia</span>
-              </button>;
+                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography><Typography type="body-xs" className="event-group">Grupo {bundle.grupoPagina} · {teachers.join(", ") || "Profesor por confirmar"}</Typography>{outside > 0 && <Typography type="body-xs" className="event-control">{formatDuration(outside)} fuera de filtros</Typography>}
+                </Dropdown.Trigger>
+                <Dropdown.Popover placement="bottom start"><Dropdown.Menu aria-label={`Opciones de ${bundle.materia}`}>
+                  <Dropdown.Item id="change" onAction={() => onGroupAction?.(bundle, "change")}>Cambiar grupo</Dropdown.Item>
+                  <Dropdown.Item id="remove" className="remove-course-item" onAction={() => onGroupAction?.(bundle, "remove")}>Eliminar materia</Dropdown.Item>
+                </Dropdown.Menu></Dropdown.Popover>
+              </Dropdown>;
             }))}
           </div>)}
         </div>
@@ -268,12 +276,12 @@ export default function Home() {
   const [drawerError, setDrawerError] = useState("");
   const filterDrawer = useOverlayState();
   const backAlertDialog = useOverlayState();
+  const groupAlertDialog = useOverlayState();
   const [pendingBackStep, setPendingBackStep] = useState<0 | 1 | 2 | null>(null);
   const courseModal = useOverlayState();
   const teacherModal = useOverlayState();
-  const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [replacementQuery, setReplacementQuery] = useState("");
-  const [choosingReplacement, setChoosingReplacement] = useState(false);
+  const [editingBundle, setEditingBundle] = useState<Bundle | null>(null);
+  const [lostControls, setLostControls] = useState<string[]>([]);
   const [result, setResult] = useState<SolveResult | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
@@ -303,8 +311,6 @@ export default function Home() {
   const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
   const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
-  const editingBundle = activePlan?.bundles.find((bundle) => bundle.clave === editingKey);
-  const replacementCourses = courses.filter((course) => course.clave !== editingKey && !selected.includes(course.clave) && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(replacementQuery.toLocaleLowerCase("es")));
   const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
 
   useEffect(() => {
@@ -367,6 +373,7 @@ export default function Home() {
     setTeacherCourseKey(null);
     setQuery("");
     setSemesterFilter("all");
+    setLostControls([]);
     resetPlan();
   }
 
@@ -441,7 +448,7 @@ export default function Home() {
     generate({ preferences: draftPreferences });
   }
 
-  async function generate(options?: { selected?: string[]; preferences?: Preferences }) {
+  async function generate(options?: { selected?: string[]; preferences?: Preferences; lostControls?: string[] }) {
     const nextSelected = options?.selected ?? selected;
     const nextPreferences = options?.preferences ?? preferences;
     if (!nextSelected.length) { setNotice("Selecciona al menos una materia."); return; }
@@ -461,7 +468,7 @@ export default function Home() {
       const responsePromise = fetch("/api/solve", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ career, selected: nextSelected, preferences: nextPreferences,
-          lostControls: [], confirmed: {}, previous: {}, mode: "desde-cero",
+          lostControls: options?.lostControls ?? lostControls, confirmed: {}, previous: {}, mode: "desde-cero",
           teacherPreferences: teacherPreferencesForSelection(nextSelected, teacherChoices) }),
       });
       const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, minimumLoadingMs))]);
@@ -497,22 +504,53 @@ export default function Home() {
     generate({ selected: nextSelected });
   }
 
-  function openCourseModal(key: string) {
-    setEditingKey(key);
-    setReplacementQuery("");
-    setChoosingReplacement(false);
-    courseModal.open();
+  function openGroupAction(bundle: Bundle, action: "change" | "remove") {
+    setEditingBundle(bundle);
+    if (action === "change") groupAlertDialog.open();
+    else courseModal.open();
   }
 
-  function updateCourse(replacement?: Course) {
-    if (!editingKey || !selected.includes(editingKey)) return;
-    const nextSelected = selected.flatMap((key) => key === editingKey ? (replacement ? [replacement.clave] : []) : [key]);
+  function confirmGroupChange() {
+    if (!editingBundle) return;
+    const nextLostControls = [...new Set([...lostControls, ...editingBundle.controls])];
+    groupAlertDialog.close();
+    setEditingBundle(null);
+    setLostControls(nextLostControls);
+    generate({ lostControls: nextLostControls });
+  }
+
+  function removeSelectedCourse(recalculate: boolean) {
+    if (!editingBundle || !selected.includes(editingBundle.clave)) return;
+    const key = editingBundle.clave;
+    const nextSelected = selected.filter((selectedKey) => selectedKey !== key);
     courseModal.close();
-    setEditingKey(null);
+    setEditingBundle(null);
     setSelected(nextSelected);
-    setTeacherChoices((current) => Object.fromEntries(Object.entries(current).filter(([key]) => nextSelected.includes(key) && key !== editingKey)));
-    if (nextSelected.length) generate({ selected: nextSelected });
-    else { resetPlan(); setSetupStep("courses"); setStage("setup"); toast("Elige una materia para crear otro horario", { timeout: 4000 }); }
+    setTeacherChoices((current) => Object.fromEntries(Object.entries(current).filter(([courseKey]) => courseKey !== key)));
+    setSavedPlanId(null);
+    if (!nextSelected.length) {
+      resetPlan();
+      setSetupStep("courses");
+      setStage("setup");
+      return;
+    }
+    if (recalculate) generate({ selected: nextSelected });
+    else {
+      setActiveIndex(0);
+      setResult((current) => {
+        if (!current) return null;
+        const unique = new Set<string>();
+        const plans = current.plans.flatMap((plan) => {
+          const bundles = plan.bundles.filter((bundle) => bundle.clave !== key);
+          const signature = bundles.map((bundle) => bundle.id).sort().join("|");
+          if (unique.has(signature)) return [];
+          unique.add(signature);
+          const stillOutside = bundles.some((bundle) => bundle.sessions.some((session) => sessionOutsideMinutes(session, preferences) > 0));
+          return [{ ...plan, bundles, deviation: stillOutside ? plan.deviation : undefined }];
+        });
+        return { ...current, plans, relaxed: plans.some((plan) => Boolean(plan.deviation)) };
+      });
+    }
   }
 
   function savePlan(plan: Plan, option: number) {
@@ -556,6 +594,7 @@ export default function Home() {
     setSetupTransition("idle");
     setPreferences(initialPreferences);
     setDraftPreferences(initialPreferences);
+    setLostControls([]);
     if (step < 2) {
       setSelected([]);
       setTeacherChoices({});
@@ -616,6 +655,13 @@ export default function Home() {
         <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Volver al formulario?</AlertDialog.Heading></AlertDialog.Header>
         <AlertDialog.Body><Typography type="body-sm" color="muted">Se perderán las opciones calculadas y tendrás que volver a rellenar el formulario.</Typography></AlertDialog.Body>
         <AlertDialog.Footer><Button variant="outline" onPress={() => { backAlertDialog.close(); setPendingBackStep(null); }}>Cancelar</Button><Button variant="primary" onPress={confirmBackNavigation}>Sí, volver</Button></AlertDialog.Footer>
+      </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
+    </AlertDialog>
+    <AlertDialog isOpen={groupAlertDialog.isOpen} onOpenChange={groupAlertDialog.setOpen}>
+      <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
+        <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Cambiar de grupo?</AlertDialog.Heading></AlertDialog.Header>
+        <AlertDialog.Body><Typography type="body-sm" color="muted">El grupo {editingBundle?.grupoPagina} de {editingBundle?.materia} quedará descartado y recalcularemos tus horarios. No podrás deshacer este cambio en esta búsqueda.</Typography></AlertDialog.Body>
+        <AlertDialog.Footer><Button variant="outline" onPress={() => groupAlertDialog.close()}>Cancelar</Button><Button variant="primary" onPress={confirmGroupChange}>Cambiar grupo y recalcular</Button></AlertDialog.Footer>
       </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
     </AlertDialog>
     <AnimatePresence initial={false} mode="wait">
@@ -737,17 +783,15 @@ export default function Home() {
         {!loading && activePlan && <>
           <Tabs className="plan-tabs" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
             <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
-            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Button size="sm" variant="outline" className="filter-change-button" onPress={openFilterDrawer}>Cambiar filtros</Button></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onCoursePress={openCourseModal} /></Tabs.Panel>)}
+            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Button size="sm" variant="outline" className="filter-change-button" onPress={openFilterDrawer}>Cambiar filtros</Button></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onGroupAction={openGroupAction} /></Tabs.Panel>)}
           </Tabs>
         </>}
         <Modal state={courseModal}>
           <Modal.Backdrop><Modal.Container size="sm"><Modal.Dialog>
             <Modal.CloseTrigger />
-            <Modal.Header><Modal.Heading>{choosingReplacement ? "Cambiar materia" : editingBundle?.materia ?? "Materia"}</Modal.Heading></Modal.Header>
-            <Modal.Body>
-              {choosingReplacement ? <div className="replacement-picker"><Typography type="body-sm" color="muted">Elige otra materia. Recalcularemos todas las opciones con tus filtros.</Typography><Input aria-label="Buscar materia de reemplazo" placeholder="Buscar por nombre o clave" value={replacementQuery} onChange={(event) => setReplacementQuery(event.target.value)} /><div className="replacement-list">{replacementCourses.slice(0, 20).map((course) => <Button key={course.clave} variant="outline" className="replacement-option" onPress={() => updateCourse(course)}><span>{course.materia}</span><span>{course.clave}</span></Button>)}{!replacementCourses.length && <Typography type="body-sm" color="muted">No hay materias disponibles con esa búsqueda.</Typography>}</div></div> : <div className="course-modal-detail"><Typography type="body-sm" color="muted">Grupo {editingBundle?.grupoPagina} · Control {editingBundle?.primaryControl}</Typography><Typography type="body-sm">Puedes cambiar esta materia por otra o quitarla del horario. Recalcularemos las alternativas automáticamente.</Typography></div>}
-            </Modal.Body>
-            <Modal.Footer>{choosingReplacement ? <><Button variant="outline" onPress={() => setChoosingReplacement(false)}>Volver</Button><Button variant="ghost" onPress={() => courseModal.close()}>Cancelar</Button></> : <><Button variant="outline" onPress={() => updateCourse()}>Quitar materia</Button><Button variant="primary" onPress={() => setChoosingReplacement(true)}>Editar materia</Button></>}</Modal.Footer>
+            <Modal.Header><Modal.Heading>Eliminar {editingBundle?.materia ?? "materia"}</Modal.Heading></Modal.Header>
+            <Modal.Body><Typography type="body-sm" color="muted">Puedes recalcular todas las opciones sin esta materia o solo quitarla de las opciones actuales.</Typography></Modal.Body>
+            <Modal.Footer className="remove-course-actions"><Button variant="primary" onPress={() => removeSelectedCourse(true)}>Eliminar y recalcular</Button><Button variant="ghost" onPress={() => removeSelectedCourse(false)}>Solo eliminar</Button></Modal.Footer>
           </Modal.Dialog></Modal.Container></Modal.Backdrop>
         </Modal>
         {!loading && !result && (!notice || !noticeVisible) && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
