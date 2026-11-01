@@ -60,3 +60,9 @@ Commit messages must always be written in **English** and in **all lowercase**.
 - Use high reasoning effort when the agent supports an effort setting.
 - Use the latest update channel when the agent supports update channels.
 - Use the optional capabilities listed in `settings.json` only when they are available in the current agent's environment.
+
+## Interface design
+
+- For layout, spacing, sizing, or visual polish, read `.agents/skills/unslop/SKILL.md` and its `references/tokens.md` before editing the interface.
+- Preserve the product's existing visual decisions and apply the spacing guidance to the requested scope.
+- Source: [unslop by Damir Sokolovsky](https://github.com/heydamir/unslop), CC BY 4.0.

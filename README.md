@@ -59,4 +59,5 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 - [Modelo matemático](MATEMATICAS_MVP.md): variables, restricciones, puntuación y reoptimización.
 - [Arquitectura](ARQUITECTURA.md): requisitos y evolución prevista.
 - [Componentes HeroUI](COMPONENTES_HEROUI.md): inventario de componentes y uso en la interfaz.
+- [Guía de diseño Unslop](.agents/skills/unslop/SKILL.md): criterio de espaciado, tamaños y revisión visual incorporado al proyecto. Creada por [Damir Sokolovsky](https://github.com/heydamir/unslop), licencia CC BY 4.0.
 - [VPS](INFRAESTRUCTURA_VPS.md) y [AWS](INFRAESTRUCTURA_AWS.md): despliegues futuros y costos estimados.
