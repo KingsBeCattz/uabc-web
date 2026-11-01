@@ -53,6 +53,7 @@ export type SolveResult = {
 };
 
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
+export const maxSelectedCourses = 7;
 export const careers = (rawCatalog.carreras as string[]).filter((career) => career !== commonCareer);
 export const catalogMeta = {
   period: rawCatalog.periodo,

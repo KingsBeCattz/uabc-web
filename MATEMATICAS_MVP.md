@@ -93,7 +93,7 @@ En **desde cero**, usamos $\lambda=0$ para las materias no confirmadas. En ambos
 
 ## 5. Cómo lo resuelve el MVP
 
-Para un máximo inicial de **cinco materias**, la ruta `/api/solve` ejecuta [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/) en Python. Cada opción tiene una variable booleana. El modelo exige exactamente una opción por materia y prohíbe pares que se traslapen. También calcula el primer y último horario de cada día para penalizar huecos, tiempo en campus y días ocupados. El objetivo se multiplica por cuatro para trabajar con coeficientes enteros.
+Para un máximo de **siete materias**, la ruta `/api/solve` ejecuta [Google OR-Tools CP-SAT](https://developers.google.com/optimization/cp/) en Python. Cada opción tiene una variable booleana. El modelo exige exactamente una opción por materia y prohíbe pares que se traslapen. También calcula el primer y último horario de cada día para penalizar huecos, tiempo en campus y días ocupados. El objetivo se multiplica por cuatro para trabajar con coeficientes enteros.
 
 Después de cada solución, se agrega una restricción que excluye esa combinación exacta y se vuelve a resolver, hasta obtener tres alternativas distintas. Cada búsqueda tiene un límite de tres segundos; si se agota el tiempo, se señala que la alternativa puede no ser óptima. Al pulsar «Me ganaron», se excluye ese control y se construye otro modelo. Los puntos de subasta **no se optimizan todavía**: el PDF no contiene reglas de puja ni historial de adjudicaciones para inferir probabilidades confiables.
 

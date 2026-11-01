@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { bundleTeacherNames, careers, coursesForCareer, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
+import { bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 
@@ -28,13 +28,13 @@ function validBody(value: unknown): value is RequestBody {
   if (body.teacherPreferences !== undefined) {
     if (!body.teacherPreferences || typeof body.teacherPreferences !== "object" || Array.isArray(body.teacherPreferences)) return false;
     const entries = Object.entries(body.teacherPreferences);
-    if (entries.length > 5 || entries.some(([key, choice]) =>
+    if (entries.length > maxSelectedCourses || entries.some(([key, choice]) =>
       !body.selected?.includes(key) || !choice || !Array.isArray(choice.preferred) || !Array.isArray(choice.vetoed)
       || choice.preferred.length > 50 || choice.vetoed.length > 50
       || [...choice.preferred, ...choice.vetoed].some((name) => typeof name !== "string" || name.length > 120))) return false;
   }
   return typeof body.career === "string" && careers.includes(body.career)
-    && Array.isArray(body.selected) && body.selected.length > 0 && body.selected.length <= 5
+    && Array.isArray(body.selected) && body.selected.length > 0 && body.selected.length <= maxSelectedCourses
     && body.selected.every((key) => typeof key === "string") && new Set(body.selected).size === body.selected.length
     && Boolean(p) && validTime(p?.start) && validTime(p?.end) && validTime(p?.freeStart) && validTime(p?.freeEnd)
     && days.includes(p!.blockedDay!) && typeof p!.requireFreeBlock === "boolean"

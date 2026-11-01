@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
-import { CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
-  bundleTeacherNames, careers, catalogMeta, coursesForCareer, offeredGroupCount, teachersForCourse, toMinutes,
+  bundleTeacherNames, careers, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 
@@ -361,8 +361,8 @@ export default function Home() {
   }
 
   function chooseCourse(course: Course) {
-    if (!selected.includes(course.clave) && selected.length >= 5) {
-      setNotice("Este MVP permite elegir hasta cinco materias.");
+    if (!selected.includes(course.clave) && selected.length >= maxSelectedCourses) {
+      setNotice(`Puedes elegir hasta ${maxSelectedCourses} materias.`);
       return;
     }
     if (!selected.includes(course.clave)) setSelected((current) => [...current, course.clave]);
@@ -524,6 +524,13 @@ export default function Home() {
     filterDrawer.open();
   }
 
+  function returnToFilters() {
+    resetPlan();
+    setSetupTransition("idle");
+    setSetupStep("filters");
+    setStage("setup");
+  }
+
   function navigateJourney(index: number) {
     if (index === 0) {
       if (stage === "results") resetPlan();
@@ -583,6 +590,14 @@ export default function Home() {
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
+        {stage === "setup" && setupStep === "courses" && <div className="workspace-actions">
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => navigateJourney(0)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" isDisabled={!selected.length || setupTransition !== "idle"} onPress={() => changeSetupStep("filters")}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
+        </div>}
+        {stage === "results" && activePlan && <div className="workspace-actions">
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={returnToFilters}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" onPress={() => savePlan(activePlan, activeIndex + 1)}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+        </div>}
       </div>
 
       <Drawer state={filterDrawer}>
@@ -612,7 +627,7 @@ export default function Home() {
       {(setupTransition === "idle" || setupTransition === "enter") && (setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
         <div className="catalog-top">
           <Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography>
-          <div className="catalog-actions"><Chip size="sm" variant="soft">{selected.length}/5 elegidas</Chip><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Continuar a filtros →</Button></div>
+          <Chip size="sm" variant="soft">{selected.length}/{maxSelectedCourses} elegidas</Chip>
         </div>
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
