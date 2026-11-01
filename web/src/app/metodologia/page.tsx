@@ -3,7 +3,7 @@ import { Card, Typography } from "@heroui/react";
 
 export default function Methodology() {
   return <main className="method-page">
-    <Link href="/"><Typography type="body-sm">← Volver al planificador</Typography></Link>
+    <Link href="/" data-cuelume-navigate=""><Typography type="body-sm">← Volver al planificador</Typography></Link>
     <Card className="method-card">
       <Typography type="h1">Cómo funciona</Typography>
       <Typography type="body-sm">Un script Python usa PyMuPDF para extraer texto y columnas de <code>Horarios-2024-2.pdf</code>. Guarda materias, controles, sesiones y páginas en <code>oferta-2024-2.json</code>. El catálogo ya extraído se carga en la web; no se lee el PDF durante cada cálculo.</Typography>
