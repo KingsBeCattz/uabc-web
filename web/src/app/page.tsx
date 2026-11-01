@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
-import { Check, Plus } from "lucide-react";
+import { Alert, Avatar, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Check, Plus, Star } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
-  careers, catalogMeta, coursesForCareer, toMinutes,
+  careers, catalogMeta, coursesForCareer, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
 type SetupTransition = "idle" | "exit" | "resize" | "enter";
+type TeacherChoice = "prefer" | "veto";
+type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 
 const initialPreferences: Preferences = {
@@ -76,6 +78,47 @@ function AnimatedCampusDuration({ minutes }: { minutes: number }) {
 
 function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
+}
+
+function initials(name: string): string {
+  return name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("");
+}
+
+function teacherPreferencesForSelection(selected: string[], choices: TeacherChoices) {
+  return Object.fromEntries(selected.map((key) => {
+    const entries = Object.entries(choices[key] ?? {});
+    return [key, {
+      preferred: entries.filter(([, choice]) => choice === "prefer").map(([name]) => name),
+      vetoed: entries.filter(([, choice]) => choice === "veto").map(([name]) => name),
+    }];
+  }));
+}
+
+function TeacherPickerModal({ course, choices, onChoice, state }: {
+  course: Course | null;
+  choices: Record<string, TeacherChoice>;
+  onChoice: (name: string, choice: TeacherChoice) => void;
+  state: ReturnType<typeof useOverlayState>;
+}) {
+  const teachers = course ? teachersForCourse(course) : [];
+  const [activeTeacher, setActiveTeacher] = useState<string | null>(null);
+  const selectedTeacher = teachers.find((teacher) => teacher.name === activeTeacher) ?? teachers[0];
+  return <Modal state={state}>
+    <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
+      <Modal.CloseTrigger />
+      <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading><Typography type="body-sm" color="muted">Prefiere docentes para priorizar sus grupos o vétalos para excluirlos.</Typography></Modal.Header>
+      <Modal.Body className="teacher-modal-body">
+        {teachers.length ? <div className="teacher-picker-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single" selectedKeys={new Set(selectedTeacher ? [selectedTeacher.name] : [])} onSelectionChange={(keys) => setActiveTeacher(keys === "all" ? teachers[0]?.name ?? null : String([...keys][0] ?? teachers[0]?.name ?? ""))}>
+          {teachers.map((teacher) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item">
+            <div className="teacher-identity"><Avatar size="md"><Avatar.Fallback>{initials(teacher.name)}</Avatar.Fallback></Avatar><div><Typography type="body-sm" weight="semibold">{teacher.name}</Typography><Typography type="body-xs" color="muted">Correo pendiente</Typography></div></div>
+            <div className="teacher-rating"><span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span><Typography type="body-xs" color="muted">— / 5 · Sin reseñas</Typography><Typography type="body-xs" color="muted">{teacher.groupCount} {teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography></div>
+            {choices[teacher.name] && <Typography type="body-xs" className={`teacher-choice-label is-${choices[teacher.name]}`}>{choices[teacher.name] === "prefer" ? "Preferido" : "Vetado"}</Typography>}
+          </ListBox.Item>)}
+        </ListBox><div className="teacher-choice-panel"><Typography type="body-xs" color="muted">Profesor seleccionado</Typography><Typography type="body-sm" weight="semibold">{selectedTeacher?.name}</Typography><Typography type="body-xs" color="muted">{selectedTeacher?.groupCount} {selectedTeacher?.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography><div className="teacher-actions"><Button size="sm" variant={choices[selectedTeacher?.name ?? ""] === "prefer" ? "primary" : "outline"} aria-pressed={choices[selectedTeacher?.name ?? ""] === "prefer"} onPress={() => selectedTeacher && onChoice(selectedTeacher.name, "prefer")}>Preferir</Button><Button size="sm" variant="outline" className={choices[selectedTeacher?.name ?? ""] === "veto" ? "is-vetoed" : ""} aria-pressed={choices[selectedTeacher?.name ?? ""] === "veto"} onPress={() => selectedTeacher && onChoice(selectedTeacher.name, "veto")}>Vetar</Button></div><Typography type="body-xs" color="muted">Selecciona de nuevo para quitar la preferencia o el veto.</Typography></div></div> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
+      </Modal.Body>
+      <Modal.Footer><Typography type="body-xs" color="muted">Correos y calificaciones pendientes de verificar</Typography><Button variant="primary" onPress={() => state.close()}>Listo</Button></Modal.Footer>
+    </Modal.Dialog></Modal.Container></Modal.Backdrop>
+  </Modal>;
 }
 
 function JourneyProgress({ step }: { step: number }) {
@@ -187,11 +230,14 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
+  const [teacherChoices, setTeacherChoices] = useState<TeacherChoices>({});
+  const [teacherCourseKey, setTeacherCourseKey] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
   const [drawerError, setDrawerError] = useState("");
   const filterDrawer = useOverlayState();
   const courseModal = useOverlayState();
+  const teacherModal = useOverlayState();
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [replacementQuery, setReplacementQuery] = useState("");
   const [choosingReplacement, setChoosingReplacement] = useState(false);
@@ -205,6 +251,7 @@ export default function Home() {
 
   const courses = useMemo(() => career ? coursesForCareer(career) : [], [career]);
   const selectedCourses = useMemo(() => selected.map((key) => courses.find((course) => course.clave === key)).filter((course): course is Course => Boolean(course)), [selected, courses]);
+  const teacherCourse = courses.find((course) => course.clave === teacherCourseKey) ?? null;
   const filteredCourses = useMemo(() => courses.filter((course) => {
     const semester = courseSemesterForCareer(career, course);
     const matchesSemester = semesterFilter === "all" || (semesterFilter === "unknown" ? semester === null : semester === Number(semesterFilter));
@@ -244,6 +291,8 @@ export default function Home() {
     setSetupStep("courses");
     setSetupTransition("idle");
     setSelected([]);
+    setTeacherChoices({});
+    setTeacherCourseKey(null);
     setQuery("");
     setSemesterFilter("all");
     resetPlan();
@@ -256,15 +305,35 @@ export default function Home() {
     setSetupTransition("exit");
   }
 
-  function toggleCourse(course: Course) {
-    if (selected.includes(course.clave)) {
-      setSelected((current) => current.filter((key) => key !== course.clave));
-    } else if (selected.length < 5) {
-      setSelected((current) => [...current, course.clave]);
-    } else {
+  function chooseCourse(course: Course) {
+    if (!selected.includes(course.clave) && selected.length >= 5) {
       setNotice("Este MVP permite elegir hasta cinco materias.");
       return;
     }
+    if (!selected.includes(course.clave)) setSelected((current) => [...current, course.clave]);
+    setTeacherCourseKey(course.clave);
+    teacherModal.open();
+    resetPlan();
+  }
+
+  function removeCourse(key: string) {
+    setSelected((current) => current.filter((selectedKey) => selectedKey !== key));
+    setTeacherChoices((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    resetPlan();
+  }
+
+  function setTeacherChoice(name: string, choice: TeacherChoice) {
+    if (!teacherCourseKey) return;
+    setTeacherChoices((current) => {
+      const nextForCourse = { ...current[teacherCourseKey] };
+      if (nextForCourse[name] === choice) delete nextForCourse[name];
+      else nextForCourse[name] = choice;
+      return { ...current, [teacherCourseKey]: nextForCourse };
+    });
     resetPlan();
   }
 
@@ -317,7 +386,8 @@ export default function Home() {
       const responsePromise = fetch("/api/solve", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ career, selected: nextSelected, preferences: nextPreferences,
-          lostControls: [], confirmed: {}, previous: {}, mode: "desde-cero" }),
+          lostControls: [], confirmed: {}, previous: {}, mode: "desde-cero",
+          teacherPreferences: teacherPreferencesForSelection(nextSelected, teacherChoices) }),
       });
       const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, 1800))]);
       const data = await response.json();
@@ -343,6 +413,7 @@ export default function Home() {
   function applySuggestion(removeKeys: string[]) {
     const nextSelected = selected.filter((key) => !removeKeys.includes(key));
     setSelected(nextSelected);
+    setTeacherChoices((current) => Object.fromEntries(Object.entries(current).filter(([key]) => nextSelected.includes(key))));
     generate({ selected: nextSelected });
   }
 
@@ -359,6 +430,7 @@ export default function Home() {
     courseModal.close();
     setEditingKey(null);
     setSelected(nextSelected);
+    setTeacherChoices((current) => Object.fromEntries(Object.entries(current).filter(([key]) => nextSelected.includes(key) && key !== editingKey)));
     if (nextSelected.length) generate({ selected: nextSelected });
     else { resetPlan(); setSetupStep("courses"); setStage("setup"); toast("Elige una materia para crear otro horario", { timeout: 4000 }); }
   }
@@ -453,15 +525,15 @@ export default function Home() {
           {curriculumSource && <a href={curriculumSource.url} target="_blank" rel="noreferrer">Ver plan oficial ↗</a>}
         </div>
         <AnimatePresence initial={false}>
-          {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
+          {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => removeCourse(course.clave)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
         </AnimatePresence>
         <div className="catalog-scroll" role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
             <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
-              <Button variant="ghost" className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
+              <Button variant="ghost" className="course-choice" onPress={() => chooseCourse(course)} aria-pressed={selected.includes(course.clave)} aria-label={`${selected.includes(course.clave) ? "Editar profesores de" : "Agregar"} ${course.materia}`}>
                 <span className="course-card-top"><Typography type="body-xs" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
-                <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" className="course-groups">{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</Typography>
+                <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" className="course-groups">{offeredGroupCount(course)} {offeredGroupCount(course) === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography>
               </Button>
             </Card></motion.div>)}</AnimatePresence></div>
           </section>)}
@@ -473,18 +545,20 @@ export default function Home() {
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></div>
+            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading || !selected.length} onPress={() => generate()}>Generar →</Button></div>
       </motion.div>)}
             </AnimatePresence>
           </Card>
         </motion.div>
         <AnimatePresence initial={false}>
         {setupStep === "filters" && (setupTransition === "idle" || setupTransition === "enter") && <motion.section key="preview" className="preview-panel" aria-labelledby="preview-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, delay: setupTransition === "enter" ? 0.08 : 0, ease: easeOut }}>
-          <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
+          <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => removeCourse(course.clave)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
           <Calendar preview preferences={preferences} />
         </motion.section>}
         </AnimatePresence>
       </div>}
+
+      <TeacherPickerModal course={teacherCourse} choices={teacherCourseKey ? teacherChoices[teacherCourseKey] ?? {} : {}} onChoice={setTeacherChoice} state={teacherModal} />
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}

@@ -11,9 +11,10 @@ PREFERENCES = {
 }
 
 
-def option(name, course, day, start, end):
+def option(name, course, day, start, end, teachers=None):
     return {
         "id": name, "clave": course, "controls": [name],
+        "teachers": teachers or [],
         "sessions": [{"dia": day, "inicio": start, "fin": end}],
     }
 
@@ -84,6 +85,23 @@ class SolverTests(unittest.TestCase):
         courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [option("saturday", "M1", "sabado", "10:00", "11:00")]}]
         result = optimize(self.request(courses))
         self.assertEqual(result["plans"], [])
+
+    def test_preferred_teacher_wins_equal_schedule(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [
+            option("other", "M1", "lunes", "08:00", "09:00", ["Docente A"]),
+            option("preferred", "M1", "lunes", "08:00", "09:00", ["Docente B"]),
+        ]}]
+        result = optimize(self.request(courses, teacherPreferences={"M1": {"preferred": ["Docente B"], "vetoed": []}}))
+        self.assertEqual(result["plans"][0]["bundleIds"], ["preferred"])
+
+    def test_vetoed_teacher_stays_excluded_when_time_filters_relax(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [
+            option("vetoed", "M1", "lunes", "08:00", "09:00", ["Docente A"]),
+            option("remaining", "M1", "martes", "06:00", "07:00", ["Docente B"]),
+        ]}]
+        result = optimize(self.request(courses, teacherPreferences={"M1": {"preferred": [], "vetoed": ["Docente A"]}}))
+        self.assertTrue(result["relaxed"])
+        self.assertEqual(result["plans"][0]["bundleIds"], ["remaining"])
 
     def test_infeasible_selection_explains_conflict_and_offers_workable_removal(self):
         courses = [

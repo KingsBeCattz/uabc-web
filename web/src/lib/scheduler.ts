@@ -31,6 +31,7 @@ export type Bundle = {
   sourcePages: number[];
 };
 export type Course = { clave: string; materia: string; bundles: Bundle[] };
+export type CourseTeacher = { name: string; groupCount: number };
 export type Deviation = { earlyMinutes: number; lateMinutes: number; dayOffMinutes: number; freeBlockMinutes: number; totalMinutes: number; startShiftMinutes: number; endShiftMinutes: number };
 export type Plan = { id: string; bundles: Bundle[]; score: number; gapMinutes: number; campusMinutes: number; daysUsed: number; deviation?: Deviation };
 export type Preferences = {
@@ -62,6 +63,31 @@ export const catalogMeta = {
 };
 export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
 const allOfferings = rawCatalog.ofertas as Offering[];
+
+function groupIdentity(bundle: Bundle): string {
+  return `${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`;
+}
+
+export function offeredGroupCount(course: Course): number {
+  return new Set(course.bundles.map(groupIdentity)).size;
+}
+
+export function bundleTeacherNames(bundle: Bundle): string[] {
+  return [...new Set(bundle.components.map((component) => component.docente.trim()).filter(Boolean))];
+}
+
+export function teachersForCourse(course: Course): CourseTeacher[] {
+  const groups = new Map<string, Set<string>>();
+  for (const bundle of course.bundles) {
+    for (const name of bundleTeacherNames(bundle)) {
+      const offered = groups.get(name) ?? new Set<string>();
+      offered.add(groupIdentity(bundle));
+      groups.set(name, offered);
+    }
+  }
+  return [...groups].map(([name, offered]) => ({ name, groupCount: offered.size }))
+    .sort((left, right) => left.name.localeCompare(right.name, "es"));
+}
 
 export function toMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);

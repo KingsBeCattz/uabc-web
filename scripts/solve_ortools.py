@@ -52,7 +52,16 @@ def allowed(option: dict, preferences: dict, lost_controls: set[str]) -> bool:
     return True
 
 
-def plan_metrics(options: list[dict], previous: dict[str, str], mode: str) -> dict:
+def teacher_allowed(option: dict, teacher_preferences: dict) -> bool:
+    return not set(option.get("teachers", [])).intersection(teacher_preferences.get("vetoed", []))
+
+
+def teacher_penalty(option: dict, teacher_preferences: dict) -> int:
+    preferred = set(teacher_preferences.get("preferred", []))
+    return 45 if preferred and not preferred.intersection(option.get("teachers", [])) else 0
+
+
+def plan_metrics(options: list[dict], previous: dict[str, str], mode: str, teacher_preferences: dict | None = None) -> dict:
     by_day: dict[str, list[dict]] = defaultdict(list)
     for option in options:
         for session in option["sessions"]:
@@ -70,11 +79,13 @@ def plan_metrics(options: list[dict], previous: dict[str, str], mode: str) -> di
         for option in options
     ) if mode == "conservar" else 0
     days_used = len(by_day)
+    teacher_preferences = teacher_preferences or {}
+    unfavored = sum(teacher_penalty(option, teacher_preferences.get(option["clave"], {})) for option in options)
     return {
         "gapMinutes": gap_minutes,
         "campusMinutes": campus_minutes,
         "daysUsed": days_used,
-        "score": 2 * gap_minutes + 0.25 * campus_minutes + 30 * days_used + 45 * changes,
+        "score": 2 * gap_minutes + 0.25 * campus_minutes + 30 * days_used + 45 * changes + unfavored,
     }
 
 
@@ -115,9 +126,11 @@ def suggest_relaxed(request: dict[str, Any]) -> dict[str, Any] | None:
     confirmed = request.get("confirmed", {})
     previous = request.get("previous", {})
     mode = request.get("mode", "desde-cero")
+    teacher_preferences = request.get("teacherPreferences", {})
     available = [
         [option for option in course["bundles"]
          if not lost_controls.intersection(option["controls"])
+         and teacher_allowed(option, teacher_preferences.get(course["clave"], {}))
          and all(session["dia"] in DAYS for session in option["sessions"])
          and (course["clave"] not in confirmed or confirmed[course["clave"]] == option["id"])]
         for course in courses
@@ -159,6 +172,8 @@ def suggest_relaxed(request: dict[str, Any]) -> dict[str, Any] | None:
         10_000_000 * sum(violation_terms)
         + 100_000 * sum(violated_filter_terms)
         + 1_000 * sum(day_terms)
+        + 4 * sum(teacher_penalty(option, teacher_preferences.get(option["clave"], {})) * variable
+                    for _, option, variable in flat)
         + sum(min(minutes(session["inicio"]) for session in option["sessions"]) * variable
               for _, option, variable in flat)
     )
@@ -171,7 +186,7 @@ def suggest_relaxed(request: dict[str, Any]) -> dict[str, Any] | None:
     chosen = [option for _, option, variable in flat if solver.value(variable)]
     return {
         "plans": [{"bundleIds": [option["id"] for option in chosen],
-                   **plan_metrics(chosen, previous, mode),
+                   **plan_metrics(chosen, previous, mode, teacher_preferences),
                    "deviation": plan_deviation(chosen, preferences)}],
         "relaxed": True,
         "capped": status == cp_model.FEASIBLE,
@@ -242,6 +257,7 @@ def optimize(request: dict[str, Any]) -> dict[str, Any]:
     confirmed = request.get("confirmed", {})
     previous = request.get("previous", {})
     mode = request.get("mode", "desde-cero")
+    teacher_preferences = request.get("teacherPreferences", {})
     if not courses:
         return {"plans": [], "capped": False, "explored": 0, "explanation": "Elige al menos una materia."}
 
@@ -250,6 +266,7 @@ def optimize(request: dict[str, Any]) -> dict[str, Any]:
         options = [
             option for option in course["bundles"]
             if allowed(option, preferences, lost_controls)
+            and teacher_allowed(option, teacher_preferences.get(course["clave"], {}))
             and (course["clave"] not in confirmed or confirmed[course["clave"]] == option["id"])
         ]
         if not options:
@@ -258,7 +275,7 @@ def optimize(request: dict[str, Any]) -> dict[str, Any]:
                 return relaxed
             return {
                 "plans": [], "capped": False, "explored": 0,
-                "explanation": f"{course['materia']} no tiene un grupo compatible con tus límites, bloque libre, grupos perdidos o confirmaciones.",
+                "explanation": f"{course['materia']} no tiene un grupo compatible con tus límites, docentes vetados, grupos perdidos o confirmaciones.",
             }
         available.append(options)
 
@@ -327,6 +344,8 @@ def optimize(request: dict[str, Any]) -> dict[str, Any]:
                 cost_terms.append(180 * (1 - variable))
         # A previous option that is now excluded contributes a constant cost;
         # it cannot alter which current solution is best, so we omit it here.
+    for _, option, variable in flat:
+        cost_terms.append(4 * teacher_penalty(option, teacher_preferences.get(option["clave"], {})) * variable)
     model.minimize(sum(cost_terms))
 
     plans = []
@@ -350,7 +369,7 @@ def optimize(request: dict[str, Any]) -> dict[str, Any]:
         chosen_options = [option for option, _ in chosen]
         plans.append({
             "bundleIds": [option["id"] for option in chosen_options],
-            **plan_metrics(chosen_options, previous, mode),
+            **plan_metrics(chosen_options, previous, mode, teacher_preferences),
         })
         model.add(sum(variable for _, variable in chosen) <= len(chosen) - 1)
 

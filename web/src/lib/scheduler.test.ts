@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { careers, coursesForCareer, overlaps, weekdays } from "./scheduler";
+import { careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2024-2", () => {
@@ -22,6 +22,15 @@ describe("catálogo 2024-2", () => {
     const first = { dia: "lunes" as const, inicio: "08:00", fin: "09:00" };
     expect(overlaps(first, { dia: "lunes", inicio: "09:00", fin: "10:00" })).toBe(false);
     expect(overlaps(first, { dia: "lunes", inicio: "08:59", fin: "10:00" })).toBe(true);
+  });
+
+  it("cuenta grupos únicos por materia y por docente", () => {
+    const course = coursesForCareer("INGENIERO CIVIL").find((candidate) =>
+      candidate.bundles.some((bundle) => bundle.components.some((component) => component.docente.trim())))!;
+    const withDuplicate = { ...course, bundles: [...course.bundles, course.bundles[0]] };
+    expect(offeredGroupCount(withDuplicate)).toBe(offeredGroupCount(course));
+    expect(teachersForCourse(withDuplicate)).toEqual(teachersForCourse(course));
+    expect(teachersForCourse(course).every((teacher) => teacher.groupCount <= offeredGroupCount(course))).toBe(true);
   });
 
   it("agrupa las materias ofertadas con el plan oficial de su carrera", () => {

@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { careers, coursesForCareer, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
+import { bundleTeacherNames, careers, coursesForCareer, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 
@@ -13,6 +13,7 @@ type RequestBody = {
   confirmed: Record<string, string>;
   previous: Record<string, string>;
   mode: "conservar" | "desde-cero";
+  teacherPreferences?: Record<string, { preferred: string[]; vetoed: string[] }>;
 };
 
 function validTime(value: unknown): value is string {
@@ -24,6 +25,14 @@ function validBody(value: unknown): value is RequestBody {
   const body = value as Partial<RequestBody>;
   const p = body.preferences;
   const days = ["ninguno", "lunes", "martes", "miercoles", "jueves", "viernes"];
+  if (body.teacherPreferences !== undefined) {
+    if (!body.teacherPreferences || typeof body.teacherPreferences !== "object" || Array.isArray(body.teacherPreferences)) return false;
+    const entries = Object.entries(body.teacherPreferences);
+    if (entries.length > 5 || entries.some(([key, choice]) =>
+      !body.selected?.includes(key) || !choice || !Array.isArray(choice.preferred) || !Array.isArray(choice.vetoed)
+      || choice.preferred.length > 50 || choice.vetoed.length > 50
+      || [...choice.preferred, ...choice.vetoed].some((name) => typeof name !== "string" || name.length > 120))) return false;
+  }
   return typeof body.career === "string" && careers.includes(body.career)
     && Array.isArray(body.selected) && body.selected.length > 0 && body.selected.length <= 5
     && body.selected.every((key) => typeof key === "string") && new Set(body.selected).size === body.selected.length
@@ -65,18 +74,26 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return Response.json({ error: "JSON inválido." }, { status: 400 }); }
   if (!validBody(body)) return Response.json({ error: "Solicitud de horario inválida." }, { status: 400 });
 
-  const { career, selected, preferences, lostControls, confirmed, previous, mode } = body;
+  const { career, selected, preferences, lostControls, confirmed, previous, mode, teacherPreferences = {} } = body;
   const catalog = new Map(coursesForCareer(career).map((course) => [course.clave, course]));
   const courses = selected.map((key) => catalog.get(key));
   if (courses.some((course) => !course)) return Response.json({ error: "Hay materias fuera del catálogo." }, { status: 400 });
   const chosenCourses = courses.filter((course) => course !== undefined);
+  for (const course of chosenCourses) {
+    const available = new Set(teachersForCourse(course).map((teacher) => teacher.name));
+    const choice = teacherPreferences[course.clave];
+    if (choice && ([...choice.preferred, ...choice.vetoed].some((name) => !available.has(name))
+      || choice.preferred.some((name) => choice.vetoed.includes(name)))) {
+      return Response.json({ error: "Hay preferencias de docentes fuera de la oferta." }, { status: 400 });
+    }
+  }
   const bundles = new Map(chosenCourses.flatMap((course) => course.bundles.map((bundle) => [bundle.id, bundle] as const)));
   const payload = {
     courses: chosenCourses.map((course) => ({
       clave: course.clave, materia: course.materia,
-      bundles: course.bundles.map((bundle) => ({ id: bundle.id, clave: bundle.clave, controls: bundle.controls, sessions: bundle.sessions })),
+      bundles: course.bundles.map((bundle) => ({ id: bundle.id, clave: bundle.clave, controls: bundle.controls, sessions: bundle.sessions, teachers: bundleTeacherNames(bundle) })),
     })),
-    preferences, lostControls, confirmed, previous, mode,
+    preferences, lostControls, confirmed, previous, mode, teacherPreferences,
   };
   try {
     const raw = JSON.parse(await runPython(payload)) as {
