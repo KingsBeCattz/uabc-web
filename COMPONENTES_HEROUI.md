@@ -8,7 +8,7 @@ Revisión del [catálogo oficial de HeroUI React v3](https://heroui.com/en/docs/
 | --- | --- |
 | `Select` y `ListBox` | Carrera y día libre obligatorio, con navegación por teclado y menú accesible. |
 | `Button` | Selección de materias, paginación, generación y acciones de grupos. |
-| `Card` | Paneles de materias, filtros, resumen, grupos y metodología. |
+| `Card` | Panel de materias y filtros, tarjetas individuales de materias, resumen, grupos y metodología. |
 | `Input` y `Label` | Búsqueda de materias y límites de horas. |
 | `Switch` | Activar o desactivar el bloque libre. |
 | `Tabs` | Alternativas de horario. |
