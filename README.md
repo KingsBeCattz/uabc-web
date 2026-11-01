@@ -1,6 +1,6 @@
 # Ruta · MVP local de horarios UABC
 
-Planificador independiente de horarios con **Next.js** y datos extraídos del PDF `Horarios-2024-2.pdf`. El documento contiene la cuadrícula histórica **2024-2** de la Facultad de Ingeniería Mexicali. La aplicación no se conecta a UABC, no consulta cupos actuales y no inscribe ni puja materias.
+Planificador independiente de horarios con **Next.js**, **HeroUI v3** y datos extraídos del PDF `Horarios-2024-2.pdf`. El documento contiene la cuadrícula histórica **2024-2** de la Facultad de Ingeniería Mexicali. La aplicación no se conecta a UABC, no consulta cupos actuales y no inscribe ni puja materias.
 
 ## Ejecutar
 
@@ -56,4 +56,5 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 
 - [Modelo matemático](MATEMATICAS_MVP.md): variables, restricciones, puntuación y reoptimización.
 - [Arquitectura](ARQUITECTURA.md): requisitos y evolución prevista.
+- [Componentes HeroUI](COMPONENTES_HEROUI.md): inventario de componentes y uso en la interfaz.
 - [VPS](INFRAESTRUCTURA_VPS.md) y [AWS](INFRAESTRUCTURA_AWS.md): despliegues futuros y costos estimados.

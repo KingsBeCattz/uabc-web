@@ -107,7 +107,7 @@ uabc-app/
 
 | Área | Elección propuesta | Razón / momento |
 | --- | --- | --- |
-| Frontend | Next.js, React, TypeScript, CSS/Tailwind | Calendario interactivo, formularios y tipado; empezar en MVP. |
+| Frontend | Next.js, React, TypeScript, HeroUI v3, Tailwind CSS v4 | Componentes accesibles, formularios y calendario interactivo; empezar en MVP. |
 | API y lógica de servidor | Next.js Route Handlers, TypeScript, validación de esquemas y OpenAPI si hay consumidores externos | Una sola aplicación para el MVP; mantener la lógica separada de las rutas. |
 | Datos | PostgreSQL + migraciones + ORM a elegir (Prisma o Drizzle) | Relaciones de catálogo, versiones y planes; empezar en MVP. |
 | Optimización | Python + Google OR-Tools CP-SAT | Restricciones, alternativas y replanificación; empezar con casos reales pequeños. |
