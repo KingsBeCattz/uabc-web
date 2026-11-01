@@ -17,6 +17,12 @@ type TeacherChoice = "allow" | "veto";
 type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 const announcementDurationMs = 10_000;
+const minimumLoadingMs = 3_200;
+const loadingTips = [
+  "Si te ganan una materia, puedes quitarla y recalcular.",
+  "Puedes ajustar tus filtros y buscar otra combinación.",
+  "Compara las opciones antes de elegir tus grupos.",
+];
 
 const initialPreferences: Preferences = {
   start: "08:00", end: "15:00", blockedDay: "ninguno",
@@ -271,6 +277,7 @@ export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingTipIndex, setLoadingTipIndex] = useState(0);
   const [notice, setNotice] = useState("");
   const [noticeVisible, setNoticeVisible] = useState(false);
   const [relaxedNoticeVisible, setRelaxedNoticeVisible] = useState(false);
@@ -317,6 +324,12 @@ export default function Home() {
     const timeout = window.setTimeout(() => setRelaxedNoticeVisible(false), announcementDurationMs);
     return () => window.clearTimeout(timeout);
   }, [stage, loading, result?.relaxed, activePlan?.id, activePlan?.deviation]);
+
+  useEffect(() => {
+    if (!loading) return;
+    const interval = window.setInterval(() => setLoadingTipIndex((index) => (index + 1) % loadingTips.length), 1_050);
+    return () => window.clearInterval(interval);
+  }, [loading]);
 
   function resetPlan() {
     requestId.current++;
@@ -418,6 +431,7 @@ export default function Home() {
     if (toMinutes(nextPreferences.start) >= toMinutes(nextPreferences.end)) { setNotice("La hora de entrada debe ser anterior a la salida."); return; }
     if (nextPreferences.requireFreeBlock && toMinutes(nextPreferences.freeStart) >= toMinutes(nextPreferences.freeEnd)) { setNotice("La hora inicial del bloque libre debe ser anterior a la final."); return; }
     const id = ++requestId.current;
+    setLoadingTipIndex(0);
     setLoading(true);
     setNotice("");
     setStage("results");
@@ -431,7 +445,7 @@ export default function Home() {
           lostControls: [], confirmed: {}, previous: {}, mode: "desde-cero",
           teacherPreferences: teacherPreferencesForSelection(nextSelected, teacherChoices) }),
       });
-      const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, 1800))]);
+      const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, minimumLoadingMs))]);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "No se pudo calcular el horario.");
       if (id !== requestId.current) return;
@@ -555,7 +569,11 @@ export default function Home() {
       </div>
     </motion.section>}
 
-    {stage !== "career" && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
+    {stage !== "career" && loading && <motion.section key="loading" className="schedule-loading" aria-busy="true" aria-label="Creando horario" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}>
+      <AnimatePresence initial={false} mode="wait"><motion.div key={loadingTipIndex} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24, ease: easeOut }}><Typography type="body-sm" color="muted">{loadingTips[loadingTipIndex]}</Typography></motion.div></AnimatePresence>
+    </motion.section>}
+
+    {stage !== "career" && !loading && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
@@ -637,7 +655,6 @@ export default function Home() {
       <TeacherPickerModal course={teacherCourse} choices={teacherCourseKey ? teacherChoices[teacherCourseKey] ?? {} : {}} onChoice={setTeacherChoice} state={teacherModal} />
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
-        {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}
         {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible)) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
           {notice && noticeVisible && <Alert key={notice} status="warning" className="result-announcement"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
           {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><div className="relaxed-banner-body"><Alert.Title>Fuera de tus filtros</Alert.Title><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></div></Alert.Content></Alert>}
