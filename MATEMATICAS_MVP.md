@@ -68,6 +68,10 @@ $$
 
 Se **minimiza** el costo. Los huecos pesan más que el tiempo total en campus, y un día ocupado adicional agrega 30 unidades. Estos pesos son una decisión de producto que después puede ajustarse con preferencias del estudiante; no son reglas de UABC.
 
+### Preferencias de docentes
+
+Cada opción completa hereda los docentes de sus componentes. Si se veta un docente, se eliminan todas las opciones que lo incluyen, incluso en la búsqueda relajada. Si se prefieren uno o más docentes de una materia, cada opción sin ninguno de ellos suma 45 unidades al costo; preferir no garantiza que exista un horario compatible. El objetivo de CP-SAT usa cuatro veces esa penalización, igual que el resto de coeficientes enteros. Los grupos ofertados se cuentan por carrera, plan y grupo de página para no duplicar laboratorios u otros componentes del mismo grupo. Los correos y las calificaciones de 0 a 5 estrellas todavía no están disponibles en la fuente y se muestran como pendientes.
+
 ## 4. Reoptimización tras «Me ganaron esta»
 
 Supongamos que el plan actual usa la opción $b^*$ para una materia y se perdió la clave de control $k$ que contiene. Agregamos $k$ al conjunto de controles excluidos $L$:
