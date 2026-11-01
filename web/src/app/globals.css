@@ -93,13 +93,14 @@ body { margin: 0; background: #fff; color: #202020; }
 .filter-section-title { font-size: 13px; font-weight: 600; color: #333; }
 .campus-hours-section { gap: 10px; padding-bottom: 20px; }
 .campus-range { width: 100%; }
-.campus-range .slider__track { height: 14px; margin: 19px 0 14px; border-inline-width: 12px; background: #e9eaee; }
+.campus-range .slider__track { height: 8px; margin: 20px 0 16px; border-inline-width: 10px; background: #e5e7eb; }
 .campus-range .slider__track[data-fill-start="true"],.campus-range .slider__track[data-fill-end="true"] { border-inline-color: transparent; }
-.campus-range .slider__fill { top: 50%; height: 24px; transform: translateY(-50%); border-radius: 999px; }
-.campus-range .slider__thumb { width: 24px; height: 24px; background: #2180f0; box-shadow: none; }
-.campus-range .slider__thumb::after { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: none; }
+.campus-range .slider__fill { top: 50%; height: 20px; transform: translateY(-50%); border-radius: 999px; background: #2781e8; }
+.campus-range .slider__thumb { width: 20px; height: 20px; background: #2781e8; box-shadow: none; }
+.campus-range .slider__thumb::after { width: 3px; height: 10px; border-radius: 3px; background: #fff; box-shadow: none; opacity: 0; transition: opacity 150ms ease; }
+.campus-range .slider__thumb:hover::after,.campus-range .slider__thumb[data-dragging="true"]::after,.campus-range .slider__thumb[data-focus-visible="true"]::after { opacity: 1; }
 .campus-range .slider__thumb[data-focus-visible="true"] { outline: none; box-shadow: none; }
-.campus-range .slider__thumb[data-focus-visible="true"]::after { box-shadow: inset 0 0 0 1px #26466c; }
+@media (prefers-reduced-motion: reduce) { .campus-range .slider__thumb::after { transition: none; } }
 .range-values { display: flex; justify-content: space-between; gap: 12px; }
 .range-values>div { display: flex; flex-direction: column; gap: 2px; min-width: 92px; padding: 9px 11px; border: 1px solid #e5e5e5; border-radius: 12px; }
 .range-values>div:last-child { text-align: right; }
