@@ -122,6 +122,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
               return <div className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
                 style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${session.inicio}–${session.fin} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
+                {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect x="2" y="2" /></svg>}
                 <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{session.inicio}–{session.fin}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}
               </div>;
             }))}
