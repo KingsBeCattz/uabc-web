@@ -29,7 +29,8 @@ body { margin: 0; background: #fff; color: #202020; }
 .app-shell.stage-setup .workspace-page,.app-shell.stage-results .workspace-page { padding-top: var(--workspace-top); }
 .workspace-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(360px,480px) minmax(0,1fr); align-items: center; gap: var(--space-4); min-height: 48px; }
 .workspace-intro h1 { margin: 0; }
-.workspace-actions { display: flex; align-items: center; justify-self: end; gap: var(--space-2); white-space: nowrap; }
+.workspace-actions { display: flex; align-items: center; align-self: end; justify-self: end; gap: var(--space-2); white-space: nowrap; transition: opacity 160ms ease; }
+.workspace-actions.is-exiting { opacity: 0; pointer-events: none; }
 .workspace-back-button { border: 1px solid #e5e8e6; border-radius: 999px; background: #fff; color: #202020; }
 .workspace-back-button:hover { background: #f7f7f7; }
 .journey-progress { display: block; width: min(480px,100%); }
@@ -332,4 +333,5 @@ body { margin: 0; background: #fff; color: #202020; }
 @media (prefers-reduced-motion: reduce) {
   .result-announcement::after { animation: none; display: none; }
   .relaxed-banner { animation: none; }
+  .workspace-actions { transition: none; }
 }

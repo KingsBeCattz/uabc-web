@@ -278,11 +278,13 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [loadingTipIndex, setLoadingTipIndex] = useState(0);
+  const [headerActionsExiting, setHeaderActionsExiting] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeVisible, setNoticeVisible] = useState(false);
   const [relaxedNoticeVisible, setRelaxedNoticeVisible] = useState(false);
   const requestId = useRef(0);
   const loadingToast = useRef<string | null>(null);
+  const headerActionTimer = useRef<number | null>(null);
 
   const courses = useMemo(() => career ? coursesForCareer(career) : [], [career]);
   const selectedCourses = useMemo(() => selected.map((key) => courses.find((course) => course.clave === key)).filter((course): course is Course => Boolean(course)), [selected, courses]);
@@ -330,6 +332,10 @@ export default function Home() {
     const timeout = window.setTimeout(() => setLoadingTipIndex(1), minimumLoadingMs / 2);
     return () => window.clearTimeout(timeout);
   }, [loading]);
+
+  useEffect(() => () => {
+    if (headerActionTimer.current !== null) window.clearTimeout(headerActionTimer.current);
+  }, []);
 
   function resetPlan() {
     requestId.current++;
@@ -531,6 +537,16 @@ export default function Home() {
     setStage("setup");
   }
 
+  function runHeaderAction(action: () => void) {
+    if (headerActionTimer.current !== null) return;
+    setHeaderActionsExiting(true);
+    headerActionTimer.current = window.setTimeout(() => {
+      headerActionTimer.current = null;
+      action();
+      setHeaderActionsExiting(false);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180);
+  }
+
   function navigateJourney(index: number) {
     if (index === 0) {
       if (stage === "results") resetPlan();
@@ -590,13 +606,13 @@ export default function Home() {
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
-        {stage === "setup" && setupStep === "courses" && <div className="workspace-actions">
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => navigateJourney(0)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" isDisabled={!selected.length || setupTransition !== "idle"} onPress={() => changeSetupStep("filters")}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
+        {stage === "setup" && setupStep === "courses" && setupTransition === "idle" && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(() => navigateJourney(0))}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
-        {stage === "results" && activePlan && <div className="workspace-actions">
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={returnToFilters}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" onPress={() => savePlan(activePlan, activeIndex + 1)}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+        {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(returnToFilters)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="primary" size="sm" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
 
