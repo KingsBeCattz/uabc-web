@@ -1,4 +1,5 @@
 import stageData from "../data/etapas-2024-2.json";
+import semesterData from "../data/semestres-2024-2.json";
 import { type Course } from "./scheduler";
 
 export type CourseStage = "basica" | "disciplinaria" | "terminal" | "sin-confirmar";
@@ -14,6 +15,10 @@ export function courseStageForCareer(career: string, course: Course): CourseStag
   const mapped = (stageData.porCarrera as Record<string, Record<string, string>>)[career]?.[course.clave];
   if (mapped === "basica" || mapped === "disciplinaria" || mapped === "terminal") return mapped;
   return "sin-confirmar";
+}
+
+export function courseSemesterForCareer(career: string, course: Course): number | null {
+  return (semesterData.porCarrera as Record<string, Record<string, number>>)[career]?.[course.clave] ?? null;
 }
 
 export function curriculumSourceForCareer(career: string) {
