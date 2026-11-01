@@ -206,10 +206,10 @@ body { margin: 0; background: #fff; color: #202020; }
 .result-announcement { position: relative; overflow: hidden; }
 .result-announcement::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #111; transform-origin: left; animation: announcement-countdown var(--announcement-duration) linear forwards; }
 @keyframes announcement-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.relaxed-banner { border: 1px solid #eee0a8; background: #fff9e7; color: #251d08; box-shadow: 0 8px 32px #4535001a; }
-.relaxed-banner .alert__indicator,.relaxed-banner .alert__title,.relaxed-banner .alert__description { color: #251d08; }
+.relaxed-banner { border: 1px solid #eee0a8; background: #fff9e7; color: #251d08; box-shadow: 0 8px 32px #4535001a; animation: relaxed-banner-exit 400ms ease-in forwards; animation-delay: calc(var(--announcement-duration) - 400ms); }
+.relaxed-banner .alert__indicator,.relaxed-banner .alert__title { color: #251d08; }
 .relaxed-banner-body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); width: 100%; }
-.relaxed-banner-copy { flex: 1; min-width: 0; }
+@keyframes relaxed-banner-exit { to { opacity: 0; transform: translateY(8px); } }
 .filter-change-button { background: #fff; color: #202020; }
 .filter-change-button:hover { background: #f7f7f7; }
 .relaxed-banner-action { flex: none; border-color: #e8cf80; color: #251d08; }
@@ -326,4 +326,5 @@ body { margin: 0; background: #fff; color: #202020; }
 }
 @media (prefers-reduced-motion: reduce) {
   .result-announcement::after { animation: none; display: none; }
+  .relaxed-banner { animation: none; }
 }
