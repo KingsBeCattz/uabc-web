@@ -206,19 +206,13 @@ body { margin: 0; background: #fff; color: #202020; }
 .method-card p { margin: var(--space-4) 0; line-height: 1.7; }
 .method-note { margin: 20px 0; padding: 12px; border-left: 2px solid #777; color: #555; font-size: 13px; }
 
-@keyframes enter-soft { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes enter-event { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes warning-border-march { to { stroke-dashoffset: -14px; } }
-.career-content,.workspace-intro { animation: enter-soft 320ms cubic-bezier(.25,.8,.25,1) both; }
-.setup-layout,.results-layout { animation: enter-soft 300ms cubic-bezier(.25,.8,.25,1) both; }
 .course-tile { transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
 .course-tile:hover { transform: translateY(-2px); }
 .course-choice-icon { transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease; }
-.calendar-event { animation: enter-event 260ms cubic-bezier(.25,.8,.25,1) both; }
 @media (prefers-reduced-motion: reduce) { .calendar-event.outside-filters .outside-border rect { animation: none; } }
 .range-values p:last-child { transition: color 180ms ease; }
 @media (prefers-reduced-motion: reduce) {
-  .career-content,.workspace-intro,.setup-layout,.results-layout,.calendar-event { animation: none; }
   .course-tile,.course-choice-icon,.range-values p:last-child { transition: none; }
   .course-tile:hover { transform: none; }
 }
