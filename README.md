@@ -42,7 +42,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 - Selección de hasta cinco materias, horas de entrada/salida, día libre obligatorio y bloque libre diario.
 - Calendario de lunes a viernes con diez horas visibles a la vez y desplazamiento suave dentro del panel para consultar el resto. Dos sesiones etiquetadas como sábado en el PDF quedan fuera del catálogo utilizable para que ninguna clase desaparezca del horario mostrado.
 - Optimización con Google OR-Tools CP-SAT, hasta tres alternativas completas sin choques y calendario semanal con controles de grupo.
-- Resultados a pantalla completa con alternativas en pestañas, resumen de tiempos, calendario y aviso de progreso. Se pueden editar las materias y filtros para generar nuevas alternativas. La interacción para indicar que se perdió un grupo está pendiente de rediseño.
+- Resultados a pantalla completa con alternativas en pestañas centradas, calendario y aviso de progreso. Se pueden editar las materias y filtros para generar nuevas alternativas. La interacción para indicar que se perdió un grupo está pendiente de rediseño.
 - Si las materias seleccionadas no caben juntas, identifica un conjunto de materias en conflicto y ofrece quitar la menor cantidad necesaria para obtener un horario.
 - Si solo fallan los filtros de hora, día libre o bloque libre, propone en el calendario un horario con todas las materias y sin choques. Marca las clases fuera de los filtros y muestra cuánto habría que adelantar la entrada, retrasar la salida o usar el tiempo libre.
 
