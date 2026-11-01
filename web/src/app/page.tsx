@@ -17,9 +17,9 @@ type TeacherChoice = "allow" | "veto";
 type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 const announcementDurationMs = 10_000;
-const minimumLoadingMs = 5_000;
+const minimumLoadingMs = 8_000;
 const loadingTips = [
-  "Si te ganan una materia, puedes quitarla y recalcular.",
+  "Si te ganan un grupo, puedes cambiar de grupo y recalcular.",
   "Puedes ajustar tus filtros y buscar otra combinación.",
 ];
 
@@ -276,6 +276,7 @@ export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingComplete, setLoadingComplete] = useState(false);
   const [loadingTipIndex, setLoadingTipIndex] = useState(0);
   const [notice, setNotice] = useState("");
   const [noticeVisible, setNoticeVisible] = useState(false);
@@ -430,6 +431,7 @@ export default function Home() {
     if (toMinutes(nextPreferences.start) >= toMinutes(nextPreferences.end)) { setNotice("La hora de entrada debe ser anterior a la salida."); return; }
     if (nextPreferences.requireFreeBlock && toMinutes(nextPreferences.freeStart) >= toMinutes(nextPreferences.freeEnd)) { setNotice("La hora inicial del bloque libre debe ser anterior a la final."); return; }
     const id = ++requestId.current;
+    setLoadingComplete(false);
     setLoadingTipIndex(0);
     setLoading(true);
     setNotice("");
@@ -451,8 +453,13 @@ export default function Home() {
       setResult(data as SolveResult);
       setSavedPlanId(null);
       setActiveIndex(0);
-      toast.update(toastId, data.plans?.length ? "Horario listo" : "No encontramos una combinación", { variant: data.plans?.length ? "success" : "warning", isLoading: false, timeout: 4000 });
+      setLoadingComplete(true);
+      toast.update(toastId, data.plans?.length ? "Horario calculado" : "No encontramos una combinación", { variant: data.plans?.length ? "success" : "warning", isLoading: false, timeout: 0 });
       if (data.capped) setNotice("La búsqueda llegó a su límite de tiempo. Algunas opciones podrían mejorar al intentar de nuevo.");
+      await new Promise<void>((resolve) => setTimeout(resolve, 1_200));
+      if (id !== requestId.current) return;
+      toast.close(toastId);
+      await new Promise<void>((resolve) => setTimeout(resolve, 250));
     } catch (error) {
       if (id === requestId.current) {
         setNotice(error instanceof Error ? error.message : "No se pudo calcular el horario.");
@@ -569,7 +576,7 @@ export default function Home() {
     </motion.section>}
 
     {stage !== "career" && loading && <motion.section key="loading" className="schedule-loading" aria-busy="true" aria-label="Creando horario" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}>
-      <AnimatePresence initial={false} mode="wait"><motion.div key={loadingTipIndex} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24, ease: easeOut }}><Typography type="body-sm" color="muted">{loadingTips[loadingTipIndex]}</Typography></motion.div></AnimatePresence>
+      <AnimatePresence initial={false} mode="wait">{!loadingComplete && <motion.div key={loadingTipIndex} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24, ease: easeOut }}><Typography type="body-sm" color="muted">{loadingTips[loadingTipIndex]}</Typography></motion.div>}</AnimatePresence>
     </motion.section>}
 
     {stage !== "career" && !loading && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
