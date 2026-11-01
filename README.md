@@ -36,13 +36,14 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 
 ## Qué incluye el MVP
 
-- Interfaz con carrera, dos pasos dentro del mismo panel para elegir materias y ajustar filtros, y hasta tres horarios de resultado. En escritorio, preparación y resultados caben en una sola pantalla; el catálogo usa páginas de cinco materias.
+- Interfaz con progreso visible de Inicio, Materias, Filtros, Cambios y Guardar; dos pasos dentro del mismo panel para elegir materias y ajustar filtros, y hasta tres horarios de resultado. En escritorio, preparación y resultados caben en una sola pantalla; el catálogo usa páginas de cinco materias.
 - **Tronco común** y cinco carreras: Ingeniería Civil, Ingeniería en Computación, Ingeniería en Mecatrónica, Ingeniería Industrial y Bioingeniería.
 - Catálogo 2024-2 extraído de 143 páginas de esas categorías dentro de un PDF de 250 páginas: **1,769 filas leídas y 1,692 componentes únicos** tras unir sesiones repetidas del mismo control.
 - Selección de hasta cinco materias, horas de entrada/salida, día libre obligatorio y bloque libre diario.
 - Calendario de lunes a viernes con diez horas visibles a la vez y desplazamiento suave dentro del panel para consultar el resto. Dos sesiones etiquetadas como sábado en el PDF quedan fuera del catálogo utilizable para que ninguna clase desaparezca del horario mostrado.
 - Optimización con Google OR-Tools CP-SAT, hasta tres alternativas completas sin choques y calendario semanal con controles de grupo.
 - Resultados a pantalla completa con alternativas en pestañas centradas, calendario y aviso de progreso. Un panel lateral permite ajustar los filtros y recalcular sin volver a elegir materias; la selección de materias se edita por separado. La interacción para indicar que se perdió un grupo está pendiente de rediseño.
+- Cada alternativa puede guardarse como CSV con materia, clave, grupo, controles, día y horas; la descarga completa el último checkpoint del progreso.
 - Si las materias seleccionadas no caben juntas, identifica un conjunto de materias en conflicto y ofrece quitar la menor cantidad necesaria para obtener un horario.
 - Si solo fallan los filtros de hora, día libre o bloque libre, propone en el calendario un horario con todas las materias y sin choques. Marca las clases fuera de los filtros y muestra cuánto habría que adelantar la entrada, retrasar la salida o usar el tiempo libre.
 
@@ -52,7 +53,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 - `CAP` es la capacidad histórica publicada; el PDF no permite saber cuántos lugares quedan. El MVP no predice la probabilidad de ganar una puja ni asigna puntos.
 - El PDF lista componentes `C`, `T`, `L` y `P` sin una regla de enlace explícita. El MVP combina un control por tipo dentro del mismo grupo de página. Hay que verificar con la institución si esa asociación coincide con la inscripción real.
 - El parser repara acentos comunes dañados en la capa de texto del PDF. Si aparece un nombre extraño, abrir la página citada en la interfaz y corregir la regla de extracción.
-- Los planes viven solo en la sesión del navegador. La API local ejecuta Python para optimizar; todavía no hay cuentas, base de datos ni despliegue.
+- Los planes viven solo en la sesión del navegador, aunque se pueden descargar como CSV. La API local ejecuta Python para optimizar; todavía no hay cuentas, base de datos ni despliegue.
 
 ## Documentos
 
