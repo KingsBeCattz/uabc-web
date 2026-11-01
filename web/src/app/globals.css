@@ -205,6 +205,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .schedule-loading { display: grid; min-height: 100dvh; place-items: center; padding: var(--space-6); text-align: center; }
 .schedule-loading > div { max-width: 440px; }
 .schedule-loading p { margin: 0; }
+.app-toast-region .toast:has(.toast__indicator):not(:has(.toast__action)) { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.app-toast-region .toast:has(.toast__indicator):not(:has(.toast__action)) .toast__content { grid-column: 1; }
+.app-toast-region .toast:has(.toast__indicator):not(:has(.toast__action)) .toast__indicator { grid-column: 2; align-self: center; justify-self: end; }
 .results-notices { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 20; display: grid; gap: var(--space-3); width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
 .result-announcement { position: relative; overflow: hidden; }
 .result-announcement::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #111; transform-origin: left; animation: announcement-countdown var(--announcement-duration) linear forwards; }

@@ -580,7 +580,7 @@ export default function Home() {
   ];
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
-    <Toast.Provider />
+    <Toast.Provider className="app-toast-region" />
     <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
     <AnimatePresence initial={false} mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
