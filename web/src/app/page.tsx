@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Dropdown } from "./Dropdown";
+import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, Spinner, Switch, Tabs, Typography } from "@heroui/react";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
@@ -206,85 +206,97 @@ export default function Home() {
   return <main className={`app-shell stage-${stage}`}>
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <div className="career-content">
-        <h1 id="career-title">Elige tu carrera</h1>
-        <Dropdown id="career-select" label="Carrera" className="career-dropdown" value={career}
-          onChange={changeCareer} options={[{ value: "", label: "Selecciona una carrera" }, ...careers.map((name) => ({ value: name, label: prettyCareer(name) }))]} />
-        <button className="primary-button career-next" disabled={!career} onClick={() => setStage("setup")}>Continuar <span aria-hidden="true">↗</span></button>
+        <Typography type="h1" id="career-title">Elige tu carrera</Typography>
+        <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
+          onChange={(value) => changeCareer(String(value ?? ""))}>
+          <Label>Carrera</Label>
+          <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+          <Select.Popover><ListBox>{careers.map((name) =>
+            <ListBox.Item key={name} id={name} textValue={prettyCareer(name)}>{prettyCareer(name)}</ListBox.Item>
+          )}</ListBox></Select.Popover>
+        </Select>
+        <Button variant="primary" className="career-next" isDisabled={!career} onPress={() => setStage("setup")}>Continuar <span aria-hidden="true">↗</span></Button>
       </div>
     </section>}
 
     {stage !== "career" && <div className="workspace-page">
       <div className="workspace-intro">
-        <div><h1>{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</h1></div>
-        <div className="intro-career"><strong>{prettyCareer(career)}</strong><button onClick={() => setStage("career")}>Cambiar</button></div>
+        <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
+        <div className="intro-career"><span>{prettyCareer(career)}</span><Button size="sm" variant="ghost" onPress={() => setStage("career")}>Cambiar</Button></div>
       </div>
 
       {stage === "setup" && <>
         <div className="setup-layout">
-          <aside className="panel course-panel" aria-labelledby="courses-title">
-            <div className="panel-heading"><h2 id="courses-title">Materias</h2><span className="counter">{selected.length}/5</span></div>
-            <label className="search-wrap"><span className="sr-only">Buscar materia o clave</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" /></label>
+          <Card className="course-panel" aria-labelledby="courses-title">
+            <div className="panel-heading"><Typography type="h3" id="courses-title">Materias</Typography><Chip size="sm" variant="soft">{selected.length}/5</Chip></div>
+            <Input aria-label="Buscar materia o clave" className="course-search" value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" />
             <div className="course-list" role="list" aria-label="Materias disponibles">
-              {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course) => <button role="listitem" className={`course-card ${selected.includes(course.clave) ? "is-selected" : ""}`} key={course.clave} onClick={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
-                <span className="course-card-top"><span className="course-key">CLAVE {course.clave}</span><span className="course-check" aria-hidden="true">{selected.includes(course.clave) ? "✓" : "+"}</span></span>
+              {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course) => <div role="listitem" key={course.clave}><Button variant={selected.includes(course.clave) ? "secondary" : "outline"} className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
+                <span className="course-card-top"><span className="course-key">CLAVE {course.clave}</span><span aria-hidden="true">{selected.includes(course.clave) ? "✓" : "+"}</span></span>
                 <strong>{course.materia}</strong><small>{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</small>
-              </button>)}
+              </Button></div>)}
               {!filteredCourses.length && <p className="list-hint">No encontramos materias con esa búsqueda.</p>}
             </div>
-            <div className="course-pagination"><button aria-label="Página anterior de materias" disabled={coursePage === 0} onClick={() => setCoursePage((current) => current - 1)}>←</button><span>{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</span><button aria-label="Página siguiente de materias" disabled={coursePage >= coursePageCount - 1} onClick={() => setCoursePage((current) => current + 1)}>→</button></div>
-          </aside>
+            <div className="course-pagination"><Button size="sm" isIconOnly variant="ghost" aria-label="Página anterior de materias" isDisabled={coursePage === 0} onPress={() => setCoursePage((current) => current - 1)}>←</Button><span>{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</span><Button size="sm" isIconOnly variant="ghost" aria-label="Página siguiente de materias" isDisabled={coursePage >= coursePageCount - 1} onPress={() => setCoursePage((current) => current + 1)}>→</Button></div>
+          </Card>
 
           <section className="preview-panel" aria-labelledby="preview-title">
-            <div className="calendar-panel-heading"><h2 id="preview-title">Semana</h2><span className="preview-badge">Vista previa</span></div>
+            <div className="calendar-panel-heading"><Typography type="h3" id="preview-title">Semana</Typography><Chip size="sm" variant="soft">Vista previa</Chip></div>
             <Calendar preview />
-            <div className="selected-strip"><strong>Elegidas</strong><div className="selected-chips">{selectedCourses.map((course) => <button key={course.clave} className="selected-chip" onClick={() => toggleCourse(course)} title={`Quitar ${course.materia}`}>{course.materia}<span>×</span></button>)}</div></div>
+            <div className="selected-strip"><strong>Elegidas</strong><div className="selected-chips">{selectedCourses.map((course) => <Button key={course.clave} variant="outline" size="sm" onPress={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`}>{course.materia}<span aria-hidden="true">×</span></Button>)}</div></div>
           </section>
 
-          <aside className="panel filters-panel" aria-labelledby="filters-title">
-            <div className="panel-heading"><h2 id="filters-title">Filtros</h2></div>
+          <Card className="filters-panel" aria-labelledby="filters-title">
+            <div className="panel-heading"><Typography type="h3" id="filters-title">Filtros</Typography></div>
             <div className="filter-section"><span className="filter-section-title">HORARIO EN CAMPUS</span>
-              <label className="field"><span>Entrar después de</span><input type="time" value={preferences.start} onChange={(event) => changePreference("start", event.target.value)} /></label>
-              <label className="field"><span>Salir antes de</span><input type="time" value={preferences.end} onChange={(event) => changePreference("end", event.target.value)} /></label>
+              <div className="time-field"><Label htmlFor="start-time">Entrar después de</Label><Input id="start-time" type="time" value={preferences.start} onChange={(event) => changePreference("start", event.target.value)} /></div>
+              <div className="time-field"><Label htmlFor="end-time">Salir antes de</Label><Input id="end-time" type="time" value={preferences.end} onChange={(event) => changePreference("end", event.target.value)} /></div>
             </div>
             <div className="filter-section"><span className="filter-section-title">TU SEMANA</span>
-              <Dropdown id="day-off-select" label="Día libre obligatorio" className="field filter-dropdown"
-                value={preferences.blockedDay} onChange={(value) => changePreference("blockedDay", value as Day | "ninguno")}
-                options={[{ value: "ninguno", label: "Ninguno" }, ...days.map((day) => ({ value: day, label: dayLabels[day] }))]} />
-              <label className="switch-label"><input type="checkbox" checked={preferences.requireFreeBlock} onChange={(event) => changePreference("requireFreeBlock", event.target.checked)} /><span className="switch-track" /><span><strong>Quiero un bloque libre</strong><small>Sin clases en esta franja, todos los días</small></span></label>
-              {preferences.requireFreeBlock && <div className="free-times"><label className="field"><span>Desde</span><input type="time" value={preferences.freeStart} onChange={(event) => changePreference("freeStart", event.target.value)} /></label><label className="field"><span>Hasta</span><input type="time" value={preferences.freeEnd} onChange={(event) => changePreference("freeEnd", event.target.value)} /></label></div>}
+              <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => changePreference("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
+                <Label>Día libre obligatorio</Label>
+                <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                <Select.Popover><ListBox><ListBox.Item id="ninguno" textValue="Ninguno">Ninguno</ListBox.Item>{days.map((day) => <ListBox.Item key={day} id={day} textValue={dayLabels[day]}>{dayLabels[day]}</ListBox.Item>)}</ListBox></Select.Popover>
+              </Select>
+              <Switch size="sm" isSelected={preferences.requireFreeBlock} onChange={(value) => changePreference("requireFreeBlock", value)}>
+                <Switch.Control><Switch.Thumb /></Switch.Control>
+                <Switch.Content><Label>Quiero un bloque libre</Label></Switch.Content>
+              </Switch>
+              {preferences.requireFreeBlock && <div className="free-times"><div className="time-field"><Label htmlFor="free-start">Desde</Label><Input id="free-start" type="time" value={preferences.freeStart} onChange={(event) => changePreference("freeStart", event.target.value)} /></div><div className="time-field"><Label htmlFor="free-end">Hasta</Label><Input id="free-end" type="time" value={preferences.freeEnd} onChange={(event) => changePreference("freeEnd", event.target.value)} /></div></div>}
             </div>
-            <div className="filter-source"><span aria-hidden="true">ⓘ</span><p>Usamos la oferta histórica 2024-2. Los cupos y puntos de subasta no están disponibles.</p></div>
-          </aside>
+            <div className="filter-source">Oferta histórica 2024-2 · Sin cupos ni puntos de subasta.</div>
+          </Card>
         </div>
-        {notice && <div className="notice" role="status">{notice}</div>}
-        <div className="setup-actions"><button className="text-button" onClick={() => setStage("career")}>← Volver</button><button className="primary-button" disabled={!selected.length || loading} onClick={() => generate()}>{loading ? "Calculando…" : "Generar horario"}<span aria-hidden="true">→</span></button></div>
+        {notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+        <div className="setup-actions"><Button variant="ghost" onPress={() => setStage("career")}>← Volver</Button><Button variant="primary" isDisabled={!selected.length || loading} onPress={() => generate()}>{loading ? "Calculando…" : "Generar horario"}<span aria-hidden="true">→</span></Button></div>
       </>}
 
       {stage === "results" && <div className="results-layout">
         <section className="result-main">
-          <div className="results-toolbar"><h2>{loading ? "Buscando horario…" : result?.relaxed ? "La opción más cercana" : result?.plans.length ? `${result.plans.length} alternativas` : "Sin combinación"}</h2><button className="text-button" onClick={() => { requestId.current++; setLoading(false); setStage("setup"); }}>← Editar</button></div>
-          {loading && <div className="loading-state" role="status"><h3>Calculando horario…</h3></div>}
-          {!loading && notice && <div className="notice" role="status">{notice}</div>}
-          {!loading && result && !result.plans.length && <div className="no-results"><h3>Estas materias no caben juntas</h3><p>{result.explanation}</p>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <button key={suggestion.removeKeys.join("-")} onClick={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span>→</span></button>)}</div> : <button className="secondary-button" onClick={() => setStage("setup")}>Editar selección</button>}</div>}
+          <div className="results-toolbar"><Typography type="h3">{loading ? "Buscando horario…" : result?.relaxed ? "La opción más cercana" : result?.plans.length ? `${result.plans.length} ${result.plans.length === 1 ? "alternativa" : "alternativas"}` : "Sin combinación"}</Typography><Button size="sm" variant="ghost" onPress={() => { requestId.current++; setLoading(false); setStage("setup"); }}>← Editar</Button></div>
+          {loading && <Card className="loading-state" role="status"><Spinner size="lg" /><Typography type="h3">Calculando horario…</Typography></Card>}
+          {!loading && notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+          {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span>→</span></Button>)}</div> : <Button variant="outline" onPress={() => setStage("setup")}>Editar selección</Button>}</Card>}
           {!loading && activePlan && <>
-            {result?.relaxed && activePlan.deviation && <div className="relaxed-banner" role="status"><div className="relaxed-banner-title"><div><strong>Fuera de tus filtros</strong><p>Este horario conserva tus materias y no tiene choques.</p></div></div><div className="deviation-list">
+            {result?.relaxed && activePlan.deviation && <Alert status="warning" className="relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
               {activePlan.deviation.startShiftMinutes > 0 && <span>Entrada más temprana: {formatDuration(activePlan.deviation.startShiftMinutes)} antes</span>}
               {activePlan.deviation.endShiftMinutes > 0 && <span>Salida más tardía: {formatDuration(activePlan.deviation.endShiftMinutes)} después</span>}
               {activePlan.deviation.dayOffMinutes > 0 && <span>{formatDuration(activePlan.deviation.dayOffMinutes)} de clase en tu día libre</span>}
               {activePlan.deviation.freeBlockMinutes > 0 && <span>{formatDuration(activePlan.deviation.freeBlockMinutes)} dentro del bloque libre</span>}
-            </div></div>}
-            <div className="result-tabs">{result?.plans.map((plan, index) => <button className={index === activeIndex ? "active" : ""} key={plan.id} onClick={() => setActiveIndex(index)}>Opción {index + 1}<span>{plan.daysUsed} días · {formatDuration(plan.gapMinutes)} libres</span></button>)}</div>
-            <div className="result-calendar-header"><strong>Semana</strong><span className="calendar-legend">{result?.relaxed ? "Borde doble: fuera de filtros" : "Clases elegidas"}</span></div>
-            <Calendar plan={activePlan} preferences={preferences} relaxed={result?.relaxed} />
+            </div></Alert.Content></Alert>}
+            <Tabs className="plan-tabs" variant="secondary" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
+              <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
+              {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><strong>Semana</strong><span className="calendar-legend">{result?.relaxed ? "Borde doble: fuera de filtros" : "Clases elegidas"}</span></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} /></Tabs.Panel>)}
+            </Tabs>
           </>}
-          {!loading && !result && !notice && <div className="no-results"><h3>No se pudo cargar el horario</h3><button className="secondary-button" onClick={() => setStage("setup")}>Volver a intentar</button></div>}
+          {!loading && !result && !notice && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
         </section>
         <aside className="result-sidebar">
-          <div className="panel result-summary"><h2>Resumen</h2><div className="metric"><span>Materias</span><strong>{selected.length}</strong></div><div className="metric"><span>Días en campus</span><strong>{activePlan?.daysUsed ?? "—"}</strong></div><div className="metric"><span>Tiempo entre clases</span><strong>{activePlan ? formatDuration(activePlan.gapMinutes) : "—"}</strong></div><div className="metric"><span>Tiempo en campus</span><strong>{activePlan ? formatDuration(activePlan.campusMinutes) : "—"}</strong></div>{result?.relaxed && activePlan?.deviation && <div className="metric deviation-metric"><span>Clase fuera de filtros</span><strong>{formatDuration(activePlan.deviation.totalMinutes)}</strong></div>}</div>
-          {activePlan && <div className="panel result-groups"><h2>Grupos</h2>
-            <div className="mode-control"><span>Al recalcular</span><div><button className={mode === "conservar" ? "active" : ""} onClick={() => setMode("conservar")}>Conservar</button><button className={mode === "desde-cero" ? "active" : ""} onClick={() => setMode("desde-cero")}>Desde cero</button></div></div>
-            {activePlan.bundles.map((bundle) => <div className="group-card" key={bundle.id}><div className="group-card-title"><strong>{bundle.materia}</strong></div><span>Control {bundle.primaryControl} · PDF p. {bundle.sourcePages.join(", ")}</span><div className="group-actions"><button className={confirmed.get(bundle.clave) === bundle.id ? "confirmed" : ""} onClick={() => toggleConfirmed(bundle)}>{confirmed.get(bundle.clave) === bundle.id ? "✓ Confirmada" : "Confirmar"}</button><button disabled={loading} onClick={() => markLost(bundle)}>Me ganaron</button></div></div>)}
-          </div>}
+          <Card className="result-summary"><Typography type="h4">Resumen</Typography><div className="metric"><span>Materias</span><strong>{selected.length}</strong></div><div className="metric"><span>Días en campus</span><strong>{activePlan?.daysUsed ?? "—"}</strong></div><div className="metric"><span>Tiempo entre clases</span><strong>{activePlan ? formatDuration(activePlan.gapMinutes) : "—"}</strong></div><div className="metric"><span>Tiempo en campus</span><strong>{activePlan ? formatDuration(activePlan.campusMinutes) : "—"}</strong></div>{result?.relaxed && activePlan?.deviation && <div className="metric deviation-metric"><span>Clase fuera de filtros</span><strong>{formatDuration(activePlan.deviation.totalMinutes)}</strong></div>}</Card>
+          {activePlan && <Card className="result-groups"><Typography type="h4">Grupos</Typography>
+            <div className="mode-control"><span>Al recalcular</span><div><Button size="sm" variant={mode === "conservar" ? "secondary" : "ghost"} onPress={() => setMode("conservar")}>Conservar</Button><Button size="sm" variant={mode === "desde-cero" ? "secondary" : "ghost"} onPress={() => setMode("desde-cero")}>Desde cero</Button></div></div>
+            <div className="groups-scroll">{activePlan.bundles.map((bundle) => <div className="group-card" key={bundle.id}><div className="group-card-title"><strong>{bundle.materia}</strong></div><span>Control {bundle.primaryControl} · PDF p. {bundle.sourcePages.join(", ")}</span><div className="group-actions"><Button size="sm" variant={confirmed.get(bundle.clave) === bundle.id ? "secondary" : "outline"} onPress={() => toggleConfirmed(bundle)}>{confirmed.get(bundle.clave) === bundle.id ? "✓ Confirmada" : "Confirmar"}</Button><Button size="sm" variant="outline" isDisabled={loading} onPress={() => markLost(bundle)}>Me ganaron</Button></div></div>)}</div>
+          </Card>}
         </aside>
       </div>}
       <footer className="app-footer"><span>ruta. · Planea mejor tu semestre</span><span>Fuente: {catalogMeta.source}. Oferta histórica, sin cupos actuales ni inscripción.</span><a href="/metodologia">Cómo funciona ↗</a></footer>

@@ -10,15 +10,21 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "next": "16.4.0",
+    "@heroui/react": "^3.2.7",
+    "@heroui/styles": "^3.2.7",
+    "geist": "^1.9.0",
+    "next": "^16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "24.0.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.2.3",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.3",
     "typescript": "5.9.3",
-    "vitest": "4.0.15"
+    "vitest": "^4.1.12"
   }
 }
