@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Avatar, Button, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
@@ -125,10 +125,10 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
             <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)} · {teacher.groupCount} {teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Description></div>
             <span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span>
           </ListBox.Item>)}
-        </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <Toolbar key={teacher.name} isAttached aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar">
-          <Tooltip delay={200}><Tooltip.Trigger><Button size="sm" variant="ghost" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button></Tooltip.Trigger><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
-          <Tooltip delay={200}><Tooltip.Trigger><Button size="sm" variant="ghost" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button></Tooltip.Trigger><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
-        </Toolbar>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
+        </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <Toolbar key={teacher.name} aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
+          <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
+          <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
+        </ButtonGroup></Toolbar>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
       </Modal.Body>
       <Modal.Footer><Button variant="primary" onPress={() => state.close()}>Listo</Button></Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>
