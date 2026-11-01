@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Avatar, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
-import { Check, Plus, Star } from "lucide-react";
+import { Alert, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Check, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
@@ -13,7 +13,7 @@ import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculum
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
 type SetupTransition = "idle" | "exit" | "resize" | "enter";
-type TeacherChoice = "prefer" | "veto";
+type TeacherChoice = "allow" | "veto";
 type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 
@@ -80,15 +80,28 @@ function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
 }
 
-function initials(name: string): string {
-  return name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("");
+function teacherEmailPlaceholder(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  const givenName = parts.length > 2 ? parts[2] : parts[0];
+  const surname = parts.length > 2 ? parts[0] : parts.at(-1) ?? "";
+  return `${givenName.slice(0, 1)}${surname}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z]/g, "").toLowerCase() + "@uabc.edu.mx";
 }
+
+function displayTeacherName(name: string): string {
+  return name.toLocaleLowerCase("es").replace(/(^|\s)\S/g, (match) => match.toLocaleUpperCase("es"));
+}
+
+const teacherPhotos = [
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
+];
 
 function teacherPreferencesForSelection(selected: string[], choices: TeacherChoices) {
   return Object.fromEntries(selected.map((key) => {
     const entries = Object.entries(choices[key] ?? {});
     return [key, {
-      preferred: entries.filter(([, choice]) => choice === "prefer").map(([name]) => name),
+      preferred: [],
       vetoed: entries.filter(([, choice]) => choice === "veto").map(([name]) => name),
     }];
   }));
@@ -101,22 +114,20 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
   state: ReturnType<typeof useOverlayState>;
 }) {
   const teachers = course ? teachersForCourse(course) : [];
-  const [activeTeacher, setActiveTeacher] = useState<string | null>(null);
-  const selectedTeacher = teachers.find((teacher) => teacher.name === activeTeacher) ?? teachers[0];
   return <Modal state={state}>
     <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
       <Modal.CloseTrigger />
-      <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading><Typography type="body-sm" color="muted">Prefiere docentes para priorizar sus grupos o vétalos para excluirlos.</Typography></Modal.Header>
+      <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
       <Modal.Body className="teacher-modal-body">
-        {teachers.length ? <div className="teacher-picker-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single" selectedKeys={new Set(selectedTeacher ? [selectedTeacher.name] : [])} onSelectionChange={(keys) => setActiveTeacher(keys === "all" ? teachers[0]?.name ?? null : String([...keys][0] ?? teachers[0]?.name ?? ""))}>
-          {teachers.map((teacher) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item">
-            <div className="teacher-identity"><Avatar size="md"><Avatar.Fallback>{initials(teacher.name)}</Avatar.Fallback></Avatar><div><Typography type="body-sm" weight="semibold">{teacher.name}</Typography><Typography type="body-xs" color="muted">Correo pendiente</Typography></div></div>
-            <div className="teacher-rating"><span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span><Typography type="body-xs" color="muted">— / 5 · Sin reseñas</Typography><Typography type="body-xs" color="muted">{teacher.groupCount} {teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography></div>
-            {choices[teacher.name] && <Typography type="body-xs" className={`teacher-choice-label is-${choices[teacher.name]}`}>{choices[teacher.name] === "prefer" ? "Preferido" : "Vetado"}</Typography>}
+        {teachers.length ? <div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single">
+          {teachers.map((teacher, index) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item">
+            <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
+            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)} · {teacher.groupCount} {teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Description></div>
+            <span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span>
           </ListBox.Item>)}
-        </ListBox><div className="teacher-choice-panel"><Typography type="body-xs" color="muted">Profesor seleccionado</Typography><Typography type="body-sm" weight="semibold">{selectedTeacher?.name}</Typography><Typography type="body-xs" color="muted">{selectedTeacher?.groupCount} {selectedTeacher?.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography><div className="teacher-actions"><Button size="sm" variant={choices[selectedTeacher?.name ?? ""] === "prefer" ? "primary" : "outline"} aria-pressed={choices[selectedTeacher?.name ?? ""] === "prefer"} onPress={() => selectedTeacher && onChoice(selectedTeacher.name, "prefer")}>Preferir</Button><Button size="sm" variant="outline" className={choices[selectedTeacher?.name ?? ""] === "veto" ? "is-vetoed" : ""} aria-pressed={choices[selectedTeacher?.name ?? ""] === "veto"} onPress={() => selectedTeacher && onChoice(selectedTeacher.name, "veto")}>Vetar</Button></div><Typography type="body-xs" color="muted">Selecciona de nuevo para quitar la preferencia o el veto.</Typography></div></div> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
+        </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <Toolbar key={teacher.name} aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost"><Button className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button><Button className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button></ButtonGroup></Toolbar>)}</div></div> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
       </Modal.Body>
-      <Modal.Footer><Typography type="body-xs" color="muted">Correos y calificaciones pendientes de verificar</Typography><Button variant="primary" onPress={() => state.close()}>Listo</Button></Modal.Footer>
+      <Modal.Footer><Button variant="primary" onPress={() => state.close()}>Listo</Button></Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>
   </Modal>;
 }
@@ -330,8 +341,8 @@ export default function Home() {
     if (!teacherCourseKey) return;
     setTeacherChoices((current) => {
       const nextForCourse = { ...current[teacherCourseKey] };
-      if (nextForCourse[name] === choice) delete nextForCourse[name];
-      else nextForCourse[name] = choice;
+      if (choice === "allow") delete nextForCourse[name];
+      else nextForCourse[name] = "veto";
       return { ...current, [teacherCourseKey]: nextForCourse };
     });
     resetPlan();
