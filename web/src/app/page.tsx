@@ -652,8 +652,8 @@ export default function Home() {
     <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
     <AlertDialog isOpen={backAlertDialog.isOpen} onOpenChange={backAlertDialog.setOpen}>
       <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
-        <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Volver al formulario?</AlertDialog.Heading></AlertDialog.Header>
-        <AlertDialog.Body><Typography type="body-sm" color="muted">Se perderán las opciones calculadas y tendrás que volver a rellenar el formulario.</Typography></AlertDialog.Body>
+        <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>{pendingBackStep === 1 ? "¿Volver a elegir materias?" : "¿Volver al formulario?"}</AlertDialog.Heading></AlertDialog.Header>
+        <AlertDialog.Body><Typography type="body-sm" color="muted">{pendingBackStep === 1 ? "Se borrarán las materias elegidas, los filtros y las opciones calculadas. Empezarás de nuevo desde la elección de materias." : "Se perderán las opciones calculadas y tendrás que volver a rellenar el formulario."}</Typography></AlertDialog.Body>
         <AlertDialog.Footer><Button variant="outline" onPress={() => { backAlertDialog.close(); setPendingBackStep(null); }}>Cancelar</Button><Button variant="primary" onPress={confirmBackNavigation}>Sí, volver</Button></AlertDialog.Footer>
       </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
     </AlertDialog>
@@ -693,7 +693,7 @@ export default function Home() {
           <Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => requestBackNavigation(2)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
           <Button variant="primary" size="sm" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
