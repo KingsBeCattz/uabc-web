@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { Dropdown } from "./Dropdown";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
@@ -206,11 +207,8 @@ export default function Home() {
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <div className="career-content">
         <h1 id="career-title">Elige tu carrera</h1>
-        <label className="career-label" htmlFor="career-select">Carrera</label>
-        <select id="career-select" className="career-select" value={career} onChange={(event) => changeCareer(event.target.value)}>
-          <option value="">Selecciona una carrera</option>
-          {careers.map((name) => <option key={name} value={name}>{prettyCareer(name)}</option>)}
-        </select>
+        <Dropdown id="career-select" label="Carrera" className="career-dropdown" value={career}
+          onChange={changeCareer} options={[{ value: "", label: "Selecciona una carrera" }, ...careers.map((name) => ({ value: name, label: prettyCareer(name) }))]} />
         <button className="primary-button career-next" disabled={!career} onClick={() => setStage("setup")}>Continuar <span aria-hidden="true">↗</span></button>
       </div>
     </section>}
@@ -249,7 +247,9 @@ export default function Home() {
               <label className="field"><span>Salir antes de</span><input type="time" value={preferences.end} onChange={(event) => changePreference("end", event.target.value)} /></label>
             </div>
             <div className="filter-section"><span className="filter-section-title">TU SEMANA</span>
-              <label className="field"><span>Día libre obligatorio</span><select value={preferences.blockedDay} onChange={(event) => changePreference("blockedDay", event.target.value as Day | "ninguno")}><option value="ninguno">Ninguno</option>{days.map((day) => <option key={day} value={day}>{dayLabels[day]}</option>)}</select></label>
+              <Dropdown id="day-off-select" label="Día libre obligatorio" className="field filter-dropdown"
+                value={preferences.blockedDay} onChange={(value) => changePreference("blockedDay", value as Day | "ninguno")}
+                options={[{ value: "ninguno", label: "Ninguno" }, ...days.map((day) => ({ value: day, label: dayLabels[day] }))]} />
               <label className="switch-label"><input type="checkbox" checked={preferences.requireFreeBlock} onChange={(event) => changePreference("requireFreeBlock", event.target.checked)} /><span className="switch-track" /><span><strong>Quiero un bloque libre</strong><small>Sin clases en esta franja, todos los días</small></span></label>
               {preferences.requireFreeBlock && <div className="free-times"><label className="field"><span>Desde</span><input type="time" value={preferences.freeStart} onChange={(event) => changePreference("freeStart", event.target.value)} /></label><label className="field"><span>Hasta</span><input type="time" value={preferences.freeEnd} onChange={(event) => changePreference("freeEnd", event.target.value)} /></label></div>}
             </div>
