@@ -6,7 +6,7 @@ import { Check, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
-  careers, catalogMeta, coursesForCareer, offeredGroupCount, teachersForCourse, toMinutes,
+  bundleTeacherNames, careers, catalogMeta, coursesForCareer, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 
@@ -114,21 +114,28 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
   state: ReturnType<typeof useOverlayState>;
 }) {
   const teachers = course ? teachersForCourse(course) : [];
+  const [activeTeacherName, setActiveTeacherName] = useState<string | null>(null);
+  useEffect(() => setActiveTeacherName(null), [course?.clave]);
+  const activeTeacher = teachers.find((teacher) => teacher.name === activeTeacherName);
+  const teacherGroups = activeTeacher && course ? [...new Map(course.bundles
+    .filter((bundle) => bundleTeacherNames(bundle).includes(activeTeacher.name))
+    .map((bundle) => [`${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`, bundle.grupoPagina])).entries()] : [];
   return <Modal state={state}>
     <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
       <Modal.CloseTrigger />
       <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
       <Modal.Body className="teacher-modal-body">
-        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single">
+        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single" selectedKeys={new Set(activeTeacherName ? [activeTeacherName] : [])} onSelectionChange={(keys) => setActiveTeacherName(keys === "all" ? null : String([...keys][0] ?? "") || null)}>
           {teachers.map((teacher, index) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item">
             <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
-            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)} · {teacher.groupCount} {teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Description></div>
+            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)}</Description></div>
             <span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span>
           </ListBox.Item>)}
         </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <Toolbar key={teacher.name} aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
         </ButtonGroup></Toolbar>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
+        {activeTeacher && <div className="teacher-profile-details" aria-live="polite"><Typography type="body-sm" weight="semibold">{displayTeacherName(activeTeacher.name)}</Typography><Typography type="body-xs" color="muted">{activeTeacher.groupCount} {activeTeacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}</Typography><div className="teacher-profile-chips">{teacherGroups.map(([groupKey, group]) => <Chip key={groupKey} size="sm" variant="soft">Grupo {group}</Chip>)}</div><Typography type="body-xs" color="muted">Etiquetas de ejemplo, aún sin reseñas</Typography><div className="teacher-profile-chips"><Chip size="sm" variant="soft">Tareas sencillas</Chip><Chip size="sm" variant="soft">Asistencia obligatoria</Chip><Chip size="sm" variant="soft">Explica con ejemplos</Chip></div></div>}
       </Modal.Body>
       <Modal.Footer><Button variant="primary" onPress={() => state.close()}>Listo</Button></Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>

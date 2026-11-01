@@ -219,13 +219,17 @@ body { margin: 0; background: #fff; color: #202020; }
 .course-modal-detail,.replacement-picker { display: flex; flex-direction: column; gap: var(--space-3); }
 .course-modal-detail p,.replacement-picker p { margin: 0; }
 .teacher-modal-dialog { width: min(720px,calc(100vw - 32px)); max-width: none; max-height: min(640px,calc(100dvh - 32px)); }
-.teacher-modal-body { display: flex; min-height: 0; overflow: hidden; }
-.teacher-scroll { width: 100%; max-height: min(460px,calc(100dvh - 160px)); }
+.teacher-modal-body { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
+.teacher-scroll { width: 100%; min-height: 0; max-height: min(460px,calc(100dvh - 160px)); flex: 1; }
 .teacher-list-layout { display: grid; grid-template-columns: minmax(0,1fr) 80px; gap: 8px; padding-inline: 8px; }
 .teacher-list-item { height: 64px; min-height: 64px; }
-.teacher-identity { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.teacher-list-item[data-selected="true"] { background: #f4f4f5; }
+.teacher-identity { display: flex; min-width: 0; flex: 0 1 300px; flex-direction: column; }
 .teacher-identity [data-slot="label"],.teacher-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 .teacher-stars { display: flex; flex: none; gap: 2px; color: #a1a1a1; }
+.teacher-profile-details { display: flex; flex: none; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px 8px 0; border-top: 1px solid #e5e5e5; }
+.teacher-profile-details p { margin: 0; }
+.teacher-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .teacher-control-rail { display: flex; flex-direction: column; align-items: center; padding-block: 4px; }
 .teacher-toolbar { height: 64px; }
 .teacher-toolbar + .teacher-toolbar { margin-top: 4px; }
