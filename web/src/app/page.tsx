@@ -13,7 +13,7 @@ type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
 
 const initialPreferences: Preferences = {
-  start: "07:00", end: "22:00", blockedDay: "ninguno",
+  start: "08:00", end: "15:00", blockedDay: "ninguno",
   freeStart: "13:00", freeEnd: "14:00", requireFreeBlock: false,
 };
 const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
@@ -50,11 +50,12 @@ function formatClock12(value: string) {
 
 function RollingClock({ value }: { value: string }) {
   const display = formatClock12(value);
-  return <span className="rolling-clock" role="text" aria-label={display}>{Array.from(display).map((character, index) =>
-    character === ":" || character === " "
-      ? <span className={character === " " ? "clock-space" : "clock-separator"} aria-hidden="true" key={index}>{character === " " ? "\u00a0" : character}</span>
+  const [clock, meridiem] = display.split(" ");
+  return <span className="rolling-clock" role="text" aria-label={display}>{Array.from(clock).map((character, index) =>
+    character === ":"
+      ? <span className="clock-separator" aria-hidden="true" key={index}>{character}</span>
       : <span className="clock-glyph" aria-hidden="true" key={index}><AnimatePresence initial={false}><motion.span key={character} initial={{ y: "-100%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "100%", opacity: 0 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>{character}</motion.span></AnimatePresence></span>,
-  )}</span>;
+  )}<span className="clock-meridiem" aria-hidden="true">{meridiem}</span></span>;
 }
 
 function courseTone(key: string) {
@@ -89,7 +90,7 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
         </Slider.Track>
       </Slider>
       <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.start} /></Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.end} /></Typography></div></div>
-      <Typography type="body-xs" color="muted" className="filter-help">Mueve los extremos para definir cuándo puedes estar en campus.</Typography>
+      <div className="campus-duration"><Typography type="body-xs" color="muted">Tiempo disponible en la escuela</Typography><Typography type="body-sm" weight="semibold">{formatDuration(toMinutes(preferences.end) - toMinutes(preferences.start))}</Typography></div>
     </div>
     <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
       <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => onChange("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
@@ -142,7 +143,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
               return <div className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
                 style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${formatClock12(session.inicio)}–${formatClock12(session.fin)} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
-                {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect className="outside-border-base" x="2" y="2" /><rect className="outside-border-dashes" x="2" y="2" /></svg>}
+                {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect className="outside-border-shield" x="2" y="2" /><rect className="outside-border-base" x="2" y="2" /><rect className="outside-border-dashes" x="2" y="2" /></svg>}
                 <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}
               </div>;
             }))}
