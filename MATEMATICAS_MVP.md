@@ -70,7 +70,7 @@ Se **minimiza** el costo. Los huecos pesan más que el tiempo total en campus, y
 
 ### Preferencias de docentes
 
-Cada opción completa hereda los docentes de sus componentes. Si se veta un docente, se eliminan todas las opciones que lo incluyen, incluso en la búsqueda relajada. Si se prefieren uno o más docentes de una materia, cada opción sin ninguno de ellos suma 45 unidades al costo; preferir no garantiza que exista un horario compatible. El objetivo de CP-SAT usa cuatro veces esa penalización, igual que el resto de coeficientes enteros. Los grupos ofertados se cuentan por carrera, plan y grupo de página para no duplicar laboratorios u otros componentes del mismo grupo. Los correos y las calificaciones de 0 a 5 estrellas todavía no están disponibles en la fuente y se muestran como pendientes.
+Cada opción completa hereda los docentes de sus componentes. En la interfaz todos los docentes están permitidos al inicio. Si se veta uno, se eliminan todas las opciones que lo incluyen, incluso en la búsqueda relajada; la palomita lo vuelve a permitir. La API conserva soporte para docentes preferidos: si se envían, cada opción sin ninguno de ellos suma 45 unidades al costo, aunque esa preferencia no se ofrece en el selector actual. El objetivo de CP-SAT usa cuatro veces esa penalización, igual que el resto de coeficientes enteros. Los grupos ofertados se cuentan por carrera, plan y grupo de página para no duplicar laboratorios u otros componentes del mismo grupo. Las fotos son ejemplos de HeroUI; los correos `@uabc.edu.mx` y las estrellas todavía no contienen datos verificados.
 
 ## 4. Reoptimización tras «Me ganaron esta»
 
