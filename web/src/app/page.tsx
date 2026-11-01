@@ -125,8 +125,8 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
       <Modal.CloseTrigger />
       <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
       <Modal.Body className="teacher-modal-body">
-        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list" selectionMode="single" selectedKeys={new Set(activeTeacherName ? [activeTeacherName] : [])} onSelectionChange={(keys) => setActiveTeacherName(keys === "all" ? null : String([...keys][0] ?? "") || null)}>
-          {teachers.map((teacher, index) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item">
+        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list">
+          {teachers.map((teacher, index) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item" onAction={() => onChoice(teacher.name, choices[teacher.name] === "veto" ? "allow" : "veto")} aria-label={`${displayTeacherName(teacher.name)}, ${choices[teacher.name] === "veto" ? "vetado" : "permitido"}. Pulsa para ${choices[teacher.name] === "veto" ? "permitirlo" : "vetarlo"}`}>
             <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
             <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)}</Description></div>
             <span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span>

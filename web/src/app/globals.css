@@ -223,10 +223,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-scroll { width: 100%; min-height: 0; max-height: min(460px,calc(100dvh - 160px)); flex: 1; }
 .teacher-list-layout { display: grid; grid-template-columns: minmax(0,1fr) 124px; gap: 8px; padding-inline: 8px; }
 .teacher-list-item { height: 64px; min-height: 64px; }
-.teacher-list-item[data-selected="true"] { background: #f4f4f5; }
 .teacher-identity { display: flex; min-width: 0; width: max-content; max-width: 300px; flex: 0 1 auto; flex-direction: column; }
 .teacher-identity [data-slot="label"],.teacher-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
-.teacher-stars { display: flex; flex: none; gap: 2px; color: #a1a1a1; }
+.teacher-stars { display: flex; flex: none; gap: 2px; margin-inline-start: 24px; color: #a1a1a1; }
 .teacher-profile-details { display: flex; flex: none; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px 8px 0; overflow: hidden; border-top: 1px solid #e5e5e5; }
 .teacher-profile-details p { margin: 0; }
 .teacher-profile-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
