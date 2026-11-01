@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
 } from "@/lib/scheduler";
-import { courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
+import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
@@ -185,6 +185,7 @@ export default function Home() {
   const nextSetupStep = useRef<SetupStep>("courses");
   const [career, setCareer] = useState("");
   const [query, setQuery] = useState("");
+  const [semesterFilter, setSemesterFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
@@ -204,7 +205,12 @@ export default function Home() {
 
   const courses = useMemo(() => career ? coursesForCareer(career) : [], [career]);
   const selectedCourses = useMemo(() => selected.map((key) => courses.find((course) => course.clave === key)).filter((course): course is Course => Boolean(course)), [selected, courses]);
-  const filteredCourses = useMemo(() => courses.filter((course) => `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))), [courses, query]);
+  const filteredCourses = useMemo(() => courses.filter((course) => {
+    const semester = courseSemesterForCareer(career, course);
+    const matchesSemester = semesterFilter === "all" || (semesterFilter === "unknown" ? semester === null : semester === Number(semesterFilter));
+    return matchesSemester && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"));
+  }), [career, courses, query, semesterFilter]);
+  const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
   const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
   const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
@@ -238,6 +244,7 @@ export default function Home() {
     setSetupTransition("idle");
     setSelected([]);
     setQuery("");
+    setSemesterFilter("all");
     resetPlan();
   }
 
@@ -435,9 +442,18 @@ export default function Home() {
         </div>
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
+          <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" size="sm" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all"))}>
+            <TagGroup.List>
+              <Tag id="all">Todos</Tag>
+              {Array.from({ length: 8 }, (_, index) => <Tag id={String(index + 1)} key={index + 1}>{index + 1}.º</Tag>)}
+              {hasUnconfirmedSemester && <Tag id="unknown">Sin semestre</Tag>}
+            </TagGroup.List>
+          </TagGroup>
           {curriculumSource && <a href={curriculumSource.url} target="_blank" rel="noreferrer">Ver plan oficial ↗</a>}
         </div>
-        {selectedCourses.length > 0 && <div className="catalog-selection" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div>}
+        <AnimatePresence initial={false}>
+          {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
+        </AnimatePresence>
         <div className="catalog-scroll" role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
@@ -448,10 +464,10 @@ export default function Home() {
               </Button>
             </Card>)}</div>
           </section>)}
-          {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">No encontramos materias con esa búsqueda.</Typography>}
+          {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : "No hay materias registradas para este semestre."}</Typography>}
         </div>
         {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-        <div className="catalog-bottom"><Typography type="body-xs" color="muted">La etapa viene del plan de estudios; algunas materias de la oferta no aparecen en él.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
+        <div className="catalog-bottom"><Typography type="body-xs" color="muted">Etapas y semestres vienen del plan de estudios. Las materias sin semestre confirmado tienen su propio filtro.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
       </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />

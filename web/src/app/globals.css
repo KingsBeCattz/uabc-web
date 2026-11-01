@@ -74,9 +74,16 @@ body { margin: 0; background: #fff; color: #202020; }
 .catalog-top p { margin: var(--space-1) 0 0; }
 .catalog-actions { display: flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
 .catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-6) var(--space-4); border-bottom: 1px solid #eee; }
-.catalog-search { width: min(420px,100%); }
+.catalog-search { flex: 0 1 300px; min-width: 180px; }
+.catalog-semester-filter { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.catalog-semester-filter [data-slot="tag-group-list"] { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: max-content; padding: 2px 0; white-space: nowrap; }
+.catalog-semester-filter [data-slot="tag"] { flex: none; padding: 5px 9px; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #606060; cursor: pointer; }
+.catalog-semester-filter [data-slot="tag"][data-selected] { border-color: #333; background: #f4f4f4; color: #202020; }
+.catalog-semester-filter [data-slot="tag"]:focus-visible { outline: 2px solid #2781e8; outline-offset: 2px; }
 .catalog-toolbar a { flex: none; color: #525252; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
-.catalog-selection { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-6); border-bottom: 1px solid #eee; }
+.catalog-selection-shell { flex: none; overflow: hidden; }
+.catalog-selection { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-2); min-height: 0; overflow-x: auto; overflow-y: hidden; padding: var(--space-3) var(--space-6); border-bottom: 1px solid #eee; scrollbar-width: thin; }
+.catalog-selection-label { flex: none; margin: 0 var(--space-1) 0 0; font-size: 11px; }
 .catalog-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-6) var(--space-6); scrollbar-width: thin; scrollbar-color: #ccc transparent; overscroll-behavior: contain; }
 .catalog-scroll:focus-visible { outline: 2px solid #555; outline-offset: -2px; }
 .catalog-stage + .catalog-stage { margin-top: var(--space-6); }
@@ -272,7 +279,9 @@ body { margin: 0; background: #fff; color: #202020; }
   .calendar-grid { min-width: 600px; }
   .catalog-top { align-items: flex-start; flex-direction: column; padding: var(--space-4); }
   .catalog-actions { width: 100%; justify-content: space-between; }
-  .catalog-toolbar { padding: 0 var(--space-4) var(--space-3); }
+  .catalog-toolbar { flex-wrap: wrap; padding: 0 var(--space-4) var(--space-3); }
+  .catalog-search { flex: 1 1 100%; }
+  .catalog-semester-filter { flex: 1 1 100%; }
   .catalog-selection { padding: var(--space-3) var(--space-4); }
   .catalog-scroll { padding: var(--space-4); }
   .catalog-grid { grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); }
