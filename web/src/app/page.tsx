@@ -216,6 +216,7 @@ function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string 
 
 function Calendar({ plan, preview = false, preferences, relaxed = false, onGroupAction }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; onGroupAction?: (bundle: Bundle, action: "change" | "remove") => void }) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{ key: string; offset: number; crossOffset: number } | null>(null);
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.min(14, Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1));
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 10, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
@@ -225,7 +226,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, onGroup
   return (
     <div className={`calendar-frame ${preview ? "calendar-preview" : ""}`}>
       <div className="calendar-scroll" role="region" aria-label="Calendario semanal" tabIndex={0}>
-        <div className="calendar-grid" style={{ minHeight: `${44 + (endHour - startHour) * 48}px` }}>
+        <div className="calendar-grid" style={{ minHeight: `${44 + (endHour - startHour) * (preview ? 48 : 64)}px` }}>
           <div className="calendar-corner"><Typography type="body-xs">HORA</Typography></div>
           {days.map((day) => <div className={`calendar-day-head ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}><Typography type="body-xs" className="calendar-day-short">{dayLabels[day].slice(0, 3).toUpperCase()}</Typography><Typography type="body-xs" weight="semibold">{dayLabels[day]}</Typography></div>)}
           <div className="calendar-hours">
@@ -241,13 +242,14 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, onGroup
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
               const teachers = bundleTeacherNames(bundle);
-              return <Dropdown key={`${bundle.id}-${day}-${index}`}>
+              const eventKey = `${bundle.id}-${day}-${index}`;
+              return <Dropdown key={eventKey}>
                 <Dropdown.Trigger className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""} ${hoveredGroup === bundle.id ? "group-highlighted" : ""}`}
-                  style={{ top: position(toMinutes(session.inicio)), height: duration(sessionMinutes) }} onHoverStart={() => setHoveredGroup(bundle.id)} onHoverEnd={() => setHoveredGroup(null)} onFocus={() => setHoveredGroup(bundle.id)} onBlur={() => setHoveredGroup(null)} aria-label={`${bundle.materia}, grupo ${bundle.grupoPagina}, ${teachers.join(" y ") || "profesor por confirmar"}, ${dayLabels[day]} de ${formatClock12(session.inicio)} a ${formatClock12(session.fin)}. Abrir opciones`}>
+                  style={{ top: position(toMinutes(session.inicio)), height: duration(sessionMinutes) }} onHoverStart={() => setHoveredGroup(bundle.id)} onHoverEnd={() => setHoveredGroup(null)} onFocus={() => setHoveredGroup(bundle.id)} onBlur={() => setHoveredGroup(null)} onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); setMenuPosition({ key: eventKey, offset: event.clientY - rect.bottom + 8, crossOffset: event.clientX - rect.left }); }} onKeyDown={() => setMenuPosition(null)} aria-label={`${bundle.materia}, grupo ${bundle.grupoPagina}, ${teachers.join(" y ") || "profesor por confirmar"}, ${dayLabels[day]} de ${formatClock12(session.inicio)} a ${formatClock12(session.fin)}. Abrir opciones`}>
                 {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect className="outside-border-shield" x="2" y="2" /><rect className="outside-border-base" x="2" y="2" /><rect className="outside-border-dashes" x="2" y="2" /></svg>}
-                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography><Typography type="body-xs" className="event-group">Grupo {bundle.grupoPagina} · {teachers.join(", ") || "Profesor por confirmar"}</Typography>{outside > 0 && <Typography type="body-xs" className="event-control">{formatDuration(outside)} fuera de filtros</Typography>}
+                <Typography type="body-sm" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography><Typography type="body-xs" color="muted" className="event-group">Grupo {bundle.grupoPagina} · {teachers.join(", ") || "Profesor por confirmar"}</Typography>{outside > 0 && <Typography type="body-xs" className="event-control">{formatDuration(outside)} fuera de filtros</Typography>}
                 </Dropdown.Trigger>
-                <Dropdown.Popover placement="bottom start"><Dropdown.Menu aria-label={`Opciones de ${bundle.materia}`}>
+                <Dropdown.Popover placement="bottom start" offset={menuPosition?.key === eventKey ? menuPosition.offset : 8} crossOffset={menuPosition?.key === eventKey ? menuPosition.crossOffset : 0}><Dropdown.Menu aria-label={`Opciones de ${bundle.materia}`}>
                   <Dropdown.Item id="change" onAction={() => onGroupAction?.(bundle, "change")}>Cambiar grupo</Dropdown.Item>
                   <Dropdown.Item id="remove" className="remove-course-item" onAction={() => onGroupAction?.(bundle, "remove")}>Eliminar materia</Dropdown.Item>
                 </Dropdown.Menu></Dropdown.Popover>
@@ -269,6 +271,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
+  const [courseMenuPosition, setCourseMenuPosition] = useState<{ key: string; offset: number; crossOffset: number } | null>(null);
   const [teacherChoices, setTeacherChoices] = useState<TeacherChoices>({});
   const [teacherCourseKey, setTeacherCourseKey] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
@@ -761,8 +764,8 @@ export default function Home() {
               </>;
               return <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${isSelected ? "is-selected" : ""}`}>
                 {isSelected ? <Dropdown>
-                  <Dropdown.Trigger className="course-choice" aria-label={`Opciones de ${course.materia}`} aria-pressed>{content}</Dropdown.Trigger>
-                  <Dropdown.Popover placement="bottom start"><Dropdown.Menu aria-label={`Opciones de ${course.materia}`}>
+                  <Dropdown.Trigger className="course-choice" aria-label={`Opciones de ${course.materia}`} aria-pressed onPointerDown={(event) => { const rect = event.currentTarget.getBoundingClientRect(); setCourseMenuPosition({ key: course.clave, offset: event.clientY - rect.bottom + 8, crossOffset: event.clientX - rect.left }); }} onKeyDown={() => setCourseMenuPosition(null)}>{content}</Dropdown.Trigger>
+                  <Dropdown.Popover placement="bottom start" offset={courseMenuPosition?.key === course.clave ? courseMenuPosition.offset : 8} crossOffset={courseMenuPosition?.key === course.clave ? courseMenuPosition.crossOffset : 0}><Dropdown.Menu aria-label={`Opciones de ${course.materia}`}>
                     <Dropdown.Item id="edit" onAction={() => editCourse(course)}>Editar</Dropdown.Item>
                     <Dropdown.Item id="remove" className="remove-course-item" onAction={() => removeCourse(course.clave)}>Eliminar</Dropdown.Item>
                   </Dropdown.Menu></Dropdown.Popover>
