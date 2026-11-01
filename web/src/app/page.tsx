@@ -16,6 +16,7 @@ type SetupTransition = "idle" | "exit" | "resize" | "enter";
 type TeacherChoice = "allow" | "veto";
 type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
+const announcementDurationMs = 10_000;
 
 const initialPreferences: Preferences = {
   start: "08:00", end: "15:00", blockedDay: "ninguno",
@@ -268,6 +269,8 @@ export default function Home() {
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeVisible, setNoticeVisible] = useState(false);
+  const [relaxedNoticeVisible, setRelaxedNoticeVisible] = useState(false);
   const requestId = useRef(0);
   const loadingToast = useRef<string | null>(null);
 
@@ -297,6 +300,20 @@ export default function Home() {
     );
     return () => window.clearTimeout(timeout);
   }, [setupTransition]);
+
+  useEffect(() => {
+    if (stage !== "results" || loading || !notice) return;
+    setNoticeVisible(true);
+    const timeout = window.setTimeout(() => setNoticeVisible(false), announcementDurationMs);
+    return () => window.clearTimeout(timeout);
+  }, [stage, loading, notice, result]);
+
+  useEffect(() => {
+    if (stage !== "results" || loading || !result?.relaxed || !activePlan?.deviation) return;
+    setRelaxedNoticeVisible(true);
+    const timeout = window.setTimeout(() => setRelaxedNoticeVisible(false), announcementDurationMs);
+    return () => window.clearTimeout(timeout);
+  }, [stage, loading, result?.relaxed, activePlan?.id, activePlan?.deviation]);
 
   function resetPlan() {
     requestId.current++;
@@ -618,20 +635,20 @@ export default function Home() {
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}
-        {!loading && (notice || (result?.relaxed && activePlan?.deviation)) && <div className="results-notices">
-          {notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-          {result?.relaxed && activePlan?.deviation && <Alert status="warning" className="relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
+        {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible)) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
+          {notice && noticeVisible && <Alert key={notice} status="warning" className="result-announcement"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+          {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
             {activePlan.deviation.startShiftMinutes > 0 && <Chip variant="soft">Entrada {formatDuration(activePlan.deviation.startShiftMinutes)} antes</Chip>}
             {activePlan.deviation.endShiftMinutes > 0 && <Chip variant="soft">Salida {formatDuration(activePlan.deviation.endShiftMinutes)} después</Chip>}
             {activePlan.deviation.dayOffMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.dayOffMinutes)} en tu día libre</Chip>}
             {activePlan.deviation.freeBlockMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.freeBlockMinutes)} en el bloque libre</Chip>}
-          </div><Button size="sm" variant="outline" className="relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></Alert.Content></Alert>}
+          </div><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></Alert.Content></Alert>}
         </div>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>
           <Tabs className="plan-tabs" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
             <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
-            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip><Tooltip delay={200}><Tooltip.Trigger><Button size="sm" variant="outline" onPress={() => savePlan(plan, index + 1)}>Guardar CSV</Button></Tooltip.Trigger><Tooltip.Content>Descarga las materias y sus sesiones de esta opción</Tooltip.Content></Tooltip></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onCoursePress={openCourseModal} /></Tabs.Panel>)}
+            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Button size="sm" variant="outline" className="filter-change-button" onPress={openFilterDrawer}>Cambiar filtros</Button></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onCoursePress={openCourseModal} /></Tabs.Panel>)}
           </Tabs>
         </>}
         <Modal state={courseModal}>
@@ -644,7 +661,7 @@ export default function Home() {
             <Modal.Footer>{choosingReplacement ? <><Button variant="outline" onPress={() => setChoosingReplacement(false)}>Volver</Button><Button variant="ghost" onPress={() => courseModal.close()}>Cancelar</Button></> : <><Button variant="outline" onPress={() => updateCourse()}>Quitar materia</Button><Button variant="primary" onPress={() => setChoosingReplacement(true)}>Editar materia</Button></>}</Modal.Footer>
           </Modal.Dialog></Modal.Container></Modal.Backdrop>
         </Modal>
-        {!loading && !result && !notice && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
+        {!loading && !result && (!notice || !noticeVisible) && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
       </section>}
       <footer className="app-footer"><Typography type="body-xs" color="muted">ruta. · Planea mejor tu semestre</Typography><Typography type="body-xs" color="muted">Fuente: {catalogMeta.source}. Oferta histórica, sin cupos actuales ni inscripción.</Typography><a href="/metodologia"><Typography type="body-xs">Cómo funciona ↗</Typography></a></footer>
     </div></motion.div>}
