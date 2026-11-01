@@ -218,7 +218,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .result-calendar-actions { display: flex; align-items: center; gap: var(--space-2); }
 .course-modal-detail,.replacement-picker { display: flex; flex-direction: column; gap: var(--space-3); }
 .course-modal-detail p,.replacement-picker p { margin: 0; }
-.teacher-modal-dialog { max-height: min(640px,calc(100dvh - 32px)); }
+.teacher-modal-dialog { width: min(600px,calc(100vw - 32px)); max-width: none; max-height: min(640px,calc(100dvh - 32px)); }
 .teacher-modal-body { min-height: 0; }
 .teacher-list-layout { display: grid; grid-template-columns: minmax(0,1fr) 72px; gap: 4px; }
 .teacher-list-item { height: 64px; min-height: 64px; }
