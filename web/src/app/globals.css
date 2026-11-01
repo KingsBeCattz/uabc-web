@@ -202,14 +202,16 @@ body { margin: 0; background: #fff; color: #202020; }
 .loading-preview { min-height: 0; flex: 1; }
 .loading-preview .calendar-frame { height: min(524px, calc(100dvh - var(--workspace-top) - var(--result-overhead))); }
 .loading-preview .calendar-grid { opacity: .55; }
-.relaxed-banner { margin-bottom: 8px; border-color: #eee0a8; background: #fff9e7; color: #251d08; }
+.results-notices { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 20; display: grid; gap: var(--space-3); width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
+.relaxed-banner { border: 1px solid #eee0a8; background: #fff9e7; color: #251d08; box-shadow: 0 8px 32px #4535001a; }
 .relaxed-banner .alert__indicator,.relaxed-banner .alert__title,.relaxed-banner .alert__description { color: #251d08; }
 .deviation-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .relaxed-banner .deviation-list .chip { border: 1px solid #e8cf80; background: #fff1bd; color: #251d08; }
+.relaxed-banner-action { margin-top: var(--space-3); border-color: #e8cf80; background: #fff1bd; color: #251d08; }
+.relaxed-banner-action:hover { background: #ffeaa0; }
 .plan-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @media (min-width: 701px) {
   .stage-results .plan-tabs { margin-top: -56px; }
-  .stage-results .relaxed-banner + .plan-tabs { margin-top: 0; }
 }
 .plan-tabs .tabs__list-container { flex: none; width: max-content; max-width: 100%; margin: 0 auto var(--space-3); }
 .plan-tabs .tabs__list[data-orientation="horizontal"] { min-width: 0; gap: 4px; }
@@ -281,6 +283,7 @@ body { margin: 0; background: #fff; color: #202020; }
   .setup-morph-layout { height: min(570px, calc(100dvh - var(--workspace-top) - 140px)); }
 }
 @media (max-width: 1350px) {
+  .results-notices { bottom: 88px; }
   .app-shell > .journey-progress { top: 84px; }
   .app-shell.stage-setup,.app-shell.stage-results { --workspace-top: clamp(176px, calc(23dvh - 16px), 204px); --result-overhead: 270px; }
   .setup-morph-layout { height: min(570px, calc(100dvh - var(--workspace-top) - 140px)); }
@@ -292,6 +295,7 @@ body { margin: 0; background: #fff; color: #202020; }
   .plan-panel .calendar-frame { height: 550px; }
 }
 @media (max-width: 700px) {
+  .results-notices { right: var(--space-4); bottom: 80px; }
   .teacher-stars svg { width: 12px; height: 12px; }
   .app-shell > .journey-progress { top: var(--space-4); }
   .app-shell.stage-setup,.app-shell.stage-results { --workspace-top: 112px; }

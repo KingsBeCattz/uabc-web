@@ -478,6 +478,12 @@ export default function Home() {
     toast("Horario descargado", { variant: "success", timeout: 3500 });
   }
 
+  function openFilterDrawer() {
+    setDraftPreferences({ ...preferences });
+    setDrawerError("");
+    filterDrawer.open();
+  }
+
   function navigateJourney(index: number) {
     if (index === 0) {
       if (stage === "results") resetPlan();
@@ -493,11 +499,8 @@ export default function Home() {
         setStage("setup");
       } else changeSetupStep("courses");
     } else if (index === 2) {
-      if (stage === "results") {
-        setDraftPreferences({ ...preferences });
-        setDrawerError("");
-        filterDrawer.open();
-      } else changeSetupStep("filters");
+      if (stage === "results") openFilterDrawer();
+      else changeSetupStep("filters");
     } else if (index === 3 && stage === "results") {
       setSavedPlanId(null);
     } else if (index === 4 && stage === "results" && activePlan) {
@@ -514,7 +517,7 @@ export default function Home() {
   ];
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
-    <Toast.Provider placement="bottom end" />
+    <Toast.Provider />
     <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
     <AnimatePresence initial={false} mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
@@ -615,15 +618,17 @@ export default function Home() {
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}
-        {!loading && notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-        {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
-        {!loading && activePlan && <>
-          {result?.relaxed && activePlan.deviation && <Alert status="warning" className="relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
+        {!loading && (notice || (result?.relaxed && activePlan?.deviation)) && <div className="results-notices">
+          {notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+          {result?.relaxed && activePlan?.deviation && <Alert status="warning" className="relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
             {activePlan.deviation.startShiftMinutes > 0 && <Chip variant="soft">Entrada {formatDuration(activePlan.deviation.startShiftMinutes)} antes</Chip>}
             {activePlan.deviation.endShiftMinutes > 0 && <Chip variant="soft">Salida {formatDuration(activePlan.deviation.endShiftMinutes)} después</Chip>}
             {activePlan.deviation.dayOffMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.dayOffMinutes)} en tu día libre</Chip>}
             {activePlan.deviation.freeBlockMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.freeBlockMinutes)} en el bloque libre</Chip>}
-          </div></Alert.Content></Alert>}
+          </div><Button size="sm" variant="outline" className="relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></Alert.Content></Alert>}
+        </div>}
+        {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
+        {!loading && activePlan && <>
           <Tabs className="plan-tabs" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
             <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
             {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip><Tooltip delay={200}><Tooltip.Trigger><Button size="sm" variant="outline" onPress={() => savePlan(plan, index + 1)}>Guardar CSV</Button></Tooltip.Trigger><Tooltip.Content>Descarga las materias y sus sesiones de esta opción</Tooltip.Content></Tooltip></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onCoursePress={openCourseModal} /></Tabs.Panel>)}
