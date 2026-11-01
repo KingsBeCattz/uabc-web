@@ -121,19 +121,13 @@ body { margin: 0; background: #fff; color: #202020; }
 .filter-source { margin: 0 22px 18px; font-size: 10px; line-height: 1.5; color: #888; }
 
 .results-layout { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
-.results-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.results-toolbar h3 { margin: 0; }
-.results-toolbar p { margin: 2px 0 0; }
-.result-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
-.result-stat { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 12px 16px; border-radius: 14px; }
-.result-stat p,.result-stat h4 { margin: 0; }
 .loading-preview { min-height: 0; flex: 1; }
 .loading-preview .calendar-frame { height: min(590px,calc(100dvh - 170px)); }
 .loading-preview .calendar-grid { opacity: .55; }
 .relaxed-banner { margin-bottom: 8px; }
 .deviation-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .plan-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.plan-tabs .tabs__list-container { flex: none; width: max-content; max-width: 100%; margin-bottom: 10px; }
+.plan-tabs .tabs__list-container { flex: none; width: max-content; max-width: 100%; margin: 0 auto 10px; }
 .plan-tabs .tabs__list[data-orientation="horizontal"] { min-width: 0; gap: 4px; }
 .plan-tabs .tabs__tab { width: auto; min-width: 112px; min-height: 36px; padding-inline: 16px; }
 .plan-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -180,17 +174,16 @@ body { margin: 0; background: #fff; color: #202020; }
   .setup-layout { grid-template-columns: minmax(290px,340px) minmax(0,1fr); }
   .course-panel:not(.filters-step) { min-height: 560px; }
   .preview-panel .calendar-frame { height: 518px; }
-  .result-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .plan-panel .calendar-frame { height: 550px; }
 }
 @media (max-width: 700px) {
   .workspace-page { padding: 18px 14px; }
   .workspace-intro { align-items: flex-start; flex-direction: column; }
+  .intro-career { flex-wrap: wrap; white-space: normal; }
   .setup-layout { display: flex; flex-direction: column; }
   .course-panel,.preview-panel { width: 100%; }
   .course-panel:not(.filters-step) { height: 580px; min-height: 0; }
   .preview-panel .calendar-frame { height: 430px; }
   .plan-panel .calendar-frame { height: 480px; }
   .calendar-grid { min-width: 600px; }
-  .result-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

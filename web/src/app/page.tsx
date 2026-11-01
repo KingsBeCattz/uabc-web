@@ -216,7 +216,7 @@ export default function Home() {
   }
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage}`}>
-    <Toast.Provider placement="top end" />
+    <Toast.Provider placement="bottom end" />
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
@@ -235,7 +235,7 @@ export default function Home() {
     {stage !== "career" && <div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
-        <div className="intro-career"><Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
+        <div className="intro-career">{stage === "results" && <Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("setup"); }}>← Editar materias y filtros</Button>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
       </div>
 
       {stage === "setup" && <>
@@ -306,18 +306,11 @@ export default function Home() {
         </div>
       </>}
 
-      {stage === "results" && <section className="results-layout" aria-labelledby="results-title">
-        <div className="results-toolbar"><div><Typography type="h3" id="results-title">Tu semana</Typography><Typography type="body-sm" color="muted">{loading ? "Preparando alternativas" : result?.plans.length ? `${result.plans.length} ${result.plans.length === 1 ? "opción disponible" : "opciones disponibles"}` : "Ajusta tu selección para explorar opciones"}</Typography></div><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("setup"); }}>← Editar materias y filtros</Button></div>
+      {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview emptyLabel="" /></div>}
         {!loading && notice && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>
-          <div className="result-stats" aria-label="Resumen del horario">
-            <Card className="result-stat"><Typography type="body-xs" color="muted">Materias</Typography><Typography type="h4">{selected.length}</Typography></Card>
-            <Card className="result-stat"><Typography type="body-xs" color="muted">Días en campus</Typography><Typography type="h4">{activePlan.daysUsed}</Typography></Card>
-            <Card className="result-stat"><Typography type="body-xs" color="muted">Entre clases</Typography><Typography type="h4">{formatDuration(activePlan.gapMinutes)}</Typography></Card>
-            <Card className="result-stat"><Typography type="body-xs" color="muted">Tiempo en campus</Typography><Typography type="h4">{formatDuration(activePlan.campusMinutes)}</Typography></Card>
-          </div>
           {result?.relaxed && activePlan.deviation && <Alert status="warning" className="relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="deviation-list">
             {activePlan.deviation.startShiftMinutes > 0 && <Chip variant="soft">Entrada {formatDuration(activePlan.deviation.startShiftMinutes)} antes</Chip>}
             {activePlan.deviation.endShiftMinutes > 0 && <Chip variant="soft">Salida {formatDuration(activePlan.deviation.endShiftMinutes)} después</Chip>}
