@@ -219,8 +219,8 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-modal-dialog { width: min(720px,calc(100vw - 32px)); max-width: none; max-height: min(640px,calc(100dvh - 32px)); }
 .teacher-modal-body { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
 .teacher-scroll { width: 100%; min-height: 0; max-height: min(460px,calc(100dvh - 160px)); flex: 1; }
-.teacher-list-layout { display: grid; grid-template-columns: minmax(0,1fr) 124px; gap: 8px; padding-inline: 8px; }
-.teacher-list-item { height: 64px; min-height: 64px; }
+.teacher-list-layout { display: grid; grid-template-columns: minmax(0,1fr) 72px; gap: 8px; padding-inline: 8px; }
+.teacher-list-item { height: 64px; min-height: 64px; padding-inline-end: 48px; }
 .teacher-identity { display: flex; min-width: 0; width: 260px; max-width: 260px; flex: 0 1 260px; flex-direction: column; }
 .teacher-identity [data-slot="label"],.teacher-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 .teacher-stars { display: flex; flex: none; gap: 2px; margin-inline-start: 24px; color: #a1a1a1; }
@@ -231,9 +231,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-profile-header p:last-child { display: flex; align-items: center; gap: 4px; }
 .teacher-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .teacher-control-rail { padding-block: 4px; }
-.teacher-control-row { display: flex; height: 64px; align-items: center; justify-content: flex-end; gap: 4px; padding-inline: 8px; }
+.teacher-control-row { position: relative; display: flex; height: 64px; align-items: center; justify-content: center; }
 .teacher-control-row + .teacher-control-row { margin-top: 4px; }
-.teacher-info-button { color: #737373; }
+.teacher-info-button { position: absolute; right: calc(100% + 16px); color: #737373; }
 .teacher-toolbar .button-group { width: 72px; }
 .teacher-toolbar .button { min-width: 36px; padding-inline: 0; background: transparent; color: #737373; }
 .teacher-toolbar .teacher-allowed { background: #e7f7ec; color: #16803c; }
