@@ -25,8 +25,8 @@ body { margin: 0; background: #fff; color: #202020; }
 
 .workspace-stage { width: 100%; height: 100%; min-height: 100dvh; }
 .workspace-page { width: 100%; max-width: 1600px; min-height: 100dvh; margin: auto; padding: var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
-.app-shell.stage-setup { --setup-top: clamp(128px, calc(18dvh - 16px), 152px); }
-.app-shell.stage-setup .workspace-page { padding-top: var(--setup-top); }
+.app-shell.stage-setup,.app-shell.stage-results { --workspace-top: clamp(128px, calc(18dvh - 16px), 152px); --result-overhead: 210px; }
+.app-shell.stage-setup .workspace-page,.app-shell.stage-results .workspace-page { padding-top: var(--workspace-top); }
 .workspace-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(360px,480px) minmax(0,1fr); align-items: center; gap: var(--space-4); min-height: 48px; }
 .workspace-intro h1 { margin: 0; }
 .journey-progress { display: block; width: min(480px,100%); }
@@ -46,7 +46,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .journey-checkpoint.is-current .journey-dot { border-color: #2781e8; }
 .journey-checkpoint.is-current:last-child .journey-dot { background: #2781e8; }
 .journey-checkpoint.is-current .journey-name { color: #202020; font-weight: 600; }
-.setup-morph-layout { display: flex; flex: none; align-items: stretch; gap: var(--space-6); min-height: 0; height: min(570px, calc(100dvh - var(--setup-top) - 120px)); }
+.setup-morph-layout { display: flex; flex: none; align-items: stretch; gap: var(--space-6); min-height: 0; height: min(570px, calc(100dvh - var(--workspace-top) - 120px)); }
 .setup-bento-motion { flex: none; width: 100%; height: 100%; min-width: 0; overflow: hidden; border: 1px solid #e5e8e6; background: #fff; }
 .setup-morph-layout.is-filters .setup-bento-motion { width: min(360px,34%); }
 .setup-bento { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; padding: 0; gap: 0; overflow: hidden; border: 0; border-radius: 0; background: #fff; }
@@ -200,7 +200,7 @@ body { margin: 0; background: #fff; color: #202020; }
 
 .results-layout { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
 .loading-preview { min-height: 0; flex: 1; }
-.loading-preview .calendar-frame { height: min(590px,calc(100dvh - 170px)); }
+.loading-preview .calendar-frame { height: min(524px, calc(100dvh - var(--workspace-top) - var(--result-overhead))); }
 .loading-preview .calendar-grid { opacity: .55; }
 .relaxed-banner { margin-bottom: 8px; border-color: #eee0a8; background: #fff9e7; color: #251d08; }
 .relaxed-banner .alert__indicator,.relaxed-banner .alert__title,.relaxed-banner .alert__description { color: #251d08; }
@@ -243,7 +243,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .replacement-option { width: 100%; justify-content: space-between; text-align: left; }
 .replacement-option span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .replacement-option span:last-child { flex: none; color: #737373; font-size: 11px; }
-.result-calendar-header+.calendar-frame { flex: 1; max-height: 590px; border-color: #e2e5eb; border-radius: 0 0 16px 16px; }
+.result-calendar-header+.calendar-frame { flex: 1; max-height: min(524px, calc(100dvh - var(--workspace-top) - var(--result-overhead))); border-color: #e2e5eb; border-radius: 0 0 16px 16px; }
 .no-results { flex: 1; min-height: 280px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: var(--space-3); padding: var(--space-6); text-align: center; }
 .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
 .app-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; color: #777; font-size: 10px; }
@@ -269,17 +269,17 @@ body { margin: 0; background: #fff; color: #202020; }
 @media (min-width: 1100px) and (min-height: 700px) {
   .app-shell.stage-setup,.app-shell.stage-results { height: 100dvh; min-height: 0; overflow: hidden; }
   .workspace-page { height: 100%; min-height: 0; overflow: hidden; padding-top: var(--space-6); padding-bottom: var(--space-4); gap: var(--space-4); }
-  .setup-morph-layout { height: min(570px, calc(100dvh - var(--setup-top) - 80px)); }
+  .setup-morph-layout { height: min(570px, calc(100dvh - var(--workspace-top) - 80px)); }
   .plan-panel .calendar-frame { flex: 1; }
   .app-footer { display: none; }
 }
 @media (min-width: 1100px) and (max-width: 1350px) and (min-height: 700px) {
-  .setup-morph-layout { height: min(570px, calc(100dvh - var(--setup-top) - 140px)); }
+  .setup-morph-layout { height: min(570px, calc(100dvh - var(--workspace-top) - 140px)); }
 }
 @media (max-width: 1350px) {
   .app-shell > .journey-progress { top: 84px; }
-  .app-shell.stage-setup { --setup-top: clamp(176px, calc(23dvh - 16px), 204px); }
-  .setup-morph-layout { height: min(570px, calc(100dvh - var(--setup-top) - 140px)); }
+  .app-shell.stage-setup,.app-shell.stage-results { --workspace-top: clamp(176px, calc(23dvh - 16px), 204px); --result-overhead: 270px; }
+  .setup-morph-layout { height: min(570px, calc(100dvh - var(--workspace-top) - 140px)); }
   .workspace-intro { grid-template-columns: minmax(0,1fr) auto; row-gap: var(--space-3); }
   .workspace-intro .journey-progress-slot { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
 }
@@ -290,8 +290,8 @@ body { margin: 0; background: #fff; color: #202020; }
 @media (max-width: 700px) {
   .teacher-stars svg { width: 12px; height: 12px; }
   .app-shell > .journey-progress { top: var(--space-4); }
-  .app-shell.stage-setup { --setup-top: 112px; }
-  .setup-morph-layout:not(.is-filters) { height: min(570px, calc(100dvh - var(--setup-top) - 160px)); }
+  .app-shell.stage-setup,.app-shell.stage-results { --workspace-top: 112px; }
+  .setup-morph-layout:not(.is-filters) { height: min(570px, calc(100dvh - var(--workspace-top) - 160px)); }
   .workspace-page { padding: var(--space-4); }
   .workspace-intro { display: flex; align-items: flex-start; flex-direction: column; }
   .workspace-intro .journey-progress-slot { order: -1; align-self: center; }
