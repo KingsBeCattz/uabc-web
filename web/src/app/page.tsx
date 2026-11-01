@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, ProgressBar, Select, Slider, Switch, Tabs, Toast, toast, Typography, useOverlayState } from "@heroui/react";
+import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Modal, ProgressBar, Select, Slider, Switch, Tabs, Toast, toast, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
@@ -131,7 +131,7 @@ function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string 
   return early + late + dayOff + freeBlock;
 }
 
-function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLabel = "El horario aparecerá al generar." }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; emptyLabel?: string }) {
+function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLabel = "El horario aparecerá al generar.", onCoursePress }: { plan?: Plan | null; preview?: boolean; preferences?: Preferences; relaxed?: boolean; emptyLabel?: string; onCoursePress?: (key: string) => void }) {
   const sessions = plan?.bundles.flatMap((bundle) => bundle.sessions) ?? [];
   const startHour = preview || !sessions.length ? 7 : Math.min(14, Math.max(0, Math.floor(Math.min(...sessions.map((session) => toMinutes(session.inicio))) / 60) - 1));
   const endHour = preview || !sessions.length ? 22 : Math.min(24, Math.max(startHour + 10, Math.ceil(Math.max(...sessions.map((session) => toMinutes(session.fin))) / 60) + 1));
@@ -150,17 +150,17 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, emptyLa
           </div>
           {days.map((day) => <div className={`calendar-day ${relaxed && preferences?.blockedDay === day ? "day-off-violated" : ""}`} key={day}>
             {Array.from({ length: endHour - startHour }, (_, hour) => <div className="hour-rule" key={hour} style={{ top: position((hour + startHour) * 60) }} />)}
-            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.start)) }}>{day === "lunes" && <Typography type="body-xs">Entrada {formatClock12(preferences.start)}</Typography>}</div>}
-            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <div className="calendar-limit-line" style={{ top: position(toMinutes(preferences.end)) }}>{day === "lunes" && <Typography type="body-xs">Salida {formatClock12(preferences.end)}</Typography>}</div>}
+            {relaxed && preferences && toMinutes(preferences.start) >= startHour * 60 && toMinutes(preferences.start) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.start)) }} aria-label={`Límite de entrada: ${formatClock12(preferences.start)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Entrada {formatClock12(preferences.start)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de entrada que elegiste: {formatClock12(preferences.start)}</Tooltip.Content></Tooltip>}
+            {relaxed && preferences && toMinutes(preferences.end) >= startHour * 60 && toMinutes(preferences.end) <= endHour * 60 && <Tooltip delay={200}><Tooltip.Trigger className="calendar-limit-trigger" style={{ top: position(toMinutes(preferences.end)) }} aria-label={`Límite de salida: ${formatClock12(preferences.end)}`}><span className="calendar-limit-line">{day === "lunes" && <Typography type="body-xs">Salida {formatClock12(preferences.end)}</Typography>}</span></Tooltip.Trigger><Tooltip.Content>Hora de salida que elegiste: {formatClock12(preferences.end)}</Tooltip.Content></Tooltip>}
             {relaxed && preferences?.requireFreeBlock && toMinutes(preferences.freeEnd) > startHour * 60 && toMinutes(preferences.freeStart) < endHour * 60 && <div className="free-block-marker" style={{ top: position(Math.max(toMinutes(preferences.freeStart), startHour * 60)), height: duration(Math.min(toMinutes(preferences.freeEnd), endHour * 60) - Math.max(toMinutes(preferences.freeStart), startHour * 60)) }} title="Bloque libre solicitado" />}
             {plan?.bundles.flatMap((bundle) => bundle.sessions.filter((session) => session.dia === day).map((session, index) => {
               const outside = relaxed && preferences ? sessionOutsideMinutes(session, preferences) : 0;
               const sessionMinutes = toMinutes(session.fin) - toMinutes(session.inicio);
-              return <div className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
-                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} title={`${bundle.materia} · ${formatClock12(session.inicio)}–${formatClock12(session.fin)} · control ${bundle.primaryControl}${outside ? ` · ${formatDuration(outside)} de clase fuera de filtros` : ""}`}>
+              return <button type="button" className={`calendar-event tone-${courseTone(bundle.clave)} ${sessionMinutes <= 60 ? "compact-event" : ""} ${outside ? "outside-filters" : ""}`} key={`${bundle.id}-${day}-${index}`}
+                style={{ top: position(toMinutes(session.inicio)), height: duration(toMinutes(session.fin) - toMinutes(session.inicio)) }} onClick={() => onCoursePress?.(bundle.clave)} aria-label={`Editar ${bundle.materia}, ${dayLabels[day]} de ${formatClock12(session.inicio)} a ${formatClock12(session.fin)}`}>
                 {outside > 0 && <svg className="outside-border" aria-hidden="true"><rect className="outside-border-shield" x="2" y="2" /><rect className="outside-border-base" x="2" y="2" /><rect className="outside-border-dashes" x="2" y="2" /></svg>}
-                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}
-              </div>;
+                <Typography type="body-xs" weight="semibold" className="event-name">{bundle.materia}</Typography><Typography type="body-xs" className="event-time">{formatClock12(session.inicio)}–{formatClock12(session.fin)}</Typography>{sessionMinutes > 60 && <Typography type="body-xs" className="event-control">{outside ? `${formatDuration(outside)} fuera de filtros` : `Control ${bundle.primaryControl}`}</Typography>}<span className="event-edit-hint" aria-hidden="true">Editar materia</span>
+              </button>;
             }))}
           </div>)}
         </div>
@@ -182,6 +182,10 @@ export default function Home() {
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
   const [drawerError, setDrawerError] = useState("");
   const filterDrawer = useOverlayState();
+  const courseModal = useOverlayState();
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [replacementQuery, setReplacementQuery] = useState("");
+  const [choosingReplacement, setChoosingReplacement] = useState(false);
   const [result, setResult] = useState<SolveResult | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
@@ -195,6 +199,8 @@ export default function Home() {
   const filteredCourses = useMemo(() => courses.filter((course) => `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))), [courses, query]);
   const coursePageCount = Math.max(1, Math.ceil(filteredCourses.length / 5));
   const activePlan = result?.plans[activeIndex] ?? null;
+  const editingBundle = activePlan?.bundles.find((bundle) => bundle.clave === editingKey);
+  const replacementCourses = courses.filter((course) => course.clave !== editingKey && !selected.includes(course.clave) && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(replacementQuery.toLocaleLowerCase("es")));
   const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
 
   function resetPlan() {
@@ -310,6 +316,23 @@ export default function Home() {
     const nextSelected = selected.filter((key) => !removeKeys.includes(key));
     setSelected(nextSelected);
     generate({ selected: nextSelected });
+  }
+
+  function openCourseModal(key: string) {
+    setEditingKey(key);
+    setReplacementQuery("");
+    setChoosingReplacement(false);
+    courseModal.open();
+  }
+
+  function updateCourse(replacement?: Course) {
+    if (!editingKey || !selected.includes(editingKey)) return;
+    const nextSelected = selected.flatMap((key) => key === editingKey ? (replacement ? [replacement.clave] : []) : [key]);
+    courseModal.close();
+    setEditingKey(null);
+    setSelected(nextSelected);
+    if (nextSelected.length) generate({ selected: nextSelected });
+    else { resetPlan(); setSetupStep("courses"); setStage("setup"); toast("Elige una materia para crear otro horario", { timeout: 4000 }); }
   }
 
   function savePlan(plan: Plan, option: number) {
@@ -435,9 +458,19 @@ export default function Home() {
           </div></Alert.Content></Alert>}
           <Tabs className="plan-tabs" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
             <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
-            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip><Button size="sm" variant="outline" onPress={() => savePlan(plan, index + 1)}>Guardar CSV</Button></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} /></Tabs.Panel>)}
+            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip><Tooltip delay={200}><Tooltip.Trigger><Button size="sm" variant="outline" onPress={() => savePlan(plan, index + 1)}>Guardar CSV</Button></Tooltip.Trigger><Tooltip.Content>Descarga las materias y sus sesiones de esta opción</Tooltip.Content></Tooltip></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} onCoursePress={openCourseModal} /></Tabs.Panel>)}
           </Tabs>
         </>}
+        <Modal state={courseModal}>
+          <Modal.Backdrop><Modal.Container size="sm"><Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header><Modal.Heading>{choosingReplacement ? "Cambiar materia" : editingBundle?.materia ?? "Materia"}</Modal.Heading></Modal.Header>
+            <Modal.Body>
+              {choosingReplacement ? <div className="replacement-picker"><Typography type="body-sm" color="muted">Elige otra materia. Recalcularemos todas las opciones con tus filtros.</Typography><Input aria-label="Buscar materia de reemplazo" placeholder="Buscar por nombre o clave" value={replacementQuery} onChange={(event) => setReplacementQuery(event.target.value)} /><div className="replacement-list">{replacementCourses.slice(0, 20).map((course) => <Button key={course.clave} variant="outline" className="replacement-option" onPress={() => updateCourse(course)}><span>{course.materia}</span><span>{course.clave}</span></Button>)}{!replacementCourses.length && <Typography type="body-sm" color="muted">No hay materias disponibles con esa búsqueda.</Typography>}</div></div> : <div className="course-modal-detail"><Typography type="body-sm" color="muted">Grupo {editingBundle?.grupoPagina} · Control {editingBundle?.primaryControl}</Typography><Typography type="body-sm">Puedes cambiar esta materia por otra o quitarla del horario. Recalcularemos las alternativas automáticamente.</Typography></div>}
+            </Modal.Body>
+            <Modal.Footer>{choosingReplacement ? <><Button variant="outline" onPress={() => setChoosingReplacement(false)}>Volver</Button><Button variant="ghost" onPress={() => courseModal.close()}>Cancelar</Button></> : <><Button variant="outline" onPress={() => updateCourse()}>Quitar materia</Button><Button variant="primary" onPress={() => setChoosingReplacement(true)}>Editar materia</Button></>}</Modal.Footer>
+          </Modal.Dialog></Modal.Container></Modal.Backdrop>
+        </Modal>
         {!loading && !result && !notice && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
       </section>}
       <footer className="app-footer"><Typography type="body-xs" color="muted">ruta. · Planea mejor tu semestre</Typography><Typography type="body-xs" color="muted">Fuente: {catalogMeta.source}. Oferta histórica, sin cupos actuales ni inscripción.</Typography><a href="/metodologia"><Typography type="body-xs">Cómo funciona ↗</Typography></a></footer>
