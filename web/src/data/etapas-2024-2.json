@@ -1,0 +1,485 @@
+{
+  "periodo": "2024-2",
+  "fuentes": [
+    {
+      "carrera": "INGENIERO CIVIL",
+      "plan": "2020-1",
+      "url": "https://ingenieria.mxl.uabc.mx/pe_ici/wp-content/uploads/2024/02/planestudios20201.pdf",
+      "paginasPdf": [
+        122,
+        124
+      ]
+    },
+    {
+      "carrera": "INGENIERO EN COMPUTACION",
+      "plan": "2020-1",
+      "url": "https://ingenieria.mxl.uabc.mx/pe_ico/wp-content/uploads/2023/10/plan_estudios_computacion_2020-1.pdf",
+      "paginasPdf": [
+        123,
+        125
+      ]
+    },
+    {
+      "carrera": "BIOINGENIERO",
+      "plan": "2020-1",
+      "url": "https://ingenieria.mxl.uabc.mx/pe_ibi/wp-content/uploads/2024/02/plan_estudios_bioingenieria_2020-1.pdf",
+      "paginasPdf": [
+        122,
+        124
+      ]
+    },
+    {
+      "carrera": "INGENIERO EN MECATRONICA",
+      "plan": "2019-2",
+      "url": "https://ingenieria.mxl.uabc.mx/pe_ima/wp-content/uploads/2024/02/plan_estudios_mecatronica_2019-2.pdf",
+      "paginasPdf": [
+        97,
+        99
+      ]
+    },
+    {
+      "carrera": "INGENIERO INDUSTRIAL",
+      "plan": "2019-2",
+      "url": "https://ingenieria.mxl.uabc.mx/pe_iin/wp-content/uploads/2024/03/plan_estudios_industrial_2019-2.pdf",
+      "paginasPdf": [
+        93,
+        95
+      ]
+    }
+  ],
+  "porCarrera": {
+    "INGENIERO CIVIL": {
+      "33523": "basica",
+      "33524": "basica",
+      "33525": "basica",
+      "33526": "basica",
+      "33527": "basica",
+      "33528": "basica",
+      "33529": "basica",
+      "33530": "basica",
+      "33531": "basica",
+      "33532": "basica",
+      "33533": "basica",
+      "33534": "basica",
+      "33535": "basica",
+      "33537": "basica",
+      "33538": "basica",
+      "33541": "basica",
+      "33552": "disciplinaria",
+      "33556": "disciplinaria",
+      "33560": "terminal",
+      "34948": "basica",
+      "36012": "basica",
+      "36013": "basica",
+      "36014": "basica",
+      "36015": "basica",
+      "36016": "disciplinaria",
+      "36017": "disciplinaria",
+      "36018": "disciplinaria",
+      "36019": "disciplinaria",
+      "36020": "disciplinaria",
+      "36021": "disciplinaria",
+      "36022": "disciplinaria",
+      "36023": "disciplinaria",
+      "36024": "disciplinaria",
+      "36025": "disciplinaria",
+      "36026": "disciplinaria",
+      "36027": "disciplinaria",
+      "36028": "disciplinaria",
+      "36029": "disciplinaria",
+      "36030": "disciplinaria",
+      "36031": "disciplinaria",
+      "36032": "disciplinaria",
+      "36033": "disciplinaria",
+      "36034": "disciplinaria",
+      "36035": "terminal",
+      "36036": "terminal",
+      "36037": "terminal",
+      "36038": "terminal",
+      "36039": "terminal",
+      "36040": "terminal",
+      "36041": "terminal",
+      "36042": "terminal",
+      "36043": "terminal",
+      "36045": "basica",
+      "36047": "disciplinaria",
+      "36048": "disciplinaria",
+      "36049": "disciplinaria",
+      "36050": "disciplinaria",
+      "36051": "disciplinaria",
+      "36052": "disciplinaria",
+      "36060": "terminal",
+      "36062": "terminal",
+      "36249": "disciplinaria"
+    },
+    "INGENIERO EN COMPUTACION": {
+      "33523": "basica",
+      "33524": "basica",
+      "33525": "basica",
+      "33526": "basica",
+      "33527": "basica",
+      "33528": "basica",
+      "33529": "basica",
+      "33530": "basica",
+      "33531": "basica",
+      "33532": "basica",
+      "33533": "basica",
+      "33534": "basica",
+      "33535": "basica",
+      "33537": "basica",
+      "33538": "basica",
+      "33541": "basica",
+      "33552": "disciplinaria",
+      "33556": "disciplinaria",
+      "33560": "terminal",
+      "34948": "basica",
+      "36276": "basica",
+      "36277": "basica",
+      "36278": "disciplinaria",
+      "36279": "disciplinaria",
+      "36280": "disciplinaria",
+      "36281": "disciplinaria",
+      "36282": "disciplinaria",
+      "36283": "disciplinaria",
+      "36284": "disciplinaria",
+      "36285": "disciplinaria",
+      "36286": "disciplinaria",
+      "36287": "disciplinaria",
+      "36288": "disciplinaria",
+      "36289": "disciplinaria",
+      "36290": "disciplinaria",
+      "36291": "disciplinaria",
+      "36292": "disciplinaria",
+      "36293": "disciplinaria",
+      "36294": "disciplinaria",
+      "36295": "terminal",
+      "36296": "terminal",
+      "36297": "terminal",
+      "36298": "terminal",
+      "36299": "terminal",
+      "36300": "terminal",
+      "36301": "terminal",
+      "36302": "terminal",
+      "36303": "basica",
+      "36307": "basica",
+      "36308": "disciplinaria",
+      "36309": "disciplinaria",
+      "36314": "disciplinaria",
+      "36325": "terminal"
+    },
+    "BIOINGENIERO": {
+      "33523": "basica",
+      "33524": "basica",
+      "33525": "basica",
+      "33526": "basica",
+      "33527": "basica",
+      "33528": "basica",
+      "33529": "basica",
+      "33530": "basica",
+      "33531": "basica",
+      "33532": "basica",
+      "33533": "basica",
+      "33534": "basica",
+      "33535": "basica",
+      "33537": "basica",
+      "33538": "basica",
+      "33541": "basica",
+      "33552": "disciplinaria",
+      "33556": "disciplinaria",
+      "33560": "terminal",
+      "34948": "basica",
+      "36230": "basica",
+      "36231": "basica",
+      "36232": "basica",
+      "36233": "disciplinaria",
+      "36234": "disciplinaria",
+      "36235": "disciplinaria",
+      "36236": "disciplinaria",
+      "36237": "disciplinaria",
+      "36238": "disciplinaria",
+      "36239": "disciplinaria",
+      "36240": "disciplinaria",
+      "36241": "disciplinaria",
+      "36242": "disciplinaria",
+      "36243": "disciplinaria",
+      "36244": "disciplinaria",
+      "36245": "disciplinaria",
+      "36246": "disciplinaria",
+      "36247": "disciplinaria",
+      "36248": "disciplinaria",
+      "36250": "disciplinaria",
+      "36251": "terminal",
+      "36252": "terminal",
+      "36253": "terminal",
+      "36254": "terminal",
+      "36255": "terminal",
+      "36256": "terminal",
+      "36257": "terminal",
+      "36259": "basica",
+      "36260": "disciplinaria",
+      "36261": "disciplinaria",
+      "36263": "disciplinaria",
+      "36269": "terminal",
+      "36273": "terminal",
+      "36275": "terminal"
+    },
+    "INGENIERO EN MECATRONICA": {
+      "33523": "basica",
+      "33524": "basica",
+      "33525": "basica",
+      "33526": "basica",
+      "33527": "basica",
+      "33528": "basica",
+      "33529": "basica",
+      "33530": "basica",
+      "33531": "basica",
+      "33532": "basica",
+      "33533": "basica",
+      "33534": "basica",
+      "33535": "basica",
+      "33537": "basica",
+      "33538": "basica",
+      "33541": "basica",
+      "33552": "disciplinaria",
+      "33556": "terminal",
+      "33560": "terminal",
+      "34948": "basica",
+      "34949": "basica",
+      "34950": "basica",
+      "34951": "disciplinaria",
+      "34952": "disciplinaria",
+      "34953": "disciplinaria",
+      "34954": "disciplinaria",
+      "34955": "disciplinaria",
+      "34956": "disciplinaria",
+      "34957": "disciplinaria",
+      "34958": "disciplinaria",
+      "34959": "disciplinaria",
+      "34960": "disciplinaria",
+      "34961": "disciplinaria",
+      "34962": "disciplinaria",
+      "34963": "disciplinaria",
+      "34964": "disciplinaria",
+      "34965": "terminal",
+      "34966": "terminal",
+      "34967": "terminal",
+      "34968": "terminal",
+      "34969": "terminal",
+      "34970": "terminal",
+      "34971": "terminal",
+      "34972": "basica",
+      "34974": "basica",
+      "34976": "disciplinaria",
+      "34979": "disciplinaria",
+      "34981": "disciplinaria",
+      "34983": "disciplinaria",
+      "34984": "disciplinaria",
+      "34988": "terminal",
+      "34992": "terminal"
+    },
+    "INGENIERO INDUSTRIAL": {
+      "33523": "basica",
+      "33524": "basica",
+      "33525": "basica",
+      "33526": "basica",
+      "33527": "basica",
+      "33528": "basica",
+      "33529": "basica",
+      "33530": "basica",
+      "33531": "basica",
+      "33532": "basica",
+      "33533": "basica",
+      "33534": "basica",
+      "33535": "basica",
+      "33537": "basica",
+      "33538": "basica",
+      "33541": "basica",
+      "33552": "disciplinaria",
+      "33556": "disciplinaria",
+      "33560": "terminal",
+      "34898": "basica",
+      "34899": "basica",
+      "34900": "basica",
+      "34901": "disciplinaria",
+      "34902": "disciplinaria",
+      "34903": "disciplinaria",
+      "34904": "disciplinaria",
+      "34905": "disciplinaria",
+      "34906": "disciplinaria",
+      "34907": "disciplinaria",
+      "34908": "disciplinaria",
+      "34909": "disciplinaria",
+      "34910": "disciplinaria",
+      "34911": "disciplinaria",
+      "34912": "disciplinaria",
+      "34913": "disciplinaria",
+      "34914": "disciplinaria",
+      "34915": "disciplinaria",
+      "34916": "disciplinaria",
+      "34917": "disciplinaria",
+      "34918": "disciplinaria",
+      "34919": "disciplinaria",
+      "34920": "terminal",
+      "34921": "terminal",
+      "34922": "terminal",
+      "34923": "terminal",
+      "34924": "terminal",
+      "34925": "terminal",
+      "34926": "terminal",
+      "34927": "terminal",
+      "34928": "basica",
+      "34931": "disciplinaria",
+      "34932": "disciplinaria",
+      "34933": "disciplinaria",
+      "34936": "disciplinaria",
+      "34938": "disciplinaria",
+      "34939": "terminal",
+      "34942": "terminal",
+      "34943": "terminal",
+      "34945": "terminal",
+      "34946": "terminal",
+      "34947": "terminal",
+      "34948": "basica"
+    }
+  },
+  "sinEtapaConfirmada": {
+    "INGENIERO CIVIL": [
+      {
+        "clave": "22472",
+        "materia": "GUITARRA CLASICA Y POPULAR"
+      },
+      {
+        "clave": "29940",
+        "materia": "TALLER DE TEATRO"
+      },
+      {
+        "clave": "29941",
+        "materia": "TALLER DE APRECIACION DE LAS ARTES PLASTICAS"
+      },
+      {
+        "clave": "32060",
+        "materia": "FUNDAMENTOS DE AUDIO"
+      }
+    ],
+    "INGENIERO EN COMPUTACION": [
+      {
+        "clave": "19137",
+        "materia": "TALLER DE EVALUACION FORMATIVA EN COMPUTACION"
+      },
+      {
+        "clave": "22472",
+        "materia": "GUITARRA CLASICA Y POPULAR"
+      },
+      {
+        "clave": "29940",
+        "materia": "TALLER DE TEATRO"
+      },
+      {
+        "clave": "29941",
+        "materia": "TALLER DE APRECIACION DE LAS ARTES PLASTICAS"
+      },
+      {
+        "clave": "32060",
+        "materia": "FUNDAMENTOS DE AUDIO"
+      },
+      {
+        "clave": "36305",
+        "materia": "Lenguaje de Programación Python"
+      }
+    ],
+    "BIOINGENIERO": [
+      {
+        "clave": "11819",
+        "materia": "BIOSEGURIDAD"
+      },
+      {
+        "clave": "15350",
+        "materia": "INTRODUCCION AL DISE\\O Y MANUFACTURA DE DISPOSITIVOS MEDICOS"
+      },
+      {
+        "clave": "22472",
+        "materia": "GUITARRA CLASICA Y POPULAR"
+      },
+      {
+        "clave": "29940",
+        "materia": "TALLER DE TEATRO"
+      },
+      {
+        "clave": "29941",
+        "materia": "TALLER DE APRECIACION DE LAS ARTES PLASTICAS"
+      },
+      {
+        "clave": "32060",
+        "materia": "FUNDAMENTOS DE AUDIO"
+      },
+      {
+        "clave": "36062",
+        "materia": "Taller de Evaluación Formativa"
+      }
+    ],
+    "INGENIERO EN MECATRONICA": [
+      {
+        "clave": "22472",
+        "materia": "GUITARRA CLASICA Y POPULAR"
+      },
+      {
+        "clave": "29940",
+        "materia": "TALLER DE TEATRO"
+      },
+      {
+        "clave": "29941",
+        "materia": "TALLER DE APRECIACION DE LAS ARTES PLASTICAS"
+      },
+      {
+        "clave": "32060",
+        "materia": "FUNDAMENTOS DE AUDIO"
+      },
+      {
+        "clave": "41577",
+        "materia": "Física de Semiconductores"
+      }
+    ],
+    "INGENIERO INDUSTRIAL": [
+      {
+        "clave": "22472",
+        "materia": "GUITARRA CLASICA Y POPULAR"
+      },
+      {
+        "clave": "29940",
+        "materia": "TALLER DE TEATRO"
+      },
+      {
+        "clave": "29941",
+        "materia": "TALLER DE APRECIACION DE LAS ARTES PLASTICAS"
+      },
+      {
+        "clave": "32060",
+        "materia": "FUNDAMENTOS DE AUDIO"
+      },
+      {
+        "clave": "41722",
+        "materia": "Psicología Industrial"
+      },
+      {
+        "clave": "41751",
+        "materia": "Desarrollo de Proyectos I"
+      },
+      {
+        "clave": "42920",
+        "materia": "Desarrollo de Proyectos II"
+      },
+      {
+        "clave": "44549",
+        "materia": "Taller de Evaluación Formativa para Industrial"
+      },
+      {
+        "clave": "45699",
+        "materia": "Excel Básico para Ingenieros"
+      },
+      {
+        "clave": "45817",
+        "materia": "Higiene y Seguridad Laboral"
+      }
+    ]
+  }
+}

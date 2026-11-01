@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { careers, coursesForCareer, overlaps, weekdays } from "./scheduler";
+import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2024-2", () => {
   it("incluye tronco común y cinco carreras del PDF", () => {
@@ -21,5 +22,20 @@ describe("catálogo 2024-2", () => {
     const first = { dia: "lunes" as const, inicio: "08:00", fin: "09:00" };
     expect(overlaps(first, { dia: "lunes", inicio: "09:00", fin: "10:00" })).toBe(false);
     expect(overlaps(first, { dia: "lunes", inicio: "08:59", fin: "10:00" })).toBe(true);
+  });
+
+  it("agrupa las materias ofertadas con el plan oficial de su carrera", () => {
+    const civil = coursesForCareer("INGENIERO CIVIL");
+    const civilByKey = (key: string) => civil.find((course) => course.clave === key)!;
+    expect(courseStageForCareer("INGENIERO CIVIL", civilByKey("33523"))).toBe("basica");
+    expect(courseStageForCareer("INGENIERO CIVIL", civilByKey("36024"))).toBe("disciplinaria");
+    expect(courseStageForCareer("INGENIERO CIVIL", civilByKey("33560"))).toBe("terminal");
+    expect(courseStageForCareer("INGENIERO CIVIL", civilByKey("22472"))).toBe("sin-confirmar");
+
+    const computing = coursesForCareer("INGENIERO EN COMPUTACION");
+    const circuits = computing.find((course) => course.materia === "Circuitos Digitales")!;
+    expect(courseStageForCareer("INGENIERO EN COMPUTACION", circuits)).toBe("disciplinaria");
+    const python = computing.find((course) => course.clave === "36305")!;
+    expect(courseStageForCareer("INGENIERO EN COMPUTACION", python)).toBe("sin-confirmar");
   });
 });
