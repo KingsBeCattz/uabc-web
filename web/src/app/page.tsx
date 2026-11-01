@@ -685,9 +685,10 @@ export default function Home() {
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
+          onOpenChange={(isOpen) => { if (isOpen) play("open", { theme: "bubble" }); }}
           onChange={(value) => changeCareer(String(value ?? ""))}>
           <Label>Carrera</Label>
-          <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+          <Select.Trigger data-cuelume-skip=""><Select.Value /><Select.Indicator /></Select.Trigger>
           <Select.Popover><ListBox>{careers.map((name) =>
             <ListBox.Item key={name} id={name} textValue={prettyCareer(name)}>{prettyCareer(name)}</ListBox.Item>
           )}</ListBox></Select.Popover>

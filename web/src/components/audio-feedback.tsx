@@ -22,7 +22,7 @@ function SoundControls() {
     // HeroUI also renders controls in portals; one delegated listener covers them.
     const onClick = (event: MouseEvent) => {
       const target = event.target;
-      if (!(target instanceof Element) || target.closest("[data-audio-toggle], " + cuelumeSelector)) return;
+      if (!(target instanceof Element) || target.closest("[data-audio-toggle], [data-cuelume-skip], " + cuelumeSelector)) return;
       const control = target.closest(interactiveSelector);
       if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
       const label = `${control.getAttribute("aria-label") ?? ""} ${control.textContent ?? ""}`.trim();
