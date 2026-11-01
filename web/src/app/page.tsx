@@ -369,7 +369,7 @@ export default function Home() {
     <Toast.Provider placement="bottom end" />
     <JourneyProgress step={journeyStep} />
     <AnimatePresence initial={false} mode="wait">
-    {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: easeOut }}>
+    {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
@@ -384,7 +384,7 @@ export default function Home() {
       </div>
     </motion.section>}
 
-    {stage !== "career" && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: easeOut }}><div className="workspace-page">
+    {stage !== "career" && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
@@ -410,7 +410,7 @@ export default function Home() {
       </div>
 
       {stage === "setup" && <div className={`setup-morph-layout ${setupStep === "filters" ? "is-filters" : ""}`}>
-        <motion.div layout className="setup-bento-motion" transition={{ layout: { duration: 0.52, ease: easeOut } }}>
+        <motion.div layout className="setup-bento-motion" style={{ borderRadius: 18 }} transition={{ layout: { duration: 0.52, ease: easeOut } }}>
           <Card className={`setup-bento ${setupStep === "filters" ? "filters-step" : ""}`}>
             <AnimatePresence initial={false} mode="wait" onExitComplete={() => {
               if (setupTransition !== "exit") return;
