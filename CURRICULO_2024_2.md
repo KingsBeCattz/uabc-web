@@ -25,3 +25,24 @@ Para reconstruir el archivo de etapas desde los documentos oficiales:
 ```powershell
 .venv\Scripts\python scripts/build_curriculum_stages.py
 ```
+
+## Filtro por semestre
+
+El filtro usa los mapas curriculares de la sección 5.6 de esos mismos planes. Las páginas del mapa y las claves clasificadas están en `web/src/data/semestres-2024-2.json`. Cada semestre indica dónde aparece la materia en el mapa de su carrera; no comprueba seriación ni obliga al alumno a cursarla en ese periodo.
+
+| Carrera | Con semestre identificado | Sin semestre confirmado |
+| --- | ---: | ---: |
+| Ingeniería Civil | 52 de 66 | 14 |
+| Ingeniería en Computación | 46 de 59 | 13 |
+| Bioingeniería | 46 de 61 | 15 |
+| Ingeniería en Mecatrónica | 41 de 57 | 16 |
+| Ingeniería Industrial | 48 de 72 | 24 |
+
+Los mapas del PDF son imágenes. `scripts/build_curriculum_semesters.py` les aplica OCR, compara los nombres con la oferta y guarda solo coincidencias claras; algunas lecturas de la imagen se corrigieron manualmente contra el mapa. Las optativas y materias que no se pueden ubicar con seguridad aparecen en **Sin semestre**, para que sigan disponibles en la búsqueda.
+
+Para reconstruir el archivo de semestres:
+
+```powershell
+.venv\Scripts\python -m pip install -r scripts/requirements-curriculum.txt
+.venv\Scripts\python scripts/build_curriculum_semesters.py
+```
