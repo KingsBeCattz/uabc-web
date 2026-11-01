@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, Spinner, Switch, Tabs, Typography } from "@heroui/react";
+import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, Slider, Spinner, Switch, Tabs, Typography } from "@heroui/react";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
@@ -36,6 +36,10 @@ function formatDuration(value: number) {
   const hours = Math.floor(value / 60);
   const minutes = value % 60;
   return `${hours} h${minutes ? ` ${minutes} min` : ""}`;
+}
+
+function formatClock(value: number) {
+  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
 }
 
 function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string }, preferences: Preferences) {
@@ -147,6 +151,12 @@ export default function Home() {
     resetPlan();
   }
 
+  function changeCampusHours(value: number | number[]) {
+    if (!Array.isArray(value) || value.length !== 2 || value[1] - value[0] < 30) return;
+    setPreferences((current) => ({ ...current, start: formatClock(value[0]), end: formatClock(value[1]) }));
+    resetPlan();
+  }
+
   async function generate(options?: { selected?: string[]; lost?: Set<string>; previous?: Map<string, string>; confirmed?: Map<string, string>; mode?: Mode }) {
     const nextSelected = options?.selected ?? selected;
     if (!nextSelected.length) { setNotice("Selecciona al menos una materia."); return; }
@@ -230,7 +240,7 @@ export default function Home() {
 
       {stage === "setup" && <>
         <div className="setup-layout">
-          <Card className="course-panel" aria-labelledby="setup-panel-title">
+          <Card className={`course-panel ${setupStep === "filters" ? "filters-step" : ""}`} aria-labelledby="setup-panel-title">
             {setupStep === "courses" ? <>
               <div className="panel-heading"><div><span className="panel-step">PASO 1 DE 2</span><Typography type="h3" id="setup-panel-title">Materias</Typography></div><Chip size="sm" variant="soft">{selected.length}/5</Chip></div>
               <Input aria-label="Buscar materia o clave" className="course-search" value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" />
@@ -249,23 +259,27 @@ export default function Home() {
             </> : <>
               <div className="panel-heading"><div><span className="panel-step">PASO 2 DE 2</span><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
               <div className="filter-content">
-                <div className="filter-section"><span className="filter-section-title">HORARIO EN CAMPUS</span>
-                  <div className="time-field"><Label htmlFor="start-time">Entrar después de</Label><Input id="start-time" type="time" value={preferences.start} onChange={(event) => changePreference("start", event.target.value)} /></div>
-                  <div className="time-field"><Label htmlFor="end-time">Salir antes de</Label><Input id="end-time" type="time" value={preferences.end} onChange={(event) => changePreference("end", event.target.value)} /></div>
+                <div className="filter-section campus-hours-section">
+                  <Slider className="campus-range" minValue={420} maxValue={1320} step={30}
+                    value={[toMinutes(preferences.start), toMinutes(preferences.end)]} onChange={changeCampusHours}>
+                    <Label>Horas en la escuela</Label>
+                    <Slider.Track className="campus-range-track">
+                      {({ state }) => <><Slider.Fill />{state.values.map((_, index) => <Slider.Thumb key={index} index={index} className="campus-range-thumb" />)}</>}
+                    </Slider.Track>
+                  </Slider>
+                  <div className="range-values"><div><span>DESDE</span><strong>{preferences.start}</strong></div><div><span>HASTA</span><strong>{preferences.end}</strong></div></div>
+                  <p className="filter-help">Mueve los extremos para definir cuándo puedes estar en campus.</p>
                 </div>
-                <div className="filter-section"><span className="filter-section-title">TU SEMANA</span>
+                <div className="filter-section week-section"><span className="filter-section-title">Tu semana</span>
                   <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => changePreference("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
                     <Label>Día libre obligatorio</Label>
                     <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
                     <Select.Popover><ListBox><ListBox.Item id="ninguno" textValue="Ninguno">Ninguno</ListBox.Item>{days.map((day) => <ListBox.Item key={day} id={day} textValue={dayLabels[day]}>{dayLabels[day]}</ListBox.Item>)}</ListBox></Select.Popover>
                   </Select>
-                  <Switch size="sm" isSelected={preferences.requireFreeBlock} onChange={(value) => changePreference("requireFreeBlock", value)}>
-                    <Switch.Control><Switch.Thumb /></Switch.Control>
-                    <Switch.Content><Label>Quiero un bloque libre</Label></Switch.Content>
-                  </Switch>
+                  <div className="free-block-setting"><div><strong>Bloque libre diario</strong><span>Reserva una franja sin clases cada día.</span></div><Switch size="sm" aria-label="Bloque libre diario" isSelected={preferences.requireFreeBlock} onChange={(value) => changePreference("requireFreeBlock", value)}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>
                   {preferences.requireFreeBlock && <div className="free-times"><div className="time-field"><Label htmlFor="free-start">Desde</Label><Input id="free-start" type="time" value={preferences.freeStart} onChange={(event) => changePreference("freeStart", event.target.value)} /></div><div className="time-field"><Label htmlFor="free-end">Hasta</Label><Input id="free-end" type="time" value={preferences.freeEnd} onChange={(event) => changePreference("freeEnd", event.target.value)} /></div></div>}
                 </div>
-                <div className="filter-source">Oferta histórica 2024-2 · Sin cupos ni puntos de subasta.</div>
+                <div className="filter-source">Oferta histórica 2024-2. Sin cupos ni puntos de subasta.</div>
               </div>
             </>}
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
@@ -276,9 +290,8 @@ export default function Home() {
           </Card>
 
           <section className="preview-panel" aria-labelledby="preview-title">
-            <div className="calendar-panel-heading"><Typography type="h3" id="preview-title">Semana</Typography><Chip size="sm" variant="soft">Vista previa</Chip></div>
+            <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography>{selectedCourses.length > 0 && <div className="selected-chips" aria-label="Materias elegidas">{selectedCourses.map((course) => <button key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`}><Chip size="sm" variant="secondary">{course.materia}<span aria-hidden="true">×</span></Chip></button>)}</div>}</div><Chip size="sm" variant="soft">Vista previa</Chip></div>
             <Calendar preview />
-            <div className="selected-strip"><strong>Elegidas</strong><div className="selected-chips">{selectedCourses.map((course) => <Card key={course.clave} className="selected-course"><Button variant="ghost" size="sm" onPress={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`}>{course.materia}<span aria-hidden="true">×</span></Button></Card>)}</div></div>
           </section>
         </div>
       </>}
