@@ -385,14 +385,23 @@ export default function Home() {
   }
 
   function chooseCourse(course: Course) {
-    if (!selected.includes(course.clave) && selected.length >= maxSelectedCourses) {
+    if (selected.includes(course.clave)) {
+      editCourse(course);
+      return;
+    }
+    if (selected.length >= maxSelectedCourses) {
       setNotice(`Puedes elegir hasta ${maxSelectedCourses} materias.`);
       return;
     }
-    if (!selected.includes(course.clave)) setSelected((current) => [...current, course.clave]);
+    setSelected((current) => current.includes(course.clave) ? current : [...current, course.clave]);
     setTeacherCourseKey(course.clave);
     teacherModal.open();
     resetPlan();
+  }
+
+  function editCourse(course: Course) {
+    setTeacherCourseKey(course.clave);
+    teacherModal.open();
   }
 
   function removeCourse(key: string) {
@@ -744,12 +753,22 @@ export default function Home() {
         <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
-            <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
-              <Button variant="ghost" className="course-choice" onPress={() => chooseCourse(course)} aria-pressed={selected.includes(course.clave)} aria-label={`${selected.includes(course.clave) ? "Editar profesores de" : "Agregar"} ${course.materia}`}>
-                <span className="course-card-top"><Typography type="body-xs" color="muted" weight="semibold" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
+            <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => {
+              const isSelected = selected.includes(course.clave);
+              const content = <>
+                <span className="course-card-top"><Typography type="body-xs" color="muted" weight="semibold" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{isSelected ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
                 <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" color="muted" className="course-groups">{offeredGroupCount(course)} {offeredGroupCount(course) === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography>
-              </Button>
-            </Card></motion.div>)}</AnimatePresence></div>
+              </>;
+              return <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${isSelected ? "is-selected" : ""}`}>
+                {isSelected ? <Dropdown>
+                  <Dropdown.Trigger className="course-choice" aria-label={`Opciones de ${course.materia}`} aria-pressed>{content}</Dropdown.Trigger>
+                  <Dropdown.Popover placement="bottom start"><Dropdown.Menu aria-label={`Opciones de ${course.materia}`}>
+                    <Dropdown.Item id="edit" onAction={() => editCourse(course)}>Editar</Dropdown.Item>
+                    <Dropdown.Item id="remove" className="remove-course-item" onAction={() => removeCourse(course.clave)}>Eliminar</Dropdown.Item>
+                  </Dropdown.Menu></Dropdown.Popover>
+                </Dropdown> : <Button variant="ghost" className="course-choice" onPress={() => chooseCourse(course)} aria-label={`Agregar ${course.materia}`}>{content}</Button>}
+              </Card></motion.div>;
+            })}</AnimatePresence></div>
           </section>)}
           {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : "No hay materias registradas para este semestre."}</Typography>}
         </ScrollShadow>
