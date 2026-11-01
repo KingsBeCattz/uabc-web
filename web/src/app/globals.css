@@ -44,7 +44,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .journey-checkpoint.is-current .journey-dot { border-color: #2781e8; }
 .journey-checkpoint.is-current:last-child .journey-dot { background: #2781e8; }
 .journey-checkpoint.is-current .journey-name { color: #202020; font-weight: 600; }
-.setup-morph-layout { display: flex; flex: 1; align-items: stretch; gap: var(--space-6); min-height: 0; height: 720px; }
+.setup-morph-layout { display: flex; flex: none; align-items: stretch; gap: var(--space-6); min-height: 0; height: 570px; }
 .setup-bento-motion { flex: none; width: 100%; height: 100%; min-width: 0; overflow: hidden; border: 1px solid #e5e8e6; background: #fff; }
 .setup-morph-layout.is-filters .setup-bento-motion { width: min(360px,34%); }
 .setup-bento { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; padding: 0; gap: 0; overflow: hidden; border: 0; border-radius: 0; background: #fff; }
@@ -92,7 +92,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .catalog-notice { margin: 0 var(--space-6) var(--space-3); }
 
 .preview-panel { flex: 1; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; }
-.setup-morph-layout .preview-panel .calendar-frame { height: auto; flex: 1; }
+.setup-morph-layout .preview-panel .calendar-frame { height: auto; flex: 1; max-height: 524px; }
 .calendar-panel-heading { min-height: 48px; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: 0 0 var(--space-3); }
 .calendar-heading-main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .calendar-frame { position: relative; min-height: 0; border: 1px solid #e2e2e2; border-radius: 16px; overflow: hidden; background: #fff; }
@@ -267,12 +267,12 @@ body { margin: 0; background: #fff; color: #202020; }
 @media (min-width: 1100px) and (min-height: 700px) {
   .app-shell.stage-setup,.app-shell.stage-results { height: 100dvh; min-height: 0; overflow: hidden; }
   .workspace-page { height: 100%; min-height: 0; overflow: hidden; padding-top: var(--space-6); padding-bottom: var(--space-4); gap: var(--space-4); }
-  .setup-morph-layout { height: min(720px, calc(100dvh - 112px)); }
+  .setup-morph-layout { height: min(570px, calc(100dvh - 112px)); }
   .plan-panel .calendar-frame { flex: 1; }
   .app-footer { display: none; }
 }
 @media (min-width: 1100px) and (max-width: 1350px) and (min-height: 700px) {
-  .setup-morph-layout { height: min(720px, calc(100dvh - 184px)); }
+  .setup-morph-layout { height: min(570px, calc(100dvh - 184px)); }
 }
 @media (max-width: 1350px) {
   .app-shell > .journey-progress { top: 84px; }
@@ -290,7 +290,7 @@ body { margin: 0; background: #fff; color: #202020; }
   .workspace-intro { display: flex; align-items: flex-start; flex-direction: column; }
   .workspace-intro .journey-progress-slot { order: -1; align-self: center; }
   .setup-morph-layout.is-filters { flex-direction: column; height: auto; }
-  .setup-morph-layout.is-filters .setup-bento-motion { width: 100%; height: calc(100dvh - 212px); min-height: 300px; }
+  .setup-morph-layout.is-filters .setup-bento-motion { width: 100%; height: min(570px, calc(100dvh - 212px)); min-height: 300px; }
   .setup-morph-layout.is-filters .preview-panel { flex: none; width: 100%; height: 430px; }
   .plan-panel .calendar-frame { height: 480px; }
   .calendar-grid { min-width: 600px; }
