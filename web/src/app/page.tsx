@@ -65,7 +65,13 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
         value={[toMinutes(preferences.start), toMinutes(preferences.end)]} onChange={onCampusHours}>
         <Label>Horas en la escuela</Label>
         <Slider.Track className="campus-range-track">
-          {({ state }) => <><Slider.Fill />{state.values.map((_, index) => <Slider.Thumb key={index} index={index} className="campus-range-thumb" />)}</>}
+          {({ state }) => <>
+            <span className="campus-range-visual" aria-hidden="true" style={{ left: `${state.getThumbPercent(0) * 100}%`, width: `${(state.getThumbPercent(1) - state.getThumbPercent(0)) * 100}%` }}>
+              <span className="campus-range-dot campus-range-dot-start" />
+              <span className="campus-range-dot campus-range-dot-end" />
+            </span>
+            {state.values.map((_, index) => <Slider.Thumb key={index} index={index} className="campus-range-thumb" />)}
+          </>}
         </Slider.Track>
       </Slider>
       <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold">{preferences.start}</Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold">{preferences.end}</Typography></div></div>
