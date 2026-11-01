@@ -17,11 +17,10 @@ type TeacherChoice = "allow" | "veto";
 type TeacherChoices = Record<string, Record<string, TeacherChoice>>;
 const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 const announcementDurationMs = 10_000;
-const minimumLoadingMs = 3_200;
+const minimumLoadingMs = 5_000;
 const loadingTips = [
   "Si te ganan una materia, puedes quitarla y recalcular.",
   "Puedes ajustar tus filtros y buscar otra combinación.",
-  "Compara las opciones antes de elegir tus grupos.",
 ];
 
 const initialPreferences: Preferences = {
@@ -327,8 +326,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!loading) return;
-    const interval = window.setInterval(() => setLoadingTipIndex((index) => (index + 1) % loadingTips.length), 1_050);
-    return () => window.clearInterval(interval);
+    const timeout = window.setTimeout(() => setLoadingTipIndex(1), minimumLoadingMs / 2);
+    return () => window.clearTimeout(timeout);
   }, [loading]);
 
   function resetPlan() {
