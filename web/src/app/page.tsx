@@ -533,7 +533,7 @@ export default function Home() {
             }}>
       {(setupTransition === "idle" || setupTransition === "enter") && (setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
         <div className="catalog-top">
-          <div><Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography><Typography type="body-xs" color="muted">{courses.length} materias ofertadas · Plan {curriculumSource?.plan} · Oferta 2024-2</Typography></div>
+          <Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography>
           <div className="catalog-actions"><Chip size="sm" variant="soft">{selected.length}/5 elegidas</Chip><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Continuar a filtros →</Button></div>
         </div>
         <div className="catalog-toolbar">
@@ -550,7 +550,7 @@ export default function Home() {
         <AnimatePresence initial={false}>
           {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => removeCourse(course.clave)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
         </AnimatePresence>
-        <div className="catalog-scroll" role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
+        <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
             <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
@@ -561,9 +561,8 @@ export default function Home() {
             </Card></motion.div>)}</AnimatePresence></div>
           </section>)}
           {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : "No hay materias registradas para este semestre."}</Typography>}
-        </div>
+        </ScrollShadow>
         {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-        <div className="catalog-bottom"><Typography type="body-xs" color="muted">Etapas y semestres vienen del plan de estudios. Las materias sin semestre confirmado tienen su propio filtro.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
       </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
