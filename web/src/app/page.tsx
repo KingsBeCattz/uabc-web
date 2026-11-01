@@ -212,6 +212,7 @@ export default function Home() {
   }), [career, courses, query, semesterFilter]);
   const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
   const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
+  const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
   const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
   const editingBundle = activePlan?.bundles.find((bundle) => bundle.clave === editingKey);
@@ -442,7 +443,7 @@ export default function Home() {
         </div>
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
-          <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" size="sm" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all"))}>
+          <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all"))}>
             <TagGroup.List>
               <Tag id="all">Todos</Tag>
               {Array.from({ length: 8 }, (_, index) => <Tag id={String(index + 1)} key={index + 1}>{index + 1}.º</Tag>)}
@@ -457,12 +458,12 @@ export default function Home() {
         <div className="catalog-scroll" role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
-            <div className="catalog-grid">{group.courses.map((course) => <Card variant="default" key={course.clave} className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
+            <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
               <Button variant="ghost" className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
                 <span className="course-card-top"><Typography type="body-xs" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
                 <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" className="course-groups">{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</Typography>
               </Button>
-            </Card>)}</div>
+            </Card></motion.div>)}</AnimatePresence></div>
           </section>)}
           {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : "No hay materias registradas para este semestre."}</Typography>}
         </div>
