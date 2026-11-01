@@ -282,7 +282,9 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [noticeVisible, setNoticeVisible] = useState(false);
   const [relaxedNoticeVisible, setRelaxedNoticeVisible] = useState(false);
+  const [downloadNoticeId, setDownloadNoticeId] = useState<number | null>(null);
   const requestId = useRef(0);
+  const downloadNoticeSequence = useRef(0);
   const loadingToast = useRef<string | null>(null);
   const headerActionTimer = useRef<number | null>(null);
 
@@ -328,6 +330,12 @@ export default function Home() {
   }, [stage, loading, result?.relaxed, activePlan?.id, activePlan?.deviation]);
 
   useEffect(() => {
+    if (stage !== "results" || loading || downloadNoticeId === null) return;
+    const timeout = window.setTimeout(() => setDownloadNoticeId(null), announcementDurationMs);
+    return () => window.clearTimeout(timeout);
+  }, [stage, loading, downloadNoticeId]);
+
+  useEffect(() => {
     if (!loading) return;
     const timeout = window.setTimeout(() => setLoadingTipIndex(1), minimumLoadingMs / 2);
     return () => window.clearTimeout(timeout);
@@ -343,6 +351,7 @@ export default function Home() {
     loadingToast.current = null;
     setResult(null);
     setSavedPlanId(null);
+    setDownloadNoticeId(null);
     setNotice("");
     setLoading(false);
   }
@@ -440,6 +449,7 @@ export default function Home() {
     setLoadingComplete(false);
     setLoadingTipIndex(0);
     setLoading(true);
+    setDownloadNoticeId(null);
     setNotice("");
     setStage("results");
     if (loadingToast.current) toast.close(loadingToast.current);
@@ -521,7 +531,7 @@ export default function Home() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setSavedPlanId(plan.id);
-    toast("Horario descargado", { variant: "success", timeout: 3500 });
+    setDownloadNoticeId(++downloadNoticeSequence.current);
   }
 
   function openFilterDrawer() {
@@ -692,9 +702,10 @@ export default function Home() {
       <TeacherPickerModal course={teacherCourse} choices={teacherCourseKey ? teacherChoices[teacherCourseKey] ?? {} : {}} onChoice={setTeacherChoice} state={teacherModal} />
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
-        {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible)) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
+        {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible) || downloadNoticeId !== null) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
           {notice && noticeVisible && <Alert key={notice} status="warning" className="result-announcement"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
           {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><div className="relaxed-banner-body"><Alert.Title>Fuera de tus filtros</Alert.Title><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></div></Alert.Content></Alert>}
+          {downloadNoticeId !== null && <Alert key={downloadNoticeId} status="success" className="result-announcement download-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Horario descargado</Alert.Title></Alert.Content></Alert>}
         </div>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>
