@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Select, Slider, Switch, Tabs, Toast, toast, Typography, useOverlayState } from "@heroui/react";
+import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, ProgressBar, Select, Slider, Switch, Tabs, Toast, toast, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
@@ -11,6 +11,7 @@ import {
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
+const journeySteps = ["Inicio", "Materias", "Filtros", "Cambios", "Guardar"] as const;
 
 const initialPreferences: Preferences = {
   start: "08:00", end: "15:00", blockedDay: "ninguno",
@@ -67,6 +68,20 @@ const stepMotion = {
   center: { opacity: 1, x: 0 },
   exit: (direction: number) => ({ opacity: 0, x: direction * -38 }),
 };
+
+function JourneyProgress({ step }: { step: number }) {
+  return <ProgressBar className="journey-progress" minValue={0} maxValue={journeySteps.length - 1} value={step}>
+    <Label className="journey-progress-label">Paso {step + 1} de {journeySteps.length}: {journeySteps[step]}</Label>
+    <div className="journey-meter">
+      <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
+      <div className="journey-checkpoints" aria-hidden="true">{journeySteps.map((name, index) =>
+        <span className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name}>
+          <span className="journey-dot" /><span className="journey-name">{name}</span>
+        </span>,
+      )}</div>
+    </div>
+  </ProgressBar>;
+}
 
 function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
   preferences: Preferences;
@@ -169,6 +184,7 @@ export default function Home() {
   const filterDrawer = useOverlayState();
   const [result, setResult] = useState<SolveResult | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
   const requestId = useRef(0);
@@ -179,12 +195,14 @@ export default function Home() {
   const filteredCourses = useMemo(() => courses.filter((course) => `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))), [courses, query]);
   const coursePageCount = Math.max(1, Math.ceil(filteredCourses.length / 5));
   const activePlan = result?.plans[activeIndex] ?? null;
+  const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
 
   function resetPlan() {
     requestId.current++;
     if (loadingToast.current) toast.close(loadingToast.current);
     loadingToast.current = null;
     setResult(null);
+    setSavedPlanId(null);
     setNotice("");
     setLoading(false);
   }
@@ -272,6 +290,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error ?? "No se pudo calcular el horario.");
       if (id !== requestId.current) return;
       setResult(data as SolveResult);
+      setSavedPlanId(null);
       setActiveIndex(0);
       toast.update(toastId, data.plans?.length ? "Horario listo" : "No encontramos una combinación", { variant: data.plans?.length ? "success" : "warning", isLoading: false, timeout: 4000 });
       if (data.capped) setNotice("La búsqueda llegó a su límite de tiempo. Algunas opciones podrían mejorar al intentar de nuevo.");
@@ -293,9 +312,31 @@ export default function Home() {
     generate({ selected: nextSelected });
   }
 
+  function savePlan(plan: Plan, option: number) {
+    const cell = (value: string) => `"${value.replaceAll('"', '""')}"`;
+    const rows = [
+      ["Materia", "Clave", "Grupo", "Controles", "Día", "Inicio", "Fin"],
+      ...plan.bundles.flatMap((bundle) => bundle.sessions.map((session) => [
+        bundle.materia, bundle.clave, bundle.grupoPagina, bundle.controls.join(" + "), dayLabels[session.dia], session.inicio, session.fin,
+      ])),
+    ];
+    const content = `\uFEFF${rows.map((row) => row.map(cell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `horario-uabc-2024-2-opcion-${option}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSavedPlanId(plan.id);
+    toast("Horario descargado", { variant: "success", timeout: 3500 });
+  }
+
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage}`}>
     <Toast.Provider placement="bottom end" />
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
+      <JourneyProgress step={journeyStep} />
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
@@ -313,6 +354,7 @@ export default function Home() {
     {stage !== "career" && <div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
+        <JourneyProgress step={journeyStep} />
         <div className="intro-career">{stage === "results" && <>
           <Drawer state={filterDrawer}>
             <Button size="sm" variant="outline" onPress={() => { toast.clear(); setDraftPreferences({ ...preferences }); setDrawerError(""); filterDrawer.open(); }}>Cambiar filtros</Button>
@@ -393,7 +435,7 @@ export default function Home() {
           </div></Alert.Content></Alert>}
           <Tabs className="plan-tabs" selectedKey={String(activeIndex)} onSelectionChange={(key) => setActiveIndex(Number(key))}>
             <Tabs.ListContainer><Tabs.List aria-label="Alternativas de horario">{result?.plans.map((plan, index) => <Tabs.Tab key={plan.id} id={String(index)}>Opción {index + 1}<Tabs.Indicator /></Tabs.Tab>)}</Tabs.List></Tabs.ListContainer>
-            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} /></Tabs.Panel>)}
+            {result?.plans.map((plan, index) => <Tabs.Panel key={plan.id} id={String(index)} className="plan-panel"><div className="result-calendar-header"><Typography type="h4">Horario semanal</Typography><div className="result-calendar-actions"><Chip size="sm" variant={result?.relaxed ? "soft" : "secondary"}>{result?.relaxed ? "Opción cercana" : "Sin choques"}</Chip><Button size="sm" variant="outline" onPress={() => savePlan(plan, index + 1)}>Guardar CSV</Button></div></div><Calendar plan={plan} preferences={preferences} relaxed={result?.relaxed} /></Tabs.Panel>)}
           </Tabs>
         </>}
         {!loading && !result && !notice && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
