@@ -171,7 +171,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .clock-glyph>span { grid-area: 1 / 1; line-height: 1.2; }
 .clock-separator { width: .38em; text-align: center; }
 .clock-meridiem { flex: none; margin-left: var(--space-1); font-size: 12px; line-height: 1; }
-.campus-duration { margin: 0; color: #888; font-size: 11px; line-height: 16px; }
+.campus-duration { display: flex; justify-content: center; width: 100%; margin: 0; color: #888; font-size: 11px; line-height: 16px; text-align: center; }
+.campus-duration-readout { display: inline-flex; align-items: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.campus-duration-amount { display: inline-block; white-space: nowrap; }
 .week-section { gap: var(--space-4); }
 .free-block-setting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border: 1px solid #e5e5e5; border-radius: 12px; }
 .free-block-setting>div { display: flex; flex-direction: column; gap: 3px; }

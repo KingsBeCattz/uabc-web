@@ -62,6 +62,18 @@ function RollingClock({ value }: { value: string }) {
   )}<span className="clock-meridiem" aria-hidden="true">{meridiem}</span></span>;
 }
 
+function AnimatedCampusDuration({ minutes }: { minutes: number }) {
+  const duration = formatDuration(minutes);
+  return <Typography type="body-xs" color="muted" className="campus-duration">
+    <motion.span layout className="campus-duration-readout" role="text" aria-label={`${duration} en la escuela`} transition={{ layout: { duration: 0.32, ease: easeOut } }}>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span key={duration} className="campus-duration-amount" aria-hidden="true" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.24, ease: easeOut }}>{duration}</motion.span>
+      </AnimatePresence>
+      <span aria-hidden="true">&nbsp;en la escuela</span>
+    </motion.span>
+  </Typography>;
+}
+
 function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
 }
@@ -101,7 +113,7 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
           </>}
         </Slider.Track>
       </Slider>
-      <Typography type="body-xs" color="muted" className="campus-duration">{formatDuration(toMinutes(preferences.end) - toMinutes(preferences.start))} en la escuela</Typography>
+      <AnimatedCampusDuration minutes={toMinutes(preferences.end) - toMinutes(preferences.start)} />
       <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.start} /></Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold"><RollingClock value={preferences.end} /></Typography></div></div>
     </div>
     <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
