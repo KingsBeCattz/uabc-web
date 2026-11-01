@@ -8,6 +8,7 @@ import {
   type Course, type Day, type Plan, type Preferences, type SolveResult,
   careers, catalogMeta, coursesForCareer, toMinutes,
 } from "@/lib/scheduler";
+import { courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
@@ -62,12 +63,6 @@ function RollingClock({ value }: { value: string }) {
 function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
 }
-
-const stepMotion = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 38 }),
-  center: { opacity: 1, x: 0 },
-  exit: (direction: number) => ({ opacity: 0, x: direction * -38 }),
-};
 
 function JourneyProgress({ step }: { step: number }) {
   return <ProgressBar className="journey-progress" minValue={0} maxValue={journeySteps.length - 1} value={step}>
@@ -175,8 +170,6 @@ export default function Home() {
   const [setupStep, setSetupStep] = useState<SetupStep>("courses");
   const [career, setCareer] = useState("");
   const [query, setQuery] = useState("");
-  const [coursePage, setCoursePage] = useState(0);
-  const [stepDirection, setStepDirection] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
@@ -197,7 +190,8 @@ export default function Home() {
   const courses = useMemo(() => career ? coursesForCareer(career) : [], [career]);
   const selectedCourses = useMemo(() => selected.map((key) => courses.find((course) => course.clave === key)).filter((course): course is Course => Boolean(course)), [selected, courses]);
   const filteredCourses = useMemo(() => courses.filter((course) => `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))), [courses, query]);
-  const coursePageCount = Math.max(1, Math.ceil(filteredCourses.length / 5));
+  const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
+  const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
   const editingBundle = activePlan?.bundles.find((bundle) => bundle.clave === editingKey);
   const replacementCourses = courses.filter((course) => course.clave !== editingKey && !selected.includes(course.clave) && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(replacementQuery.toLocaleLowerCase("es")));
@@ -218,13 +212,11 @@ export default function Home() {
     setSetupStep("courses");
     setSelected([]);
     setQuery("");
-    setCoursePage(0);
     resetPlan();
   }
 
   function changeSetupStep(nextStep: SetupStep) {
     setNotice("");
-    setStepDirection(nextStep === "filters" ? 1 : -1);
     setSetupStep(nextStep);
   }
 
@@ -356,7 +348,7 @@ export default function Home() {
     toast("Horario descargado", { variant: "success", timeout: 3500 });
   }
 
-  return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage}`}>
+  return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Toast.Provider placement="bottom end" />
     {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
       <JourneyProgress step={journeyStep} />
@@ -399,51 +391,44 @@ export default function Home() {
         </>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
       </div>
 
-      {stage === "setup" && <>
-        <div className="setup-layout">
-          <Card className={`course-panel ${setupStep === "filters" ? "filters-step" : ""}`} aria-labelledby="setup-panel-title">
-            <AnimatePresence initial={false} mode="wait" custom={stepDirection}>
-            <motion.div key={setupStep} className="step-content" custom={stepDirection} variants={stepMotion}
-              initial="enter" animate="center" exit="exit"
-              transition={{ duration: 0.24, ease: [0.25, 0.8, 0.25, 1] }}>
-            {setupStep === "courses" ? <>
-              <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 1 DE 2</Typography><Typography type="h3" id="setup-panel-title">Materias</Typography></div><Chip size="sm" variant="soft">{selected.length}/5</Chip></div>
-              <Input aria-label="Buscar materia o clave" className="course-search" value={query} onChange={(event) => { setQuery(event.target.value); setCoursePage(0); }} placeholder="Buscar por nombre o clave" />
-              <div className="course-list" role="list" aria-label="Materias disponibles">
-                <AnimatePresence initial={false} mode="popLayout">
-                {filteredCourses.slice(coursePage * 5, coursePage * 5 + 5).map((course, index) => <motion.div role="listitem" key={course.clave} layout="position"
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.22, delay: index * 0.035 } }}
-                  exit={{ opacity: 0, x: -18, scale: 0.98, transition: { duration: 0.16 } }}>
-                  <Card variant="default" className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
-                    <Button variant="ghost" className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
-                      <span className="course-card-top"><Typography type="body-xs" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
-                      <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" className="course-groups">{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</Typography>
-                    </Button>
-                  </Card>
-                </motion.div>)}
-                {!filteredCourses.length && <motion.div key="empty-search" className="list-hint" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><Typography type="body-sm" color="muted">No encontramos materias con esa búsqueda.</Typography></motion.div>}
-                </AnimatePresence>
-              </div>
-              <div className="course-pagination"><Button size="sm" isIconOnly variant="ghost" aria-label="Página anterior de materias" isDisabled={coursePage === 0} onPress={() => setCoursePage((current) => current - 1)}>←</Button><Typography type="body-xs" color="muted">{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</Typography><Button size="sm" isIconOnly variant="ghost" aria-label="Página siguiente de materias" isDisabled={coursePage >= coursePageCount - 1} onPress={() => setCoursePage((current) => current + 1)}>→</Button></div>
-            </> : <>
-              <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
-              <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
-            </>}
-            {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-            <div className="panel-actions">
-              {setupStep === "courses" ? <><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Carrera</Button><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Siguiente →</Button></>
-                : <><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></>}
-            </div>
-            </motion.div>
-            </AnimatePresence>
-          </Card>
-
-          <section className="preview-panel" aria-labelledby="preview-title">
-            <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
-            <Calendar preview />
-          </section>
+      {stage === "setup" && (setupStep === "courses" ? <section className="catalog-view" aria-labelledby="catalog-title">
+        <div className="catalog-top">
+          <div><Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography><Typography type="body-xs" color="muted">{courses.length} materias ofertadas · Plan {curriculumSource?.plan} · Oferta 2024-2</Typography></div>
+          <div className="catalog-actions"><Chip size="sm" variant="soft">{selected.length}/5 elegidas</Chip><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Continuar a filtros →</Button></div>
         </div>
-      </>}
+        <div className="catalog-toolbar">
+          <Input aria-label="Buscar materia o clave" className="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
+          {curriculumSource && <a href={curriculumSource.url} target="_blank" rel="noreferrer">Ver plan oficial ↗</a>}
+        </div>
+        {selectedCourses.length > 0 && <div className="catalog-selection" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div>}
+        <div className="catalog-scroll" role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
+          {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
+            <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
+            <div className="catalog-grid">{group.courses.map((course) => <Card variant="default" key={course.clave} className={`course-tile ${selected.includes(course.clave) ? "is-selected" : ""}`}>
+              <Button variant="ghost" className="course-choice" onPress={() => toggleCourse(course)} aria-pressed={selected.includes(course.clave)}>
+                <span className="course-card-top"><Typography type="body-xs" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{selected.includes(course.clave) ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
+                <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" className="course-groups">{course.bundles.length} {course.bundles.length === 1 ? "grupo posible" : "grupos posibles"}</Typography>
+              </Button>
+            </Card>)}</div>
+          </section>)}
+          {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">No encontramos materias con esa búsqueda.</Typography>}
+        </div>
+        {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+        <div className="catalog-bottom"><Typography type="body-xs" color="muted">La etapa viene del plan de estudios; algunas materias de la oferta no aparecen en él.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
+      </section> : <div className="setup-layout">
+        <Card className="course-panel filters-step" aria-labelledby="setup-panel-title">
+          <div className="step-content">
+            <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
+            <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
+            {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
+            <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></div>
+          </div>
+        </Card>
+        <section className="preview-panel" aria-labelledby="preview-title">
+          <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
+          <Calendar preview />
+        </section>
+      </div>)}
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview emptyLabel="" /></div>}

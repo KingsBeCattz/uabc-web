@@ -36,7 +36,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 
 ## Qué incluye el MVP
 
-- Interfaz con progreso visible de Inicio, Materias, Filtros, Cambios y Guardar; dos pasos dentro del mismo panel para elegir materias y ajustar filtros, y hasta tres horarios de resultado. En escritorio, preparación y resultados caben en una sola pantalla; el catálogo usa páginas de cinco materias.
+- Interfaz con progreso visible de Inicio, Materias, Filtros, Cambios y Guardar. La fase de Materias muestra toda la oferta de la carrera, agrupada por etapa curricular y con búsqueda; Filtros y Resultados muestran el calendario. En escritorio, el contenido se desplaza dentro del catálogo sin mover la página.
 - **Tronco común** y cinco carreras: Ingeniería Civil, Ingeniería en Computación, Ingeniería en Mecatrónica, Ingeniería Industrial y Bioingeniería.
 - Catálogo 2024-2 extraído de 143 páginas de esas categorías dentro de un PDF de 250 páginas: **1,769 filas leídas y 1,692 componentes únicos** tras unir sesiones repetidas del mismo control.
 - Selección de hasta cinco materias, horas de entrada/salida, día libre obligatorio y bloque libre diario.
@@ -59,6 +59,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 ## Documentos
 
 - [Modelo matemático](MATEMATICAS_MVP.md): variables, restricciones, puntuación y reoptimización.
+- [Etapas curriculares 2024-2](CURRICULO_2024_2.md): fuentes oficiales, cobertura y casos sin etapa confirmada.
 - [Arquitectura](ARQUITECTURA.md): requisitos y evolución prevista.
 - [Componentes HeroUI](COMPONENTES_HEROUI.md): inventario de componentes y uso en la interfaz.
 - [Guía de diseño Unslop](.agents/skills/unslop/SKILL.md): criterio de espaciado, tamaños y revisión visual incorporado al proyecto. Creada por [Damir Sokolovsky](https://github.com/heydamir/unslop), licencia CC BY 4.0.
