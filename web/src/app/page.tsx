@@ -144,18 +144,18 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
   </Modal>;
 }
 
-function JourneyProgress({ step }: { step: number }) {
-  return <ProgressBar className="journey-progress" minValue={0} maxValue={journeySteps.length - 1} value={step}>
-    <Label className="journey-progress-label">Paso {step + 1} de {journeySteps.length}: {journeySteps[step]}</Label>
-    <div className="journey-meter">
-      <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
-      <div className="journey-checkpoints" aria-hidden="true">{journeySteps.map((name, index) =>
-        <span className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name}>
-          <span className="journey-dot" /><span className="journey-name">{name}</span>
-        </span>,
-      )}</div>
-    </div>
-  </ProgressBar>;
+function JourneyProgress({ step, available, onNavigate }: { step: number; available: boolean[]; onNavigate: (index: number) => void }) {
+  return <div className="journey-progress">
+    <ProgressBar minValue={0} maxValue={journeySteps.length - 1} value={step}>
+      <Label className="journey-progress-label">Paso {step + 1} de {journeySteps.length}: {journeySteps[step]}</Label>
+      <div className="journey-meter"><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></div>
+    </ProgressBar>
+    <div className="journey-checkpoints">{journeySteps.map((name, index) =>
+      <button type="button" className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name} aria-current={index === step ? "step" : undefined} disabled={!available[index] || index === step} onClick={() => onNavigate(index)}>
+        <span className="journey-dot" /><span className="journey-name">{name}</span>
+      </button>,
+    )}</div>
+  </div>;
 }
 
 function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
@@ -479,9 +479,44 @@ export default function Home() {
     toast("Horario descargado", { variant: "success", timeout: 3500 });
   }
 
+  function navigateJourney(index: number) {
+    if (index === 0) {
+      if (stage === "results") resetPlan();
+      setSetupTransition("idle");
+      setStage("career");
+    } else if (index === 1) {
+      if (stage === "results") {
+        resetPlan();
+        setSetupStep("courses");
+        setStage("setup");
+      } else if (stage === "career") {
+        setSetupStep("courses");
+        setStage("setup");
+      } else changeSetupStep("courses");
+    } else if (index === 2) {
+      if (stage === "results") {
+        setDraftPreferences({ ...preferences });
+        setDrawerError("");
+        filterDrawer.open();
+      } else changeSetupStep("filters");
+    } else if (index === 3 && stage === "results") {
+      setSavedPlanId(null);
+    } else if (index === 4 && stage === "results" && activePlan) {
+      savePlan(activePlan, activeIndex + 1);
+    }
+  }
+
+  const availableJourneySteps = [
+    stage !== "career",
+    Boolean(career) && (stage !== "setup" || setupTransition === "idle"),
+    stage !== "career" && selected.length > 0 && setupTransition === "idle" && !loading,
+    stage === "results" && Boolean(result) && !loading,
+    stage === "results" && Boolean(activePlan) && !loading,
+  ];
+
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Toast.Provider placement="bottom end" />
-    <JourneyProgress step={journeyStep} />
+    <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
     <AnimatePresence initial={false} mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
       <div className="career-content">
@@ -502,26 +537,23 @@ export default function Home() {
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
-        <div className="intro-career">{stage === "results" && <>
-          <Drawer state={filterDrawer}>
-            <Button size="sm" variant="outline" onPress={() => { toast.clear(); setDraftPreferences({ ...preferences }); setDrawerError(""); filterDrawer.open(); }}>Cambiar filtros</Button>
-            <Drawer.Backdrop>
-              <Drawer.Content placement="right">
-                <Drawer.Dialog className="filter-drawer-dialog">
-                  <Drawer.CloseTrigger />
-                  <Drawer.Header><Drawer.Heading>Filtros del horario</Drawer.Heading><Typography type="body-sm" color="muted">Ajusta tus preferencias y vuelve a generar.</Typography></Drawer.Header>
-                  <Drawer.Body className="filter-drawer-body">
-                    <FilterFields preferences={draftPreferences} onChange={changeDraftPreference} onCampusHours={changeDraftCampusHours} idPrefix="drawer" />
-                    {drawerError && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{drawerError}</Alert.Description></Alert.Content></Alert>}
-                  </Drawer.Body>
-                  <Drawer.Footer><Button variant="outline" onPress={() => filterDrawer.close()}>Cancelar</Button><Button variant="primary" isDisabled={loading} onPress={recalculateFromDrawer}>Recalcular horario</Button></Drawer.Footer>
-                </Drawer.Dialog>
-              </Drawer.Content>
-            </Drawer.Backdrop>
-          </Drawer>
-          <Button size="sm" variant="ghost" onPress={() => { resetPlan(); setSetupStep("courses"); setStage("setup"); }}>Editar materias</Button>
-        </>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
       </div>
+
+      <Drawer state={filterDrawer}>
+        <Drawer.Backdrop>
+          <Drawer.Content placement="right">
+            <Drawer.Dialog className="filter-drawer-dialog">
+              <Drawer.CloseTrigger />
+              <Drawer.Header><Drawer.Heading>Filtros del horario</Drawer.Heading><Typography type="body-sm" color="muted">Ajusta tus preferencias y vuelve a generar.</Typography></Drawer.Header>
+              <Drawer.Body className="filter-drawer-body">
+                <FilterFields preferences={draftPreferences} onChange={changeDraftPreference} onCampusHours={changeDraftCampusHours} idPrefix="drawer" />
+                {drawerError && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{drawerError}</Alert.Description></Alert.Content></Alert>}
+              </Drawer.Body>
+              <Drawer.Footer><Button variant="outline" onPress={() => filterDrawer.close()}>Cancelar</Button><Button variant="primary" isDisabled={loading} onPress={recalculateFromDrawer}>Recalcular horario</Button></Drawer.Footer>
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
+      </Drawer>
 
       {stage === "setup" && <div className={`setup-morph-layout ${setupStep === "filters" ? "is-filters" : ""}`}>
         <motion.div layout className="setup-bento-motion" style={{ borderRadius: 18 }} transition={{ layout: { duration: 0.52, ease: easeOut } }}>
