@@ -356,9 +356,9 @@ export default function Home() {
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Toast.Provider placement="bottom end" />
+    <JourneyProgress step={journeyStep} />
     <AnimatePresence initial={false} mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: easeOut }}>
-      <JourneyProgress step={journeyStep} />
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
@@ -376,7 +376,7 @@ export default function Home() {
     {stage !== "career" && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: easeOut }}><div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
-        <JourneyProgress step={journeyStep} />
+        <div className="journey-progress-slot" aria-hidden="true" />
         <div className="intro-career">{stage === "results" && <>
           <Drawer state={filterDrawer}>
             <Button size="sm" variant="outline" onPress={() => { toast.clear(); setDraftPreferences({ ...preferences }); setDrawerError(""); filterDrawer.open(); }}>Cambiar filtros</Button>
