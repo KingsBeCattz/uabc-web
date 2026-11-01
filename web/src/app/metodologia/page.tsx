@@ -12,7 +12,6 @@ export default function Methodology() {
       <Typography type="body-sm">Si no hay horario dentro de todos tus filtros, hacemos otra búsqueda que conserva todas tus materias y evita choques. Relajamos solo los filtros de horas, día libre y bloque libre. El calendario señala las clases fuera de esos límites y muestra cuánto se apartan de lo solicitado.</Typography>
       <Typography type="body-sm">Puedes editar las materias y filtros para generar de nuevo todas las alternativas.</Typography>
       <Typography type="body-sm" className="method-note">El PDF no informa cupos actuales, puntos de subasta ni reglas formales de asociación de componentes. Esta herramienta es una demostración local, no un sistema de inscripción de UABC.</Typography>
-      <Typography type="body-sm">Las ecuaciones y decisiones de modelado están en <code>MATEMATICAS_MVP.md</code> en la raíz del proyecto.</Typography>
     </Card>
   </main>;
 }
