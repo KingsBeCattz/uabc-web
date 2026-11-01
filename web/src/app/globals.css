@@ -202,17 +202,18 @@ body { margin: 0; background: #fff; color: #202020; }
 .loading-preview { min-height: 0; flex: 1; }
 .loading-preview .calendar-frame { height: min(524px, calc(100dvh - var(--workspace-top) - var(--result-overhead))); }
 .loading-preview .calendar-grid { opacity: .55; }
-.results-notices { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 20; display: grid; gap: var(--space-3); width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
+.results-notices { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 20; display: grid; gap: var(--space-3); width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
 .result-announcement { position: relative; overflow: hidden; }
-.result-announcement::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #d6a028; transform-origin: left; animation: announcement-countdown var(--announcement-duration) linear forwards; }
+.result-announcement::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #111; transform-origin: left; animation: announcement-countdown var(--announcement-duration) linear forwards; }
 @keyframes announcement-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .relaxed-banner { border: 1px solid #eee0a8; background: #fff9e7; color: #251d08; box-shadow: 0 8px 32px #4535001a; }
 .relaxed-banner .alert__indicator,.relaxed-banner .alert__title,.relaxed-banner .alert__description { color: #251d08; }
-.deviation-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.relaxed-banner-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; margin-top: var(--space-2); }
+.deviation-list { display: flex; flex: 1; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
 .relaxed-banner .deviation-list .chip { border: 1px solid #e8cf80; background: #fff1bd; color: #251d08; }
 .filter-change-button { background: #fff; color: #202020; }
 .filter-change-button:hover { background: #f7f7f7; }
-.relaxed-banner-action { margin-top: var(--space-3); border-color: #e8cf80; color: #251d08; }
+.relaxed-banner-action { flex: none; border-color: #e8cf80; color: #251d08; }
 .relaxed-banner-action:hover { background: #fffdf4; }
 .plan-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @media (min-width: 701px) {
