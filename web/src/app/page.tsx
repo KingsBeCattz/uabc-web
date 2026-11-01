@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Alert, Button, Card, Chip, Input, Label, ListBox, Select, Slider, Switch, Tabs, Toast, toast, Typography } from "@heroui/react";
+import { Alert, Button, Card, Chip, Drawer, Input, Label, ListBox, Select, Slider, Switch, Tabs, Toast, toast, Typography, useOverlayState } from "@heroui/react";
 import { Check, Plus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
@@ -52,6 +52,37 @@ const stepMotion = {
   center: { opacity: 1, x: 0 },
   exit: (direction: number) => ({ opacity: 0, x: direction * -38 }),
 };
+
+function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
+  preferences: Preferences;
+  onChange: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
+  onCampusHours: (value: number | number[]) => void;
+  idPrefix: string;
+}) {
+  return <div className="filter-content">
+    <div className="filter-section campus-hours-section">
+      <Slider className="campus-range" minValue={420} maxValue={1320} step={30}
+        value={[toMinutes(preferences.start), toMinutes(preferences.end)]} onChange={onCampusHours}>
+        <Label>Horas en la escuela</Label>
+        <Slider.Track className="campus-range-track">
+          {({ state }) => <><Slider.Fill />{state.values.map((_, index) => <Slider.Thumb key={index} index={index} className="campus-range-thumb" />)}</>}
+        </Slider.Track>
+      </Slider>
+      <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold">{preferences.start}</Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold">{preferences.end}</Typography></div></div>
+      <Typography type="body-xs" color="muted" className="filter-help">Mueve los extremos para definir cuándo puedes estar en campus.</Typography>
+    </div>
+    <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
+      <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => onChange("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
+        <Label>Día libre obligatorio</Label>
+        <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+        <Select.Popover><ListBox><ListBox.Item id="ninguno" textValue="Ninguno">Ninguno</ListBox.Item>{days.map((day) => <ListBox.Item key={day} id={day} textValue={dayLabels[day]}>{dayLabels[day]}</ListBox.Item>)}</ListBox></Select.Popover>
+      </Select>
+      <div className="free-block-setting"><div><Typography type="body-sm" weight="semibold">Bloque libre diario</Typography><Typography type="body-xs" color="muted">Reserva una franja sin clases cada día.</Typography></div><Switch size="sm" aria-label="Bloque libre diario" isSelected={preferences.requireFreeBlock} onChange={(value) => onChange("requireFreeBlock", value)}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>
+      {preferences.requireFreeBlock && <div className="free-times"><div className="time-field"><Label htmlFor={`${idPrefix}-free-start`}>Desde</Label><Input id={`${idPrefix}-free-start`} type="time" value={preferences.freeStart} onChange={(event) => onChange("freeStart", event.target.value)} /></div><div className="time-field"><Label htmlFor={`${idPrefix}-free-end`}>Hasta</Label><Input id={`${idPrefix}-free-end`} type="time" value={preferences.freeEnd} onChange={(event) => onChange("freeEnd", event.target.value)} /></div></div>}
+    </div>
+    <Typography type="body-xs" color="muted" className="filter-source">Oferta histórica 2024-2. Sin cupos ni puntos de subasta.</Typography>
+  </div>;
+}
 
 function sessionOutsideMinutes(session: { dia: Day; inicio: string; fin: string }, preferences: Preferences) {
   const start = toMinutes(session.inicio);
@@ -111,6 +142,9 @@ export default function Home() {
   const [stepDirection, setStepDirection] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
+  const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
+  const [drawerError, setDrawerError] = useState("");
+  const filterDrawer = useOverlayState();
   const [result, setResult] = useState<SolveResult | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -171,11 +205,33 @@ export default function Home() {
     resetPlan();
   }
 
-  async function generate(options?: { selected?: string[] }) {
+  function changeDraftPreference<K extends keyof Preferences>(key: K, value: Preferences[K]) {
+    setDraftPreferences((current) => ({ ...current, [key]: value }));
+    setDrawerError("");
+  }
+
+  function changeDraftCampusHours(value: number | number[]) {
+    if (!Array.isArray(value) || value.length !== 2 || value[1] - value[0] < 30) return;
+    setDraftPreferences((current) => ({ ...current, start: formatClock(value[0]), end: formatClock(value[1]) }));
+    setDrawerError("");
+  }
+
+  function recalculateFromDrawer() {
+    if (draftPreferences.requireFreeBlock && toMinutes(draftPreferences.freeStart) >= toMinutes(draftPreferences.freeEnd)) {
+      setDrawerError("La hora inicial del bloque libre debe ser anterior a la final.");
+      return;
+    }
+    setPreferences(draftPreferences);
+    filterDrawer.close();
+    generate({ preferences: draftPreferences });
+  }
+
+  async function generate(options?: { selected?: string[]; preferences?: Preferences }) {
     const nextSelected = options?.selected ?? selected;
+    const nextPreferences = options?.preferences ?? preferences;
     if (!nextSelected.length) { setNotice("Selecciona al menos una materia."); return; }
-    if (toMinutes(preferences.start) >= toMinutes(preferences.end)) { setNotice("La hora de entrada debe ser anterior a la salida."); return; }
-    if (preferences.requireFreeBlock && toMinutes(preferences.freeStart) >= toMinutes(preferences.freeEnd)) { setNotice("La hora inicial del bloque libre debe ser anterior a la final."); return; }
+    if (toMinutes(nextPreferences.start) >= toMinutes(nextPreferences.end)) { setNotice("La hora de entrada debe ser anterior a la salida."); return; }
+    if (nextPreferences.requireFreeBlock && toMinutes(nextPreferences.freeStart) >= toMinutes(nextPreferences.freeEnd)) { setNotice("La hora inicial del bloque libre debe ser anterior a la final."); return; }
     const id = ++requestId.current;
     setLoading(true);
     setNotice("");
@@ -186,7 +242,7 @@ export default function Home() {
     try {
       const responsePromise = fetch("/api/solve", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ career, selected: nextSelected, preferences,
+        body: JSON.stringify({ career, selected: nextSelected, preferences: nextPreferences,
           lostControls: [], confirmed: {}, previous: {}, mode: "desde-cero" }),
       });
       const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, 1800))]);
@@ -235,7 +291,25 @@ export default function Home() {
     {stage !== "career" && <div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
-        <div className="intro-career">{stage === "results" && <Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("setup"); }}>← Editar materias y filtros</Button>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
+        <div className="intro-career">{stage === "results" && <>
+          <Drawer state={filterDrawer}>
+            <Button size="sm" variant="outline" onPress={() => { toast.clear(); setDraftPreferences({ ...preferences }); setDrawerError(""); filterDrawer.open(); }}>Cambiar filtros</Button>
+            <Drawer.Backdrop>
+              <Drawer.Content placement="right">
+                <Drawer.Dialog className="filter-drawer-dialog">
+                  <Drawer.CloseTrigger />
+                  <Drawer.Header><Drawer.Heading>Filtros del horario</Drawer.Heading><Typography type="body-sm" color="muted">Ajusta tus preferencias y vuelve a generar.</Typography></Drawer.Header>
+                  <Drawer.Body className="filter-drawer-body">
+                    <FilterFields preferences={draftPreferences} onChange={changeDraftPreference} onCampusHours={changeDraftCampusHours} idPrefix="drawer" />
+                    {drawerError && <Alert status="warning"><Alert.Indicator /><Alert.Content><Alert.Description>{drawerError}</Alert.Description></Alert.Content></Alert>}
+                  </Drawer.Body>
+                  <Drawer.Footer><Button variant="outline" onPress={() => filterDrawer.close()}>Cancelar</Button><Button variant="primary" isDisabled={loading} onPress={recalculateFromDrawer}>Recalcular horario</Button></Drawer.Footer>
+                </Drawer.Dialog>
+              </Drawer.Content>
+            </Drawer.Backdrop>
+          </Drawer>
+          <Button size="sm" variant="ghost" onPress={() => { resetPlan(); setSetupStep("courses"); setStage("setup"); }}>Editar materias</Button>
+        </>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
       </div>
 
       {stage === "setup" && <>
@@ -266,29 +340,7 @@ export default function Home() {
               <div className="course-pagination"><Button size="sm" isIconOnly variant="ghost" aria-label="Página anterior de materias" isDisabled={coursePage === 0} onPress={() => setCoursePage((current) => current - 1)}>←</Button><Typography type="body-xs" color="muted">{filteredCourses.length ? `${coursePage + 1} / ${coursePageCount}` : "0 / 0"}</Typography><Button size="sm" isIconOnly variant="ghost" aria-label="Página siguiente de materias" isDisabled={coursePage >= coursePageCount - 1} onPress={() => setCoursePage((current) => current + 1)}>→</Button></div>
             </> : <>
               <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
-              <div className="filter-content">
-                <div className="filter-section campus-hours-section">
-                  <Slider className="campus-range" minValue={420} maxValue={1320} step={30}
-                    value={[toMinutes(preferences.start), toMinutes(preferences.end)]} onChange={changeCampusHours}>
-                    <Label>Horas en la escuela</Label>
-                    <Slider.Track className="campus-range-track">
-                      {({ state }) => <><Slider.Fill />{state.values.map((_, index) => <Slider.Thumb key={index} index={index} className="campus-range-thumb" />)}</>}
-                    </Slider.Track>
-                  </Slider>
-                  <div className="range-values"><div><Typography type="body-xs">DESDE</Typography><Typography type="body-sm" weight="semibold">{preferences.start}</Typography></div><div><Typography type="body-xs">HASTA</Typography><Typography type="body-sm" weight="semibold">{preferences.end}</Typography></div></div>
-                  <Typography type="body-xs" color="muted" className="filter-help">Mueve los extremos para definir cuándo puedes estar en campus.</Typography>
-                </div>
-                <div className="filter-section week-section"><Typography type="body-sm" weight="semibold" className="filter-section-title">Tu semana</Typography>
-                  <Select className="day-picker" value={preferences.blockedDay} onChange={(value) => changePreference("blockedDay", String(value ?? "ninguno") as Day | "ninguno")}>
-                    <Label>Día libre obligatorio</Label>
-                    <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-                    <Select.Popover><ListBox><ListBox.Item id="ninguno" textValue="Ninguno">Ninguno</ListBox.Item>{days.map((day) => <ListBox.Item key={day} id={day} textValue={dayLabels[day]}>{dayLabels[day]}</ListBox.Item>)}</ListBox></Select.Popover>
-                  </Select>
-                  <div className="free-block-setting"><div><Typography type="body-sm" weight="semibold">Bloque libre diario</Typography><Typography type="body-xs" color="muted">Reserva una franja sin clases cada día.</Typography></div><Switch size="sm" aria-label="Bloque libre diario" isSelected={preferences.requireFreeBlock} onChange={(value) => changePreference("requireFreeBlock", value)}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>
-                  {preferences.requireFreeBlock && <div className="free-times"><div className="time-field"><Label htmlFor="free-start">Desde</Label><Input id="free-start" type="time" value={preferences.freeStart} onChange={(event) => changePreference("freeStart", event.target.value)} /></div><div className="time-field"><Label htmlFor="free-end">Hasta</Label><Input id="free-end" type="time" value={preferences.freeEnd} onChange={(event) => changePreference("freeEnd", event.target.value)} /></div></div>}
-                </div>
-                <Typography type="body-xs" color="muted" className="filter-source">Oferta histórica 2024-2. Sin cupos ni puntos de subasta.</Typography>
-              </div>
+              <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             </>}
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
             <div className="panel-actions">
