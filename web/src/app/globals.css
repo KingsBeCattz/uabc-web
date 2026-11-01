@@ -136,7 +136,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .selected-chips { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .selected-chip-button { display: inline-flex; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
 .selected-chip-button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
-.selected-chip-button .chip { min-height: 32px; max-width: min(340px, 100%); padding: var(--space-2) var(--space-3); gap: var(--space-2); border: 1px solid var(--subject-border); background: var(--subject-bg); color: var(--subject-ink); font-size: 11px; font-weight: 600; }
+.selected-chip-button .chip { min-height: 28px; max-width: min(340px, 100%); padding: 2px var(--space-3); gap: var(--space-2); border: 1px solid var(--subject-border); background: var(--subject-bg); color: var(--subject-ink); font-size: 11px; font-weight: 600; }
 .selected-chip-button .subject-chip-text { overflow: hidden; margin: 0; color: inherit; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .remove-symbol { margin-left: 3px; font-size: 15px; line-height: 1; }
 .tone-0 { --subject-bg: #eaf5ed; --subject-border: #bcdcc4; --subject-ink: #275c39; }
