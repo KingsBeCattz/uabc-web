@@ -19,6 +19,12 @@ const initialPreferences: Preferences = {
   freeStart: "13:00", freeEnd: "14:00", requireFreeBlock: false,
 };
 const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+const setupPanelMotion = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 28 }),
+  show: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -28 }),
+};
+const easeOut = [0.22, 1, 0.36, 1] as const;
 const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
   viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
@@ -350,7 +356,8 @@ export default function Home() {
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Toast.Provider placement="bottom end" />
-    {stage === "career" && <section className="career-screen" aria-labelledby="career-title">
+    <AnimatePresence initial={false} mode="wait">
+    {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: easeOut }}>
       <JourneyProgress step={journeyStep} />
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
@@ -364,9 +371,9 @@ export default function Home() {
         </Select>
         <Button variant="primary" className="career-next" isDisabled={!career} onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Continuar <span aria-hidden="true">↗</span></Button>
       </div>
-    </section>}
+    </motion.section>}
 
-    {stage !== "career" && <div className="workspace-page">
+    {stage !== "career" && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, ease: easeOut }}><div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <JourneyProgress step={journeyStep} />
@@ -391,7 +398,11 @@ export default function Home() {
         </>}<Typography type="body-xs" color="muted">{prettyCareer(career)}</Typography><Button size="sm" variant="ghost" onPress={() => { resetPlan(); setStage("career"); }}>Cambiar</Button></div>
       </div>
 
-      {stage === "setup" && (setupStep === "courses" ? <section className="catalog-view" aria-labelledby="catalog-title">
+      {stage === "setup" && <div className={`setup-morph-layout ${setupStep === "filters" ? "is-filters" : ""}`}>
+        <motion.div layout className="setup-bento-motion" transition={{ layout: { duration: 0.44, ease: easeOut } }}>
+          <Card className={`setup-bento ${setupStep === "filters" ? "filters-step" : ""}`}>
+            <AnimatePresence initial={false} mode="wait" custom={setupStep === "filters" ? 1 : -1}>
+      {setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" custom={-1} variants={setupPanelMotion} initial="enter" animate="show" exit="exit" transition={{ duration: 0.2, ease: easeOut }}>
         <div className="catalog-top">
           <div><Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography><Typography type="body-xs" color="muted">{courses.length} materias ofertadas · Plan {curriculumSource?.plan} · Oferta 2024-2</Typography></div>
           <div className="catalog-actions"><Chip size="sm" variant="soft">{selected.length}/5 elegidas</Chip><Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => changeSetupStep("filters")}>Continuar a filtros →</Button></div>
@@ -415,20 +426,22 @@ export default function Home() {
         </div>
         {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
         <div className="catalog-bottom"><Typography type="body-xs" color="muted">La etapa viene del plan de estudios; algunas materias de la oferta no aparecen en él.</Typography><Button variant="ghost" size="sm" onPress={() => setStage("career")}>← Cambiar carrera</Button></div>
-      </section> : <div className="setup-layout">
-        <Card className="course-panel filters-step" aria-labelledby="setup-panel-title">
-          <div className="step-content">
+      </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" custom={setupStep === "filters" ? 1 : -1} variants={setupPanelMotion} initial="enter" animate="show" exit="exit" transition={{ duration: 0.2, ease: easeOut }}>
             <div className="panel-heading"><div><Typography type="body-xs" className="panel-step">PASO 2 DE 2</Typography><Typography type="h3" id="setup-panel-title">Filtros</Typography></div><Chip size="sm" variant="soft">{selected.length} {selected.length === 1 ? "materia" : "materias"}</Chip></div>
             <FilterFields preferences={preferences} onChange={changePreference} onCampusHours={changeCampusHours} idPrefix="setup" />
             {notice && <Alert status="warning" className="setup-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
             <div className="panel-actions"><Button variant="ghost" size="sm" onPress={() => changeSetupStep("courses")}>← Materias</Button><Button variant="primary" size="sm" isDisabled={loading} onPress={() => generate()}>Generar →</Button></div>
-          </div>
-        </Card>
-        <section className="preview-panel" aria-labelledby="preview-title">
+      </motion.div>}
+            </AnimatePresence>
+          </Card>
+        </motion.div>
+        <AnimatePresence initial={false}>
+        {setupStep === "filters" && <motion.section key="preview" className="preview-panel" aria-labelledby="preview-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28, delay: 0.06, ease: easeOut }}>
           <div className="calendar-panel-heading"><div className="calendar-heading-main"><Typography type="h3" id="preview-title">Semana</Typography><div className="selected-chips" aria-label="Materias elegidas"><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" onClick={() => toggleCourse(course)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, scale: 0.94, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: -5 }} transition={{ duration: 0.18 }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}><Typography type="body-xs" weight="semibold" className="subject-chip-text">{course.materia}</Typography><span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></div><Chip size="sm" variant="soft"><Typography type="body-xs">Vista previa</Typography></Chip></div>
           <Calendar preview />
-        </section>
-      </div>)}
+        </motion.section>}
+        </AnimatePresence>
+      </div>}
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview emptyLabel="" /></div>}
@@ -459,6 +472,7 @@ export default function Home() {
         {!loading && !result && !notice && <Card className="no-results"><Typography type="h3">No se pudo cargar el horario</Typography><Button variant="outline" onPress={() => setStage("setup")}>Volver a intentar</Button></Card>}
       </section>}
       <footer className="app-footer"><Typography type="body-xs" color="muted">ruta. · Planea mejor tu semestre</Typography><Typography type="body-xs" color="muted">Fuente: {catalogMeta.source}. Oferta histórica, sin cupos actuales ni inscripción.</Typography><a href="/metodologia"><Typography type="body-xs">Cómo funciona ↗</Typography></a></footer>
-    </div>}
+    </div></motion.div>}
+    </AnimatePresence>
   </main></MotionConfig>;
 }
