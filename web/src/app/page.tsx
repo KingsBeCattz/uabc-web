@@ -744,7 +744,7 @@ export default function Home() {
           <Chip size="sm" variant="soft">{selected.length}/{maxSelectedCourses} elegidas</Chip>
         </div>
         <div className="catalog-toolbar">
-          <Input aria-label="Buscar materia o clave" className="catalog-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
+          <Input aria-label="Buscar materia o clave" className="catalog-search" data-cuelume-type="" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
           <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all"))}>
             <TagGroup.List>
               <Tag id="all">Todos</Tag>
