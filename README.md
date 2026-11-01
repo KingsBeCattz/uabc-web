@@ -44,6 +44,7 @@ Para regenerar el catálogo a partir del PDF en la raíz:
 - Optimización con Google OR-Tools CP-SAT, hasta tres alternativas completas sin choques y calendario semanal con controles de grupo.
 - Resultados a pantalla completa con alternativas en pestañas centradas, calendario y aviso de progreso. Un panel lateral permite ajustar los filtros y recalcular sin volver a elegir materias; la selección de materias se edita por separado. La interacción para indicar que se perdió un grupo está pendiente de rediseño.
 - Cada alternativa puede guardarse como CSV con materia, clave, grupo, controles, día y horas; la descarga completa el último checkpoint del progreso.
+- En resultados, las líneas de entrada y salida explican los límites al pasar el cursor. Cada bloque de clase se puede abrir para editar la materia, elegir un reemplazo o quitarla; las opciones se recalculan al aplicar el cambio.
 - Si las materias seleccionadas no caben juntas, identifica un conjunto de materias en conflicto y ofrece quitar la menor cantidad necesaria para obtener un horario.
 - Si solo fallan los filtros de hora, día libre o bloque libre, propone en el calendario un horario con todas las materias y sin choques. Marca las clases fuera de los filtros y muestra cuánto habría que adelantar la entrada, retrasar la salida o usar el tiempo libre.
 
