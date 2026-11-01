@@ -46,6 +46,15 @@ function formatDuration(value: number) {
   return `${hours} h${minutes ? ` ${minutes} min` : ""}`;
 }
 
+function describeDeviation(deviation: NonNullable<Plan["deviation"]>) {
+  return [
+    deviation.startShiftMinutes > 0 && `entrarías ${formatDuration(deviation.startShiftMinutes)} más temprano`,
+    deviation.endShiftMinutes > 0 && `saldrías ${formatDuration(deviation.endShiftMinutes)} más tarde`,
+    deviation.dayOffMinutes > 0 && `tendrías ${formatDuration(deviation.dayOffMinutes)} de clases en tu día libre`,
+    deviation.freeBlockMinutes > 0 && `tendrías ${formatDuration(deviation.freeBlockMinutes)} de clases en tu bloque libre`,
+  ].filter(Boolean).join(" · ");
+}
+
 function formatClock(value: number) {
   return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
 }
@@ -637,12 +646,7 @@ export default function Home() {
         {loading && <div className="loading-preview" aria-busy="true"><Calendar preview /></div>}
         {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible)) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
           {notice && noticeVisible && <Alert key={notice} status="warning" className="result-announcement"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
-          {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Este horario conserva tus materias y no tiene choques.</Alert.Description><div className="relaxed-banner-footer"><div className="deviation-list">
-            {activePlan.deviation.startShiftMinutes > 0 && <Chip variant="soft">Entrada {formatDuration(activePlan.deviation.startShiftMinutes)} antes</Chip>}
-            {activePlan.deviation.endShiftMinutes > 0 && <Chip variant="soft">Salida {formatDuration(activePlan.deviation.endShiftMinutes)} después</Chip>}
-            {activePlan.deviation.dayOffMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.dayOffMinutes)} en tu día libre</Chip>}
-            {activePlan.deviation.freeBlockMinutes > 0 && <Chip variant="soft">{formatDuration(activePlan.deviation.freeBlockMinutes)} en el bloque libre</Chip>}
-          </div><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></div></Alert.Content></Alert>}
+          {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><div className="relaxed-banner-body"><div className="relaxed-banner-copy"><Alert.Title>Fuera de tus filtros</Alert.Title><Alert.Description>Conserva tus materias sin choques; {describeDeviation(activePlan.deviation)}.</Alert.Description></div><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" onPress={openFilterDrawer}>Cambiar filtros</Button></div></Alert.Content></Alert>}
         </div>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>
