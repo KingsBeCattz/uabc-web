@@ -242,6 +242,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-profile-header > div { display: flex; flex-direction: column; gap: 4px; }
 .teacher-profile-header p:last-child { display: flex; align-items: center; gap: 4px; }
 .teacher-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.teacher-modal-footer { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.teacher-modal-footer.has-profile { justify-content: space-between; }
+.teacher-footer-chips { flex: 1; min-width: 0; }
 .teacher-control-rail { padding-block: 4px; }
 .teacher-control-row { display: flex; height: 64px; align-items: center; justify-content: center; gap: 4px; padding-inline: 8px; }
 .teacher-control-row + .teacher-control-row { margin-top: 4px; }
