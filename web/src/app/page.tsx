@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
@@ -267,6 +267,8 @@ export default function Home() {
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
   const [drawerError, setDrawerError] = useState("");
   const filterDrawer = useOverlayState();
+  const backAlertDialog = useOverlayState();
+  const [pendingBackStep, setPendingBackStep] = useState<0 | 1 | 2 | null>(null);
   const courseModal = useOverlayState();
   const teacherModal = useOverlayState();
   const [editingKey, setEditingKey] = useState<string | null>(null);
@@ -540,11 +542,30 @@ export default function Home() {
     filterDrawer.open();
   }
 
-  function returnToFilters() {
+  function requestBackNavigation(step: 0 | 1 | 2) {
+    setPendingBackStep(step);
+    backAlertDialog.open();
+  }
+
+  function confirmBackNavigation() {
+    if (pendingBackStep === null) return;
+    const step = pendingBackStep;
+    backAlertDialog.close();
+    setPendingBackStep(null);
     resetPlan();
     setSetupTransition("idle");
-    setSetupStep("filters");
-    setStage("setup");
+    setPreferences(initialPreferences);
+    setDraftPreferences(initialPreferences);
+    if (step < 2) {
+      setSelected([]);
+      setTeacherChoices({});
+      setTeacherCourseKey(null);
+      setQuery("");
+      setSemesterFilter("all");
+    }
+    if (step === 0) setCareer("");
+    else setSetupStep(step === 1 ? "courses" : "filters");
+    setStage(step === 0 ? "career" : "setup");
   }
 
   function runHeaderAction(action: () => void) {
@@ -558,22 +579,20 @@ export default function Home() {
   }
 
   function navigateJourney(index: number) {
+    if (stage === "results" && index < 3) {
+      requestBackNavigation(index as 0 | 1 | 2);
+      return;
+    }
     if (index === 0) {
-      if (stage === "results") resetPlan();
       setSetupTransition("idle");
       setStage("career");
     } else if (index === 1) {
-      if (stage === "results") {
-        resetPlan();
-        setSetupStep("courses");
-        setStage("setup");
-      } else if (stage === "career") {
+      if (stage === "career") {
         setSetupStep("courses");
         setStage("setup");
       } else changeSetupStep("courses");
     } else if (index === 2) {
-      if (stage === "results") openFilterDrawer();
-      else changeSetupStep("filters");
+      changeSetupStep("filters");
     } else if (index === 3 && stage === "results") {
       setSavedPlanId(null);
     } else if (index === 4 && stage === "results" && activePlan) {
@@ -592,6 +611,13 @@ export default function Home() {
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Toast.Provider className="app-toast-region" />
     <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
+    <AlertDialog isOpen={backAlertDialog.isOpen} onOpenChange={backAlertDialog.setOpen}>
+      <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
+        <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Volver al formulario?</AlertDialog.Heading></AlertDialog.Header>
+        <AlertDialog.Body><Typography type="body-sm" color="muted">Se perderán las opciones calculadas y tendrás que volver a rellenar el formulario.</Typography></AlertDialog.Body>
+        <AlertDialog.Footer><Button variant="outline" onPress={() => { backAlertDialog.close(); setPendingBackStep(null); }}>Cancelar</Button><Button variant="primary" onPress={confirmBackNavigation}>Sí, volver</Button></AlertDialog.Footer>
+      </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
+    </AlertDialog>
     <AnimatePresence initial={false} mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
       <div className="career-content">
@@ -621,7 +647,7 @@ export default function Home() {
           <Button variant="primary" size="sm" isDisabled={!selected.length} onPress={() => runHeaderAction(() => changeSetupStep("filters"))}>Continuar a filtros <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
-          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(returnToFilters)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
+          <Button variant="outline" size="sm" className="workspace-back-button" onPress={() => runHeaderAction(() => requestBackNavigation(2))}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
           <Button variant="primary" size="sm" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
