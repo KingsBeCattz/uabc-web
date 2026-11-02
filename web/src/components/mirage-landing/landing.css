@@ -1729,10 +1729,11 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-discord-button {
   position: relative;
   display: inline-flex;
-  min-width: 226px;
-  height: 54px;
+  min-width: 96px;
+  height: 48px;
   align-items: center;
   justify-content: center;
+  padding-inline: 20px;
   border-radius: 999px;
   background: #00723f;
   box-shadow: 0 10px 24px rgba(32, 32, 32, 0.18);
@@ -1741,71 +1742,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  isolation: isolate;
-  overflow: hidden;
 }
-
-.discord-button-content {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  line-height: 1;
-}
-
-.phantom-discord-button .discord-clyde {
-  position: relative;
-  z-index: 1;
-  width: 21px;
-  height: 21px;
-  flex: none;
-}
-
-.discord-login-label,
-.discord-wordmark {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
-
-.discord-login-label {
-  height: 20px;
-  line-height: 1;
-  transform: translateY(2px);
-}
-
-.discord-wordmark {
-  width: 81px;
-  height: 15px;
-  background: url("https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/67ac9b4644222140ae614b06_Wordmark.svg") center / contain no-repeat;
-  filter: brightness(0) invert(1);
-}
-
-.discord-particles {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.discord-particles i {
-  position: absolute;
-  bottom: -5px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
-  animation: discord-particle-rise 4.4s linear infinite;
-}
-
-.discord-particles i:nth-child(1) { left: 12%; animation-delay: -0.8s; }
-.discord-particles i:nth-child(2) { left: 32%; animation-delay: -3.2s; animation-duration: 5.2s; }
-.discord-particles i:nth-child(3) { left: 51%; animation-delay: -1.9s; animation-duration: 3.8s; }
-.discord-particles i:nth-child(4) { left: 73%; animation-delay: -4.5s; animation-duration: 5.6s; }
-.discord-particles i:nth-child(5) { left: 90%; animation-delay: -2.7s; animation-duration: 4.9s; }
 
 @keyframes discord-particle-rise {
   0% { opacity: 0; transform: translate3d(-9px, 0, 0); }
@@ -1892,21 +1829,9 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   }
 
   .phantom-discord-button {
-    min-width: 0;
     height: 46px;
-    gap: 7px;
-    padding: 0 12px;
+    padding-inline: 16px;
     font-size: 13px;
-  }
-
-  .phantom-discord-button .discord-clyde {
-    width: 19px;
-    height: 19px;
-  }
-
-  .discord-wordmark {
-    width: 72px;
-    height: 13px;
   }
 }
 
@@ -1919,11 +1844,6 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .discord-particles i {
-    animation: none;
-    opacity: 0;
   }
 }
 
@@ -2774,10 +2694,6 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-pill-header[data-green="true"] .phantom-discord-button {
   background: #ffffff;
   color: var(--mirage-accent);
-}
-
-.phantom-pill-header[data-green="true"] .discord-wordmark {
-  filter: brightness(0);
 }
 
 .phantom-pill-header[data-theme="light"] .phantom-brand {

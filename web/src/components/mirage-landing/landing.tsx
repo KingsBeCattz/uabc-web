@@ -14,7 +14,7 @@ import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typograp
 import { FaLinkedinIn } from "react-icons/fa6";
 import { Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
-import { SiDiscord, SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
+import { SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
 
@@ -308,13 +308,8 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
         </nav>
 
         <div className="phantom-header-actions">
-          <a aria-label="Login with Discord" className="phantom-discord-button" href={new URL('/auth/discord', process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "http://localhost:3001").href}>
-            <span aria-hidden="true" className="discord-particles"><i /><i /><i /><i /><i /></span>
-            <span className="discord-button-content">
-              <SiDiscord aria-hidden="true" className="discord-clyde" />
-              <span className="discord-login-label">Login with</span>
-              <span aria-hidden="true" className="discord-wordmark" />
-            </span>
+          <a className="phantom-discord-button" href={new URL('/auth/discord', process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "http://localhost:3001").href}>
+            Log in
           </a>
         </div>
       </div>
