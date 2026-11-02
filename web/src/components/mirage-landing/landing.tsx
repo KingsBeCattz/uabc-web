@@ -12,7 +12,7 @@ import {
 import type { IconType } from "react-icons";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
-import { Star } from "lucide-react";
+import { LogIn, Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
 import { SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
 import cardStyles from "./cards.module.css";
@@ -309,6 +309,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
 
         <div className="phantom-header-actions">
           <a className="phantom-discord-button" href={new URL('/auth/discord', process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "http://localhost:3001").href}>
+            <LogIn aria-hidden="true" size={16} strokeWidth={1.8} />
             Log in
           </a>
         </div>
