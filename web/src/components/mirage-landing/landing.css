@@ -2979,6 +2979,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   color: #ffffff;
   box-shadow: none;
 }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-card { background: var(--mirage-ink); }
 .phantom-ranking-card-header { display: flex; align-items: center; gap: 12px; }
 .phantom-ranking-card-header h3 { margin: 0; font-size: 24px; font-weight: 600; }
 .phantom-ranking-list { flex: 0 1 430px; min-height: 0; max-height: 430px; margin-top: 20px; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }

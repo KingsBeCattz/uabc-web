@@ -716,9 +716,9 @@ function SecurityRevealSection({
   );
 }
 
-function RankingSection() {
+function RankingSection({ isLight }: { isLight: boolean }) {
   return (
-    <section className="phantom-pricing-section" data-theme="dark" id="ranking">
+    <section className="phantom-pricing-section" data-theme={isLight ? "light" : "dark"} id="ranking">
       <div className="phantom-pricing-inner">
         <div className="phantom-pricing-heading">
           <Typography type="body-sm">Profesores</Typography>
@@ -822,9 +822,9 @@ export default function Home() {
     function updateTheme() {
       frame = 0;
       const cardsRect = cardsSectionRef.current?.getBoundingClientRect();
-      const finalSectionRect = finalIntroRef.current?.closest("#get-started")?.getBoundingClientRect();
+      const finalIntroRect = finalIntroRef.current?.getBoundingClientRect();
       const nextCardsDark = Boolean(cardsRect && -cardsRect.top >= window.innerHeight * 0.18);
-      const nextPricingLight = Boolean(finalSectionRect && finalSectionRect.top <= 0);
+      const nextPricingLight = Boolean(finalIntroRect && finalIntroRect.top <= window.innerHeight - 12);
       setCardsDark((current) => current === nextCardsDark ? current : nextCardsDark);
       setPricingLight((current) => current === nextPricingLight ? current : nextPricingLight);
     }
@@ -879,7 +879,7 @@ export default function Home() {
       />
 
       <SecurityRevealSection cardsWindowRef={cardsWindowRef} isDark={isDark} />
-      <RankingSection />
+      <RankingSection isLight={pricingLight} />
       <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} />
 
       <section className="phantom-footer-shell">
