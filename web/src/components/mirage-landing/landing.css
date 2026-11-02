@@ -452,9 +452,17 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   border-right: 9px solid #303030;
 }
 
+.phantom-hero-message[data-side="left"] {
+  transform-origin: left center;
+}
+
 .phantom-hero-message[data-side="right"]::after {
   right: -9px;
   border-left: 9px solid #303030;
+}
+
+.phantom-hero-message[data-side="right"] {
+  transform-origin: right center;
 }
 
 .phantom-hero-message-1 { top: 12%; left: 8%; }

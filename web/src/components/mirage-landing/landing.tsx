@@ -862,13 +862,14 @@ export default function Home() {
           <div className="phantom-hero-messages" aria-label="Ejemplos de conversaciones de la comunidad">
             {heroMessages.map((message, index) => {
               const progress = getStageProgress(heroProgress, 0.04 + index * 0.067, 0.2 + index * 0.067);
+              const bounce = easeOutBack(progress);
               const direction = message.side === "left" ? -1 : 1;
               return (
                 <div
                   className={`phantom-hero-message phantom-hero-message-${index + 1}`}
                   data-side={message.side}
                   key={message.text}
-                  style={{ opacity: progress, transform: `translate3d(${direction * (1 - progress) * 110}px, ${(1 - progress) * 8}px, 0) scale(${0.98 + progress * 0.02})` }}
+                  style={{ opacity: Math.min(1, progress * 2.5), transform: `translate3d(${direction * (1 - bounce) * 110}px, ${(1 - bounce) * 8}px, 0) rotate(${direction * (1 - bounce) * -3}deg) scale(${0.92 + bounce * 0.08})` }}
                 >
                   {message.text}
                 </div>
