@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { AudioFeedback } from "@/components/audio-feedback";
 import "./globals.css";
 import "./experience.css";
+import "@/components/mirage-landing/landing.css";
 
 export const metadata: Metadata = {
   title: "Ruta · Profesores y horarios UABC",
