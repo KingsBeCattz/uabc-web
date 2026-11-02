@@ -94,9 +94,11 @@
 .site-footer > a { color: #51655a; }
 
 .auth-page { display: grid; place-items: center; padding: 40px 24px; background: #fff; }
+.auth-wireframe { position: relative; width: min(880px,100%); aspect-ratio: 880 / 376; max-height: calc(100dvh - 80px); border: 1px solid #d8d8d8; border-radius: 20px; background: transparent; overflow: hidden; animation: auth-shell-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.auth-wireframe::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #d8d8d8; }
 .auth-shell { width: min(940px,100%); animation: auth-shell-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes auth-shell-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .auth-shell { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-shell,.auth-wireframe { animation: none; } }
 .auth-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; color: #69726b; font-size: 13px; }
 .auth-back:hover { color: #00723f; }
 .auth-back:focus-visible,.auth-logo:focus-visible,.auth-tabs button:focus-visible { outline: 2px solid #00723f; outline-offset: 3px; }
