@@ -414,6 +414,23 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   letter-spacing: 0;
 }
 
+.phantom-hero-question-mark {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  animation: hero-question-bounce 4.2s ease-in-out infinite;
+}
+
+.phantom-hero-question-mark-end {
+  animation-delay: 0.42s;
+}
+
+@keyframes hero-question-bounce {
+  0%, 7%, 36%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  16% { transform: translateY(-7px) rotate(-11deg) scale(1.05); }
+  24% { transform: translateY(2px) rotate(6deg) scale(0.98); }
+  30% { transform: translateY(-2px) rotate(-3deg) scale(1.01); }
+}
+
 .phantom-hero-messages {
   position: absolute;
   inset: 0;
@@ -2822,6 +2839,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .phantom-hero-message { transform: none !important; }
+  .phantom-hero-question-mark { animation: none; }
 }
 
 .phantom-pill-header .phantom-brand {

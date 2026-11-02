@@ -852,7 +852,7 @@ export default function Home() {
       <section className="phantom-hero-section" ref={heroSectionRef}>
         <div className="phantom-hero-card" ref={heroCardRef}>
           <div className="phantom-hero-copy">
-            <h1>¿Qué está pasando en la UABC?</h1>
+            <h1><span className="phantom-hero-question-mark">¿</span>Qué está pasando en la UABC<span className="phantom-hero-question-mark phantom-hero-question-mark-end">?</span></h1>
           </div>
           <div className="phantom-hero-messages" aria-label="Ejemplos de conversaciones de la comunidad">
             {heroMessages.map((message, index) => {
