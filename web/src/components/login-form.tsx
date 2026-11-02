@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
-import { Button, Card, CloseButton, Form, Input, Tabs, Typography } from "@heroui/react";
+import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
+import { Button, Card, CloseButton, Form, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
 
 type Mode = "login" | "register";
+type Step = 0 | 1 | 2;
 
 const accountBenefits = [
   { icon: Newspaper, text: "Ver tu feed y las novedades del campus" },
@@ -19,15 +20,68 @@ const accountBenefits = [
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
+  const [step, setStep] = useState<Step>(0);
+  const [leaving, setLeaving] = useState(false);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => () => {
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+  }, []);
+
+  function changeMode(nextMode: Mode) {
+    if (nextMode === mode) return;
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    setMode(nextMode);
+    setStep(0);
+    setLeaving(false);
+    setDirection("forward");
+    setError("");
+    play("select", { theme: "bubble", emphasis: "subtle" });
+  }
+
+  function changeStep(nextStep: Step) {
+    if (leaving) return;
+    setDirection(nextStep > step ? "forward" : "back");
+    setError("");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStep(nextStep);
+      return;
+    }
+    setLeaving(true);
+    transitionTimer.current = setTimeout(() => {
+      setStep(nextStep);
+      setLeaving(false);
+      transitionTimer.current = null;
+    }, 200);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || leaving) return;
+
+    if (step === 0) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setError("Escribe un correo válido.");
+        return;
+      }
+      changeStep(1);
+      return;
+    }
+    if (mode === "register" && step === 1) {
+      if (name.trim().length < 2) {
+        setError("Escribe tu nombre.");
+        return;
+      }
+      changeStep(2);
+      return;
+    }
+
     setBusy(true);
     setError("");
     try {
@@ -49,47 +103,54 @@ export function LoginForm({ next }: { next: string }) {
     }
   }
 
-  function renderBento(currentMode: Mode) {
-    return (
-      <Card className="auth-bento">
-        <section className="auth-bento-main">
-          <img className="auth-bento-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
-          <Typography type="h1">{currentMode === "login" ? "Entra a tu cuenta" : "Crea tu cuenta"}</Typography>
-          <Form className="auth-bento-form" onSubmit={submit}>
-            {currentMode === "register" && <label>Nombre<Input autoComplete="name" data-cuelume-type="" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} placeholder="Tu nombre" /></label>}
-            <label>Correo<Input type="email" autoComplete="email" data-cuelume-type="" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="tu@correo.com" /></label>
-            <label>Contraseña<Input type="password" autoComplete={currentMode === "register" ? "new-password" : "current-password"} data-cuelume-type="" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={currentMode === "register" ? 8 : undefined} placeholder="Tu contraseña" /></label>
-            {error && <p className="auth-bento-error" role="alert">{error}</p>}
-            <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy} type="submit" variant="primary">
-              {busy ? "Un momento" : currentMode === "register" ? "Registrarme" : "Entrar"}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </Form>
-          <p className="auth-bento-terms">Al hacer clic en {currentMode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
-        </section>
-
-        <aside className="auth-bento-aside">
-          <CloseButton aria-label="Cerrar acceso" className="auth-bento-close" data-cuelume-close="" onPress={() => router.push("/")} />
-          <Typography type="body-sm">Tu espacio en UABC.app</Typography>
-          <Typography type="body-sm" color="muted">Con tu cuenta puedes:</Typography>
-          <ul className="auth-bento-benefits">
-            {accountBenefits.map(({ icon: Icon, text }) => <li key={text}><Icon aria-hidden="true" size={18} strokeWidth={1.7} /><span>{text}</span></li>)}
-          </ul>
-        </aside>
-      </Card>
-    );
-  }
+  const isFinalStep = mode === "login" ? step === 1 : step === 2;
+  const heading = step === 0 ? "Entra a tu cuenta" : mode === "register" && step === 1 ? "¿Cómo te llamas?" : "Tu contraseña";
 
   return (
     <div className="auth-stage">
-      <Tabs className="auth-mode-tabs" selectedKey={mode} onSelectionChange={(key) => { setMode(key as Mode); setError(""); }}>
-        <Tabs.ListContainer><Tabs.List aria-label="Acceso a UABC.app">
-          <Tabs.Tab id="login">Entrar<Tabs.Indicator /></Tabs.Tab>
-          <Tabs.Tab id="register">Registrarte<Tabs.Indicator /></Tabs.Tab>
-        </Tabs.List></Tabs.ListContainer>
-        <Tabs.Panel id="login">{renderBento("login")}</Tabs.Panel>
-        <Tabs.Panel id="register">{renderBento("register")}</Tabs.Panel>
-      </Tabs>
+      <div className="auth-mode-switch" role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const nextMode = mode === "login" ? "register" : "login";
+        changeMode(nextMode);
+        document.getElementById(`auth-tab-${nextMode}`)?.focus();
+      }}>
+        <button aria-controls="auth-mode-panel" aria-selected={mode === "login"} data-cuelume-skip="" id="auth-tab-login" onClick={() => changeMode("login")} role="tab" tabIndex={mode === "login" ? 0 : -1} type="button">Entrar</button>
+        <button aria-controls="auth-mode-panel" aria-selected={mode === "register"} data-cuelume-skip="" id="auth-tab-register" onClick={() => changeMode("register")} role="tab" tabIndex={mode === "register" ? 0 : -1} type="button">Registrarte</button>
+      </div>
+      <div aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-register"} id="auth-mode-panel" role="tabpanel">
+        <Card className="auth-bento">
+          <section className="auth-bento-main">
+            <img className="auth-bento-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
+            <div className="auth-bento-step-viewport" data-direction={direction} data-leaving={leaving ? "true" : "false"}>
+              <div className="auth-bento-step" key={`${mode}-${step}`}>
+                <Typography type="h1">{heading}</Typography>
+                {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
+                <Form className="auth-bento-form" onSubmit={submit}>
+                  {step === 0 && <label>Correo<Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => setEmail(event.target.value)} placeholder="tu@correo.com" required type="email" value={email} /></label>}
+                  {mode === "register" && step === 1 && <label>Nombre<Input autoComplete="name" autoFocus data-cuelume-type="" maxLength={80} minLength={2} onChange={(event) => setName(event.target.value)} placeholder="Tu nombre" required value={name} /></label>}
+                  {isFinalStep && <label>Contraseña<Input autoComplete={mode === "register" ? "new-password" : "current-password"} autoFocus data-cuelume-type="" minLength={mode === "register" ? 8 : undefined} onChange={(event) => setPassword(event.target.value)} placeholder="Tu contraseña" required type="password" value={password} /></label>}
+                  {error && <p className="auth-bento-error" role="alert">{error}</p>}
+                  <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy || leaving} type="submit" variant="primary">
+                    {busy ? "Un momento" : isFinalStep ? mode === "register" ? "Registrarme" : "Entrar" : "Continuar"}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                </Form>
+              </div>
+            </div>
+            <p className="auth-bento-terms">Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
+          </section>
+
+          <aside className="auth-bento-aside">
+            <CloseButton aria-label="Cerrar acceso" className="auth-bento-close" data-cuelume-close="" onPress={() => router.push("/")} />
+            <Typography type="body-sm">Tu espacio en UABC.app</Typography>
+            <Typography type="body-sm" color="muted">Con tu cuenta puedes:</Typography>
+            <ul className="auth-bento-benefits">
+              {accountBenefits.map(({ icon: Icon, text }) => <li key={text}><Icon aria-hidden="true" size={18} strokeWidth={1.7} /><span>{text}</span></li>)}
+            </ul>
+          </aside>
+        </Card>
+      </div>
     </div>
   );
 }
