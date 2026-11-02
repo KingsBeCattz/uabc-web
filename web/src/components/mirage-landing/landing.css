@@ -2742,10 +2742,10 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pill-header[data-theme="light"] .phantom-brand {
-  padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: var(--mirage-accent);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .phantom-page[data-theme="dark"] .phantom-tools-line .phantom-mark,
 .phantom-security-section[data-theme="dark"] .phantom-security-line .phantom-mark,
@@ -2861,12 +2861,13 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pill-header .phantom-brand {
-  width: 164px;
-  height: 56px;
-  padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: var(--mirage-accent);
+  width: 216px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .phantom-pill-header .phantom-brand img,
@@ -2878,31 +2879,31 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-logo-slot {
-  width: 164px;
-  height: 56px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--mirage-accent);
+  width: 200px;
+  height: 74px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 @media (max-width: 540px) {
   .phantom-pill-header .phantom-brand {
-    width: 128px;
-    height: 46px;
-    padding: 3px 6px;
+    width: 148px;
+    height: 55px;
+    padding: 0;
   }
 }
 
 .phantom-app-logo {
   display: inline-flex;
-  width: 124px;
-  height: 42px;
+  width: 150px;
+  height: 54px;
   flex: none;
   align-items: center;
   justify-content: center;
-  padding: 4px 7px;
-  border-radius: 999px;
-  background: var(--mirage-accent);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
   vertical-align: middle;
 }
 
@@ -2915,14 +2916,21 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-security-line .phantom-app-logo,
 .phantom-final-line .phantom-app-logo {
-  width: 2.3em;
-  height: 0.85em;
-  padding: 0.06em 0.15em;
+  width: 2.6em;
+  height: 1em;
+  padding: 0;
 }
 
 .phantom-pricing-section .phantom-app-logo-max {
   width: 162px;
   height: 62px;
+}
+
+.phantom-pill-header[data-theme="light"]:not([data-green="true"]) .phantom-brand img,
+.phantom-logo-slot img,
+.phantom-security-section[data-theme="light"] .phantom-app-logo img,
+.phantom-pricing-section [data-plan="selfhost"] .phantom-app-logo img {
+  filter: brightness(0);
 }
 
 @media (max-width: 900px) {

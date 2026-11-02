@@ -76,7 +76,7 @@ const heroMessages = [
 function AppLogo({ className = "" }: { className?: string }) {
   return (
     <span aria-label="UABC.app" className={`phantom-app-logo ${className}`} role="img">
-      <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
+      <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
     </span>
   );
 }
@@ -239,7 +239,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
     >
       <div className="phantom-header-bar">
         <a aria-label="UABC.app, inicio" className="phantom-brand" href="#">
-          <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
+          <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
         </a>
 
         <nav
@@ -879,7 +879,7 @@ export default function Home() {
       <section className="phantom-footer-shell">
         <div className="phantom-card">
           <div className="phantom-logo-slot" role="img" aria-label="UABC.app">
-            <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
+            <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
           </div>
 
           <form className="phantom-newsletter">
