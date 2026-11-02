@@ -1730,14 +1730,15 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   position: relative;
   display: inline-flex;
   min-width: 96px;
-  height: 48px;
+  height: 56px;
   align-items: center;
   justify-content: center;
   padding-inline: 20px;
+  border: 1px solid var(--mirage-border, #e5e8e6);
   border-radius: 999px;
-  background: #00723f;
-  box-shadow: 0 10px 24px rgba(32, 32, 32, 0.18);
-  color: #ffffff;
+  background: transparent;
+  box-shadow: none;
+  color: var(--mirage-ink);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -1752,8 +1753,13 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-discord-button:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+.phantom-pill-header[data-theme="dark"] .phantom-discord-button {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
 }
 
 #features,
@@ -1829,7 +1835,6 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   }
 
   .phantom-discord-button {
-    height: 46px;
     padding-inline: 16px;
     font-size: 13px;
   }
@@ -2690,10 +2695,14 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   color: #ffffff;
 }
 
-.phantom-final-section[data-theme="light"] .phantom-final-copy > a,
-.phantom-pill-header[data-green="true"] .phantom-discord-button {
+.phantom-final-section[data-theme="light"] .phantom-final-copy > a {
   background: #ffffff;
   color: var(--mirage-accent);
+}
+
+.phantom-pill-header[data-green="true"] .phantom-discord-button {
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #ffffff;
 }
 
 .phantom-pill-header[data-theme="light"] .phantom-brand {
@@ -2727,10 +2736,6 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-dashboard-button {
   border: 1px solid var(--mirage-border);
   box-shadow: 0 2px 8px rgba(32, 32, 32, 0.04);
-}
-
-.phantom-discord-button {
-  box-shadow: 0 2px 8px rgba(32, 32, 32, 0.08);
 }
 
 .phantom-pill-header[data-theme="dark"] .phantom-pill-nav,
@@ -2976,7 +2981,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-pricing-section[data-theme="light"] .phantom-ranking-identity [data-slot="description"] { color: #686868; }
 .phantom-pricing-section[data-theme="light"] .phantom-ranking-stars { color: #717171; }
 .phantom-pill-header .phantom-discord-button {
-  transition: background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+  transition: border-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
