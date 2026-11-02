@@ -1222,10 +1222,6 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   background: var(--mirage-accent);
 }
 
-.phantom-pricing-section[data-theme="dark"] {
-  transition-duration: 0s;
-}
-
 .phantom-pricing-inner {
   position: relative;
   z-index: 2;
@@ -2972,7 +2968,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-security-link { font-size: 14px; }
 
 .phantom-pricing-heading p { font-size: 14px; }
-.phantom-pricing-heading h2 { font-size: clamp(32px, 3.4vw, 44px); }
+.phantom-pricing-heading h2 { color: #ffffff; font-size: clamp(32px, 3.4vw, 44px); }
 .phantom-pricing-grid .phantom-ranking-card {
   display: flex;
   flex-direction: column;
@@ -2982,6 +2978,14 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   background: var(--mirage-ink);
   color: #ffffff;
   box-shadow: none;
+  transition: background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-card {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: var(--mirage-ink);
 }
 .phantom-ranking-card-header { display: flex; align-items: center; gap: 12px; }
 .phantom-ranking-card-header h3 { margin: 0; font-size: 24px; font-weight: 600; }
@@ -2990,6 +2994,8 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-ranking-listbox { display: grid; gap: 4px; }
 .phantom-ranking-teacher { display: grid; grid-template-columns: 24px 32px minmax(0, 1fr) 80px; min-height: 64px; align-items: center; column-gap: 12px; padding: 8px; border-radius: 16px; color: #ffffff; }
 .phantom-ranking-teacher:hover, .phantom-ranking-teacher[data-hovered] { background: #303030; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-teacher:hover,
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-teacher[data-hovered] { background: #f1f1f1; }
 .phantom-ranking-position { display: grid; width: 24px; place-items: center; color: #a6a6a6; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .phantom-ranking-position[data-medal="gold"] { color: #f0c65c; }
 .phantom-ranking-position[data-medal="silver"] { color: #d3d9e0; }
@@ -2999,6 +3005,21 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-ranking-identity [data-slot="label"] { color: #f3f3f3; font-size: 14px; font-weight: 500; }
 .phantom-ranking-identity [data-slot="description"] { color: #aaa; font-size: 12px; }
 .phantom-ranking-stars { display: flex; justify-content: flex-end; gap: 2px; color: #bcbcbc; }
+.phantom-ranking-position,
+.phantom-ranking-identity [data-slot="label"],
+.phantom-ranking-identity [data-slot="description"],
+.phantom-ranking-stars { transition: color 0.72s cubic-bezier(0.22, 1, 0.36, 1); }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-position:not([data-medal]) { color: #696969; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-position[data-medal="gold"] { color: #946300; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-position[data-medal="silver"] { color: #656d79; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-position[data-medal="bronze"] { color: #a35329; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-identity [data-slot="label"] { color: var(--mirage-ink); }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-identity [data-slot="description"] { color: #686868; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-stars { color: #717171; }
+.phantom-pill-header .phantom-discord-button {
+  transition: background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @media (max-width: 900px) {
   .phantom-security-copy h2 { font-size: clamp(30px, 6vw, 44px); }
@@ -3019,6 +3040,13 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .phantom-ranking-icon { animation: none; }
+  .phantom-pricing-section,
+  .phantom-pricing-grid .phantom-ranking-card,
+  .phantom-ranking-position,
+  .phantom-ranking-identity [data-slot="label"],
+  .phantom-ranking-identity [data-slot="description"],
+  .phantom-ranking-stars,
+  .phantom-pill-header .phantom-discord-button { transition-duration: 0s; }
 }
 
 @media (max-width: 900px) {
