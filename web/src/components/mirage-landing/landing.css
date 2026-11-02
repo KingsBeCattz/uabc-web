@@ -1,38 +1,5 @@
 /* Mirage landing supplied by the project owner. gift.svg and pencil.svg: Twemoji, CC BY 4.0. Avatars: Pexels license. */
-@font-face {
-  font-family: "Phantom";
-  src: url("https://phantom.com/_web_platform_assets/fonts/Phantom-Book.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 350;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Phantom";
-  src: url("https://phantom.com/_web_platform_assets/fonts/Phantom-Regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Phantom";
-  src: url("https://phantom.com/_web_platform_assets/fonts/Phantom-Medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Phantom";
-  src: url("https://phantom.com/_web_platform_assets/fonts/Phantom-Bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-}
-
-
-.phantom-page { --mirage-accent: #00723f; --mirage-ink: #181719; --mirage-dark: #29262b; --mirage-tint: #e5e5e5; --mirage-paper: #ffffff; --background: var(--mirage-paper); --foreground: var(--mirage-ink); font-family: Phantom, Arial, Helvetica, sans-serif; }
+.phantom-page { --mirage-accent: #00723f; --mirage-ink: #181719; --mirage-dark: #29262b; --mirage-tint: #e5e5e5; --mirage-paper: #ffffff; --background: var(--mirage-paper); --foreground: var(--mirage-ink); }
 .phantom-page button, .phantom-page input { font: inherit; }
 body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-page {
@@ -2737,4 +2704,80 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-security-section[data-theme="dark"] .phantom-security-line .phantom-mark,
 .phantom-pricing-section[data-theme="dark"] .phantom-pricing-heading p {
   color: #ffffff;
+}
+
+/* Match the type and surface language used by the planner. */
+.phantom-page {
+  font-family: inherit;
+  --mirage-border: #e5e8e6;
+}
+
+.phantom-brand,
+.phantom-pill-link,
+.phantom-pill-menu-content a,
+.phantom-discord-button {
+  font-weight: 600;
+}
+
+.phantom-pill-nav,
+.phantom-pill-menu,
+.phantom-search-button,
+.phantom-dashboard-button {
+  border: 1px solid var(--mirage-border);
+  box-shadow: 0 2px 8px rgba(32, 32, 32, 0.04);
+}
+
+.phantom-discord-button {
+  box-shadow: 0 2px 8px rgba(32, 32, 32, 0.08);
+}
+
+.phantom-pill-header[data-theme="dark"] .phantom-pill-nav,
+.phantom-pill-header[data-theme="dark"] .phantom-search-button {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.phantom-pill-menu {
+  border-radius: 16px;
+}
+
+.phantom-pill-menu-content a {
+  border-radius: 10px;
+}
+
+.phantom-hero-card,
+.phantom-feature-card,
+.phantom-card {
+  border-radius: 16px;
+}
+
+.phantom-hero-card {
+  border: 1px solid #303030;
+}
+
+.phantom-card {
+  border: 1px solid var(--mirage-border);
+}
+
+.phantom-hero-copy h1,
+.phantom-tools-copy h2,
+.phantom-security-copy h2,
+.phantom-pricing-heading h2,
+.phantom-final-copy h2 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.phantom-hero-copy p,
+.phantom-final-copy p {
+  font-weight: 500;
+}
+
+.phantom-hero-copy a,
+.phantom-tools-link,
+.phantom-security-link,
+.phantom-final-copy > a,
+.phantom-newsletter-row button {
+  font-weight: 600;
 }

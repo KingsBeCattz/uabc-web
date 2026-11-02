@@ -1,15 +1,19 @@
 .card.card {
   --mirage-accent: #00723f;
   --mirage-paper: #ffffff;
-  border: 0;
+  border: 1px solid #e5e8e6;
   padding: 44px 46px;
-  border-radius: 22px;
+  border-radius: 16px;
   box-shadow: none;
   color: #1c1d20;
   isolation: isolate;
 }
 .card[data-art="activity"] { --mirage-accent: #ffffff; background: #00723f; color: #ffffff; }
 .card[data-art="nitro"] { --mirage-accent: #ffffff; background: #202020; color: #ffffff; }
+.card[data-art="activity"],
+.card[data-art="nitro"],
+.card[data-art="commands"],
+.card[data-art="settings"] { border-color: rgba(255, 255, 255, 0.14); }
 .card[data-art="modules"] { background: #eae9e6; }
 .card[data-art="profile"] { background: #ffffff; }
 .card[data-art="stalker"] { background: #eae9e6; }
@@ -152,9 +156,9 @@
 .tuning > div:last-child i { right: 58%; background: #f5f5f5; }
 .tuning > div:last-child b { left: 38%; background: #f5f5f5; animation-delay: -2s; }
 @keyframes sliderMove { to { translate: -18px 0; } }
-.plan.plan { --plan-button: #ffffff; --plan-button-text: #00723f; padding: 34px 36px; background: var(--mirage-accent); border: 0; box-shadow: none; color: #ffffff; }
+.plan.plan { --plan-button: #ffffff; --plan-button-text: #00723f; padding: 34px 36px; background: var(--mirage-accent); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; box-shadow: none; color: #ffffff; }
 .plan[data-plan="max"] { --plan-button: #00723f; --plan-button-text: #ffffff; background: var(--mirage-dark); color: var(--mirage-paper); }
-.plan[data-plan="selfhost"] { background: var(--mirage-paper); color: var(--mirage-ink); }
+.plan[data-plan="selfhost"] { background: var(--mirage-paper); border-color: #e5e8e6; color: var(--mirage-ink); }
 .planTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .planTop > span { display: flex; align-items: center; gap: 7px; font-size: 21px; font-weight: 700; }
 .planTop > span > svg { width: 23px; height: 23px; color: inherit; }
