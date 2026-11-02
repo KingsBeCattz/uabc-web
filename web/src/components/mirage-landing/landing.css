@@ -422,13 +422,14 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-hero-message {
+  --hero-message-color: #006f47;
   position: absolute;
   width: max-content;
   max-width: min(245px, 23%);
   padding: 12px 16px;
-  border: 1px solid #464646;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
-  background: #303030;
+  background: var(--hero-message-color);
   color: #ffffff;
   font-size: 14px;
   font-weight: 500;
@@ -436,6 +437,12 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   text-wrap: pretty;
   will-change: opacity, transform;
 }
+
+.phantom-hero-message:nth-child(6n + 2) { --hero-message-color: #385785; }
+.phantom-hero-message:nth-child(6n + 3) { --hero-message-color: #754459; }
+.phantom-hero-message:nth-child(6n + 4) { --hero-message-color: #8c512d; }
+.phantom-hero-message:nth-child(6n + 5) { --hero-message-color: #316a65; }
+.phantom-hero-message:nth-child(6n + 6) { --hero-message-color: #69517c; }
 
 .phantom-hero-message::after {
   position: absolute;
@@ -449,7 +456,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-hero-message[data-side="left"]::after {
   left: -9px;
-  border-right: 9px solid #303030;
+  border-right: 9px solid var(--hero-message-color);
 }
 
 .phantom-hero-message[data-side="left"] {
@@ -458,7 +465,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-hero-message[data-side="right"]::after {
   right: -9px;
-  border-left: 9px solid #303030;
+  border-left: 9px solid var(--hero-message-color);
 }
 
 .phantom-hero-message[data-side="right"] {
