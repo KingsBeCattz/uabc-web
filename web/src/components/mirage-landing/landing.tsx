@@ -10,8 +10,9 @@ import {
   useState,
 } from "react";
 import type { IconType } from "react-icons";
-import { Card, Chip, Typography } from "@heroui/react";
+import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
+import { Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap } from "react-icons/lu";
 import { SiDiscord, SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
 import cardStyles from "./cards.module.css";
@@ -167,6 +168,15 @@ const tradingCards = [
 ] as const;
 
 const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
+const rankingTeacherPhotos = [
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
+  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
+] as const;
+const rankingTeacherExamples = Array.from({ length: 7 }, (_, index) => ({
+  name: `Docente de ejemplo ${index + 1}`,
+  email: `docente${index + 1}@ejemplo.invalid`,
+}));
 
 function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean; onGreen?: boolean }) {
   const navRef = useRef<HTMLElement | null>(null);
@@ -715,19 +725,19 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                 <Typography type="h3">{campus}</Typography>
                 <Chip size="sm" variant="soft">Vista previa</Chip>
               </div>
-              <div aria-label={`Posiciones de ejemplo para ${campus}`} className="phantom-ranking-list">
-                {[1, 2, 3].map((position) => (
-                  <div className="phantom-ranking-row" key={position}>
-                    <span className="phantom-ranking-position">{String(position).padStart(2, "0")}</span>
-                    <div className="phantom-ranking-avatar" aria-hidden="true"><LuGraduationCap /></div>
-                    <div className="phantom-ranking-person">
-                      <Typography type="body-sm">Profesor por descubrir</Typography>
-                      <Typography type="body-sm">Sin reseñas todavía</Typography>
-                    </div>
-                    <span aria-label="Calificación pendiente" className="phantom-ranking-rating">— / 5</span>
-                  </div>
-                ))}
-              </div>
+              <ScrollShadow className="phantom-ranking-list" size={16}>
+                <ListBox aria-label={`Profesores de ejemplo en ${campus}`} className="phantom-ranking-listbox">
+                  {rankingTeacherExamples.map((teacher, index) => (
+                    <ListBox.Item className="phantom-ranking-teacher" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
+                      <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
+                      <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.email}</Description></span>
+                      <span className="phantom-ranking-stars" aria-label="Sin calificación todavía">
+                        {Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}
+                      </span>
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </ScrollShadow>
               <Typography type="body-sm" className="phantom-ranking-footnote">El ranking aparecerá cuando haya reseñas reales.</Typography>
             </Card>
           ))}

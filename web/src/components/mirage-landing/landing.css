@@ -2980,30 +2980,30 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 .phantom-ranking-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .phantom-ranking-card-header h3 { margin: 0; font-size: 24px; font-weight: 600; }
 .phantom-ranking-card-header [data-slot="base"] { background: #303030; color: #dedede; }
-.phantom-ranking-list { display: grid; flex: 1; align-content: center; gap: 16px; }
-.phantom-ranking-row { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-.phantom-ranking-position { width: 22px; flex: none; color: #909090; font-size: 12px; font-variant-numeric: tabular-nums; }
-.phantom-ranking-avatar { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 50%; color: #b9b9b9; }
-.phantom-ranking-avatar svg { width: 18px; height: 18px; }
-.phantom-ranking-person { display: grid; min-width: 0; gap: 2px; }
-.phantom-ranking-person p:first-child { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.phantom-ranking-person p:last-child { color: #a6a6a6; font-size: 12px; }
-.phantom-ranking-rating { margin-left: auto; color: #b6b6b6; font-size: 12px; white-space: nowrap; }
-.phantom-ranking-footnote { margin-top: auto; padding-top: 24px; color: #a6a6a6; font-size: 12px; }
+.phantom-ranking-list { flex: 1; min-height: 0; margin-top: 20px; overflow-y: auto; }
+.phantom-ranking-listbox { display: grid; gap: 4px; }
+.phantom-ranking-teacher { display: flex; min-height: 64px; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; color: #ffffff; }
+.phantom-ranking-teacher:hover, .phantom-ranking-teacher[data-hovered] { background: #303030; }
+.phantom-ranking-identity { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.phantom-ranking-identity [data-slot="label"], .phantom-ranking-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.phantom-ranking-identity [data-slot="label"] { color: #f3f3f3; font-size: 14px; font-weight: 500; }
+.phantom-ranking-identity [data-slot="description"] { color: #aaa; font-size: 12px; }
+.phantom-ranking-stars { display: flex; flex: none; gap: 2px; color: #bcbcbc; }
+.phantom-ranking-card .phantom-ranking-footnote { padding-top: 12px; color: #a6a6a6; font-size: 12px; font-weight: 400; line-height: 1.4; }
 
 @media (max-width: 900px) {
   .phantom-security-copy h2 { font-size: clamp(30px, 6vw, 44px); }
   .phantom-pricing-heading h2 { font-size: 32px; }
   .phantom-pricing-grid .phantom-ranking-card { padding: 24px; }
-  .phantom-ranking-list { gap: 8px; }
-  .phantom-ranking-row { min-height: 62px; padding: 8px 0; }
+  .phantom-ranking-list { margin-top: 12px; }
+  .phantom-ranking-teacher { min-height: 60px; }
 }
 
 @media (max-width: 540px) {
   .phantom-security-copy h2 { font-size: clamp(26px, 7vw, 34px); }
   .phantom-security-line { gap: 8px; }
   .phantom-ranking-card-header h3 { font-size: 20px; }
-  .phantom-ranking-rating { display: none; }
+  .phantom-ranking-stars svg { width: 12px; height: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
