@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { currentAccount } from "@/lib/auth";
 import { LoginForm } from "@/components/login-form";
 
@@ -9,5 +10,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = (await searchParams).next;
   const destination = next === "/" || (next?.startsWith("/dashboard") && !next.startsWith("//")) ? next : "/dashboard";
   if (await currentAccount()) redirect(destination);
-  return <main className="auth-page"><header className="auth-header"><Link href="/" className="site-brand"><span className="brand-mark">r</span><span>ruta<span className="brand-dot">.</span></span></Link><Link href="/" className="text-link">← Volver al inicio</Link></header><LoginForm next={destination} /></main>;
+  return (
+    <main className="auth-page">
+      <div className="auth-shell">
+        <Link href="/" className="auth-back" data-cuelume-navigate="">
+          <ArrowLeft size={16} aria-hidden="true" /> Volver al inicio
+        </Link>
+        <LoginForm next={destination} />
+      </div>
+    </main>
+  );
 }
