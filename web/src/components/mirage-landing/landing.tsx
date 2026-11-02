@@ -19,7 +19,6 @@ import {
 import { SiDiscord, SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
 import { FeatureArtwork } from "./card-art";
 import cardStyles from "./cards.module.css";
-import { Bloop, type BloopExpression } from "./components/Bloop";
 import "./landing-theme.css";
 
 const columns = [
@@ -74,8 +73,12 @@ const heroMessages = [
   "Tengo apuntes de álgebra para compartir.",
 ];
 
-function MirageMark({ expression = "whisk" }: { expression?: BloopExpression }) {
-  return <Bloop className="phantom-mark" expression={expression} compact />;
+function AppLogo({ className = "" }: { className?: string }) {
+  return (
+    <span aria-label="UABC.app" className={`phantom-app-logo ${className}`} role="img">
+      <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
+    </span>
+  );
 }
 
 function ArrowUpRightIcon() {
@@ -688,7 +691,7 @@ function SecurityRevealSection({
             <span>The best prices</span>
             <span className="phantom-security-line">
               <span>on the</span>
-              <MirageMark expression="playful" />
+              <AppLogo />
               <span>market</span>
             </span>
           </h2>
@@ -721,7 +724,7 @@ function PricingSection({ isLight }: { isLight: boolean }) {
               onPointerEnter={handleDirectionalBounce}
             >
               <div className={cardStyles.planTop}>
-                <span><MirageMark /> mirage</span>
+                <span><AppLogo /></span>
                 <small>{plan.price ? "MEMBERSHIP" : "SELF-MANAGED"}</small>
               </div>
               <div>
@@ -729,7 +732,7 @@ function PricingSection({ isLight }: { isLight: boolean }) {
                 <p>{plan.line}</p>
               </div>
               <div className={cardStyles.planArt} aria-hidden="true">
-                {plan.variant === "plus" ? <span className={cardStyles.plusEmblem}><i /><b /></span> : plan.variant === "max" ? <span className={cardStyles.maxEmblem}><MirageMark /></span> : <span className={cardStyles.hostEmblem}><i /><i /><i /></span>}
+                {plan.variant === "plus" ? <span className={cardStyles.plusEmblem}><i /><b /></span> : plan.variant === "max" ? <span className={cardStyles.maxEmblem}><AppLogo className="phantom-app-logo-max" /></span> : <span className={cardStyles.hostEmblem}><i /><i /><i /></span>}
               </div>
               {plan.price ? <div className={cardStyles.planPrice}><strong><span>$</span>{plan.price}</strong><small>per month</small></div> : <div className={cardStyles.planSoon}><strong>Coming soon</strong><small>Made for your own setup.</small></div>}
               <div className={cardStyles.planBottom}>
@@ -756,10 +759,10 @@ function FinalRevealSection({
         <p ref={introRef}>Trusted by a big community of active users.</p>
         <h2>
           <span>Get started.</span>
-          <span className="phantom-final-line"><span>Get</span><MirageMark expression="playful" /><span>Mirage.</span></span>
+          <span className="phantom-final-line"><span>Get</span><AppLogo /></span>
         </h2>
         <a href="#">
-          Get Mirage
+          Get UABC.app
           <LuArrowUpRight aria-hidden="true" />
         </a>
       </div>

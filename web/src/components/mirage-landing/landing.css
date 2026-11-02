@@ -2892,3 +2892,42 @@ body:has(.phantom-page) .audio-toggle { display: none; }
     padding: 3px 6px;
   }
 }
+
+.phantom-app-logo {
+  display: inline-flex;
+  width: 124px;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--mirage-accent);
+  vertical-align: middle;
+}
+
+.phantom-app-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.phantom-security-line .phantom-app-logo,
+.phantom-final-line .phantom-app-logo {
+  width: 2.3em;
+  height: 0.85em;
+  padding: 0.06em 0.15em;
+}
+
+.phantom-pricing-section .phantom-app-logo-max {
+  width: 162px;
+  height: 62px;
+}
+
+@media (max-width: 900px) {
+  .phantom-pricing-section .phantom-app-logo:not(.phantom-app-logo-max) {
+    width: 98px;
+    height: 34px;
+  }
+}
