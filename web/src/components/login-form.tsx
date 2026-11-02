@@ -1,22 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarDays, MessageSquare, RefreshCw } from "lucide-react";
-import { Button, Card, Input, Typography } from "@heroui/react";
+import { ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
+import { Button, Card, CloseButton, Form, Input, Tabs, Typography } from "@heroui/react";
 import { play } from "cuelume";
+
+type Mode = "login" | "register";
+
+const accountBenefits = [
+  { icon: Newspaper, text: "Ver tu feed y las novedades del campus" },
+  { icon: GraduationCap, text: "Consultar profesores y sus reseñas" },
+  { icon: CalendarDays, text: "Crear y guardar tus horarios" },
+  { icon: RefreshCw, text: "Cambiar grupos y recalcular tu semana" },
+  { icon: MessageSquare, text: "Compartir tus reseñas" },
+];
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
@@ -40,56 +49,47 @@ export function LoginForm({ next }: { next: string }) {
     }
   }
 
-  function switchMode(nextMode: "login" | "register") {
-    setMode(nextMode);
-    setError("");
+  function renderBento(currentMode: Mode) {
+    return (
+      <Card className="auth-bento">
+        <section className="auth-bento-main">
+          <img className="auth-bento-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
+          <Typography type="h1">{currentMode === "login" ? "Entra a tu cuenta" : "Crea tu cuenta"}</Typography>
+          <Form className="auth-bento-form" onSubmit={submit}>
+            {currentMode === "register" && <label>Nombre<Input autoComplete="name" data-cuelume-type="" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} placeholder="Tu nombre" /></label>}
+            <label>Correo<Input type="email" autoComplete="email" data-cuelume-type="" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="tu@correo.com" /></label>
+            <label>Contraseña<Input type="password" autoComplete={currentMode === "register" ? "new-password" : "current-password"} data-cuelume-type="" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={currentMode === "register" ? 8 : undefined} placeholder="Tu contraseña" /></label>
+            {error && <p className="auth-bento-error" role="alert">{error}</p>}
+            <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy} type="submit" variant="primary">
+              {busy ? "Un momento" : currentMode === "register" ? "Registrarme" : "Entrar"}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Button>
+          </Form>
+          <p className="auth-bento-terms">Al hacer clic en {currentMode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
+        </section>
+
+        <aside className="auth-bento-aside">
+          <CloseButton aria-label="Cerrar acceso" className="auth-bento-close" data-cuelume-close="" onPress={() => router.push("/")} />
+          <Typography type="body-sm">Tu espacio en UABC.app</Typography>
+          <Typography type="body-sm" color="muted">Con tu cuenta puedes:</Typography>
+          <ul className="auth-bento-benefits">
+            {accountBenefits.map(({ icon: Icon, text }) => <li key={text}><Icon aria-hidden="true" size={18} strokeWidth={1.7} /><span>{text}</span></li>)}
+          </ul>
+        </aside>
+      </Card>
+    );
   }
 
   return (
-    <Card className="auth-card auth-layout">
-      <section className="auth-primary">
-        <Link href="/" className="auth-logo" aria-label="UABC.app, inicio" data-cuelume-navigate="">
-          <img src="/uabc-app-logo-white.png" alt="" width="2020" height="778" />
-        </Link>
-
-        <div className="auth-intro">
-          <Typography type="h1">{mode === "login" ? "Bienvenido de nuevo." : "Crea tu cuenta."}</Typography>
-          <Typography type="body-sm" color="muted">
-            {mode === "login" ? "Entra para continuar con tus horarios y reseñas." : "Empieza a guardar horarios y compartir tus reseñas."}
-          </Typography>
-        </div>
-
-        <div className="auth-tabs" role="tablist" aria-label="Acceso">
-          <button id="auth-tab-login" type="button" role="tab" aria-selected={mode === "login"} aria-controls="auth-panel" data-cuelume-select="" onClick={() => switchMode("login")}>Iniciar sesión</button>
-          <button id="auth-tab-register" type="button" role="tab" aria-selected={mode === "register"} aria-controls="auth-panel" data-cuelume-select="" onClick={() => switchMode("register")}>Crear cuenta</button>
-        </div>
-
-        <form id="auth-panel" role="tabpanel" aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-register"} onSubmit={(event) => void submit(event)}>
-          {mode === "register" && <label>Nombre<Input autoComplete="name" data-cuelume-type="" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} placeholder="Tu nombre" /></label>}
-          <label>Correo<Input type="email" autoComplete="email" data-cuelume-type="" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="tu@correo.com" /></label>
-          <label>Contraseña<Input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "register" ? 8 : undefined} placeholder="Tu contraseña" /></label>
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          <Button variant="primary" type="submit" data-cuelume-tap="" isDisabled={busy} className="auth-submit">
-            {busy ? "Un momento" : mode === "register" ? "Crear cuenta" : "Entrar"}
-            <ArrowRight size={17} aria-hidden="true" />
-          </Button>
-          <p className="auth-note">Puedes usar cualquier correo; no necesitas una cuenta institucional.</p>
-        </form>
-      </section>
-
-      <aside className="auth-aside">
-        <div>
-          <Typography type="body-sm" color="muted">Tu espacio en UABC.app</Typography>
-          <Typography type="h2">Todo tu semestre, en un lugar.</Typography>
-          <Typography type="body-sm" color="muted">Con tu cuenta puedes:</Typography>
-          <ul className="auth-benefits">
-            <li><CalendarDays size={20} strokeWidth={1.7} aria-hidden="true" /><span>Guardar tus horarios</span></li>
-            <li><MessageSquare size={20} strokeWidth={1.7} aria-hidden="true" /><span>Compartir reseñas de profesores</span></li>
-            <li><RefreshCw size={20} strokeWidth={1.7} aria-hidden="true" /><span>Retomar tus combinaciones</span></li>
-          </ul>
-        </div>
-        <p>Proyecto independiente para estudiantes de UABC.</p>
-      </aside>
-    </Card>
+    <div className="auth-stage">
+      <Tabs className="auth-mode-tabs" selectedKey={mode} onSelectionChange={(key) => { setMode(key as Mode); setError(""); }}>
+        <Tabs.ListContainer><Tabs.List aria-label="Acceso a UABC.app">
+          <Tabs.Tab id="login">Entrar<Tabs.Indicator /></Tabs.Tab>
+          <Tabs.Tab id="register">Registrarte<Tabs.Indicator /></Tabs.Tab>
+        </Tabs.List></Tabs.ListContainer>
+        <Tabs.Panel id="login">{renderBento("login")}</Tabs.Panel>
+        <Tabs.Panel id="register">{renderBento("register")}</Tabs.Panel>
+      </Tabs>
+    </div>
   );
 }
