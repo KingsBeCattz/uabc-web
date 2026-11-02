@@ -63,6 +63,17 @@ const navItems = [
   { label: "Support", href: "#support" },
 ];
 
+const heroMessages = [
+  "¿Alguien recomienda una optativa?",
+  "Busco equipo para el proyecto de programación.",
+  "¿Ya salieron los horarios del semestre?",
+  "Intercambio libro de cálculo.",
+  "¿Qué tal está la clase de bases de datos?",
+  "Nos vemos en la biblioteca.",
+  "¿Quién va al evento del viernes?",
+  "Tengo apuntes de álgebra para compartir.",
+];
+
 function MirageMark({ expression = "whisk" }: { expression?: BloopExpression }) {
   return <Bloop className="phantom-mark" expression={expression} compact />;
 }
@@ -849,12 +860,44 @@ function FinalRevealSection({
 }
 
 export default function Home() {
+  const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroCardRef = useRef<HTMLDivElement | null>(null);
   const cardsWindowRef = useRef<HTMLDivElement | null>(null);
   const cardsSectionRef = useRef<HTMLElement | null>(null);
   const finalIntroRef = useRef<HTMLParagraphElement | null>(null);
   const [cardsDark, setCardsDark] = useState(false);
   const [pricingLight, setPricingLight] = useState(false);
+  const [heroProgress, setHeroProgress] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+
+    function updateHero() {
+      frame = 0;
+      const section = heroSectionRef.current;
+      const card = heroCardRef.current;
+      if (!section || !card) return;
+
+      const sectionRect = section.getBoundingClientRect();
+      const cardTop = Number.parseFloat(window.getComputedStyle(card).top) || 0;
+      const travel = Math.max(1, sectionRect.height - card.offsetHeight - cardTop);
+      const nextProgress = Math.min(1, Math.max(0, -sectionRect.top / travel));
+      setHeroProgress((current) => Math.abs(current - nextProgress) < 0.002 ? current : nextProgress);
+    }
+
+    function requestUpdate() {
+      if (!frame) frame = window.requestAnimationFrame(updateHero);
+    }
+
+    updateHero();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -890,14 +933,24 @@ export default function Home() {
     <main className="phantom-page" data-theme={isDark ? "dark" : "light"}>
       <MirageNav forceDark={isDark} onGreen={pricingLight} />
 
-      <section className="phantom-hero-section">
+      <section className="phantom-hero-section" ref={heroSectionRef}>
         <div className="phantom-hero-card" ref={heroCardRef}>
           <div className="phantom-hero-copy">
-            <h1>Your home for customizing and enhancing your online experience</h1>
-            <a href="#">
-              Get Mirage
-              <LuArrowUpRight aria-hidden="true" />
-            </a>
+            <h1>¿Qué está pasando en la UABC?</h1>
+          </div>
+          <div className="phantom-hero-messages" aria-label="Ejemplos de conversaciones de la comunidad">
+            {heroMessages.map((message, index) => {
+              const progress = getStageProgress(heroProgress, 0.07 + index * 0.105, 0.21 + index * 0.105);
+              return (
+                <div
+                  className={`phantom-hero-message phantom-hero-message-${index + 1}`}
+                  key={message}
+                  style={{ opacity: progress, transform: `translateY(${(1 - progress) * 20}px) scale(${0.96 + progress * 0.04})` }}
+                >
+                  {message}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
