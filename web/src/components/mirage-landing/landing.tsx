@@ -13,7 +13,7 @@ import type { IconType } from "react-icons";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
 import { Star } from "lucide-react";
-import { LuArrowUpRight, LuGraduationCap } from "react-icons/lu";
+import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
 import { SiDiscord, SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
@@ -693,10 +693,15 @@ function SecurityRevealSection({
       <div className="phantom-security-sticky">
         <div className="phantom-security-copy">
           <Typography type="h2">
-            <span>Ve el ranking de</span>
+            <span className="phantom-security-line phantom-security-line-ranking">
+              <span>Ve el</span>
+              <LuStar aria-hidden="true" className="phantom-ranking-star" />
+              <span>ranking de</span>
+            </span>
             <span className="phantom-security-line">
+              <span>tus</span>
               <LuGraduationCap aria-hidden="true" className="phantom-ranking-icon" />
-              <span>tus profesores</span>
+              <span>profesores</span>
             </span>
           </Typography>
 
