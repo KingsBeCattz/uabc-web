@@ -1444,15 +1444,15 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   place-items: center;
   background: var(--mirage-ink);
   color: #ffffff;
-  padding: 300px 20px 160px;
+  padding: 96px 20px 120px;
   transition:
     background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .phantom-final-section[data-theme="light"] {
-  background: var(--mirage-paper);
-  color: var(--mirage-ink);
+  background: var(--mirage-accent);
+  color: #ffffff;
 }
 
 .phantom-final-copy {
@@ -2698,7 +2698,24 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   color: #ffffff;
 }
 .phantom-final-section[data-theme="light"] .phantom-final-line .phantom-mark {
+  color: #ffffff;
+}
+
+.phantom-final-section[data-theme="light"] .phantom-final-copy > a,
+.phantom-pill-header[data-final="true"] .phantom-discord-button {
+  background: #ffffff;
   color: var(--mirage-accent);
+}
+
+.phantom-pill-header[data-final="true"] .discord-wordmark {
+  filter: brightness(0);
+}
+
+.phantom-pill-header[data-theme="light"] .phantom-brand {
+  padding: 6px 10px;
+  border: 1px solid var(--mirage-border);
+  border-radius: 999px;
+  background: #ffffff;
 }
 .phantom-page[data-theme="dark"] .phantom-tools-line .phantom-mark,
 .phantom-security-section[data-theme="dark"] .phantom-security-line .phantom-mark,
