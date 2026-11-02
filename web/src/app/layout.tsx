@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { AudioFeedback } from "@/components/audio-feedback";
 import "./globals.css";
+import "./experience.css";
 
 export const metadata: Metadata = {
-  title: "Ruta · Planificador de horarios UABC",
-  description: "Explora la oferta histórica 2024-2 y construye horarios sin choques.",
+  title: "Ruta · Profesores y horarios UABC",
+  description: "Consulta profesores y reseñas de estudiantes, y construye horarios sin choques con la oferta histórica UABC 2024-2.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { currentAccount } from "@/lib/auth";
 import { bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
@@ -70,6 +71,7 @@ function runPython(payload: unknown): Promise<string> {
 }
 
 export async function POST(request: Request) {
+  if (!await currentAccount()) return Response.json({ error: "Inicia sesión para crear tu horario." }, { status: 401 });
   let body: unknown;
   try { body = await request.json(); } catch { return Response.json({ error: "JSON inválido." }, { status: 400 }); }
   if (!validBody(body)) return Response.json({ error: "Solicitud de horario inválida." }, { status: 400 });
