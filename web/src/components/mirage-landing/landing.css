@@ -422,7 +422,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-hero-message {
-  --hero-message-color: #006f47;
+  --hero-message-color: #007a43;
   position: absolute;
   width: max-content;
   max-width: min(245px, 23%);
@@ -438,11 +438,11 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   will-change: opacity, transform;
 }
 
-.phantom-hero-message:nth-child(6n + 2) { --hero-message-color: #385785; }
-.phantom-hero-message:nth-child(6n + 3) { --hero-message-color: #754459; }
-.phantom-hero-message:nth-child(6n + 4) { --hero-message-color: #8c512d; }
-.phantom-hero-message:nth-child(6n + 5) { --hero-message-color: #316a65; }
-.phantom-hero-message:nth-child(6n + 6) { --hero-message-color: #69517c; }
+.phantom-hero-message:nth-child(6n + 2) { --hero-message-color: #285fbd; }
+.phantom-hero-message:nth-child(6n + 3) { --hero-message-color: #ad3f72; }
+.phantom-hero-message:nth-child(6n + 4) { --hero-message-color: #ad4c16; }
+.phantom-hero-message:nth-child(6n + 5) { --hero-message-color: #087b83; }
+.phantom-hero-message:nth-child(6n + 6) { --hero-message-color: #7b4fbd; }
 
 .phantom-hero-message::after {
   position: absolute;
