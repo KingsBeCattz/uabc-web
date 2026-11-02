@@ -1,7 +1,15 @@
 /* Mirage landing supplied by the project owner. gift.svg and pencil.svg: Twemoji, CC BY 4.0. Avatars: Pexels license. */
 .phantom-page { --mirage-accent: #00723f; --mirage-ink: #181719; --mirage-dark: #29262b; --mirage-tint: #e5e5e5; --mirage-paper: #ffffff; --background: var(--mirage-paper); --foreground: var(--mirage-ink); }
 .phantom-page button, .phantom-page input { font-family: inherit; }
-body:has(.phantom-page) .audio-toggle { display: none; }
+body:has(.phantom-page) .audio-toggle {
+  top: auto;
+  right: 24px;
+  bottom: 24px;
+  left: auto;
+  z-index: 50;
+  border-color: #e5e8e6;
+  color: #181719;
+}
 .phantom-page {
   min-height: 100vh;
   background: var(--mirage-accent);

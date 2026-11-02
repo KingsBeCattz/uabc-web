@@ -9,12 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
 import type { IconType } from "react-icons";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
 import { LogIn, Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
 import { SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
+import { play } from "cuelume";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
 
@@ -244,7 +246,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
       data-green={onGreen ? "true" : "false"}
     >
       <div className="phantom-header-bar">
-        <a aria-label="UABC.app, inicio" className="phantom-brand" href="#">
+        <a aria-label="UABC.app, inicio" className="phantom-brand" data-cuelume-navigate="" href="#">
           <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
         </a>
 
@@ -267,6 +269,8 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
                 <a
                   aria-expanded={activeIndex === index}
                   className="phantom-pill-link"
+                  data-cuelume-open={item.menu ? "" : undefined}
+                  data-cuelume-navigate={item.menu ? undefined : ""}
                   href={item.href}
                   onClick={(event) => {
                     if (item.menu) {
@@ -301,17 +305,17 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
           >
             <div className="phantom-pill-menu-content" key={activeItem?.label}>
               {activeMenu.map((link) => (
-                <a href={link.href} key={link.label} onClick={() => setActiveIndex(null)}>{link.label}</a>
+                <a data-cuelume-navigate="" href={link.href} key={link.label} onClick={() => setActiveIndex(null)}>{link.label}</a>
               ))}
             </div>
           </div>
         </nav>
 
         <div className="phantom-header-actions">
-          <a className="phantom-discord-button" href={new URL('/auth/discord', process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "http://localhost:3001").href}>
+          <Link className="phantom-discord-button" data-cuelume-navigate="" href="/login?next=/dashboard">
             <LogIn aria-hidden="true" size={16} strokeWidth={1.8} />
             Log in
-          </a>
+          </Link>
         </div>
       </div>
     </header>
@@ -487,9 +491,11 @@ function TradingCardsSection({
       const projectedOffset = finalOffset + momentum;
       if (Math.abs(projectedOffset) >= 64) {
         const cardsMoved = Math.max(1, Math.round(Math.abs(projectedOffset) / cardStep));
-        setActiveIndex((index) =>
-          Math.max(0, Math.min(tradingCards.length - 1, index + Math.sign(-projectedOffset) * cardsMoved)),
-        );
+        const nextIndex = Math.max(0, Math.min(tradingCards.length - 1, activeIndex + Math.sign(-projectedOffset) * cardsMoved));
+        if (nextIndex !== activeIndex) {
+          play("navigate", { theme: "bubble", emphasis: "subtle", direction: nextIndex < activeIndex ? "back" : "forward" });
+          setActiveIndex(nextIndex);
+        }
       }
     }
   }
@@ -538,6 +544,7 @@ function TradingCardsSection({
           <div className="phantom-tools-arrows">
             <button
               aria-label="Previous card"
+              data-cuelume-navigate=""
               disabled={activeIndex === 0}
               onClick={() => moveCards(-1)}
               type="button"
@@ -546,6 +553,7 @@ function TradingCardsSection({
             </button>
             <button
               aria-label="Next card"
+              data-cuelume-navigate=""
               disabled={activeIndex === tradingCards.length - 1}
               onClick={() => moveCards(1)}
               type="button"
@@ -706,7 +714,7 @@ function SecurityRevealSection({
             </span>
           </Typography>
 
-          <a className="phantom-security-link" href="#ranking">
+          <a className="phantom-security-link" data-cuelume-navigate="" href="#ranking">
             Ver ranking
             <ArrowUpRightIcon />
           </a>
@@ -767,10 +775,10 @@ function FinalRevealSection({
           <span>Get started.</span>
           <span className="phantom-final-line"><span>Get</span><AppLogo /></span>
         </h2>
-        <a href="#">
+        <Link data-cuelume-navigate="" href="/login?next=/dashboard">
           Get UABC.app
           <LuArrowUpRight aria-hidden="true" />
-        </a>
+        </Link>
       </div>
     </section>
   );
@@ -895,13 +903,14 @@ export default function Home() {
             <input
               aria-label="Email"
               className="phantom-email"
+              data-cuelume-type=""
               placeholder="Enter your email"
               suppressHydrationWarning
               type="email"
             />
             <div className="phantom-newsletter-row">
               <p>Sign up for our newsletter and join the growing Mirage community.</p>
-              <button type="button">Sign up</button>
+              <button data-cuelume-tap="" type="button">Sign up</button>
             </div>
           </form>
 
@@ -913,6 +922,7 @@ export default function Home() {
                   {column.links.map((link) => (
                     <li key={link}>
                       <a
+                        data-cuelume-navigate=""
                         href="#"
                         id={link === "Blog" || link === "Support" ? link.toLowerCase() : undefined}
                       >
