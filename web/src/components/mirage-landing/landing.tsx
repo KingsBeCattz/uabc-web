@@ -695,13 +695,14 @@ function SecurityRevealSection({
           <Typography type="h2">
             <span className="phantom-security-line phantom-security-line-ranking">
               <span>Ve el</span>
+              <span>ranking</span>
               <LuStar aria-hidden="true" className="phantom-ranking-star" />
-              <span>ranking de</span>
+              <span>de</span>
             </span>
             <span className="phantom-security-line">
               <span>tus</span>
               <LuGraduationCap aria-hidden="true" className="phantom-ranking-icon" />
-              <span>profesores</span>
+              <span>profesores.</span>
             </span>
           </Typography>
 
@@ -715,9 +716,9 @@ function SecurityRevealSection({
   );
 }
 
-function RankingSection({ isLight }: { isLight: boolean }) {
+function RankingSection() {
   return (
-    <section className="phantom-pricing-section" data-theme={isLight ? "light" : "dark"} id="ranking">
+    <section className="phantom-pricing-section" data-theme="dark" id="ranking">
       <div className="phantom-pricing-inner">
         <div className="phantom-pricing-heading">
           <Typography type="body-sm">Profesores</Typography>
@@ -728,7 +729,6 @@ function RankingSection({ isLight }: { isLight: boolean }) {
             <Card className="phantom-feature-card phantom-ranking-card" key={campus}>
               <div className="phantom-ranking-card-header">
                 <Typography type="h3">{campus}</Typography>
-                <Chip size="sm" variant="soft">Vista previa</Chip>
               </div>
               <ScrollShadow className="phantom-ranking-list" size={16}>
                 <ListBox aria-label={`Profesores de ejemplo en ${campus}`} className="phantom-ranking-listbox">
@@ -744,7 +744,6 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                   ))}
                 </ListBox>
               </ScrollShadow>
-              <Typography type="body-sm" className="phantom-ranking-footnote">El ranking aparecerá cuando haya reseñas reales.</Typography>
             </Card>
           ))}
         </div>
@@ -823,9 +822,9 @@ export default function Home() {
     function updateTheme() {
       frame = 0;
       const cardsRect = cardsSectionRef.current?.getBoundingClientRect();
-      const finalIntroRect = finalIntroRef.current?.getBoundingClientRect();
+      const finalSectionRect = finalIntroRef.current?.closest("#get-started")?.getBoundingClientRect();
       const nextCardsDark = Boolean(cardsRect && -cardsRect.top >= window.innerHeight * 0.18);
-      const nextPricingLight = Boolean(finalIntroRect && finalIntroRect.top <= window.innerHeight - 12);
+      const nextPricingLight = Boolean(finalSectionRect && finalSectionRect.top <= 0);
       setCardsDark((current) => current === nextCardsDark ? current : nextCardsDark);
       setPricingLight((current) => current === nextPricingLight ? current : nextPricingLight);
     }
@@ -880,7 +879,7 @@ export default function Home() {
       />
 
       <SecurityRevealSection cardsWindowRef={cardsWindowRef} isDark={isDark} />
-      <RankingSection isLight={pricingLight} />
+      <RankingSection />
       <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} />
 
       <section className="phantom-footer-shell">
