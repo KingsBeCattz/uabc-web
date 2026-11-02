@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview:materias": "node scripts/preview-materias.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

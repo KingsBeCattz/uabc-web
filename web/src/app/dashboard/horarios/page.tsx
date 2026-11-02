@@ -264,12 +264,12 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, onGroup
   );
 }
 
-export default function Home() {
-  const [stage, setStage] = useState<Stage>("career");
+export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
+  const [stage, setStage] = useState<Stage>(initialCareer ? "setup" : "career");
   const [setupStep, setSetupStep] = useState<SetupStep>("courses");
   const [setupTransition, setSetupTransition] = useState<SetupTransition>("idle");
   const nextSetupStep = useRef<SetupStep>("courses");
-  const [career, setCareer] = useState("");
+  const [career, setCareer] = useState(initialCareer);
   const [query, setQuery] = useState("");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
@@ -840,4 +840,8 @@ export default function Home() {
     </div></motion.div>}
     </AnimatePresence>
   </main></MotionConfig>;
+}
+
+export default function Home() {
+  return <Planner />;
 }
