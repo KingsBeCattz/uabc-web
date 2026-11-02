@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
   useEffect,
@@ -10,6 +11,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
@@ -184,7 +186,7 @@ const rankingTeacherExamples = Array.from({ length: 7 }, (_, index) => ({
   email: `docente${index + 1}@ejemplo.invalid`,
 }));
 
-function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean; onGreen?: boolean }) {
+function MirageNav({ forceDark = false, onGreen = false, onLoginClick }: { forceDark?: boolean; onGreen?: boolean; onLoginClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const navRef = useRef<HTMLElement | null>(null);
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -313,7 +315,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
         </nav>
 
         <div className="phantom-header-actions">
-          <Link className="phantom-discord-button" data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard">
+          <Link className="phantom-discord-button" data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard" onClick={onLoginClick}>
             <LogIn aria-hidden="true" size={16} strokeWidth={1.8} />
             Log in
           </Link>
@@ -767,9 +769,11 @@ function RankingSection({ isLight }: { isLight: boolean }) {
 function FinalRevealSection({
   introRef,
   isLight,
+  onLoginClick,
 }: {
   introRef: RefObject<HTMLParagraphElement | null>;
   isLight: boolean;
+  onLoginClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <section className="phantom-final-section" data-theme={isLight ? "light" : "dark"} id="get-started">
@@ -779,7 +783,7 @@ function FinalRevealSection({
           <span>Get started.</span>
           <span className="phantom-final-line"><span>Get</span><AppLogo /></span>
         </h2>
-        <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard">
+        <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard" onClick={onLoginClick}>
           Get UABC.app
           <LuArrowUpRight aria-hidden="true" />
         </Link>
@@ -789,6 +793,9 @@ function FinalRevealSection({
 }
 
 export default function Home() {
+  const router = useRouter();
+  const [leavingForLogin, setLeavingForLogin] = useState(false);
+  const loginTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastHoverSoundAt = useRef(0);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroCardRef = useRef<HTMLDivElement | null>(null);
@@ -798,6 +805,22 @@ export default function Home() {
   const [cardsDark, setCardsDark] = useState(false);
   const [pricingLight, setPricingLight] = useState(false);
   const [heroProgress, setHeroProgress] = useState(0);
+
+  useEffect(() => () => {
+    if (loginTimerRef.current) clearTimeout(loginTimerRef.current);
+  }, []);
+
+  function handleLoginClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (leavingForLogin) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push("/login?next=/dashboard");
+      return;
+    }
+    setLeavingForLogin(true);
+    loginTimerRef.current = setTimeout(() => router.push("/login?next=/dashboard"), 380);
+  }
 
   useEffect(() => {
     let frame = 0;
@@ -876,8 +899,8 @@ export default function Home() {
   }
 
   return (
-    <main className="phantom-page" data-theme={isDark ? "dark" : "light"} onPointerOver={handleLandingHover}>
-      <MirageNav forceDark={isDark} onGreen={pricingLight} />
+    <main className="phantom-page" data-leaving={leavingForLogin ? "true" : "false"} data-theme={isDark ? "dark" : "light"} onPointerOver={handleLandingHover}>
+      <MirageNav forceDark={isDark} onGreen={pricingLight} onLoginClick={handleLoginClick} />
 
       <section className="phantom-hero-section" ref={heroSectionRef}>
         <div className="phantom-hero-card" ref={heroCardRef}>
@@ -912,7 +935,7 @@ export default function Home() {
 
       <SecurityRevealSection cardsWindowRef={cardsWindowRef} isDark={isDark} />
       <RankingSection isLight={pricingLight} />
-      <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} />
+      <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} onLoginClick={handleLoginClick} />
 
       <section className="phantom-footer-shell">
         <div className="phantom-card">

@@ -16,6 +16,25 @@ body:has(.phantom-page) .audio-toggle {
   color: var(--mirage-ink);
 }
 
+.phantom-page[data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:has(.phantom-page[data-leaving="true"]) .audio-toggle {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phantom-page[data-leaving="true"],
+  body:has(.phantom-page[data-leaving="true"]) .audio-toggle {
+    transition: none;
+  }
+}
+
 .phantom-pill-header {
   position: fixed;
   top: 30px;
