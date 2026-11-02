@@ -2878,6 +2878,10 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   object-fit: contain;
 }
 
+.phantom-pill-header .phantom-brand img {
+  transform: translateY(-3px);
+}
+
 .phantom-logo-slot {
   width: 200px;
   height: 74px;
@@ -2891,6 +2895,10 @@ body:has(.phantom-page) .audio-toggle { display: none; }
     width: 148px;
     height: 55px;
     padding: 0;
+  }
+
+  .phantom-pill-header .phantom-brand img {
+    transform: translateY(-2px);
   }
 }
 
