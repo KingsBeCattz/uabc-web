@@ -104,11 +104,11 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   const isFinalStep = mode === "login" ? step === 1 : step === 2;
-  const heading = step === 0 ? "Entra a tu cuenta" : mode === "register" && step === 1 ? "¿Cómo te llamas?" : "Tu contraseña";
+  const heading = step === 0 ? mode === "register" ? "Crea tu cuenta" : "Entra a tu cuenta" : mode === "register" && step === 1 ? "¿Cómo te llamas?" : "Tu contraseña";
 
   return (
     <div className="auth-stage">
-      <div className="auth-mode-switch" role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
+      <div className="auth-mode-switch" data-mode={mode} role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         const nextMode = mode === "login" ? "register" : "login";
