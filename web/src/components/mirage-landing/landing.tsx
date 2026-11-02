@@ -221,7 +221,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
     <header
       className="phantom-pill-header"
       data-theme={forceDark ? "dark" : "light"}
-      data-final={onGreen ? "true" : "false"}
+      data-green={onGreen ? "true" : "false"}
     >
       <div className="phantom-header-bar">
         <a className="phantom-brand" href="#">
@@ -855,7 +855,6 @@ export default function Home() {
   const finalIntroRef = useRef<HTMLParagraphElement | null>(null);
   const [cardsDark, setCardsDark] = useState(false);
   const [pricingLight, setPricingLight] = useState(false);
-  const [finalHeaderDark, setFinalHeaderDark] = useState(false);
 
   useEffect(() => {
     let frame = 0;
@@ -864,13 +863,10 @@ export default function Home() {
       frame = 0;
       const cardsRect = cardsSectionRef.current?.getBoundingClientRect();
       const finalIntroRect = finalIntroRef.current?.getBoundingClientRect();
-      const finalSectionRect = finalIntroRef.current?.closest("section")?.getBoundingClientRect();
       const nextCardsDark = Boolean(cardsRect && -cardsRect.top >= window.innerHeight * 0.18);
       const nextPricingLight = Boolean(finalIntroRect && finalIntroRect.top <= window.innerHeight - 12);
-      const nextFinalHeaderDark = Boolean(finalSectionRect && finalSectionRect.top <= 90 && finalSectionRect.bottom > 90);
       setCardsDark((current) => current === nextCardsDark ? current : nextCardsDark);
       setPricingLight((current) => current === nextPricingLight ? current : nextPricingLight);
-      setFinalHeaderDark((current) => current === nextFinalHeaderDark ? current : nextFinalHeaderDark);
     }
 
     function requestUpdate() {
@@ -892,7 +888,7 @@ export default function Home() {
 
   return (
     <main className="phantom-page" data-theme={isDark ? "dark" : "light"}>
-      <MirageNav forceDark={isDark || finalHeaderDark} onGreen={finalHeaderDark} />
+      <MirageNav forceDark={isDark} onGreen={pricingLight} />
 
       <section className="phantom-hero-section">
         <div className="phantom-hero-card" ref={heroCardRef}>

@@ -1191,7 +1191,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pricing-section[data-theme="light"] {
-  background: var(--mirage-paper);
+  background: var(--mirage-accent);
 }
 
 .phantom-pricing-inner {
@@ -1207,7 +1207,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pricing-section[data-theme="light"] .phantom-pricing-heading {
-  color: var(--mirage-ink);
+  color: #ffffff;
 }
 
 .phantom-pricing-heading p {
@@ -1218,7 +1218,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pricing-section[data-theme="light"] .phantom-pricing-heading p {
-  color: var(--mirage-ink);
+  color: #ffffff;
 }
 
 .phantom-pricing-heading h2 {
@@ -1444,7 +1444,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   place-items: center;
   background: var(--mirage-ink);
   color: #ffffff;
-  padding: 96px 20px 120px;
+  padding: 300px 20px 160px;
   transition:
     background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2702,12 +2702,12 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-final-section[data-theme="light"] .phantom-final-copy > a,
-.phantom-pill-header[data-final="true"] .phantom-discord-button {
+.phantom-pill-header[data-green="true"] .phantom-discord-button {
   background: #ffffff;
   color: var(--mirage-accent);
 }
 
-.phantom-pill-header[data-final="true"] .discord-wordmark {
+.phantom-pill-header[data-green="true"] .discord-wordmark {
   filter: brightness(0);
 }
 
