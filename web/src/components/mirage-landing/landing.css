@@ -1,15 +1,6 @@
 /* Mirage landing supplied by the project owner. gift.svg and pencil.svg: Twemoji, CC BY 4.0. Avatars: Pexels license. */
 .phantom-page { --mirage-accent: #00723f; --mirage-ink: #181719; --mirage-dark: #29262b; --mirage-tint: #e5e5e5; --mirage-paper: #ffffff; --background: var(--mirage-paper); --foreground: var(--mirage-ink); }
 .phantom-page button, .phantom-page input { font-family: inherit; }
-body:has(.phantom-page) .audio-toggle {
-  top: auto;
-  right: 24px;
-  bottom: 24px;
-  left: auto;
-  z-index: 50;
-  border-color: #e5e8e6;
-  color: #181719;
-}
 .phantom-page {
   min-height: 100vh;
   background: var(--mirage-accent);
@@ -22,15 +13,8 @@ body:has(.phantom-page) .audio-toggle {
   transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body:has(.phantom-page[data-leaving="true"]) .audio-toggle {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .phantom-page[data-leaving="true"],
-  body:has(.phantom-page[data-leaving="true"]) .audio-toggle {
+  .phantom-page[data-leaving="true"] {
     transition: none;
   }
 }
