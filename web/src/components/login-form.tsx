@@ -140,9 +140,9 @@ export function LoginForm({ next }: { next: string }) {
                     <ArrowRight size={16} aria-hidden="true" />
                   </Button>
                 </Form>
-                <p className="auth-bento-terms">Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
               </div>
             </div>
+            <p className="auth-bento-terms">Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
           </section>
 
           <aside className="auth-bento-aside">
