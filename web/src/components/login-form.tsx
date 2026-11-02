@@ -129,7 +129,7 @@ export function LoginForm({ next }: { next: string }) {
             <img className="auth-bento-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
             <div className="auth-bento-step-viewport" data-direction={direction} data-leaving={leaving ? "true" : "false"}>
               <div className="auth-bento-step" key={`${mode}-${step}`}>
-                <Typography className={isFinalStep ? "auth-password-heading" : undefined} type="h1">{heading}</Typography>
+                <Typography type="h1">{heading}</Typography>
                 {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
                 <Form className="auth-bento-form" validationBehavior="aria" onSubmit={submit}>
                   {step === 0 && <TextField isInvalid={Boolean(error)}><Label>Correo</Label><Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="tu@correo.com" required type="email" value={email} /><FieldError>{error}</FieldError></TextField>}
