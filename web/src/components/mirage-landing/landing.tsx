@@ -733,7 +733,8 @@ function RankingSection({ isLight }: { isLight: boolean }) {
               <ScrollShadow className="phantom-ranking-list" size={16}>
                 <ListBox aria-label={`Profesores de ejemplo en ${campus}`} className="phantom-ranking-listbox">
                   {rankingTeacherExamples.map((teacher, index) => (
-                    <ListBox.Item className="phantom-ranking-teacher" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
+                    <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, sin calificación todavía`} className="phantom-ranking-teacher" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
+                      <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
                       <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
                       <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.email}</Description></span>
                       <span className="phantom-ranking-stars" aria-label="Sin calificación todavía">
