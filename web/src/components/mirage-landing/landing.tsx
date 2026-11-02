@@ -246,7 +246,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
       data-green={onGreen ? "true" : "false"}
     >
       <div className="phantom-header-bar">
-        <a aria-label="UABC.app, inicio" className="phantom-brand" data-cuelume-navigate="" href="#">
+        <a aria-label="UABC.app, inicio" className="phantom-brand" data-cuelume-hover="" data-cuelume-navigate="" href="#">
           <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
         </a>
 
@@ -269,6 +269,7 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
                 <a
                   aria-expanded={activeIndex === index}
                   className="phantom-pill-link"
+                  data-cuelume-hover=""
                   data-cuelume-open={item.menu ? "" : undefined}
                   data-cuelume-navigate={item.menu ? undefined : ""}
                   href={item.href}
@@ -305,14 +306,14 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
           >
             <div className="phantom-pill-menu-content" key={activeItem?.label}>
               {activeMenu.map((link) => (
-                <a data-cuelume-navigate="" href={link.href} key={link.label} onClick={() => setActiveIndex(null)}>{link.label}</a>
+                <a data-cuelume-hover="" data-cuelume-navigate="" href={link.href} key={link.label} onClick={() => setActiveIndex(null)}>{link.label}</a>
               ))}
             </div>
           </div>
         </nav>
 
         <div className="phantom-header-actions">
-          <Link className="phantom-discord-button" data-cuelume-navigate="" href="/login?next=/dashboard">
+          <Link className="phantom-discord-button" data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard">
             <LogIn aria-hidden="true" size={16} strokeWidth={1.8} />
             Log in
           </Link>
@@ -544,6 +545,7 @@ function TradingCardsSection({
           <div className="phantom-tools-arrows">
             <button
               aria-label="Previous card"
+              data-cuelume-hover=""
               data-cuelume-navigate=""
               disabled={activeIndex === 0}
               onClick={() => moveCards(-1)}
@@ -553,6 +555,7 @@ function TradingCardsSection({
             </button>
             <button
               aria-label="Next card"
+              data-cuelume-hover=""
               data-cuelume-navigate=""
               disabled={activeIndex === tradingCards.length - 1}
               onClick={() => moveCards(1)}
@@ -599,6 +602,7 @@ function TradingCardsSection({
                   <Card
                     className={`phantom-feature-card ${cardStyles.card}`}
                     data-art="placeholder"
+                    data-cuelume-hover=""
                     onAnimationEnd={handleBounceEnd}
                     onPointerEnter={handleDirectionalBounce}
                     style={
@@ -714,7 +718,7 @@ function SecurityRevealSection({
             </span>
           </Typography>
 
-          <a className="phantom-security-link" data-cuelume-navigate="" href="#ranking">
+          <a className="phantom-security-link" data-cuelume-hover="" data-cuelume-navigate="" href="#ranking">
             Ver ranking
             <ArrowUpRightIcon />
           </a>
@@ -741,7 +745,7 @@ function RankingSection({ isLight }: { isLight: boolean }) {
               <ScrollShadow className="phantom-ranking-list" size={16}>
                 <ListBox aria-label={`Profesores de ejemplo en ${campus}`} className="phantom-ranking-listbox">
                   {rankingTeacherExamples.map((teacher, index) => (
-                    <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, sin calificación todavía`} className="phantom-ranking-teacher" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
+                    <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, sin calificación todavía`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
                       <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
                       <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
                       <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.email}</Description></span>
@@ -775,7 +779,7 @@ function FinalRevealSection({
           <span>Get started.</span>
           <span className="phantom-final-line"><span>Get</span><AppLogo /></span>
         </h2>
-        <Link data-cuelume-navigate="" href="/login?next=/dashboard">
+        <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard">
           Get UABC.app
           <LuArrowUpRight aria-hidden="true" />
         </Link>
@@ -785,6 +789,7 @@ function FinalRevealSection({
 }
 
 export default function Home() {
+  const lastHoverSoundAt = useRef(0);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroCardRef = useRef<HTMLDivElement | null>(null);
   const cardsWindowRef = useRef<HTMLDivElement | null>(null);
@@ -854,8 +859,24 @@ export default function Home() {
 
   const isDark = cardsDark && !pricingLight;
 
+  function handleLandingHover(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const item = target.closest("[data-cuelume-hover]");
+    if (!item || !event.currentTarget.contains(item)) return;
+    if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return;
+    if (item.matches(":disabled, [aria-disabled='true']")) return;
+
+    const now = performance.now();
+    if (now - lastHoverSoundAt.current < 250) return;
+    lastHoverSoundAt.current = now;
+    play("select", { theme: "bubble", emphasis: "subtle" });
+  }
+
   return (
-    <main className="phantom-page" data-theme={isDark ? "dark" : "light"}>
+    <main className="phantom-page" data-theme={isDark ? "dark" : "light"} onPointerOver={handleLandingHover}>
       <MirageNav forceDark={isDark} onGreen={pricingLight} />
 
       <section className="phantom-hero-section" ref={heroSectionRef}>
@@ -910,7 +931,7 @@ export default function Home() {
             />
             <div className="phantom-newsletter-row">
               <p>Sign up for our newsletter and join the growing Mirage community.</p>
-              <button data-cuelume-tap="" type="button">Sign up</button>
+              <button data-cuelume-hover="" data-cuelume-tap="" type="button">Sign up</button>
             </div>
           </form>
 
@@ -922,6 +943,7 @@ export default function Home() {
                   {column.links.map((link) => (
                     <li key={link}>
                       <a
+                        data-cuelume-hover=""
                         data-cuelume-navigate=""
                         href="#"
                         id={link === "Blog" || link === "Support" ? link.toLowerCase() : undefined}
@@ -936,7 +958,7 @@ export default function Home() {
             ))}
           </nav>
 
-          <a className="phantom-status" href="#" id="status">
+          <a className="phantom-status" data-cuelume-hover="" href="#" id="status">
             <span />
             Operational
           </a>
