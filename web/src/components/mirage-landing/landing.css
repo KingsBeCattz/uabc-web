@@ -1753,7 +1753,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   padding-inline: 16px;
   border: 1px solid var(--mirage-border, #e5e8e6);
   border-radius: 999px;
-  background: transparent;
+  background: #ffffff;
   box-shadow: none;
   color: var(--mirage-ink);
   font-size: 14px;
@@ -1775,8 +1775,8 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pill-header[data-theme="dark"] .phantom-discord-button {
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
+  border-color: #ffffff;
+  color: var(--mirage-ink);
 }
 
 #features,
@@ -2718,8 +2718,8 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-pill-header[data-green="true"] .phantom-discord-button {
-  border-color: rgba(255, 255, 255, 0.75);
-  color: #ffffff;
+  border-color: #ffffff;
+  color: var(--mirage-accent);
 }
 
 .phantom-pill-header[data-theme="light"] .phantom-brand {
