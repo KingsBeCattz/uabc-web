@@ -235,9 +235,8 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
       data-green={onGreen ? "true" : "false"}
     >
       <div className="phantom-header-bar">
-        <a className="phantom-brand" href="#">
-          <MirageMark />
-          <span>mirage</span>
+        <a aria-label="UABC.app, inicio" className="phantom-brand" href="#">
+          <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
         </a>
 
         <nav
@@ -876,8 +875,8 @@ export default function Home() {
 
       <section className="phantom-footer-shell">
         <div className="phantom-card">
-          <div className="phantom-logo-slot" role="img" aria-label="Mirage">
-            <MirageMark />
+          <div className="phantom-logo-slot" role="img" aria-label="UABC.app">
+            <img alt="" height="778" src="/uabc-app-logo.png" width="2020" />
           </div>
 
           <form className="phantom-newsletter">
