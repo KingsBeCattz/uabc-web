@@ -379,18 +379,12 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   place-items: center;
   overflow: hidden;
   border-radius: 24px;
-  background: #050505;
-  color: #ffffff;
+  background: transparent;
+  color: var(--mirage-ink);
 }
 
 .phantom-hero-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.08), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0) 42%);
-  pointer-events: none;
+  content: none;
 }
 
 .phantom-hero-copy {
@@ -413,7 +407,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-hero-copy h1 {
   margin: 0;
-  color: #ffffff;
+  color: var(--mirage-ink);
   font-size: clamp(52px, 4.3vw, 76px);
   font-weight: 400;
   line-height: 1.18;
@@ -2805,7 +2799,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 }
 
 .phantom-hero-card {
-  border: 1px solid #303030;
+  border: 0;
 }
 
 .phantom-card {
