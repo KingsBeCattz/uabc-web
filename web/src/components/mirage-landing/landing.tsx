@@ -10,14 +10,10 @@ import {
   useState,
 } from "react";
 import type { IconType } from "react-icons";
+import { Card, Chip, Typography } from "@heroui/react";
 import { FaLinkedinIn } from "react-icons/fa6";
-import {
-  LuActivity, LuArrowUpRight, LuBellRing, LuGift,
-  LuRadar, LuServer, LuSettings2,
-  LuSparkles, LuTerminal, LuUserRound, LuZap,
-} from "react-icons/lu";
+import { LuArrowUpRight, LuGraduationCap } from "react-icons/lu";
 import { SiDiscord, SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
-import { FeatureArtwork } from "./card-art";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
 
@@ -55,7 +51,7 @@ function SocialBrandIcon({ name }: { name: string }) {
 
 const navItems = [
   { label: "Features", href: "#feature-cards", menu: [{ label: "Get started", href: "#feature-cards" }, { label: "Security", href: "#feature-cards" }, { label: "Selfhost", href: "#feature-cards" }] },
-  { label: "Pricing", href: "#pricing", menu: [{ label: "Plus", href: "#pricing" }, { label: "Max", href: "#pricing" }, { label: "Selfhost", href: "#pricing" }] },
+  { label: "Ranking", href: "#ranking", menu: [{ label: "Tijuana", href: "#ranking" }, { label: "Mexicali", href: "#ranking" }, { label: "Ensenada", href: "#ranking" }] },
   { label: "Blog", href: "#blog" },
   { label: "Terms", href: "#terms", menu: [{ label: "Notice", href: "#terms" }, { label: "Agreement", href: "#terms" }] },
   { label: "Status", href: "#status", menu: [{ label: "Uptime", href: "#status" }, { label: "Sharding", href: "#status" }] },
@@ -161,20 +157,16 @@ function getTitleOpacity(value: number) {
 }
 
 const tradingCards = [
-  { label: "Activity tracker", title: "Know what is happening.", description: "Incoming and outgoing messages, together in one clear feed.", variant: "purple", visual: "activity", icon: LuActivity },
-  { label: "Nitro sniper", title: "Never miss the drop.", description: "A dedicated module for the moments that move fast.", variant: "dark", visual: "nitro", icon: LuGift },
-  { label: "Smart modules", title: "Catch the right signals.", description: "Keywords, notifications and giveaways, tuned to you.", variant: "cream", visual: "modules", icon: LuBellRing },
-  { label: "Profile studio", title: "Make your presence yours.", description: "Shape your RPC, profile and dynamic bio in one place.", variant: "black", visual: "profile", icon: LuUserRound },
-  { label: "Stalker", title: "Stay in the loop.", description: "Get notified when a tracked user's activity changes.", variant: "green", visual: "stalker", icon: LuRadar },
-  { label: "Useful commands", title: "Answers, one slash away.", description: "Find people, servers, roles, avatars and banners in seconds.", variant: "blue", visual: "commands", icon: LuTerminal },
-  { label: "Settings", title: "Your setup. Your rules.", description: "Fine-tune the tools and alerts that matter to you.", variant: "lavender", visual: "settings", icon: LuSettings2 },
+  { title: "Profesores", description: "Consulta perfiles y reseñas de tu comunidad." },
+  { title: "Horarios", description: "Arma una semana que funcione para ti." },
+  { title: "Materias", description: "Explora lo que se oferta en tu carrera." },
+  { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
+  { title: "Reseñas", description: "Comparte tu experiencia después de cursar." },
+  { title: "Cambios", description: "Recalcula cuando pierdas un grupo." },
+  { title: "Campus", description: "Descubre más allá de tus clases." },
 ] as const;
 
-const pricingPlans = [
-  { name: "Plus", line: "A little more room to make Mirage yours.", price: "5.99", icon: LuZap, variant: "plus" },
-  { name: "Max", line: "More power for the way you use Mirage.", price: "9.99", icon: LuSparkles, variant: "max" },
-  { name: "Selfhost", line: "Your space, your rules.", price: null, icon: LuServer, variant: "selfhost" },
-] as const;
+const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
 function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean; onGreen?: boolean }) {
   const navRef = useRef<HTMLElement | null>(null);
@@ -586,9 +578,9 @@ function TradingCardsSection({
                     } as CSSProperties
                   }
                 >
-                  <article
+                  <Card
                     className={`phantom-feature-card ${cardStyles.card}`}
-                    data-art={card.visual}
+                    data-art="placeholder"
                     onAnimationEnd={handleBounceEnd}
                     onPointerEnter={handleDirectionalBounce}
                     style={
@@ -599,12 +591,15 @@ function TradingCardsSection({
                     }
                   >
                     <div className={cardStyles.copy}>
-                      <span className={cardStyles.eyebrow}><card.icon aria-hidden="true" />{card.label}</span>
-                      <h3>{card.title}</h3>
-                      <p>{card.description}</p>
+                      <Chip size="sm" variant="soft">Próximamente</Chip>
+                      <Typography type="h3">{card.title}</Typography>
+                      <Typography type="body-sm">{card.description}</Typography>
                     </div>
-                    <FeatureArtwork visual={card.visual} />
-                  </article>
+                    <div aria-hidden="true" className="phantom-feature-placeholder">
+                      <LuGraduationCap />
+                      <span>UABC.app</span>
+                    </div>
+                  </Card>
                 </div>
               );
             })}
@@ -687,17 +682,16 @@ function SecurityRevealSection({
     <section className="phantom-security-section" data-theme={isDark ? "dark" : "light"} id="benefits" ref={sectionRef} style={revealStyle}>
       <div className="phantom-security-sticky">
         <div className="phantom-security-copy">
-          <h2>
-            <span>The best prices</span>
+          <Typography type="h2">
+            <span>Ve el ranking de</span>
             <span className="phantom-security-line">
-              <span>on the</span>
-              <AppLogo />
-              <span>market</span>
+              <LuGraduationCap aria-hidden="true" className="phantom-ranking-icon" />
+              <span>tus profesores</span>
             </span>
-          </h2>
+          </Typography>
 
-          <a className="phantom-security-link" href="#">
-            See more
+          <a className="phantom-security-link" href="#ranking">
+            Ver ranking
             <ArrowUpRightIcon />
           </a>
         </div>
@@ -706,39 +700,36 @@ function SecurityRevealSection({
   );
 }
 
-function PricingSection({ isLight }: { isLight: boolean }) {
+function RankingSection({ isLight }: { isLight: boolean }) {
   return (
-    <section className="phantom-pricing-section" data-theme={isLight ? "light" : "dark"} id="pricing">
+    <section className="phantom-pricing-section" data-theme={isLight ? "light" : "dark"} id="ranking">
       <div className="phantom-pricing-inner">
         <div className="phantom-pricing-heading">
-          <p>Pricing</p>
-          <h2>Find your fit.</h2>
+          <Typography type="body-sm">Profesores</Typography>
+          <Typography type="h2">Ranking por campus.</Typography>
         </div>
         <div className="phantom-pricing-grid">
-          {pricingPlans.map((plan) => (
-            <article
-              className={`phantom-feature-card ${cardStyles.plan}`}
-              data-plan={plan.variant}
-              key={plan.name}
-              onAnimationEnd={handleBounceEnd}
-              onPointerEnter={handleDirectionalBounce}
-            >
-              <div className={cardStyles.planTop}>
-                <span><AppLogo /></span>
-                <small>{plan.price ? "MEMBERSHIP" : "SELF-MANAGED"}</small>
+          {rankingCampuses.map((campus) => (
+            <Card className="phantom-feature-card phantom-ranking-card" key={campus}>
+              <div className="phantom-ranking-card-header">
+                <Typography type="h3">{campus}</Typography>
+                <Chip size="sm" variant="soft">Vista previa</Chip>
               </div>
-              <div>
-                <h3>{plan.name}</h3>
-                <p>{plan.line}</p>
+              <div aria-label={`Posiciones de ejemplo para ${campus}`} className="phantom-ranking-list">
+                {[1, 2, 3].map((position) => (
+                  <div className="phantom-ranking-row" key={position}>
+                    <span className="phantom-ranking-position">{String(position).padStart(2, "0")}</span>
+                    <div className="phantom-ranking-avatar" aria-hidden="true"><LuGraduationCap /></div>
+                    <div className="phantom-ranking-person">
+                      <Typography type="body-sm">Profesor por descubrir</Typography>
+                      <Typography type="body-sm">Sin reseñas todavía</Typography>
+                    </div>
+                    <span aria-label="Calificación pendiente" className="phantom-ranking-rating">— / 5</span>
+                  </div>
+                ))}
               </div>
-              <div className={cardStyles.planArt} aria-hidden="true">
-                {plan.variant === "plus" ? <span className={cardStyles.plusEmblem}><i /><b /></span> : plan.variant === "max" ? <span className={cardStyles.maxEmblem}><AppLogo className="phantom-app-logo-max" /></span> : <span className={cardStyles.hostEmblem}><i /><i /><i /></span>}
-              </div>
-              {plan.price ? <div className={cardStyles.planPrice}><strong><span>$</span>{plan.price}</strong><small>per month</small></div> : <div className={cardStyles.planSoon}><strong>Coming soon</strong><small>Made for your own setup.</small></div>}
-              <div className={cardStyles.planBottom}>
-                {plan.price ? <a href={process.env.NEXT_PUBLIC_DASHBOARD_URL ?? "http://localhost:3001/dashboard"} aria-label={`Open dashboard for ${plan.name}`}><SiDiscord /> Get {plan.name} <LuArrowUpRight /></a> : <span>On the way <LuTerminal /></span>}
-              </div>
-            </article>
+              <Typography type="body-sm" className="phantom-ranking-footnote">El ranking aparecerá cuando haya reseñas reales.</Typography>
+            </Card>
           ))}
         </div>
       </div>
@@ -873,7 +864,7 @@ export default function Home() {
       />
 
       <SecurityRevealSection cardsWindowRef={cardsWindowRef} isDark={isDark} />
-      <PricingSection isLight={pricingLight} />
+      <RankingSection isLight={pricingLight} />
       <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} />
 
       <section className="phantom-footer-shell">

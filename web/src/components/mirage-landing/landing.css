@@ -2941,6 +2941,75 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   filter: brightness(0);
 }
 
+.phantom-feature-card[data-art="placeholder"] .phantom-feature-placeholder {
+  position: absolute;
+  inset: auto 32px 32px;
+  display: flex;
+  height: 43%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: #a6a6a6;
+}
+
+.phantom-feature-placeholder svg { width: 52px; height: 52px; stroke-width: 1.25; }
+.phantom-feature-placeholder span { font-size: 12px; }
+.phantom-feature-card[data-art="placeholder"] [data-slot="base"] { background: #303030; color: #e9e9e9; }
+
+.phantom-security-copy h2 { font-size: clamp(36px, 4vw, 56px); line-height: 1.16; }
+.phantom-security-line { gap: 14px; }
+.phantom-ranking-icon { width: 0.95em; height: 0.95em; flex: none; color: var(--mirage-accent); animation: phantom-cap-float 3.8s ease-in-out infinite; }
+@keyframes phantom-cap-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
+.phantom-security-link { font-size: 14px; }
+
+.phantom-pricing-heading p { font-size: 14px; }
+.phantom-pricing-heading h2 { font-size: clamp(32px, 3.4vw, 44px); }
+.phantom-pricing-grid .phantom-ranking-card {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: #202020;
+  color: #ffffff;
+  box-shadow: none;
+}
+.phantom-ranking-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.phantom-ranking-card-header h3 { margin: 0; font-size: 24px; font-weight: 600; }
+.phantom-ranking-card-header [data-slot="base"] { background: #303030; color: #dedede; }
+.phantom-ranking-list { display: grid; flex: 1; align-content: center; gap: 16px; }
+.phantom-ranking-row { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.phantom-ranking-position { width: 22px; flex: none; color: #909090; font-size: 12px; font-variant-numeric: tabular-nums; }
+.phantom-ranking-avatar { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 50%; color: #b9b9b9; }
+.phantom-ranking-avatar svg { width: 18px; height: 18px; }
+.phantom-ranking-person { display: grid; min-width: 0; gap: 2px; }
+.phantom-ranking-person p:first-child { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.phantom-ranking-person p:last-child { color: #a6a6a6; font-size: 12px; }
+.phantom-ranking-rating { margin-left: auto; color: #b6b6b6; font-size: 12px; white-space: nowrap; }
+.phantom-ranking-footnote { margin-top: auto; padding-top: 24px; color: #a6a6a6; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .phantom-security-copy h2 { font-size: clamp(30px, 6vw, 44px); }
+  .phantom-pricing-heading h2 { font-size: 32px; }
+  .phantom-pricing-grid .phantom-ranking-card { padding: 24px; }
+  .phantom-ranking-list { gap: 8px; }
+  .phantom-ranking-row { min-height: 62px; padding: 8px 0; }
+}
+
+@media (max-width: 540px) {
+  .phantom-security-copy h2 { font-size: clamp(26px, 7vw, 34px); }
+  .phantom-security-line { gap: 8px; }
+  .phantom-ranking-card-header h3 { font-size: 20px; }
+  .phantom-ranking-rating { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phantom-ranking-icon { animation: none; }
+}
+
 @media (max-width: 900px) {
   .phantom-pricing-section .phantom-app-logo:not(.phantom-app-logo-max) {
     width: 98px;

@@ -19,6 +19,9 @@
 .card[data-art="stalker"] { background: #eae9e6; }
 .card[data-art="commands"] { --mirage-accent: #ffffff; background: #00723f; color: #ffffff; }
 .card[data-art="settings"] { --mirage-accent: #ffffff; background: #202020; color: #ffffff; }
+.card[data-art="placeholder"] { background: #202020; color: #ffffff; border-color: rgba(255, 255, 255, 0.14); }
+.card[data-art="placeholder"] .copy h3 { font-size: 26px; line-height: 1.2; }
+.card[data-art="placeholder"] .copy p { font-size: 14px; line-height: 1.5; color: #c4c4c4; }
 .copy { position: relative; z-index: 2; }
 .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 20px; }
 .eyebrow svg { width: 18px; height: 18px; }
