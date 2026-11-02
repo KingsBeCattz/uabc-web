@@ -391,7 +391,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   position: relative;
   z-index: 1;
   display: flex;
-  width: min(640px, calc(100% - 64px));
+  width: min(640px, 48%);
   flex-direction: column;
   align-items: center;
   text-align: center;
@@ -437,14 +437,38 @@ body:has(.phantom-page) .audio-toggle { display: none; }
   will-change: opacity, transform;
 }
 
-.phantom-hero-message-1 { top: 20%; left: 6%; }
-.phantom-hero-message-2 { top: 18%; right: 6%; }
-.phantom-hero-message-3 { top: 38%; left: 3%; }
-.phantom-hero-message-4 { top: 39%; right: 3%; }
-.phantom-hero-message-5 { top: 59%; left: 6%; }
-.phantom-hero-message-6 { top: 60%; right: 6%; }
-.phantom-hero-message-7 { bottom: 13%; left: 13%; }
-.phantom-hero-message-8 { bottom: 12%; right: 13%; }
+.phantom-hero-message::after {
+  position: absolute;
+  bottom: 9px;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  content: "";
+}
+
+.phantom-hero-message[data-side="left"]::after {
+  left: -9px;
+  border-right: 9px solid #303030;
+}
+
+.phantom-hero-message[data-side="right"]::after {
+  right: -9px;
+  border-left: 9px solid #303030;
+}
+
+.phantom-hero-message-1 { top: 12%; left: 8%; }
+.phantom-hero-message-2 { top: 8%; right: 5%; }
+.phantom-hero-message-3 { top: 28%; left: 2%; }
+.phantom-hero-message-4 { top: 24%; right: 12%; }
+.phantom-hero-message-5 { top: 43%; left: 11%; }
+.phantom-hero-message-6 { top: 40%; right: 2%; }
+.phantom-hero-message-7 { top: 59%; left: 3%; }
+.phantom-hero-message-8 { top: 55%; right: 10%; }
+.phantom-hero-message-9 { top: 74%; left: 14%; }
+.phantom-hero-message-10 { top: 70%; right: 3%; }
+.phantom-hero-message-11 { top: 86%; left: 5%; }
+.phantom-hero-message-12 { top: 84%; right: 13%; }
 
 .phantom-hero-copy a {
   display: inline-flex;
@@ -2845,15 +2869,19 @@ body:has(.phantom-page) .audio-toggle { display: none; }
     transform: translateX(-50%);
   }
   .phantom-hero-copy h1 { font-size: clamp(36px, 7vw, 48px); line-height: 1.06; }
-  .phantom-hero-message { max-width: 43%; padding: 9px 10px; font-size: 12px; }
-  .phantom-hero-message-1 { top: 45%; left: 4%; }
-  .phantom-hero-message-2 { top: 45%; right: 4%; }
-  .phantom-hero-message-3 { top: 57%; left: 4%; }
-  .phantom-hero-message-4 { top: 57%; right: 4%; }
-  .phantom-hero-message-5 { top: 69%; left: 4%; }
-  .phantom-hero-message-6 { top: 69%; right: 4%; }
-  .phantom-hero-message-7 { top: 81%; bottom: auto; left: 4%; }
-  .phantom-hero-message-8 { top: 81%; bottom: auto; right: 4%; }
+  .phantom-hero-message { max-width: 43%; padding: 7px 9px; font-size: 11px; }
+  .phantom-hero-message-1 { top: 42%; left: 4%; }
+  .phantom-hero-message-2 { top: 44%; right: 3%; }
+  .phantom-hero-message-3 { top: 51%; left: 7%; }
+  .phantom-hero-message-4 { top: 53%; right: 6%; }
+  .phantom-hero-message-5 { top: 60%; left: 3%; }
+  .phantom-hero-message-6 { top: 62%; right: 4%; }
+  .phantom-hero-message-7 { top: 69%; left: 8%; }
+  .phantom-hero-message-8 { top: 71%; right: 2%; }
+  .phantom-hero-message-9 { top: 78%; left: 3%; }
+  .phantom-hero-message-10 { top: 80%; right: 7%; }
+  .phantom-hero-message-11 { top: 88%; left: 6%; }
+  .phantom-hero-message-12 { top: 89%; right: 3%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

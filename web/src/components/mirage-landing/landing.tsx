@@ -60,14 +60,18 @@ const navItems = [
 ];
 
 const heroMessages = [
-  "¿Alguien recomienda una optativa?",
-  "Busco equipo para el proyecto de programación.",
-  "¿Ya salieron los horarios del semestre?",
-  "Intercambio libro de cálculo.",
-  "¿Qué tal está la clase de bases de datos?",
-  "Nos vemos en la biblioteca.",
-  "¿Quién va al evento del viernes?",
-  "Tengo apuntes de álgebra para compartir.",
+  { text: "¿Alguien recomienda una optativa?", side: "left" },
+  { text: "Busco equipo para el proyecto de programación.", side: "right" },
+  { text: "¿Ya salieron los horarios del semestre?", side: "left" },
+  { text: "¿Qué ruta llega a la facultad?", side: "right" },
+  { text: "Intercambio libro de cálculo.", side: "left" },
+  { text: "¿Qué tal está la clase de bases de datos?", side: "right" },
+  { text: "Nos vemos en la biblioteca.", side: "left" },
+  { text: "¿Quién va al evento del viernes?", side: "right" },
+  { text: "Tengo apuntes de álgebra para compartir.", side: "left" },
+  { text: "¿Hay espacio en el taller del jueves?", side: "right" },
+  { text: "¿Alguien sabe si abren la cafetería hoy?", side: "left" },
+  { text: "Nos falta una persona para el equipo.", side: "right" },
 ];
 
 function AppLogo({ className = "" }: { className?: string }) {
@@ -857,14 +861,16 @@ export default function Home() {
           </div>
           <div className="phantom-hero-messages" aria-label="Ejemplos de conversaciones de la comunidad">
             {heroMessages.map((message, index) => {
-              const progress = getStageProgress(heroProgress, 0.07 + index * 0.105, 0.21 + index * 0.105);
+              const progress = getStageProgress(heroProgress, 0.04 + index * 0.067, 0.2 + index * 0.067);
+              const direction = message.side === "left" ? -1 : 1;
               return (
                 <div
                   className={`phantom-hero-message phantom-hero-message-${index + 1}`}
-                  key={message}
-                  style={{ opacity: progress, transform: `translateY(${(1 - progress) * 20}px) scale(${0.96 + progress * 0.04})` }}
+                  data-side={message.side}
+                  key={message.text}
+                  style={{ opacity: progress, transform: `translate3d(${direction * (1 - progress) * 110}px, ${(1 - progress) * 8}px, 0) scale(${0.98 + progress * 0.02})` }}
                 >
-                  {message}
+                  {message.text}
                 </div>
               );
             })}
