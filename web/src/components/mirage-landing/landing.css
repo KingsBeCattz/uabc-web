@@ -2961,7 +2961,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-security-copy h2 { font-size: clamp(36px, 4vw, 56px); line-height: 1.16; }
 .phantom-security-line { gap: 14px; }
-.phantom-ranking-icon { width: 0.95em; height: 0.95em; flex: none; color: var(--mirage-accent); animation: phantom-cap-float 3.8s ease-in-out infinite; }
+.phantom-ranking-icon { width: 1.35em; height: 1.35em; flex: none; color: var(--mirage-accent); animation: phantom-cap-float 3.8s ease-in-out infinite; }
 @keyframes phantom-cap-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
 .phantom-security-link { font-size: 14px; }
 
