@@ -363,7 +363,7 @@ body:has(.phantom-page) .audio-toggle { display: none; }
 
 .phantom-hero-section {
   position: relative;
-  height: 260svh;
+  height: 380svh;
   background: var(--mirage-paper);
   padding: 125px 0 0;
 }

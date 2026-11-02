@@ -314,97 +314,6 @@ function MirageNav({ forceDark = false, onGreen = false }: { forceDark?: boolean
   );
 }
 
-function TradingToolsReveal({
-  heroCardRef,
-}: {
-  heroCardRef: RefObject<HTMLDivElement | null>;
-}) {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-
-    function updateProgress() {
-      frame = 0;
-
-      if (!heroCardRef.current || !sectionRef.current) {
-        return;
-      }
-
-      const heroRect = heroCardRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const nextProgress = Math.min(
-        3,
-        Math.max(
-          0,
-          (viewportHeight * 0.77 - heroRect.bottom) / (viewportHeight * 0.36),
-        ),
-      );
-
-      setScrollProgress(Number(nextProgress.toFixed(3)));
-    }
-
-    function requestUpdate() {
-      if (frame) {
-        return;
-      }
-
-      frame = window.requestAnimationFrame(updateProgress);
-    }
-
-    updateProgress();
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-
-    return () => {
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-      }
-
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
-    };
-  }, [heroCardRef]);
-
-  const titleProgress = getStageProgress(scrollProgress, 0.12, 1.05);
-  const buttonProgress = getStageProgress(scrollProgress, 0.3, 1.22);
-  const revealStyle = {
-    "--tools-copy-y": `${-110 + getStageProgress(scrollProgress, 0, 1) * 80}px`,
-    "--tools-button-opacity": buttonProgress,
-    "--tools-button-scale": 0.96 + buttonProgress * 0.04,
-    "--tools-button-y": `${(1 - buttonProgress) * 8}px`,
-    "--tools-title-opacity": getTitleOpacity(Math.sqrt(titleProgress)),
-    "--tools-title-scale": 0.9 + titleProgress * 0.1,
-    "--tools-title-y": `${(1 - titleProgress) * 8}px`,
-  } as CSSProperties;
-
-  return (
-    <section className="phantom-tools-section" id="features" ref={sectionRef} style={revealStyle}>
-      <div className="phantom-tools-sticky">
-        <div className="phantom-tools-copy">
-          <h2>
-            <span className="phantom-tools-line phantom-tools-line-one">
-              The best tools
-            </span>
-            <span className="phantom-tools-line phantom-tools-line-two">
-              <span>for our</span>
-              <MirageMark expression="playful" />
-              <span>users</span>
-            </span>
-          </h2>
-
-          <a className="phantom-tools-link" href="#">
-            See more
-            <ArrowUpRightIcon />
-          </a>
-        </div>
-
-      </div>
-    </section>
-  );
-}
-
 function handleDirectionalBounce(event: PointerEvent<HTMLElement>) {
   const card = event.currentTarget;
   if (event.buttons || card.classList.contains("is-hover-bouncing")) return;
@@ -954,8 +863,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <TradingToolsReveal heroCardRef={heroCardRef} />
 
       <TradingCardsSection
         cardsWindowRef={cardsWindowRef}
