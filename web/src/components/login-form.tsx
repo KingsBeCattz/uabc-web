@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
-import { Button, Card, CloseButton, Form, Input, Typography } from "@heroui/react";
+import { Button, Card, CloseButton, FieldError, Form, Input, Label, TextField, Typography } from "@heroui/react";
 import { play } from "cuelume";
 
 type Mode = "login" | "register";
@@ -67,7 +67,7 @@ export function LoginForm({ next }: { next: string }) {
 
     if (step === 0) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError("Escribe un correo válido.");
+        setError(email.trim() ? "Escribe un correo válido." : "Escribe tu correo.");
         return;
       }
       changeStep(1);
@@ -75,10 +75,15 @@ export function LoginForm({ next }: { next: string }) {
     }
     if (mode === "register" && step === 1) {
       if (name.trim().length < 2) {
-        setError("Escribe tu nombre.");
+        setError(name.trim() ? "El nombre debe tener al menos dos letras." : "Escribe tu nombre.");
         return;
       }
       changeStep(2);
+      return;
+    }
+
+    if (!password || (mode === "register" && password.length < 8)) {
+      setError(mode === "register" ? "Usa al menos ocho caracteres." : "Escribe tu contraseña.");
       return;
     }
 
@@ -126,11 +131,10 @@ export function LoginForm({ next }: { next: string }) {
               <div className="auth-bento-step" key={`${mode}-${step}`}>
                 <Typography type="h1">{heading}</Typography>
                 {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
-                <Form className="auth-bento-form" onSubmit={submit}>
-                  {step === 0 && <label>Correo<Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => setEmail(event.target.value)} placeholder="tu@correo.com" required type="email" value={email} /></label>}
-                  {mode === "register" && step === 1 && <label>Nombre<Input autoComplete="name" autoFocus data-cuelume-type="" maxLength={80} minLength={2} onChange={(event) => setName(event.target.value)} placeholder="Tu nombre" required value={name} /></label>}
-                  {isFinalStep && <label>Contraseña<Input autoComplete={mode === "register" ? "new-password" : "current-password"} autoFocus data-cuelume-type="" minLength={mode === "register" ? 8 : undefined} onChange={(event) => setPassword(event.target.value)} placeholder="Tu contraseña" required type="password" value={password} /></label>}
-                  {error && <p className="auth-bento-error" role="alert">{error}</p>}
+                <Form className="auth-bento-form" validationBehavior="aria" onSubmit={submit}>
+                  {step === 0 && <TextField isInvalid={Boolean(error)}><Label>Correo</Label><Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="tu@correo.com" required type="email" value={email} /><FieldError>{error}</FieldError></TextField>}
+                  {mode === "register" && step === 1 && <TextField isInvalid={Boolean(error)}><Label>Nombre</Label><Input autoComplete="name" autoFocus data-cuelume-type="" maxLength={80} minLength={2} onChange={(event) => { setName(event.target.value); setError(""); }} placeholder="Tu nombre" required value={name} /><FieldError>{error}</FieldError></TextField>}
+                  {isFinalStep && <TextField isInvalid={Boolean(error)}><Label>Contraseña</Label><Input autoComplete={mode === "register" ? "new-password" : "current-password"} autoFocus data-cuelume-type="" minLength={mode === "register" ? 8 : undefined} onChange={(event) => { setPassword(event.target.value); setError(""); }} placeholder="Tu contraseña" required type="password" value={password} /><FieldError>{error}</FieldError></TextField>}
                   <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy || leaving} type="submit" variant="primary">
                     {busy ? "Un momento" : isFinalStep ? mode === "register" ? "Registrarme" : "Entrar" : "Continuar"}
                     <ArrowRight size={16} aria-hidden="true" />

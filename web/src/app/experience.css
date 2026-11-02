@@ -119,10 +119,9 @@
 .auth-step-back { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: -4px 0 8px; padding: 0; border: 0; background: transparent; color: #747b76; font: inherit; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .auth-step-back:hover { color: #00723f; }
 .auth-bento-form { display: flex; flex-direction: column; gap: 12px; width: min(280px,100%); }
-.auth-bento-form label { display: grid; gap: 4px; color: #4f5751; font-size: 12px; font-weight: 500; }
-.auth-bento-form label input { width: 100%; min-height: 34px; }
+.auth-bento-form [data-slot="label"] { color: #4f5751; font-size: 12px; font-weight: 500; }
+.auth-bento-form [data-slot="input"] { width: 100%; min-height: 34px; }
 .auth-bento-submit { display: flex; justify-content: space-between; width: 100%; min-height: 36px; margin-top: 4px; }
-.auth-bento-error { margin: 0; color: #b42b2b; font-size: 12px; }
 .auth-bento-terms { margin: auto 0 0; padding-top: 10px; color: #747b76; font-size: 11px; line-height: 1.4; }
 .auth-bento-aside { position: relative; padding: 32px; border-left: 1px solid #d8d8d8; background: #f7f7f7; }
 .auth-bento-aside > p { margin: 0; }
