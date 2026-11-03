@@ -21,15 +21,17 @@ type Destination = (typeof destinations)[number]["id"];
 type SidebarSection = "notificaciones" | "ajustes" | "perfil";
 
 const sidebarSections = [
-  { id: "notificaciones", label: "Notificaciones", icon: Bell },
-  { id: "ajustes", label: "Ajustes", icon: Settings2 },
   { id: "perfil", label: "Perfil", icon: UserRound },
+  { id: "notificaciones", label: "Notificaciones", icon: Bell },
+  { id: "horarios", label: "Horarios", icon: CalendarDays },
+  { id: "ajustes", label: "Ajustes", icon: Settings2 },
 ] as const;
 
 export function DashboardNavigation({ username, hasAvatar }: { username: string; hasAvatar: boolean }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const activeNavIndex = destinations.findIndex(({ id }) => id === active);
 
   useEffect(() => {
     if (!open) return;
@@ -59,8 +61,8 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
         </button>
         <div className="dashboard-account-expand" id="dashboard-account-options" inert={!open}>
           <nav className="dashboard-account-links" aria-label="Opciones de la cuenta">
-            <Link href="/dashboard/horarios" className="dashboard-account-item" data-cuelume-navigate=""><CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />Horarios</Link>
-            {sidebarSections.map(({ id, label, icon: Icon }) =>
+            {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
+              <Link key={id} href="/dashboard/horarios" className="dashboard-account-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
               <button key={id} type="button" className="dashboard-account-item" aria-pressed={active === id} onClick={() => { setActive(id); setOpen(false); }}>
                 <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
               </button>,
@@ -72,6 +74,7 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
         </div>
       </div>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
+        <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
           <button
             key={id}
