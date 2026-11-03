@@ -23,6 +23,8 @@ export function LoginForm({ next }: { next: string }) {
   const [step, setStep] = useState<Step>(0);
   const [leaving, setLeaving] = useState(false);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [transitionKind, setTransitionKind] = useState<"step" | "mode">("step");
+  const [targetMode, setTargetMode] = useState<Mode | null>(null);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,18 +37,34 @@ export function LoginForm({ next }: { next: string }) {
   }, []);
 
   function changeMode(nextMode: Mode) {
-    if (nextMode === mode) return;
+    if (nextMode === (targetMode ?? mode) || busy) return;
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    setMode(nextMode);
-    setStep(0);
-    setLeaving(false);
-    setDirection("forward");
-    setError("");
+    setTargetMode(nextMode);
+    setTransitionKind("mode");
+    setDirection(nextMode === "register" ? "forward" : "back");
     play("select", { theme: "bubble", emphasis: "subtle" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMode(nextMode);
+      setStep(0);
+      setError("");
+      setTargetMode(null);
+      setLeaving(false);
+      return;
+    }
+    setLeaving(true);
+    transitionTimer.current = setTimeout(() => {
+      setMode(nextMode);
+      setStep(0);
+      setError("");
+      setTargetMode(null);
+      setLeaving(false);
+      transitionTimer.current = null;
+    }, 220);
   }
 
   function changeStep(nextStep: Step) {
     if (leaving) return;
+    setTransitionKind("step");
     setDirection(nextStep > step ? "forward" : "back");
     setError("");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -58,7 +76,7 @@ export function LoginForm({ next }: { next: string }) {
       setStep(nextStep);
       setLeaving(false);
       transitionTimer.current = null;
-    }, 200);
+    }, 170);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -108,26 +126,27 @@ export function LoginForm({ next }: { next: string }) {
     }
   }
 
+  const displayedMode = targetMode ?? mode;
   const isFinalStep = mode === "login" ? step === 1 : step === 2;
   const heading = step === 0 ? mode === "register" ? "Crea tu cuenta" : "Entra a tu cuenta" : mode === "register" && step === 1 ? "¿Cómo te llamas?" : "Tu contraseña";
 
   return (
     <div className="auth-stage">
-      <div className="auth-mode-switch" data-mode={mode} role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
+      <div className="auth-mode-switch" data-mode={displayedMode} role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
-        const nextMode = mode === "login" ? "register" : "login";
+        const nextMode = displayedMode === "login" ? "register" : "login";
         changeMode(nextMode);
         document.getElementById(`auth-tab-${nextMode}`)?.focus();
       }}>
-        <button aria-controls="auth-mode-panel" aria-selected={mode === "login"} data-cuelume-skip="" id="auth-tab-login" onClick={() => changeMode("login")} role="tab" tabIndex={mode === "login" ? 0 : -1} type="button">Entrar</button>
-        <button aria-controls="auth-mode-panel" aria-selected={mode === "register"} data-cuelume-skip="" id="auth-tab-register" onClick={() => changeMode("register")} role="tab" tabIndex={mode === "register" ? 0 : -1} type="button">Registrarte</button>
+        <button aria-controls="auth-mode-panel" aria-selected={displayedMode === "login"} data-cuelume-skip="" id="auth-tab-login" onClick={() => changeMode("login")} role="tab" tabIndex={displayedMode === "login" ? 0 : -1} type="button">Entrar</button>
+        <button aria-controls="auth-mode-panel" aria-selected={displayedMode === "register"} data-cuelume-skip="" id="auth-tab-register" onClick={() => changeMode("register")} role="tab" tabIndex={displayedMode === "register" ? 0 : -1} type="button">Registrarte</button>
       </div>
       <div aria-labelledby={mode === "login" ? "auth-tab-login" : "auth-tab-register"} id="auth-mode-panel" role="tabpanel">
         <Card className="auth-bento">
-          <section className="auth-bento-main">
+          <section className="auth-bento-main" data-transition-kind={transitionKind} data-leaving={leaving ? "true" : "false"}>
             <img className="auth-bento-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
-            <div className="auth-bento-step-viewport" data-direction={direction} data-leaving={leaving ? "true" : "false"}>
+            <div className="auth-bento-step-viewport" data-direction={direction} data-leaving={leaving ? "true" : "false"} data-transition-kind={transitionKind}>
               <div className="auth-bento-step" key={`${mode}-${step}`}>
                 <Typography type="h1">{heading}</Typography>
                 {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
@@ -142,7 +161,7 @@ export function LoginForm({ next }: { next: string }) {
                 </Form>
               </div>
             </div>
-            <p className="auth-bento-terms">Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
+            <p className="auth-bento-terms" key={mode}>Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
           </section>
 
           <aside className="auth-bento-aside">
