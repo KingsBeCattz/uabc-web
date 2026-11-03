@@ -29,6 +29,14 @@ export function db() {
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS registration_codes (
+      email TEXT PRIMARY KEY,
+      code_hash TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      verified_token_hash TEXT,
+      verified_at INTEGER
+    );
     CREATE TABLE IF NOT EXISTS reviews (
       id TEXT PRIMARY KEY,
       teacher_key TEXT NOT NULL,
@@ -50,6 +58,9 @@ export function db() {
     );
     CREATE INDEX IF NOT EXISTS plans_user ON saved_plans(user_id, created_at DESC);
   `);
+  if (!(database.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "campus")) {
+    database.exec("ALTER TABLE users ADD COLUMN campus TEXT");
+  }
   connection = database;
   return database;
 }

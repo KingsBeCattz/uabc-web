@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
   const { next, mode } = await searchParams;
   const destination = next === "/" || (next?.startsWith("/dashboard") && !next.startsWith("//")) ? next : "/dashboard";
-  if (await currentAccount()) redirect(destination);
+  const account = await currentAccount();
+  if (account) redirect(account.name ? destination : "/bienvenida");
   return (
     <main className="auth-page">
       <LoginForm initialMode={mode === "register" ? "register" : "login"} next={destination} />
