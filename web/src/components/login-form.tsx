@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
-import { Button, Card, CloseButton, FieldError, Form, Input, InputOTP, Label, TextField, Typography } from "@heroui/react";
+import { Button, Card, CloseButton, FieldError, Form, Input, InputOTP, Label, TextField, Toast, Typography, toast } from "@heroui/react";
 import { play } from "cuelume";
 
 type Mode = "login" | "register";
 type Step = 0 | 1 | 2 | 3;
+const welcomeLoadingMs = 8_000;
+const welcomeTips = ["Preparando tu espacio en UABC.app", "Ya casi puedes completar tu perfil"];
 
 const accountBenefits = [
   { icon: Newspaper, text: "Ver tu feed y las novedades del campus" },
@@ -33,6 +35,7 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [completing, setCompleting] = useState(false);
+  const [loadingTip, setLoadingTip] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -158,8 +161,17 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
       play("success", { theme: "bubble", emphasis: "subtle" });
       if (mode === "register") {
         setCompleting(true);
-        const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100;
-        setTimeout(() => router.push("/bienvenida"), delay);
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const toastId = toast("Preparando tu bienvenida", { description: "Tu cuenta está lista.", isLoading: true, timeout: 0 });
+        if (!reducedMotion) window.setTimeout(() => setLoadingTip(1), welcomeLoadingMs / 2);
+        window.setTimeout(() => {
+          toast.update(toastId, "Cuenta creada", { variant: "success", isLoading: false, timeout: 0 });
+          play("success", { theme: "bubble", emphasis: "subtle" });
+          window.setTimeout(() => {
+            toast.close(toastId);
+            window.setTimeout(() => router.push("/bienvenida"), reducedMotion ? 0 : 250);
+          }, reducedMotion ? 0 : 1_200);
+        }, reducedMotion ? 0 : welcomeLoadingMs);
       } else {
         router.push(next);
         router.refresh();
@@ -176,7 +188,9 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
   const isFinalStep = mode === "login" ? step === 1 : step === 3;
   const heading = step === 0 ? mode === "register" ? "Crea tu cuenta" : "Entra a tu cuenta" : mode === "register" && step === 1 ? "Verifica tu correo" : mode === "register" && step === 3 ? "Confirma tu contraseña" : "Tu contraseña";
 
-  return (
+  return <>
+    <Toast.Provider className="app-toast-region" />
+    {completing && <div className="auth-loading" aria-busy="true" aria-label="Preparando bienvenida"><Typography type="body-sm" color="muted" key={loadingTip}>{welcomeTips[loadingTip]}</Typography></div>}
     <div className="auth-stage" data-completing={completing ? "true" : "false"}>
       <div className="auth-mode-switch" data-mode={displayedMode} role="tablist" aria-label="Acceso a UABC.app" onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -222,5 +236,5 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
         </Card>
       </div>
     </div>
-  );
+  </>;
 }
