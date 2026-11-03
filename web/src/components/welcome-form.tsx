@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { parseDate } from "@internationalized/date";
 import { ArrowLeft, ArrowRight, ImagePlus, UserRound } from "lucide-react";
 import {
@@ -20,6 +21,7 @@ const usernamePattern = /^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/;
 
 export function WelcomeForm() {
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
   const [stage, setStage] = useState(0);
   const [furthest, setFurthest] = useState(0);
   const [username, setUsername] = useState("");
@@ -120,7 +122,7 @@ export function WelcomeForm() {
         throw new Error(result.error ?? "No pudimos guardar tu perfil.");
       }
       setLeaving(true);
-      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, 340);
+      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, reducedMotion ? 0 : 340);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar tu perfil."); setBusy(false); }
   }
 
@@ -164,6 +166,12 @@ export function WelcomeForm() {
 
   return <>
     <JourneyProgress steps={steps} step={progressStep} available={steps.map((_, index) => stepToStage[index] <= furthest)} onNavigate={(index) => goTo(stepToStage[index])} />
-    <div className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`} data-leaving={leaving}>{simple ? content : <Card className="welcome-bento">{content}</Card>}</div>
+    <AnimatePresence mode="wait">
+      <motion.div key={stage} className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`}
+        initial={{ opacity: 0 }} animate={{ opacity: leaving ? 0 : 1 }} exit={{ opacity: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
+        {simple ? content : <Card className="welcome-bento">{content}</Card>}
+      </motion.div>
+    </AnimatePresence>
   </>;
 }
