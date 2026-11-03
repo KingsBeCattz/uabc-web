@@ -179,6 +179,14 @@
 .dashboard-nav-item:hover,.dashboard-nav-item[aria-pressed="true"] { color: #00723f; }
 .dashboard-nav-item[aria-pressed="true"]::after { content: ""; position: absolute; right: 12px; bottom: 0; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: #00723f; }
 .dashboard-nav-item:focus-visible { outline: 2px solid #00723f; outline-offset: -6px; border-radius: 8px; }
+.dashboard-body { width: min(1440px,calc(100% - 48px)); min-height: calc(100dvh - 96px); margin: 24px auto 0; }
+.dashboard-sidebar-outline { display: flex; flex-direction: column; width: 248px; min-height: calc(100dvh - 112px); padding: 12px; border: 1px solid #e3e8e4; border-radius: 16px; background: transparent; }
+.dashboard-sidebar-links { display: flex; flex-direction: column; gap: 4px; }
+.dashboard-sidebar-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #59645c; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: border-color 160ms ease,color 160ms ease; }
+.dashboard-sidebar-item:hover,.dashboard-sidebar-item[aria-pressed="true"] { border-color: #dce4dd; color: #00723f; }
+.dashboard-sidebar-item:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
+.dashboard-sidebar-item svg { flex: none; }
+.dashboard-logout-form { margin-top: auto; padding-top: 12px; border-top: 1px solid #e3e8e4; }
 
 @media (max-width: 900px) {
   .site-header,.auth-header,.landing-hero-top,.landing-directory,.schedule-callout,.site-footer { width: min(100% - 32px,720px); }
@@ -197,6 +205,10 @@
 @media (max-width: 600px) {
   .dashboard-top-navigation { height: 64px; }
   .dashboard-nav-item svg { width: 23px; height: 23px; }
+  .dashboard-body { width: calc(100% - 24px); min-height: calc(100dvh - 76px); margin-top: 12px; }
+  .dashboard-sidebar-outline { width: 60px; min-height: calc(100dvh - 88px); padding: 7px; border-radius: 12px; }
+  .dashboard-sidebar-item { justify-content: center; min-height: 44px; padding: 0; }
+  .dashboard-sidebar-item span { display: none; }
   .site-header,.auth-header { height: 64px; }
   .site-nav { padding-right: 0; }
   .site-nav > a:first-child { display: none; }
