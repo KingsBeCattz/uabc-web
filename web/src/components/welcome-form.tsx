@@ -70,7 +70,7 @@ export function WelcomeForm() {
       setFurthest((current) => Math.max(current, next));
       setTransitioning(false);
       transitionTimer.current = null;
-    }, 420);
+    }, 500);
   }
 
   function chooseImage(kind: "avatar" | "banner", file?: File) {
@@ -137,7 +137,7 @@ export function WelcomeForm() {
         throw new Error(result.error ?? "No pudimos guardar tu perfil.");
       }
       setLeaving(true);
-      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, reducedMotion ? 0 : 420);
+      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, reducedMotion ? 0 : 500);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar tu perfil."); setBusy(false); }
   }
 

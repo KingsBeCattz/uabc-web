@@ -149,7 +149,7 @@
 .auth-bento-benefits li { display: flex; align-items: center; gap: 14px; min-height: 32px; color: #303631; font-size: 13px; line-height: 1.35; }
 .auth-bento-benefits svg { flex: none; color: #747b76; }
 @media (prefers-reduced-motion: reduce) { .auth-mode-switch::before,.auth-bento-terms { transition: none; } .auth-bento-step,.auth-bento-step-viewport[data-leaving="true"] .auth-bento-step,.auth-bento-terms { animation: none; } }
-.welcome-stage { width: min(720px,100%); opacity: 1; animation: welcome-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.welcome-stage { width: min(720px,100%); opacity: 1; animation: welcome-enter 500ms ease-in-out backwards; transition: opacity 500ms ease-in-out; }
 .welcome-stage[data-fading="true"] { opacity: 0; pointer-events: none; }
 @keyframes welcome-enter { from { opacity: 0; } to { opacity: 1; } }
 .welcome-stage-simple { width: min(440px,100%); }
