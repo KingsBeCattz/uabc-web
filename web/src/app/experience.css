@@ -93,7 +93,8 @@
 .site-footer > span:nth-child(2) { display: inline-flex; align-items: center; gap: 7px; }
 .site-footer > a { color: #51655a; }
 
-.auth-page { display: grid; place-items: center; padding: 40px 24px; background: #fff; }
+.auth-page { position: relative; display: grid; place-items: center; padding: 40px 24px; background: #fff; }
+.auth-page > .journey-progress { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: min(480px, calc(100% - 48px)); }
 .auth-stage { width: min(880px,100%); animation: auth-shell-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .auth-stage[data-completing="true"] { opacity: 0; transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
 .welcome-stage[data-leaving="true"] { opacity: 0; transition: opacity 320ms ease; }
@@ -150,7 +151,6 @@
 .auth-bento-benefits svg { flex: none; color: #747b76; }
 @media (prefers-reduced-motion: reduce) { .auth-mode-switch::before,.auth-bento-terms { transition: none; } .auth-bento-step,.auth-bento-step-viewport[data-leaving="true"] .auth-bento-step,.auth-bento-terms { animation: none; } }
 .welcome-stage { width: min(720px,100%); animation: auth-shell-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.welcome-stage > .journey-progress { width: min(480px,100%); margin: 0 auto 28px; }
 .welcome-bento { min-height: 360px; padding: 40px; border: 1px solid #d8d8d8; border-radius: 20px; box-shadow: none; }
 .welcome-bento h1 { margin: 12px 0 28px; font-size: 28px; }
 .welcome-form { display: grid; gap: 20px; max-width: 380px; animation: auth-step-enter-forward 300ms ease-out both; }

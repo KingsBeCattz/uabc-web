@@ -30,8 +30,9 @@ export function WelcomeForm() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar tu perfil."); setBusy(false); }
   }
 
-  return <div className="welcome-stage" data-leaving={leaving}>
+  return <>
     <JourneyProgress steps={steps} step={step} available={[true, true]} onNavigate={(index) => setStep(index)} />
+    <div className="welcome-stage" data-leaving={leaving}>
     <Card className="welcome-bento">
       <Typography type="body-sm" color="muted">Tu espacio en UABC.app</Typography>
       {step === 0 ? <>
@@ -45,5 +46,6 @@ export function WelcomeForm() {
         </Form>
       </>}
     </Card>
-  </div>;
+    </div>
+  </>;
 }
