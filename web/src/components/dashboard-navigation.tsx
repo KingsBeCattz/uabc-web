@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Bell, CalendarDays, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -26,39 +26,66 @@ const sidebarSections = [
   { id: "perfil", label: "Perfil", icon: UserRound },
 ] as const;
 
-export function DashboardNavigation() {
+export function DashboardNavigation({ username, hasAvatar }: { username: string; hasAvatar: boolean }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
 
   return <>
-    <nav className="dashboard-top-navigation" aria-label="Secciones principales">
-      {destinations.map(({ id, label, icon: Icon }) =>
-        <button
-          key={id}
-          type="button"
-          className="dashboard-nav-item"
-          aria-label={label}
-          aria-pressed={active === id}
-          title={label}
-          onClick={() => setActive(id)}
-        >
-          <Icon size={26} strokeWidth={1.8} aria-hidden={true} />
-        </button>,
-      )}
-    </nav>
-    <div className="dashboard-body">
-      <aside className="dashboard-sidebar-outline" aria-label="Mi espacio">
-        <nav className="dashboard-sidebar-links" aria-label="Opciones de la cuenta">
-          <Link href="/dashboard/horarios" className="dashboard-sidebar-item" aria-label="Horarios" title="Horarios" data-cuelume-navigate=""><CalendarDays size={19} strokeWidth={1.8} aria-hidden="true" /><span>Horarios</span></Link>
-          {sidebarSections.map(({ id, label, icon: Icon }) =>
-            <button key={id} type="button" className="dashboard-sidebar-item" aria-label={label} aria-pressed={active === id} title={label} onClick={() => setActive(id)}>
-              <Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
-            </button>,
-          )}
-        </nav>
-        <form action="/api/auth/logout" method="post" className="dashboard-logout-form">
-          <button type="submit" className="dashboard-sidebar-item" aria-label="Cerrar sesión" title="Cerrar sesión" data-cuelume-close=""><LogOut size={19} strokeWidth={1.8} aria-hidden="true" /><span>Cerrar sesión</span></button>
-        </form>
-      </aside>
-    </div>
+    <header className="dashboard-header">
+      <div className="dashboard-account-menu" ref={menuRef} data-open={open}>
+        <button type="button" className="dashboard-account-trigger" aria-expanded={open} aria-controls="dashboard-account-options" onClick={() => setOpen((value) => !value)} data-cuelume-open="">
+          <span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>
+            {!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}
+          </span>
+          <span className="dashboard-account-name">{username}</span>
+          <ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <div className="dashboard-account-expand" id="dashboard-account-options" inert={!open}>
+          <nav className="dashboard-account-links" aria-label="Opciones de la cuenta">
+            <Link href="/dashboard/horarios" className="dashboard-account-item" data-cuelume-navigate=""><CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />Horarios</Link>
+            {sidebarSections.map(({ id, label, icon: Icon }) =>
+              <button key={id} type="button" className="dashboard-account-item" aria-pressed={active === id} onClick={() => { setActive(id); setOpen(false); }}>
+                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
+              </button>,
+            )}
+            <form action="/api/auth/logout" method="post" className="dashboard-account-logout">
+              <button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button>
+            </form>
+          </nav>
+        </div>
+      </div>
+      <nav className="dashboard-top-navigation" aria-label="Secciones principales">
+        {destinations.map(({ id, label, icon: Icon }) =>
+          <button
+            key={id}
+            type="button"
+            className="dashboard-nav-item"
+            aria-label={label}
+            aria-pressed={active === id}
+            title={label}
+            onClick={() => setActive(id)}
+          >
+            <Icon size={26} strokeWidth={1.8} aria-hidden={true} />
+          </button>,
+        )}
+      </nav>
+    </header>
   </>;
 }
