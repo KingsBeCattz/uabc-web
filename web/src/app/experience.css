@@ -150,13 +150,27 @@
 .auth-bento-benefits li { display: flex; align-items: center; gap: 14px; min-height: 32px; color: #303631; font-size: 13px; line-height: 1.35; }
 .auth-bento-benefits svg { flex: none; color: #747b76; }
 @media (prefers-reduced-motion: reduce) { .auth-mode-switch::before,.auth-bento-terms { transition: none; } .auth-bento-step,.auth-bento-step-viewport[data-leaving="true"] .auth-bento-step,.auth-bento-terms { animation: none; } }
-.welcome-stage { width: min(720px,100%); animation: auth-shell-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.welcome-bento { min-height: 360px; padding: 40px; border: 1px solid #d8d8d8; border-radius: 20px; box-shadow: none; }
-.welcome-bento h1 { margin: 12px 0 28px; font-size: 28px; }
-.welcome-form { display: grid; gap: 20px; max-width: 380px; animation: auth-step-enter-forward 300ms ease-out both; }
+.welcome-stage { width: min(720px,100%); animation: auth-shell-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.welcome-stage-simple { width: min(440px,100%); }
+.welcome-panel { animation: auth-shell-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.welcome-bento { padding: 32px; border: 1px solid #d8d8d8; border-radius: 20px; box-shadow: none; }
+.welcome-panel h1 { margin: 0 0 24px; font-size: 28px; }
+.welcome-form { display: grid; gap: 20px; }
 .welcome-form [data-slot="input"] { min-height: 40px; }
 .welcome-actions { display: flex; gap: 12px; justify-content: flex-end; }
-@media (max-width: 700px) { .welcome-bento { padding: 24px; } }
+.welcome-color { display: grid; gap: 12px; }
+.welcome-customization .fieldset { padding: 16px; }
+.welcome-customization .textarea { min-height: 84px; }
+.welcome-upload-row { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 16px; }
+.welcome-upload { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #dedede; border-radius: 16px; cursor: pointer; }
+.welcome-upload:focus-within { outline: 2px solid #00723f; outline-offset: 2px; }
+.welcome-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.welcome-upload-preview { display: grid; place-items: center; height: 100px; overflow: hidden; border-radius: 10px; background: #f4f4f4; color: #777; }
+.welcome-avatar-upload .welcome-upload-preview { width: 100px; border-radius: 50%; }
+.welcome-upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+.welcome-upload-action { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.welcome-media-form > div:nth-child(2) { display: grid; gap: 8px; }
+@media (max-width: 700px) { .welcome-bento { padding: 24px; } .welcome-upload-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .auth-stage,.welcome-stage { animation: none; } .auth-stage[data-completing="true"],.welcome-stage[data-leaving="true"] { transition: none; } }
 
 .dashboard-header { border-bottom: 1px solid #eef0ee; }

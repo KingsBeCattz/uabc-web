@@ -1,51 +1,169 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button, Card, FieldError, Form, Input, Label, TextField, Typography } from "@heroui/react";
+import { parseDate } from "@internationalized/date";
+import { ArrowLeft, ArrowRight, ImagePlus, UserRound } from "lucide-react";
+import {
+  Button, Calendar, Card, ColorSwatchPicker, DateField, DatePicker, FieldError,
+  Fieldset, Form, Input, Label, ListBox, Select, TextArea, TextField,
+  Typography, parseColor,
+} from "@heroui/react";
 import { JourneyProgress } from "@/components/journey-progress";
 
-const steps = ["Inicio", "Nombre"] as const;
+const steps = ["Usuario", "Nombre", "Personalización", "Avatar y banner"] as const;
+const stageToStep = [0, 1, 1, 2, 3];
+const stepToStage = [0, 1, 3, 4];
+const colors = ["#00723f", "#ca4944", "#dd7c32", "#b48b24", "#26789b", "#7a5aa3", "#ce6495"];
+const animals = ["Ajolote", "Gato", "Perro", "Capibara", "Zorro", "Pingüino"];
+const usernamePattern = /^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/;
 
 export function WelcomeForm() {
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
+  const [stage, setStage] = useState(0);
+  const [furthest, setFurthest] = useState(0);
+  const [username, setUsername] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [color, setColor] = useState(colors[0]);
+  const [bio, setBio] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [avatar, setAvatar] = useState<File | null>(null);
+  const [banner, setBanner] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [bannerPreview, setBannerPreview] = useState("");
+  const [animal, setAnimal] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (name.trim().length < 2) { setError("Escribe tu nombre."); return; }
+  useEffect(() => {
+    if (!avatar) { setAvatarPreview(""); return; }
+    const url = URL.createObjectURL(avatar);
+    setAvatarPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [avatar]);
+  useEffect(() => {
+    if (!banner) { setBannerPreview(""); return; }
+    const url = URL.createObjectURL(banner);
+    setBannerPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [banner]);
+
+  function goTo(next: number) {
     setError("");
+    setStage(next);
+    setFurthest((current) => Math.max(current, next));
+  }
+
+  function chooseImage(kind: "avatar" | "banner", file?: File) {
+    if (!file) return;
+    const limit = kind === "avatar" ? 2 : 4;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > limit * 1024 * 1024) {
+      setError(`Elige una imagen PNG, JPEG o WebP de hasta ${limit} MB.`);
+      return;
+    }
+    setError("");
+    if (kind === "avatar") setAvatar(file);
+    else setBanner(file);
+  }
+
+  async function next() {
+    if (busy) return;
+    setError("");
+    if (stage === 0) {
+      const candidate = username.trim().toLowerCase();
+      if (!usernamePattern.test(candidate)) { setError("Usa 3 a 24 caracteres: letras, números, puntos o guiones bajos."); return; }
+      setBusy(true);
+      try {
+        const response = await fetch(`/api/auth/profile?username=${encodeURIComponent(candidate)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "No pudimos comprobar el usuario.");
+        if (!result.available) { setError("Ese nombre de usuario ya está ocupado."); return; }
+        setUsername(candidate);
+        goTo(1);
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos comprobar el usuario."); }
+      finally { setBusy(false); }
+      return;
+    }
+    if (stage === 1) {
+      if (firstName.trim().length < 2) { setError("Escribe tu primer nombre."); return; }
+      goTo(2);
+      return;
+    }
+    if (stage === 2) {
+      if (lastName.trim().length < 2) { setError("Escribe tu apellido."); return; }
+      goTo(3);
+      return;
+    }
+    if (stage === 3) {
+      if (bio.trim().length > 240) { setError("La bio puede tener hasta 240 caracteres."); return; }
+      goTo(4);
+      return;
+    }
+
+    const form = new FormData();
+    form.set("username", username);
+    form.set("firstName", firstName);
+    form.set("lastName", lastName);
+    form.set("color", color);
+    form.set("bio", bio);
+    form.set("birthDate", birthDate);
+    if (avatar) form.set("avatar", avatar);
+    if (banner) form.set("banner", banner);
     setBusy(true);
     try {
-      const response = await fetch("/api/auth/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "No pudimos guardar tu perfil.");
+      const response = await fetch("/api/auth/profile", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) {
+        if (result.field === "username") goTo(0);
+        throw new Error(result.error ?? "No pudimos guardar tu perfil.");
+      }
       setLeaving(true);
-      setTimeout(() => { router.push("/dashboard"); router.refresh(); }, 340);
+      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, 340);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar tu perfil."); setBusy(false); }
   }
 
+  const progressStep = stageToStep[stage];
+  const simple = stage <= 2;
+  const heading = ["Elige tu nombre de usuario", "¿Cuál es tu primer nombre?", "¿Y tu apellido?", "Personaliza tu perfil", "Tu avatar y banner"][stage];
+  const content = <div className="welcome-panel" key={stage}>
+    <Typography type="h1">{heading}</Typography>
+    {stage <= 2 && <Form className="welcome-form" validationBehavior="aria" onSubmit={(event) => { event.preventDefault(); void next(); }}>
+      <TextField isInvalid={Boolean(error)}>
+        <Label>{stage === 0 ? "Usuario" : stage === 1 ? "Primer nombre" : "Apellido"}</Label>
+        <Input autoFocus autoComplete={stage === 0 ? "username" : stage === 1 ? "given-name" : "family-name"} maxLength={stage === 0 ? 24 : 80}
+          value={stage === 0 ? username : stage === 1 ? firstName : lastName}
+          placeholder={stage === 0 ? "tu_usuario" : stage === 1 ? "Tu nombre" : "Tu apellido"}
+          onChange={(event) => { const value = event.target.value; if (stage === 0) setUsername(value.toLowerCase()); else if (stage === 1) setFirstName(value); else setLastName(value); setError(""); }} />
+        <FieldError>{error}</FieldError>
+      </TextField>
+      <div className="welcome-actions">{stage > 0 && <Button type="button" variant="outline" onPress={() => goTo(stage - 1)}><ArrowLeft size={16} />Volver</Button>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Comprobando" : "Siguiente"}<ArrowRight size={16} /></Button></div>
+    </Form>}
+    {stage === 3 && <div className="welcome-form welcome-customization">
+      <div className="welcome-color"><Label>Tu color favorito</Label><ColorSwatchPicker aria-label="Tu color favorito" value={parseColor(color)} onChange={(value) => setColor(value.toString("hex"))}>{colors.map((choice) => <ColorSwatchPicker.Item key={choice} color={choice}><ColorSwatchPicker.Swatch /><ColorSwatchPicker.Indicator /></ColorSwatchPicker.Item>)}</ColorSwatchPicker></div>
+      <Fieldset><Fieldset.Legend>Dinos algo de ti</Fieldset.Legend><Fieldset.Group><TextField><Label>Bio</Label><TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} placeholder="Una frase sobre ti" /></TextField></Fieldset.Group></Fieldset>
+      <DatePicker value={birthDate ? parseDate(birthDate) : null} onChange={(value) => setBirthDate(value?.toString() ?? "")}>
+        <Label>Fecha de nacimiento</Label>
+        <DateField.Group><DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input><DateField.Suffix><DatePicker.Trigger><DatePicker.TriggerIndicator /></DatePicker.Trigger></DateField.Suffix></DateField.Group>
+        <DatePicker.Popover><Calendar aria-label="Fecha de nacimiento"><Calendar.Header><Calendar.YearPickerTrigger><Calendar.YearPickerTriggerHeading /><Calendar.YearPickerTriggerIndicator /></Calendar.YearPickerTrigger><Calendar.NavButton slot="previous" /><Calendar.NavButton slot="next" /></Calendar.Header><Calendar.Grid><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader><Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody></Calendar.Grid></Calendar></DatePicker.Popover>
+      </DatePicker>
+      {error && <span className="auth-field-error" role="alert">{error}</span>}
+      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(2)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
+    </div>}
+    {stage === 4 && <div className="welcome-form welcome-media-form">
+      <div className="welcome-upload-row">
+        <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("avatar", event.target.files?.[0])} /></label>
+        <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("banner", event.target.files?.[0])} /></label>
+      </div>
+      <div><Select value={animal || null} placeholder="Elige uno" onChange={(value) => setAnimal(String(value ?? ""))}><Label>Tu animal favorito</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{animals.map((item) => <ListBox.Item id={item} key={item} textValue={item}>{item}</ListBox.Item>)}</ListBox></Select.Popover></Select><Typography type="body-sm" color="muted">Solo por diversión: este dato no se guarda ni se usa para nada.</Typography></div>
+      {error && <span className="auth-field-error" role="alert">{error}</span>}
+      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
+    </div>}
+  </div>;
+
   return <>
-    <JourneyProgress steps={steps} step={step} available={[true, true]} onNavigate={(index) => setStep(index)} />
-    <div className="welcome-stage" data-leaving={leaving}>
-    <Card className="welcome-bento">
-      <Typography type="body-sm" color="muted">Tu espacio en UABC.app</Typography>
-      {step === 0 ? <>
-        <Typography type="h1">Bienvenido a UABC.app</Typography>
-        <Button variant="primary" onPress={() => setStep(1)}>Continuar <ArrowRight size={16} /></Button>
-      </> : <>
-        <Typography type="h1">¿Cómo te llamas?</Typography>
-        <Form onSubmit={submit} className="welcome-form" validationBehavior="aria">
-          <TextField isInvalid={Boolean(error)}><Label>Nombre</Label><Input autoFocus autoComplete="name" maxLength={80} onChange={(event) => { setName(event.target.value); setError(""); }} placeholder="Tu nombre" required value={name} /><FieldError>{error}</FieldError></TextField>
-          <div className="welcome-actions"><Button onPress={() => setStep(0)} variant="secondary"><ArrowLeft size={16} />Volver</Button><Button type="submit" isDisabled={busy} variant="primary">{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
-        </Form>
-      </>}
-    </Card>
-    </div>
+    <JourneyProgress steps={steps} step={progressStep} available={steps.map((_, index) => stepToStage[index] <= furthest)} onNavigate={(index) => goTo(stepToStage[index])} />
+    <div className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`} data-leaving={leaving}>{simple ? content : <Card className="welcome-bento">{content}</Card>}</div>
   </>;
 }

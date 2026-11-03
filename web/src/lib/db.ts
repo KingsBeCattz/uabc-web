@@ -61,6 +61,15 @@ export function db() {
   if (!(database.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "campus")) {
     database.exec("ALTER TABLE users ADD COLUMN campus TEXT");
   }
+  const userColumns = new Set((database.pragma("table_info(users)") as { name: string }[]).map((column) => column.name));
+  for (const [column, definition] of Object.entries({
+    username: "TEXT", first_name: "TEXT", last_name: "TEXT", favorite_color: "TEXT",
+    bio: "TEXT", birth_date: "TEXT", avatar_data: "BLOB", avatar_mime: "TEXT",
+    banner_data: "BLOB", banner_mime: "TEXT",
+  })) {
+    if (!userColumns.has(column)) database.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
+  }
+  database.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username) WHERE username IS NOT NULL");
   connection = database;
   return database;
 }
