@@ -17,9 +17,9 @@ const accountBenefits = [
   { icon: MessageSquare, text: "Compartir tus reseñas" },
 ];
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode; next: string }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>(0);
   const [leaving, setLeaving] = useState(false);
   const [direction, setDirection] = useState<"forward" | "back">("forward");

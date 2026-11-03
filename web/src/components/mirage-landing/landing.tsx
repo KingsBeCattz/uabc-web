@@ -778,13 +778,10 @@ function FinalRevealSection({
   return (
     <section className="phantom-final-section" data-theme={isLight ? "light" : "dark"} id="get-started">
       <div className="phantom-final-copy">
-        <p ref={introRef}>Trusted by a big community of active users.</p>
-        <h2>
-          <span>Get started.</span>
-          <span className="phantom-final-line"><span>Get</span><AppLogo /></span>
-        </h2>
-        <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?next=/dashboard" onClick={onLoginClick}>
-          Get UABC.app
+        <p ref={introRef}>No te pierdas nada de lo que pasa en la UABC.</p>
+        <h2>¡Empieza ahora!</h2>
+        <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?mode=register&next=/dashboard" onClick={onLoginClick}>
+          Regístrate
           <LuArrowUpRight aria-hidden="true" />
         </Link>
       </div>
@@ -814,12 +811,13 @@ export default function Home() {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (leavingForLogin) return;
+    const destination = event.currentTarget.getAttribute("href") ?? "/login?next=/dashboard";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push("/login?next=/dashboard");
+      router.push(destination);
       return;
     }
     setLeavingForLogin(true);
-    loginTimerRef.current = setTimeout(() => router.push("/login?next=/dashboard"), 380);
+    loginTimerRef.current = setTimeout(() => router.push(destination), 380);
   }
 
   useEffect(() => {
