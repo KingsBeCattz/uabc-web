@@ -26,6 +26,7 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
   const [transitionKind, setTransitionKind] = useState<"step" | "mode">("step");
   const [targetMode, setTargetMode] = useState<Mode | null>(null);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const otpVerifying = useRef(false);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [devCode, setDevCode] = useState("");
@@ -43,6 +44,8 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
     if (nextMode === (targetMode ?? mode) || busy) return;
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
     setTargetMode(nextMode);
+    setOtp("");
+    setDevCode("");
     setTransitionKind("mode");
     setDirection(nextMode === "register" ? "forward" : "back");
     play("select", { theme: "bubble", emphasis: "subtle" });
@@ -82,6 +85,28 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
     }, 170);
   }
 
+  async function verifyOtp(code: string) {
+    if (otpVerifying.current || leaving || mode !== "register" || step !== 1) return;
+    otpVerifying.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/otp/verify", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Código incorrecto.");
+      changeStep(2);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Código incorrecto.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+    } finally {
+      otpVerifying.current = false;
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || leaving) return;
@@ -97,6 +122,7 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
           const response = await fetch("/api/auth/otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.error ?? "No pudimos generar el código.");
+          setOtp("");
           setDevCode(payload.devCode ?? "");
           changeStep(1);
         } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos continuar."); }
@@ -105,15 +131,6 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
       return;
     }
     if (mode === "register" && step === 1) {
-      if (otp.length !== 6) { setError("Escribe los seis dígitos del código."); return; }
-      setBusy(true);
-      try {
-        const response = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code: otp }) });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error ?? "Código incorrecto.");
-      } catch (cause) { setError(cause instanceof Error ? cause.message : "Código incorrecto."); setBusy(false); return; }
-      setBusy(false);
-      changeStep(2);
       return;
     }
     if (mode === "register" && step === 2) {
@@ -141,9 +158,12 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
       play("success", { theme: "bubble", emphasis: "subtle" });
       if (mode === "register") {
         setCompleting(true);
-        setTimeout(() => router.push("/bienvenida"), 320);
-      } else router.push(next);
-      router.refresh();
+        const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100;
+        setTimeout(() => router.push("/bienvenida"), delay);
+      } else {
+        router.push(next);
+        router.refresh();
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No pudimos continuar.");
       play("error", { theme: "bubble", emphasis: "subtle" });
@@ -178,13 +198,13 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
                 {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
                 <Form className="auth-bento-form" validationBehavior="aria" onSubmit={submit}>
                   {step === 0 && <TextField isInvalid={Boolean(error)}><Label>Correo</Label><Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="tu@correo.com" required type="email" value={email} /><FieldError>{error}</FieldError></TextField>}
-                  {mode === "register" && step === 1 && <div className="auth-otp-field"><Label>Código de seis dígitos</Label><InputOTP autoFocus isInvalid={Boolean(error)} maxLength={6} onChange={(value) => { setOtp(value); setError(""); }} value={otp}><InputOTP.Group>{Array.from({ length: 6 }, (_, index) => <InputOTP.Slot index={index} key={index} />)}</InputOTP.Group></InputOTP>{devCode && <span className="auth-dev-code">Código de prueba local: <strong>{devCode}</strong></span>}{error && <span className="auth-field-error">{error}</span>}</div>}
+                  {mode === "register" && step === 1 && <div className="auth-otp-field"><Label>Código de seis dígitos</Label><InputOTP autoFocus isDisabled={busy} isInvalid={Boolean(error)} maxLength={6} pattern="^[0-9]+$" inputMode="numeric" onChange={(value) => { setOtp(value); setError(""); }} onComplete={(value) => void verifyOtp(value)} value={otp}><InputOTP.Group>{Array.from({ length: 6 }, (_, index) => <InputOTP.Slot index={index} key={index} />)}</InputOTP.Group></InputOTP>{devCode && <span className="auth-dev-code">Código de prueba local: <strong>{devCode}</strong></span>}{error && <span className="auth-field-error" role="alert">{error}</span>}</div>}
                   {(mode === "login" && step === 1 || mode === "register" && step === 2) && <TextField isInvalid={Boolean(error)}><Label>Contraseña</Label><Input autoComplete={mode === "register" ? "new-password" : "current-password"} autoFocus data-cuelume-type="" minLength={mode === "register" ? 8 : undefined} onChange={(event) => { setPassword(event.target.value); setError(""); }} placeholder="Tu contraseña" required type="password" value={password} /><FieldError>{error}</FieldError></TextField>}
                   {mode === "register" && step === 3 && <TextField isInvalid={Boolean(error)}><Label>Repite tu contraseña</Label><Input autoComplete="new-password" autoFocus data-cuelume-type="" onChange={(event) => { setConfirmation(event.target.value); setError(""); }} placeholder="Confirma tu contraseña" required type="password" value={confirmation} /><FieldError>{error}</FieldError></TextField>}
-                  <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy || leaving} type="submit" variant="primary">
+                  {!(mode === "register" && step === 1) && <Button className="auth-bento-submit" data-cuelume-tap="" isDisabled={busy || leaving} type="submit" variant="primary">
                     {busy ? "Un momento" : isFinalStep ? mode === "register" ? "Registrarme" : "Entrar" : "Continuar"}
                     <ArrowRight size={16} aria-hidden="true" />
-                  </Button>
+                  </Button>}
                 </Form>
               </div>
             </div>

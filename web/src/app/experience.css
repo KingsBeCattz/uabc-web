@@ -94,8 +94,9 @@
 .site-footer > a { color: #51655a; }
 
 .auth-page { display: grid; place-items: center; padding: 40px 24px; background: #fff; }
-.auth-stage { width: min(880px,100%); animation: auth-shell-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.auth-stage[data-completing="true"],.welcome-stage[data-leaving="true"] { opacity: 0; transition: opacity 320ms ease; }
+.auth-stage { width: min(880px,100%); animation: auth-shell-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.auth-stage[data-completing="true"] { opacity: 0; transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.welcome-stage[data-leaving="true"] { opacity: 0; transition: opacity 320ms ease; }
 @keyframes auth-shell-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .auth-stage { animation: none; } }
 .auth-mode-switch { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; width: 224px; margin: 0 auto 16px; padding: 4px; border: 1px solid #dedede; border-radius: 999px; background: #f4f4f4; }
@@ -132,7 +133,7 @@
 .auth-bento-form [data-slot="input"] { width: 100%; min-height: 34px; }
 .auth-otp-field { display: grid; gap: 8px; }
 .auth-otp-field [data-slot="label"] { font-size: 12px; color: #4f5751; }
-.auth-otp-field [data-slot="slot"] { width: 40px; height: 42px; }
+.auth-otp-field .input-otp__slot { flex: none; width: 40px; height: 42px; }
 .auth-dev-code { color: #68706a; font-size: 11px; }
 .auth-field-error { color: #b42318; font-size: 11px; }
 .auth-bento-submit { display: flex; justify-content: space-between; width: 100%; min-height: 36px; margin-top: 4px; }
@@ -148,11 +149,8 @@
 .auth-bento-benefits li { display: flex; align-items: center; gap: 14px; min-height: 32px; color: #303631; font-size: 13px; line-height: 1.35; }
 .auth-bento-benefits svg { flex: none; color: #747b76; }
 @media (prefers-reduced-motion: reduce) { .auth-mode-switch::before,.auth-bento-terms { transition: none; } .auth-bento-step,.auth-bento-step-viewport[data-leaving="true"] .auth-bento-step,.auth-bento-terms { animation: none; } }
-.welcome-stage { width: min(720px,100%); }
-.welcome-progress { display: grid; gap: 12px; width: min(360px,100%); margin: 0 auto 28px; text-align: center; }
-.welcome-progress [data-slot="track"] { height: 4px; border-radius: 999px; }
-.welcome-checkpoints { display: flex; justify-content: space-between; margin: -16px auto 24px; width: min(360px,100%); color: #8a918b; font-size: 12px; }
-.welcome-checkpoints .is-complete { color: #00723f; }
+.welcome-stage { width: min(720px,100%); animation: auth-shell-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.welcome-stage > .journey-progress { width: min(480px,100%); margin: 0 auto 28px; }
 .welcome-bento { min-height: 360px; padding: 40px; border: 1px solid #d8d8d8; border-radius: 20px; box-shadow: none; }
 .welcome-bento h1 { margin: 12px 0 28px; font-size: 28px; }
 .welcome-form { display: grid; gap: 20px; max-width: 380px; animation: auth-step-enter-forward 300ms ease-out both; }
@@ -164,6 +162,7 @@
 .welcome-campus input { accent-color: #00723f; }
 .welcome-actions { display: flex; gap: 12px; justify-content: flex-end; }
 @media (max-width: 700px) { .welcome-bento { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { .auth-stage,.welcome-stage { animation: none; } .auth-stage[data-completing="true"],.welcome-stage[data-leaving="true"] { transition: none; } }
 
 .dashboard-header { border-bottom: 1px solid #eef0ee; }
 .dashboard-layout { width: min(1440px,calc(100% - 64px)); min-height: calc(100dvh - 72px); margin: auto; display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 40px; }

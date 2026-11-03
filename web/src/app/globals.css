@@ -39,9 +39,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .journey-progress { display: block; width: min(480px,100%); }
 .journey-progress-slot { width: min(480px,100%); height: 48px; }
 .journey-progress [data-slot="label"] { display: block; width: 100%; margin-bottom: var(--space-2); color: #737373; font-size: 11px; font-weight: 500; text-align: center; }
-.journey-progress .progress-bar__track { width: 80%; height: 2px; margin-inline: 10%; background: #e5e7eb; }
+.journey-progress .progress-bar__track { width: var(--journey-track-width, 80%); height: 2px; margin-inline: auto; background: #e5e7eb; }
 .journey-progress .progress-bar__fill { background: var(--uabc-green); border-radius: 999px; }
-.journey-checkpoints { position: relative; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin-top: -7px; }
+.journey-checkpoints { position: relative; display: grid; grid-template-columns: repeat(var(--journey-count, 5),minmax(0,1fr)); margin-top: -7px; }
 .journey-checkpoint { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; padding: 0; border: 0; background: transparent; font: inherit; text-align: center; }
 .journey-checkpoint:not(:disabled) { cursor: pointer; }
 .journey-checkpoint:not(:disabled):hover .journey-name { color: #202020; }

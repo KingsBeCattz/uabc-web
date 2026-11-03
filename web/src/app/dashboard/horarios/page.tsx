@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ProgressBar, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { JourneyProgress } from "@/components/journey-progress";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { play } from "cuelume";
@@ -153,20 +154,6 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
       </Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>
   </Modal>;
-}
-
-function JourneyProgress({ step, available, onNavigate }: { step: number; available: boolean[]; onNavigate: (index: number) => void }) {
-  return <div className="journey-progress">
-    <ProgressBar minValue={0} maxValue={journeySteps.length - 1} value={step}>
-      <Label className="journey-progress-label">Paso {step + 1} de {journeySteps.length}: {journeySteps[step]}</Label>
-      <ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track>
-    </ProgressBar>
-    <div className="journey-checkpoints">{journeySteps.map((name, index) =>
-      <button type="button" className={`journey-checkpoint ${index < step ? "is-complete" : ""} ${index === step ? "is-current" : ""}`} key={name} aria-current={index === step ? "step" : undefined} disabled={!available[index] || index === step} data-cuelume-tap={index > step ? "" : undefined} data-cuelume-close={index < step ? "" : undefined} onClick={() => onNavigate(index)}>
-        <span className="journey-dot" /><span className="journey-name">{name}</span>
-      </button>,
-    )}</div>
-  </div>;
 }
 
 function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
@@ -678,7 +665,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Link href="/dashboard" className="planner-dashboard-link" data-cuelume-navigate=""><ArrowLeft size={15} aria-hidden="true" /> Mi espacio</Link>
     <Toast.Provider className="app-toast-region" />
-    <JourneyProgress step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
+    <JourneyProgress steps={journeySteps} step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
     <AlertDialog isOpen={backAlertDialog.isOpen} onOpenChange={backAlertDialog.setOpen}>
       <AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog>
         <AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>{pendingBackStep === 1 ? "¿Volver a elegir materias?" : "¿Volver al formulario?"}</AlertDialog.Heading></AlertDialog.Header>

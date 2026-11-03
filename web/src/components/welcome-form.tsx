@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button, Card, FieldError, Form, Input, Label, ProgressBar, TextField, Typography } from "@heroui/react";
+import { Button, Card, FieldError, Form, Input, Label, TextField, Typography } from "@heroui/react";
+import { JourneyProgress } from "@/components/journey-progress";
 
 export function WelcomeForm() {
   const router = useRouter();
@@ -34,8 +35,7 @@ export function WelcomeForm() {
   }
 
   return <div className="welcome-stage" data-leaving={leaving}>
-    <ProgressBar aria-label="Progreso del registro" maxValue={2} value={step + 1} className="welcome-progress"><Label>Paso {step + 1} de 2 · {step === 0 ? "Tu nombre" : "Tu campus"}</Label><ProgressBar.Track><ProgressBar.Fill /></ProgressBar.Track></ProgressBar>
-    <div className="welcome-checkpoints" aria-hidden="true"><span className="is-complete">Nombre</span><span className={step === 1 ? "is-complete" : ""}>Campus</span></div>
+    <JourneyProgress steps={["Nombre", "Campus"]} step={step} available={[true, false]} onNavigate={(index) => setStep(index)} />
     <Card className="welcome-bento">
       <Typography type="body-sm" color="muted">Tu espacio en UABC.app</Typography>
       <Typography type="h1">{step === 0 ? "¿Cómo te llamas?" : "¿En qué campus estudias?"}</Typography>
