@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { parseDate } from "@internationalized/date";
 import { ArrowLeft, ArrowRight, ImagePlus, UserRound } from "lucide-react";
 import {
@@ -38,6 +38,10 @@ export function WelcomeForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (transitionTimer.current) clearTimeout(transitionTimer.current); }, []);
 
   useEffect(() => {
     if (!avatar) { setAvatarPreview(""); return; }
@@ -53,9 +57,20 @@ export function WelcomeForm() {
   }, [banner]);
 
   function goTo(next: number) {
+    if (transitioning || next === stage) return;
     setError("");
-    setStage(next);
-    setFurthest((current) => Math.max(current, next));
+    if (reducedMotion) {
+      setStage(next);
+      setFurthest((current) => Math.max(current, next));
+      return;
+    }
+    setTransitioning(true);
+    transitionTimer.current = setTimeout(() => {
+      setStage(next);
+      setFurthest((current) => Math.max(current, next));
+      setTransitioning(false);
+      transitionTimer.current = null;
+    }, 420);
   }
 
   function chooseImage(kind: "avatar" | "banner", file?: File) {
@@ -71,7 +86,7 @@ export function WelcomeForm() {
   }
 
   async function next() {
-    if (busy) return;
+    if (busy || transitioning) return;
     setError("");
     if (stage === 0) {
       const candidate = username.trim().toLowerCase();
@@ -122,7 +137,7 @@ export function WelcomeForm() {
         throw new Error(result.error ?? "No pudimos guardar tu perfil.");
       }
       setLeaving(true);
-      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, reducedMotion ? 0 : 340);
+      window.setTimeout(() => { router.push("/dashboard"); router.refresh(); }, reducedMotion ? 0 : 420);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar tu perfil."); setBusy(false); }
   }
 
@@ -166,12 +181,8 @@ export function WelcomeForm() {
 
   return <>
     <JourneyProgress steps={steps} step={progressStep} available={steps.map((_, index) => stepToStage[index] <= furthest)} onNavigate={(index) => goTo(stepToStage[index])} />
-    <AnimatePresence mode="wait">
-      <motion.div key={stage} className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`}
-        initial={{ opacity: 0 }} animate={{ opacity: leaving ? 0 : 1 }} exit={{ opacity: 0 }}
-        transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}>
-        {simple ? content : <Card className="welcome-bento">{content}</Card>}
-      </motion.div>
-    </AnimatePresence>
+    <div className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`} data-fading={transitioning || leaving} aria-busy={transitioning || busy}>
+      {simple ? content : <Card className="welcome-bento">{content}</Card>}
+    </div>
   </>;
 }
