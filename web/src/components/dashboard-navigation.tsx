@@ -27,11 +27,22 @@ const sidebarSections = [
   { id: "ajustes", label: "Ajustes", icon: Settings2 },
 ] as const;
 
+const sectionLayouts: Record<Destination | SidebarSection, { title: string; panels: readonly [string, string, string, string] }> = {
+  feed: { title: "Feed", panels: ["Publicaciones", "Comunidad", "Novedades", "Actividad"] },
+  marketplace: { title: "Marketplace", panels: ["Explorar", "Categorías", "Publicaciones", "Guardados"] },
+  profesores: { title: "Ranking de profesores", panels: ["Ranking", "Por campus", "Reseñas", "Buscar profesor"] },
+  comida: { title: "Comida", panels: ["Lugares", "Cerca de ti", "Reseñas", "Favoritos"] },
+  perfil: { title: "Perfil", panels: ["Portada", "Información", "Publicaciones", "Reseñas"] },
+  notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
+  ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
+};
+
 export function DashboardNavigation({ username, hasAvatar }: { username: string; hasAvatar: boolean }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
+  const section = sectionLayouts[active];
 
   useEffect(() => {
     if (!open) return;
@@ -90,5 +101,11 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
         )}
       </nav>
     </header>
+    <section className="dashboard-content" aria-labelledby="dashboard-section-title">
+      <h1 id="dashboard-section-title">{section.title}</h1>
+      <div className="dashboard-bento-grid" data-view={active}>
+        {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
+      </div>
+    </section>
   </>;
 }
