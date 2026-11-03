@@ -10,6 +10,14 @@ function SoundBindings() {
     setTheme("bubble");
     setVolume(0.16);
     setEnabled(true);
+    // Some browser extensions dispatch a plain keydown Event on focused inputs.
+    // Cuelume expects KeyboardEvent.key and crashes when it is missing.
+    const onMalformedTypingKey = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !target.matches("[data-cuelume-type]")) return;
+      if (!(event instanceof KeyboardEvent) || typeof event.key !== "string") event.stopPropagation();
+    };
+    window.addEventListener("keydown", onMalformedTypingKey, { capture: true });
     const unbind = bind();
 
     // HeroUI also renders controls in portals; one delegated listener covers them.
@@ -27,6 +35,7 @@ function SoundBindings() {
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("click", onClick);
+      window.removeEventListener("keydown", onMalformedTypingKey, { capture: true });
       unbind();
     };
   }, []);
