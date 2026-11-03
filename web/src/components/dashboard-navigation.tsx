@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -37,12 +38,38 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
 };
 
+type SectionChange = { source: "navbar" | "sidebar"; direction: -1 | 1 };
+
+const sectionVariants = {
+  enter: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * 52 : 0 }),
+  center: { opacity: 1, x: 0 },
+  exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
+};
+
 export function DashboardNavigation({ username, hasAvatar }: { username: string; hasAvatar: boolean }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
+  const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const lastNavIndex = useRef(0);
+  const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
   const section = sectionLayouts[active];
+
+  const selectNav = (id: Destination) => {
+    if (id === active) return;
+    const nextIndex = destinations.findIndex((destination) => destination.id === id);
+    setSectionChange({ source: "navbar", direction: nextIndex >= lastNavIndex.current ? 1 : -1 });
+    lastNavIndex.current = nextIndex;
+    setActive(id);
+  };
+
+  const selectSidebar = (id: SidebarSection) => {
+    setOpen(false);
+    if (id === active) return;
+    setSectionChange({ source: "sidebar", direction: 1 });
+    setActive(id);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +101,7 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
           <nav className="dashboard-account-links" aria-label="Opciones de la cuenta">
             {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
               <Link key={id} href="/dashboard/horarios" className="dashboard-account-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
-              <button key={id} type="button" className="dashboard-account-item" aria-pressed={active === id} onClick={() => { setActive(id); setOpen(false); }}>
+              <button key={id} type="button" className="dashboard-account-item" aria-pressed={active === id} onClick={() => selectSidebar(id)}>
                 <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
               </button>,
             )}
@@ -94,18 +121,22 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
             aria-label={label}
             aria-pressed={active === id}
             title={label}
-            onClick={() => setActive(id)}
+            onClick={() => selectNav(id)}
           >
             <Icon size={26} strokeWidth={1.8} aria-hidden={true} />
           </button>,
         )}
       </nav>
     </header>
-    <section className="dashboard-content" aria-labelledby="dashboard-section-title">
-      <h1 id="dashboard-section-title">{section.title}</h1>
-      <div className="dashboard-bento-grid" data-view={active}>
-        {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
-      </div>
-    </section>
+    <AnimatePresence mode="wait" custom={sectionChange}>
+      <motion.section key={active} className="dashboard-content" aria-labelledby="dashboard-section-title"
+        custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
+        transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
+        <h1 id="dashboard-section-title">{section.title}</h1>
+        <div className="dashboard-bento-grid" data-view={active}>
+          {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
+        </div>
+      </motion.section>
+    </AnimatePresence>
   </>;
 }

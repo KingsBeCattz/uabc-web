@@ -1,6 +1,7 @@
 /* Spacing guidance adapted from unslop by Damir Sokolovsky, CC BY 4.0. */
 /* Landing, account, and dashboard use the same white and UABC green as the planner. */
 .landing-page,.dashboard-page,.auth-page { min-height: 100dvh; background: #fff; color: #202420; }
+.dashboard-page { overflow-x: clip; }
 .landing-page a,.dashboard-page a,.auth-page a { text-decoration: none; }
 .site-header,.auth-header { width: min(1440px,calc(100% - 64px)); height: 72px; margin: auto; display: flex; align-items: center; justify-content: space-between; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; color: #202420; font-size: 22px; font-weight: 700; letter-spacing: -.06em; line-height: 1; }
@@ -200,7 +201,7 @@
 .dashboard-account-logout { margin-top: 4px; padding-top: 4px; border-top: 1px solid #e3e8e4; }
 .dashboard-account-item-danger { color: #b42318; }
 .dashboard-account-item-danger:hover { background: #fff3f1; color: #9f1c15; }
-.dashboard-content { width: min(1440px,calc(100% - 48px)); margin: 48px auto 0; }
+.dashboard-content { width: min(900px,calc(100% - 48px)); margin: 48px auto 0; }
 .dashboard-content h1 { margin: 0 0 24px; color: #202420; font-size: 30px; font-weight: 600; line-height: 1.2; }
 .dashboard-bento-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 16px; height: min(600px,calc(100dvh - 220px)); min-height: 420px; }
 .dashboard-bento { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: transparent; }
