@@ -778,7 +778,13 @@ function FinalRevealSection({
   return (
     <section className="phantom-final-section" data-theme={isLight ? "light" : "dark"} id="get-started">
       <div className="phantom-final-copy">
-        <p ref={introRef}>No te pierdas nada de lo que pasa en la UABC.</p>
+        <p ref={introRef}>
+          No te pierdas nada de lo que pasa en la{" "}
+          <span aria-label="UABC" className="phantom-final-uabc-mark" role="img">
+            <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
+          </span>
+          .
+        </p>
         <h2>¡Empieza ahora!</h2>
         <Link data-cuelume-hover="" data-cuelume-navigate="" href="/login?mode=register&next=/dashboard" onClick={onLoginClick}>
           Regístrate
