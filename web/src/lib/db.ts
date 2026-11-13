@@ -6,6 +6,7 @@ export type Account = { id: string; name: string; email: string; created_at: str
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number };
+export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 
 let connection: Database.Database | undefined;
 
@@ -91,6 +92,25 @@ export function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (post_id, user_id)
     );
+    CREATE TABLE IF NOT EXISTS marketplace_items (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      category TEXT NOT NULL,
+      price INTEGER NOT NULL CHECK (price >= 0),
+      campus TEXT NOT NULL,
+      whatsapp TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS marketplace_items_recent ON marketplace_items(created_at DESC);
+    CREATE TABLE IF NOT EXISTS marketplace_photos (
+      item_id TEXT NOT NULL REFERENCES marketplace_items(id) ON DELETE CASCADE,
+      position INTEGER NOT NULL,
+      mime TEXT NOT NULL,
+      data BLOB NOT NULL,
+      PRIMARY KEY (item_id, position)
+    );
   `);
   const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
   if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
@@ -145,4 +165,11 @@ export function allReviews(): ReviewRow[] {
 
 export function plansForUser(userId: string): SavedPlanRow[] {
   return db().prepare("SELECT id, name, career, period, data, created_at FROM saved_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 20").all(userId) as SavedPlanRow[];
+}
+
+export function marketplaceItems(): MarketplaceItemRow[] {
+  return db().prepare(`SELECT marketplace_items.*, COALESCE(users.username, users.name) AS seller,
+    (SELECT COUNT(*) FROM marketplace_photos WHERE item_id = marketplace_items.id) AS photo_count
+    FROM marketplace_items JOIN users ON users.id = marketplace_items.user_id
+    ORDER BY marketplace_items.created_at DESC, marketplace_items.rowid DESC LIMIT 80`).all() as MarketplaceItemRow[];
 }

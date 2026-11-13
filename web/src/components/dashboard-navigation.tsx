@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
+import { FoodSection, NotificationsSection, ProfileSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-sections";
+import { ProfessorExplorer } from "@/components/professor-explorer";
+import type { MarketplaceItemRow, ReviewRow } from "@/lib/db";
+import type { Professor } from "@/lib/professors";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -49,7 +52,7 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar, initialPosts }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[] }) {
+export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; professors: Professor[]; account: DashboardAccount }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [open, setOpen] = useState(false);
@@ -137,19 +140,13 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts }: { use
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> : active === "marketplace" ? <MarketplacePreview /> :
-          <div className="dashboard-bento-grid" data-view={active}>
-            {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}>
-              <h2>{panel}</h2>
-              {active === "profesores" && index === 0 && <div className="dashboard-preview-list">
-                <div className="dashboard-preview-card"><Image src="/assets/feed/professor.jpg" alt="Clase universitaria" width={88} height={72} /><p><strong>Busca y compara docentes</strong><span>Explora opiniones antes de armar tu horario.</span></p></div>
-                <p><strong>Tijuana · Mexicali · Ensenada</strong><span>Ranking por campus</span></p>
-              </div>}
-              {active === "comida" && index === 0 && <div className="dashboard-preview-list">
-                <div className="dashboard-preview-card"><Image src="/assets/feed/food.jpg" alt="Burrito servido con limón" width={88} height={72} /><p><strong>Lugares cerca del campus</strong><span>Descubre dónde comer entre clases.</span></p></div>
-              </div>}
-            </div>)}
-          </div>}
+        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
+        active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus} /> :
+        active === "profesores" ? <ProfessorExplorer professors={professors} reviews={initialReviews} signedIn /> :
+        active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
+        active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} items={initialItems} /> :
+        active === "notificaciones" ? <NotificationsSection items={initialItems} reviews={initialReviews} posts={posts} /> :
+        <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>
   </>;

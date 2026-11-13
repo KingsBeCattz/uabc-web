@@ -11,9 +11,9 @@ import {
   Typography, parseColor,
 } from "@heroui/react";
 import { JourneyProgress } from "@/components/journey-progress";
-import { academicOptions, academicSource } from "@/lib/academic-offer";
+import { academicOptions } from "@/lib/academic-offer";
 
-const steps = ["Usuario", "Nombre", "Carrera", "Personalización", "Avatar y banner"] as const;
+const steps = ["Usuario", "Nombre", "Carrera", "Personalización", "Avatar"] as const;
 const stageToStep = [0, 1, 1, 2, 3, 4];
 const stepToStage = [0, 1, 3, 4, 5];
 const campuses = [...new Set(academicOptions.map((option) => option.campus))];
@@ -203,7 +203,6 @@ export function WelcomeForm() {
         <Select.Popover><ListBox>{careers.map((option) => <ListBox.Item id={option} key={option} textValue={option}>{option}</ListBox.Item>)}</ListBox></Select.Popover>
       </Select>
       {error && <p className="welcome-error" role="alert">{error}</p>}
-      <a className="welcome-academic-source" href={academicSource} target="_blank" rel="noreferrer">Consulta la oferta oficial de UABC ↗</a>
       <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(2)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
     </div>}
     {stage === 4 && <div className="welcome-form welcome-customization">
