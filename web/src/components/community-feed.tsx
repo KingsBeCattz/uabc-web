@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
-import { Avatar } from "@heroui/react";
+import { Avatar, Button, Dropdown } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
-import { ArrowRight, BarChart3, CalendarDays, Heart, MessageCircle, Send, Star, Store, Utensils, UserRound } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarDays, Ellipsis, Flag, Heart, MessageCircle, Send, Star, Store, Utensils, UserRound } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
 
 export type FeedPost = FeedPostRow;
@@ -49,6 +49,24 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
   const [sendingComment, setSendingComment] = useState(false);
   const [commentError, setCommentError] = useState("");
   const [liking, setLiking] = useState(false);
+  const [reportMessage, setReportMessage] = useState("");
+  const [reportStatus, setReportStatus] = useState<"success" | "error">("success");
+
+  async function reportPost() {
+    setReportMessage("");
+    try {
+      const response = await fetch("/api/feed/" + encodeURIComponent(post.id) + "/report", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "No pudimos registrar el reporte.");
+      setReportStatus("success");
+      setReportMessage("Reporte recibido.");
+      play("success", { theme: "bubble", emphasis: "subtle" });
+    } catch (cause) {
+      setReportStatus("error");
+      setReportMessage(cause instanceof Error ? cause.message : "No pudimos registrar el reporte.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+    }
+  }
 
   useEffect(() => {
     const node = cardRef.current;
@@ -117,17 +135,18 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
   }
 
   return <article className="feed-card" ref={cardRef}>
-    <header className="feed-card-head"><FeedAvatar name={post.author} own={post.author === username} hasAvatar={hasAvatar} /><div className="feed-card-author"><strong>{post.author}</strong><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>{timeAgo(post.created_at)}</span></div></header>
+    <header className="feed-card-head"><FeedAvatar name={post.author} own={post.author === username} hasAvatar={hasAvatar} /><div className="feed-card-author"><strong>{post.author}</strong><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>{timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body">{post.body}</p>
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
-      <motion.button type="button" aria-label={"Comentarios: " + post.comments} aria-expanded={commentOpen} onClick={() => void toggleComments()} data-cuelume-open={!commentOpen ? "" : undefined} data-cuelume-close={commentOpen ? "" : undefined} whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.9 }}><MessageCircle size={19} /><span>{post.comments}</span></motion.button>
-      <motion.button type="button" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} disabled={liking} onClick={() => void toggleLike()} data-cuelume-toggle="" whileHover={reducedMotion ? undefined : { y: -2 }} whileTap={reducedMotion ? undefined : { scale: 0.86 }}><Heart size={19} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></motion.button>
+      <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>
+      <Button variant="ghost" size="sm" className="feed-action" aria-label={"Comentarios: " + post.comments} aria-expanded={commentOpen} onPress={() => void toggleComments()} data-cuelume-open={!commentOpen ? "" : undefined} data-cuelume-close={commentOpen ? "" : undefined}><MessageCircle size={18} /><span>{post.comments}</span></Button>
       <span className="feed-views" aria-label={post.views + " vistas"}><BarChart3 size={19} /><span>{post.views}</span></span>
     </div>
+    {reportMessage && <p className="feed-report-message" data-status={reportStatus} role="status">{reportMessage}</p>}
     <AnimatePresence initial={false}>
       {commentOpen && <motion.div className="feed-comments" initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
         {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{comments.map((comment) => <div className="feed-comment" key={comment.id}><FeedAvatar name={comment.author} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /><div><strong>{comment.author}</strong><span>{timeAgo(comment.created_at)}</span><p>{comment.body}</p></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
-        <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><button type="submit" disabled={!commentText.trim() || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></button></form>
+        <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={!commentText.trim() || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></Button></form>
         {commentError && <p className="feed-error" role="alert">{commentError}</p>}
       </motion.div>}
     </AnimatePresence>
@@ -143,7 +162,16 @@ const activity = [
 
 function ActivityCard({ item, onNavigate }: { item: typeof activity[number]; onNavigate: (destination: Destination) => void }) {
   const Icon = item.icon;
-  return <article className="feed-activity"><span className="feed-activity-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.8} /></span><div className="feed-activity-content"><p><strong>{item.name}</strong> {item.action}<span> · {item.time}</span></p><span>{item.detail}</span>{item.courses.length > 0 && <div className="feed-course-list">{item.courses.map((course) => <span key={course}>{course}</span>)}</div>}</div>{item.destination && <motion.button type="button" className="feed-activity-link" onClick={() => onNavigate(item.destination as Destination)} data-cuelume-navigate="" whileHover={{ x: 2 }} whileTap={{ scale: 0.96 }}>Ver <ArrowRight size={15} aria-hidden="true" /></motion.button>}</article>;
+  return <article className="feed-activity" data-kind={item.id}>
+    <div className="feed-activity-head"><FeedAvatar name={item.name} /><p><strong>{item.name}</strong> {item.action}<span> · {item.time}</span></p></div>
+    <div className="feed-activity-content">
+      <span className="feed-activity-asset" aria-hidden="true">
+        {item.id === "schedule" ? <span className="feed-asset-week"><i /><i /><i /><i /><i /></span> : item.id === "market" ? <span className="feed-asset-book"><i /><i /></span> : item.id === "food" ? <span className="feed-asset-plate"><i /></span> : <Icon size={20} strokeWidth={1.6} />}
+      </span>
+      <div className="feed-activity-detail"><span>{item.detail}</span>{item.courses.length > 0 && <div className="feed-course-list">{item.courses.map((course) => <span key={course}>{course}</span>)}</div>}</div>
+      {item.destination && <Button variant="outline" size="sm" className="feed-activity-link" onPress={() => onNavigate(item.destination as Destination)} data-cuelume-navigate="">Ver <ArrowRight size={15} aria-hidden="true" /></Button>}
+    </div>
+  </article>;
 }
 
 export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate, onNavigate }: {
@@ -174,5 +202,5 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate,
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><button type="button" disabled={!draft.trim() || busy} onClick={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></button></div></section><div className="feed-list">{posts.map((post, index) => <Fragment key={post.id}><PostCard post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />{index === 0 && <ActivityCard item={activity[0]} onNavigate={onNavigate} />}{index === 1 && <ActivityCard item={activity[1]} onNavigate={onNavigate} />}{index === 2 && <><ActivityCard item={activity[2]} onNavigate={onNavigate} /><ActivityCard item={activity[3]} onNavigate={onNavigate} /></>}</Fragment>)}{posts.length === 0 && activity.map((item) => <ActivityCard key={item.id} item={item} onNavigate={onNavigate} />)}</div></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post, index) => <Fragment key={post.id}><PostCard post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />{index === 0 && <ActivityCard item={activity[0]} onNavigate={onNavigate} />}{index === 1 && <ActivityCard item={activity[1]} onNavigate={onNavigate} />}{index === 2 && <><ActivityCard item={activity[2]} onNavigate={onNavigate} /><ActivityCard item={activity[3]} onNavigate={onNavigate} /></>}</Fragment>)}{posts.length === 0 && activity.map((item) => <ActivityCard key={item.id} item={item} onNavigate={onNavigate} />)}</div></div>;
 }

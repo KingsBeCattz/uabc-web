@@ -17,6 +17,11 @@ const stageToStep = [0, 1, 1, 2, 3];
 const stepToStage = [0, 1, 3, 4];
 const colors = ["#00723f", "#ca4944", "#dd7c32", "#b48b24", "#26789b", "#7a5aa3", "#ce6495"];
 const usernamePattern = /^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/;
+function validBirthDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value && date <= new Date();
+}
 
 export function WelcomeForm() {
   const router = useRouter();
@@ -83,7 +88,7 @@ export function WelcomeForm() {
     else setBanner(file);
   }
 
-  async function next() {
+  async function next(skipMedia = false) {
     if (busy || transitioning) return;
     setError("");
     if (stage === 0) {
@@ -113,6 +118,7 @@ export function WelcomeForm() {
     }
     if (stage === 3) {
       if (bio.trim().length > 240) { setError("La bio puede tener hasta 240 caracteres."); return; }
+      if (birthDate && !validBirthDate(birthDate)) { setError("Elige una fecha de nacimiento válida."); return; }
       goTo(4);
       return;
     }
@@ -124,13 +130,18 @@ export function WelcomeForm() {
     form.set("color", color);
     form.set("bio", bio);
     form.set("birthDate", birthDate);
-    if (avatar) form.set("avatar", avatar);
-    if (banner) form.set("banner", banner);
+    if (!skipMedia && avatar) form.set("avatar", avatar);
+    if (!skipMedia && banner) form.set("banner", banner);
     setBusy(true);
     try {
       const response = await fetch("/api/auth/profile", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) {
+        if (result.field === "birthDate" || result.field === "bio" || result.field === "color") {
+          goTo(3);
+          window.setTimeout(() => setError(result.error ?? "Revisa tus datos."), reducedMotion ? 0 : 410);
+          return;
+        }
         if (result.field === "username") goTo(0);
         throw new Error(result.error ?? "No pudimos guardar tu perfil.");
       }
@@ -163,7 +174,7 @@ export function WelcomeForm() {
         <DateField.Group><DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input><DateField.Suffix><DatePicker.Trigger><DatePicker.TriggerIndicator /></DatePicker.Trigger></DateField.Suffix></DateField.Group>
         <DatePicker.Popover><Calendar aria-label="Fecha de nacimiento"><Calendar.Header><Calendar.YearPickerTrigger><Calendar.YearPickerTriggerHeading /><Calendar.YearPickerTriggerIndicator /></Calendar.YearPickerTrigger><Calendar.NavButton slot="previous" /><Calendar.NavButton slot="next" /></Calendar.Header><Calendar.Grid><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader><Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody></Calendar.Grid></Calendar></DatePicker.Popover>
       </DatePicker>
-      {error && <span className="auth-field-error" role="alert">{error}</span>}
+      {error && <p className="welcome-error" role="alert">{error}</p>}
       <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(2)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
     </div>}
     {stage === 4 && <div className="welcome-form welcome-media-form">
@@ -171,8 +182,8 @@ export function WelcomeForm() {
         <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("avatar", event.target.files?.[0])} /></label>
         <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("banner", event.target.files?.[0])} /></label>
       </div>
-      {error && <span className="auth-field-error" role="alert">{error}</span>}
-      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
+      {error && <p className="welcome-error" role="alert">{error}</p>}
+      <div className="welcome-actions welcome-media-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="ghost" isDisabled={busy} onPress={() => void next(true)}>Omitir</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
     </div>}
   </div>;
 
