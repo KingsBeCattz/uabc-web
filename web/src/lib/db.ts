@@ -5,6 +5,7 @@ import path from "node:path";
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
+export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number };
 
 let connection: Database.Database | undefined;
 
@@ -61,10 +62,43 @@ export function db() {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+      author_label TEXT,
+      base_views INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS feed_posts_recent ON feed_posts(created_at DESC);
+    CREATE TABLE IF NOT EXISTS feed_likes (
+      post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      PRIMARY KEY (post_id, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS feed_views (
+      post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      PRIMARY KEY (post_id, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS feed_comments (
+      id TEXT PRIMARY KEY,
+      post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS feed_comments_post ON feed_comments(post_id, created_at);
   `);
+  const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
+  if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
+  if (!postColumns.has("base_views")) database.exec("ALTER TABLE feed_posts ADD COLUMN base_views INTEGER NOT NULL DEFAULT 0");
+  const demo = database.prepare("SELECT id FROM users WHERE email = ?").get("demo@uabc.app.test") as { id: string } | undefined;
+  if (demo) {
+    const seed = database.prepare(`INSERT OR IGNORE INTO feed_posts (id, user_id, body, author_label, base_views, created_at)
+      VALUES (?, ?, ?, ?, ?, datetime('now', ?))`);
+    for (const [id, name, body, views, age] of [
+      ["seed-mariana", "Mariana R.", "¿Alguien ya armó su horario para el próximo semestre? Estoy buscando una opción sin clases los viernes.", 124, "-2 hours"],
+      ["seed-diego", "Diego A.", "Encontré mis apuntes de Álgebra Superior. Si a alguien le sirven para repasar, se los puedo compartir.", 89, "-1 day"],
+      ["seed-sofia", "Sofía M.", "¿Qué lugar cerca del campus recomiendan para comer entre clases? Tengo una hora libre al mediodía.", 56, "-2 days"],
+    ] as const) seed.run(id, demo.id, body, name, views, age);
+  }
   if (!(database.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "campus")) {
     database.exec("ALTER TABLE users ADD COLUMN campus TEXT");
   }
@@ -79,6 +113,22 @@ export function db() {
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username) WHERE username IS NOT NULL");
   connection = database;
   return database;
+}
+
+const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at,
+  COALESCE(feed_posts.author_label, users.username, users.name) AS author,
+  feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
+  (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
+  (SELECT COUNT(*) FROM feed_comments WHERE post_id = feed_posts.id) AS comments,
+  EXISTS(SELECT 1 FROM feed_likes WHERE post_id = feed_posts.id AND user_id = ?) AS liked
+  FROM feed_posts JOIN users ON users.id = feed_posts.user_id`;
+
+export function feedPostsFor(userId: string): FeedPostRow[] {
+  return db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
+}
+
+export function feedPostFor(postId: string, userId: string): FeedPostRow | undefined {
+  return db().prepare(`${feedSelect} WHERE feed_posts.id = ?`).get(userId, postId) as FeedPostRow | undefined;
 }
 
 export function allReviews(): ReviewRow[] {

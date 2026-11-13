@@ -135,9 +135,19 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts }: { use
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} /> :
+        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
           <div className="dashboard-bento-grid" data-view={active}>
-            {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
+            {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}>
+              <h2>{panel}</h2>
+              {active === "marketplace" && index === 0 && <div className="dashboard-preview-list">
+                <p><strong>Libro de cálculo</strong><span>Publicado por Carlos N.</span></p>
+                <p><strong>Apuntes de primer semestre</strong><span>Material de la comunidad</span></p>
+              </div>}
+              {active === "profesores" && index === 0 && <div className="dashboard-preview-list">
+                <p><strong>Busca y compara docentes</strong><span>Explora opiniones antes de armar tu horario.</span></p>
+                <p><strong>Tijuana · Mexicali · Ensenada</strong><span>Ranking por campus</span></p>
+              </div>}
+            </div>)}
           </div>}
       </motion.section>
     </AnimatePresence>

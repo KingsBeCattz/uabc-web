@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, feedPostFor } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -20,9 +20,6 @@ export async function POST(request: Request) {
 
   const id = randomUUID();
   db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
-  const post = db().prepare(`SELECT feed_posts.id, feed_posts.body, feed_posts.created_at,
-    COALESCE(users.username, users.name) AS author
-    FROM feed_posts JOIN users ON users.id = feed_posts.user_id WHERE feed_posts.id = ?`)
-    .get(id) as { id: string; body: string; created_at: string; author: string };
+  const post = feedPostFor(id, account.id);
   return NextResponse.json({ post }, { status: 201 });
 }

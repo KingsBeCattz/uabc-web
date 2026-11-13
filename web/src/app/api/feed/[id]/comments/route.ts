@@ -1,0 +1,38 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { currentAccount } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+export const runtime = "nodejs";
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(_request: Request, context: Context) {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión para ver comentarios." }, { status: 401 });
+  const { id } = await context.params;
+  if (!db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
+  const comments = db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+    COALESCE(users.username, users.name) AS author, users.id = ? AS mine
+    FROM feed_comments JOIN users ON users.id = feed_comments.user_id
+    WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 100`)
+    .all(account.id, id);
+  return NextResponse.json({ comments });
+}
+
+export async function POST(request: Request, context: Context) {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión para comentar." }, { status: 401 });
+  const { id } = await context.params;
+  if (!db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
+  let input: unknown;
+  try { input = await request.json(); }
+  catch { return NextResponse.json({ error: "No pudimos leer el comentario." }, { status: 400 }); }
+  const body = input && typeof input === "object" && "body" in input && typeof input.body === "string" ? input.body.trim() : "";
+  if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
+  const commentId = randomUUID();
+  db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
+  const comment = db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+    COALESCE(users.username, users.name) AS author, 1 AS mine
+    FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
+  return NextResponse.json({ comment }, { status: 201 });
+}
