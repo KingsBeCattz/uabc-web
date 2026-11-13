@@ -135,7 +135,9 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
   }
 
   return <article className="feed-card" ref={cardRef}>
-    <header className="feed-card-head"><FeedAvatar name={post.author} own={post.author === username} hasAvatar={hasAvatar} /><div className="feed-card-author"><strong>{post.author}</strong><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>{timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
+    <FeedAvatar name={post.author} own={post.author === username} hasAvatar={hasAvatar} />
+    <div className="feed-card-main">
+      <header className="feed-card-head"><div className="feed-card-author"><strong>{post.author}</strong><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body">{post.body}</p>
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
       <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>
@@ -150,6 +152,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
         {commentError && <p className="feed-error" role="alert">{commentError}</p>}
       </motion.div>}
     </AnimatePresence>
+    </div>
   </article>;
 }
 

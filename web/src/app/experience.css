@@ -242,22 +242,24 @@
 .feed-composer-bottom button { min-height: 36px; gap: 8px; }
 .feed-error { margin: 8px 0 0 52px; color: #b42318; font-size: 13px; }
 .feed-list { display: grid; gap: 16px; }
-.feed-card { padding: 20px; }
-.feed-card-head { display: flex; align-items: center; gap: 12px; }
-.feed-more { display: grid; flex: none; place-items: center; width: 32px; height: 32px; min-width: 32px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #68746a; cursor: pointer; transition: color 160ms ease,background-color 160ms ease,transform 160ms ease; }
-.feed-more:hover { background: #f3f7f3; color: #00723f; transform: rotate(90deg); }
+.feed-card { display: grid; grid-template-columns: 40px minmax(0,1fr); column-gap: 12px; padding: 20px; }
+.feed-card-main { min-width: 0; }
+.feed-card-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.feed-more { display: grid; flex: none; place-items: center; width: 28px; height: 28px; min-width: 28px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #68746a; cursor: pointer; transition: color 160ms ease; }
+.feed-more:hover { color: #00723f; }
+.feed-more:active { transform: none; }
 .feed-card-author { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .feed-card-author strong,.feed-activity strong { color: #202420; font-size: 14px; font-weight: 600; }
 .feed-card-author span,.feed-activity > div > span,.feed-activity time { color: #778078; font-size: 12px; }
-.feed-card-body { margin: 12px 0 12px 52px; color: #28332b; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.feed-card-actions { display: flex; align-items: center; gap: 16px; margin-left: 52px; }
+.feed-card-body { margin: 0 0 12px; color: #28332b; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feed-card-actions { display: flex; align-items: center; gap: 16px; }
 .feed-card-actions button,.feed-views { display: inline-flex; align-items: center; gap: 8px; min-width: 56px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: #68746a; font: inherit; font-size: 12px; cursor: pointer; transition: color 180ms ease,background-color 180ms ease,transform 180ms ease; }
 .feed-card-actions button:hover { background: #f4f7f4; transform: translateY(-2px); }
 .feed-card-actions button:active { transform: scale(.94); }
 .feed-views { cursor: default; }
 .feed-views { margin-left: auto; }
 .feed-card-actions button:hover,.feed-card-actions button[aria-pressed="true"] { color: #00723f; }
-.feed-report-message { margin: 8px 0 0 52px; color: #326a49; font-size: 12px; }
+.feed-report-message { margin: 8px 0 0; color: #326a49; font-size: 12px; }
 .feed-report-message[data-status="error"] { color: #a5281d; }
 .feed-activity { display: grid; gap: 16px; padding: 20px; }
 .feed-activity-head { display: flex; align-items: center; gap: 12px; }
@@ -280,7 +282,7 @@
 .feed-course-list span { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid #dce7de; border-radius: 999px; color: #326a49; font-size: 11px; white-space: nowrap; }
 .feed-activity-link { flex: none; gap: 6px; min-height: 32px; }
 .feed-activity-link:hover { border-color: #00723f; }
-.feed-comments { overflow: hidden; margin-left: 52px; }
+.feed-comments { overflow: hidden; }
 .feed-comment-list { display: grid; gap: 16px; margin: 20px 0; }
 .feed-comment { display: flex; align-items: flex-start; gap: 10px; }
 .feed-comment .feed-avatar { width: 32px; height: 32px; }
