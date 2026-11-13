@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { Bell, CalendarDays, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
-import { FoodSection, NotificationsSection, ProfileSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-sections";
+import { FoodSection, NotificationsSection, ProfileSection, SettingsSection, SupportSection, type DashboardAccount } from "@/components/dashboard-sections";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import type { MarketplaceItemRow, ReviewRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
@@ -25,13 +25,14 @@ const destinations = [
 ] as const;
 
 type Destination = (typeof destinations)[number]["id"];
-type SidebarSection = "notificaciones" | "ajustes" | "perfil";
+type SidebarSection = "notificaciones" | "ajustes" | "perfil" | "soporte";
 
 const sidebarSections = [
   { id: "perfil", label: "Perfil", icon: UserRound },
   { id: "notificaciones", label: "Notificaciones", icon: Bell },
   { id: "horarios", label: "Horarios", icon: CalendarDays },
   { id: "ajustes", label: "Ajustes", icon: Settings2 },
+  { id: "soporte", label: "Soporte", icon: LifeBuoy },
 ] as const;
 
 const sectionLayouts: Record<Destination | SidebarSection, { title: string; panels: readonly [string, string, string, string] }> = {
@@ -42,6 +43,7 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   perfil: { title: "Perfil", panels: ["Portada", "Información", "Publicaciones", "Reseñas"] },
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
+  soporte: { title: "Soporte", panels: ["Tus tickets", "Nuevo ticket", "Estado", "Ayuda"] },
 };
 
 type SectionChange = { source: "navbar" | "sidebar"; direction: -1 | 1 };
@@ -56,6 +58,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const lastNavIndex = useRef(0);
   const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
@@ -75,11 +79,26 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     setActive(id);
   };
 
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (event: PointerEvent) => { if (!accountMenuRef.current?.contains(event.target as Node)) setAccountOpen(false); };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setAccountOpen(false); };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
+  }, [accountOpen]);
+
   return <>
     <header className="dashboard-header">
-      <form action="/api/auth/logout" method="post" className="dashboard-header-logout">
-        <button type="submit" data-cuelume-close=""><LogOut size={17} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button>
-      </form>
+      <div className="dashboard-account-menu" ref={accountMenuRef} data-open={accountOpen}>
+        <button type="button" className="dashboard-account-trigger" aria-expanded={accountOpen} aria-controls="dashboard-account-options" onClick={() => setAccountOpen((value) => !value)} data-cuelume-open="">
+          <span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>{!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}</span>
+          <span className="dashboard-account-name">{username}</span><ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <div className="dashboard-account-expand" id="dashboard-account-options" inert={!accountOpen}>
+          <form action="/api/auth/logout" method="post" className="dashboard-account-logout"><button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button></form>
+        </div>
+      </div>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
@@ -99,7 +118,6 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     </header>
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
-        <div className="dashboard-sidebar-account"><span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>{!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}</span><span>{username}</span></div>
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
           {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
             <Link key={id} href="/dashboard/horarios" className="dashboard-sidebar-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
@@ -117,6 +135,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} items={initialItems} /> :
         active === "notificaciones" ? <NotificationsSection items={initialItems} reviews={initialReviews} posts={posts} /> :
+        active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>

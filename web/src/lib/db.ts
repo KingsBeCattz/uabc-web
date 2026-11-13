@@ -7,6 +7,7 @@ export type ReviewRow = { id: string; teacher_key: string; rating: number; body:
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
+export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
 
 let connection: Database.Database | undefined;
 
@@ -111,6 +112,15 @@ export function db() {
       data BLOB NOT NULL,
       PRIMARY KEY (item_id, position)
     );
+    CREATE TABLE IF NOT EXISTS support_tickets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      subject TEXT NOT NULL CHECK (length(subject) BETWEEN 4 AND 100),
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 10 AND 2000),
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS support_tickets_user ON support_tickets(user_id, created_at DESC);
   `);
   const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
   if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
@@ -172,4 +182,14 @@ export function marketplaceItems(): MarketplaceItemRow[] {
     (SELECT COUNT(*) FROM marketplace_photos WHERE item_id = marketplace_items.id) AS photo_count
     FROM marketplace_items JOIN users ON users.id = marketplace_items.user_id
     ORDER BY marketplace_items.created_at DESC, marketplace_items.rowid DESC LIMIT 80`).all() as MarketplaceItemRow[];
+}
+
+export function supportTicketsFor(userId: string): SupportTicketRow[] {
+  return db().prepare("SELECT id, subject, body, status, created_at FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50").all(userId) as SupportTicketRow[];
+}
+
+export function allSupportTickets(): SupportTicketRow[] {
+  return db().prepare(`SELECT support_tickets.id, subject, body, status, support_tickets.created_at,
+    COALESCE(users.username, users.name) AS requester FROM support_tickets JOIN users ON users.id = support_tickets.user_id
+    ORDER BY support_tickets.created_at DESC, support_tickets.rowid DESC LIMIT 100`).all() as SupportTicketRow[];
 }
