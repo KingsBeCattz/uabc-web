@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db, type Account } from "@/lib/db";
 
 export const sessionCookie = "ruta_session";
+export const localAdminEmail = "admin@uabc.app.test";
 const sessionAgeSeconds = 60 * 60 * 24 * 14;
 
 type CredentialRow = Account & { password_hash: string; salt: string };
@@ -27,6 +28,20 @@ export function verifyAccount(email: string, password: string): Account | null {
   const expected = Buffer.from(account.password_hash, "hex");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
   return { id: account.id, name: account.name, email: account.email, created_at: account.created_at };
+}
+
+export function localAdminAccount(): Account {
+  if (process.env.NODE_ENV !== "development") throw new Error("Acceso local no disponible.");
+  const database = db();
+  const existing = database.prepare("SELECT id, name, email, created_at, role FROM users WHERE email = ?")
+    .get(localAdminEmail) as (Account & { role: string }) | undefined;
+  if (existing) {
+    if (existing.role !== "admin") throw new Error("La cuenta admin local ya está ocupada.");
+    return existing;
+  }
+  const account = registerAccount("Admin UABC", localAdminEmail, randomBytes(48).toString("base64url"));
+  database.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(account.id);
+  return account;
 }
 
 export function newSession(userId: string) {

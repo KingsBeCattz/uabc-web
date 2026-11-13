@@ -136,6 +136,8 @@
 .auth-dev-code { color: #68706a; font-size: 11px; }
 .auth-field-error { color: #b42318; font-size: 11px; }
 .auth-bento-submit { display: flex; justify-content: space-between; width: 100%; min-height: 36px; margin-top: 4px; }
+.auth-local-admin { display: grid; gap: 8px; width: min(280px,100%); margin-top: 12px; }
+.auth-local-admin > button { display: flex; justify-content: space-between; width: 100%; min-height: 36px; border-color: #d8d8d8; }
 .auth-bento-terms { flex: none; margin: auto 0 0; padding-top: 8px; color: #747b76; font-size: 11px; line-height: 1.4; animation: auth-terms-enter 300ms ease-out both; }
 @keyframes auth-terms-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes auth-terms-exit { to { opacity: 0; } }

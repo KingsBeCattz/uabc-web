@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (account) redirect(account.name ? destination : "/bienvenida");
   return (
     <main className="auth-page">
-      <LoginForm initialMode={mode === "register" ? "register" : "login"} next={destination} />
+      <LoginForm initialMode={mode === "register" ? "register" : "login"} next={destination} showLocalAdmin={process.env.NODE_ENV === "development"} />
     </main>
   );
 }

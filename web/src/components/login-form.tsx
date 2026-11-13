@@ -17,7 +17,7 @@ const accountBenefits = [
   { icon: MessageSquare, text: "Compartir tus reseñas" },
 ];
 
-export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode; next: string }) {
+export function LoginForm({ initialMode = "login", next, showLocalAdmin = false }: { initialMode?: Mode; next: string; showLocalAdmin?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>(0);
@@ -35,6 +35,7 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
   const [completing, setCompleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [adminError, setAdminError] = useState("");
 
   useEffect(() => () => {
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
@@ -172,6 +173,24 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
     }
   }
 
+  async function enterLocalAdmin() {
+    if (busy || leaving) return;
+    setBusy(true);
+    setAdminError("");
+    try {
+      const response = await fetch("/api/auth/dev-admin", { method: "POST" });
+      if (!response.ok) throw new Error("No pudimos abrir la cuenta admin local.");
+      play("success", { theme: "bubble", emphasis: "subtle" });
+      router.push("/dashboard");
+      router.refresh();
+    } catch (cause) {
+      setAdminError(cause instanceof Error ? cause.message : "No pudimos continuar.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const displayedMode = targetMode ?? mode;
   const isFinalStep = mode === "login" ? step === 1 : step === 3;
   const heading = step === 0 ? mode === "register" ? "Crea tu cuenta" : "Entra a tu cuenta" : mode === "register" && step === 1 ? "Verifica tu correo" : mode === "register" && step === 3 ? "Confirma tu contraseña" : "Tu contraseña";
@@ -206,6 +225,10 @@ export function LoginForm({ initialMode = "login", next }: { initialMode?: Mode;
                     <ArrowRight size={16} aria-hidden="true" />
                   </Button>}
                 </Form>
+                {showLocalAdmin && mode === "register" && step === 0 && <div className="auth-local-admin">
+                  <Button data-cuelume-tap="" isDisabled={busy || leaving} onPress={() => void enterLocalAdmin()} variant="outline">Entrar como admin <ArrowRight size={16} aria-hidden="true" /></Button>
+                  {adminError && <span className="auth-field-error" role="alert">{adminError}</span>}
+                </div>}
               </div>
             </div>
             <p className="auth-bento-terms" key={mode}>Al hacer clic en {mode === "register" ? "Registrarme" : "Entrar"}, aceptas los términos y condiciones y el aviso de privacidad.</p>
