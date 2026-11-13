@@ -113,6 +113,7 @@ export function db() {
     username: "TEXT", first_name: "TEXT", last_name: "TEXT", favorite_color: "TEXT",
     bio: "TEXT", birth_date: "TEXT", avatar_data: "BLOB", avatar_mime: "TEXT",
     banner_data: "BLOB", banner_mime: "TEXT", role: "TEXT NOT NULL DEFAULT 'user'",
+    faculty: "TEXT", career: "TEXT",
   })) {
     if (!userColumns.has(column)) database.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
   }

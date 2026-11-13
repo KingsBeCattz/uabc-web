@@ -1,0 +1,766 @@
+{
+  "source": "https://www.uabc.mx/oferta-educativa-programas-de-licenciatura/",
+  "scope": "Programas de licenciatura publicados por UABC; Tecate, Rosarito, Valle de las Palmas, San Quintín y San Felipe figuran bajo su campus administrativo.",
+  "options": [
+    {
+      "campus": "Ensenada",
+      "faculty": "Escuela de Ciencias de la Salud",
+      "career": "Licenciatura en Enfermería"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Escuela de Ciencias de la Salud",
+      "career": "Licenciatura en Medicina"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Artes Visuales"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Música"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias",
+      "career": "Licenciatura en Biología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias",
+      "career": "Licenciatura en Ciencia de Datos"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias",
+      "career": "Licenciatura en Ciencias Computacionales"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias",
+      "career": "Licenciatura en Física"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias",
+      "career": "Licenciatura en Matemáticas Aplicadas"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Ciencias de la Comunicación"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Ciencias de la Educación"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Contaduría"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Derecho"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Inteligencia de Negocios"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Psicología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Administrativas y Sociales",
+      "career": "Licenciatura en Sociología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Marinas",
+      "career": "Licenciatura en Biotecnología en Acuacultura"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Marinas",
+      "career": "Licenciatura en Ciencias Ambientales"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ciencias Marinas",
+      "career": "Licenciatura en Oceanología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Deportes",
+      "career": "Licenciatura en Actividad Física y Deportes"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Enología y Gastronomía",
+      "career": "Licenciatura en Enología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Enología y Gastronomía",
+      "career": "Licenciatura en Gastronomía"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Enseñanza de Lenguas"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Traducción"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería y Negocios, San Quintín",
+      "career": "Ingeniero en Agronegocios"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería y Negocios, San Quintín",
+      "career": "Ingeniería en Agronomía"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería y Negocios, San Quintín",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería y Negocios, San Quintín",
+      "career": "Licenciatura en Contaduría"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Bioingeniería"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería Civil"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería Industrial"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería en Computación"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería en Electrónica"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería en Nanotecnología"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Ingeniería en Software y Tecnologías Emergentes"
+    },
+    {
+      "campus": "Ensenada",
+      "faculty": "Facultad de Ingeniería, Arquitectura y Diseño",
+      "career": "Licenciatura en Arquitectura"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Arquitectura y Diseño",
+      "career": "Licenciatura en Arquitectura"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Arquitectura y Diseño",
+      "career": "Licenciatura en Diseño Gráfico"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Arquitectura y Diseño",
+      "career": "Licenciatura en Diseño Industrial"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Animación Digital y Efectos Visuales"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Artes Cinematográficas y Producción Audiovisual"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Artes Visuales"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Danza"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Contaduría"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Gestión Turística"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Gestión e Innovación Organizacional (En Línea)"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Inteligencia de Negocios"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Mercadotecnia"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas",
+      "career": "Licenciatura en Negocios Internacionales"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas, Sociales e Ingeniería",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas, Sociales e Ingeniería",
+      "career": "Licenciatura en Ciencias de la Educación"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Administrativas, Sociales e Ingeniería",
+      "career": "Licenciatura en Psicología"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Humanas",
+      "career": "Licenciatura en Ciencias de la Comunicación"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Humanas",
+      "career": "Licenciatura en Ciencias de la Educación"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Humanas",
+      "career": "Licenciatura en Historia"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Humanas",
+      "career": "Licenciatura en Psicología"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Humanas",
+      "career": "Licenciatura en Sociología"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Sociales y Políticas",
+      "career": "Licenciatura en Administración Pública y Ciencias Políticas​"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Sociales y Políticas",
+      "career": "Licenciatura en Economía​"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ciencias Sociales y Políticas",
+      "career": "Licenciatura en Relaciones Internacionales"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Deportes",
+      "career": "Licenciatura en Actividad Física y Deportes"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Derecho",
+      "career": "Licenciatura en Derecho"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Enfermería",
+      "career": "Licenciatura en Enfermería"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Enfermería",
+      "career": "Licenciatura en Fisioterapia"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Enseñanza de Lenguas"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Traducción"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Bioingeniería"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería Aeroespacial"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería Civil"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería Eléctrica"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería Industrial"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería Mecánica"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería en Computación"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería en Electrónica"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería en Energías Renovables"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería en Mecatrónica"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Ingeniería en Semiconductores y Microelectrónica"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Ingeniería",
+      "career": "Licenciatura en Sistemas Computacionales"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Medicina y Nutrición",
+      "career": "Licenciatura en Medicina"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Medicina y Nutrición",
+      "career": "Licenciatura en Nutrición"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Odontología",
+      "career": "Licenciatura en Cirujano Dentista"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Pedagogía e Innovación Educativa",
+      "career": "Licenciatura en Docencia de la Lengua y la Literatura"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Pedagogía e Innovación Educativa",
+      "career": "Licenciatura en Docencia de la Matemática"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Pedagogía e Innovación Educativa",
+      "career": "Licenciatura en Docencia de las Ciencias"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Facultad de Pedagogía e Innovación Educativa",
+      "career": "Licenciatura en Psicopedagogía"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Instituto de Ciencias Agrícolas",
+      "career": "Ingeniero en Agronegocios"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Instituto de Ciencias Agrícolas",
+      "career": "Ingeniería en Agronomía y Zootecnia"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Instituto de Ciencias Agrícolas",
+      "career": "Ingeniería en Biotecnología Agropecuaria"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Instituto de Investigaciones en Ciencias Veterinarias",
+      "career": "Licenciatura en Medicina Veterinaria y Zootecnia"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Unidad Universitaria Ciudad Morelos",
+      "career": "Licenciado en Administración de Empresas"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Unidad Universitaria San Felipe",
+      "career": "Licenciado en Administración de Empresas"
+    },
+    {
+      "campus": "Mexicali",
+      "faculty": "Unidad Universitaria San Felipe",
+      "career": "Licenciado en Contaduría"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Artes Visuales"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Artes",
+      "career": "Licenciatura en Teatro"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Ingeniería Industrial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Ingeniería Química"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Ingeniería en Computación"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Ingeniería en Electrónica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Ingeniería en Software y Tecnologías Emergentes"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Licenciatura en Química Farmaceútica Biológica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+      "career": "Licenciatura en Química Industrial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Bioingeniería"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería Aeroespacial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería Civil"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería Eléctrica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería Industrial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería Mecánica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería en Energías Renovables"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería en Mecatrónica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Ingeniería en Software y Tecnologías Emergentes"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Licenciatura en Arquitectura"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Licenciatura en Desarrollo de software (En Línea)"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Licenciatura en Diseño Gráfico"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      "career": "Licenciatura en Diseño Industrial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Ingeniería Industrial"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Ingeniería en Mecatrónica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Licenciatura en Contaduría"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Licenciatura en Derecho"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+      "career": "Licenciatura en Inteligencia de Negocios"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Salud, Valle de las Palmas",
+      "career": "Licenciatura en Cirujano Dentista"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Salud, Valle de las Palmas",
+      "career": "Licenciatura en Enfermería"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Salud, Valle de las Palmas",
+      "career": "Licenciatura en Fisioterapia"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Ciencias de la Salud, Valle de las Palmas",
+      "career": "Licenciatura en Psicología"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Contaduría y Administración",
+      "career": "Licenciatura en Administración de Empresas"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Contaduría y Administración",
+      "career": "Licenciatura en Contaduría"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Contaduría y Administración",
+      "career": "Licenciatura en Inteligencia de Negocios"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Contaduría y Administración",
+      "career": "Licenciatura en Mercadotecnia"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Contaduría y Administración",
+      "career": "Licenciatura en Negocios Internacionales"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Deportes",
+      "career": "Licenciatura en Actividad Física y Deportes"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Derecho",
+      "career": "Licenciatura en Derecho"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Economía y Relaciones Internacionales",
+      "career": "Licenciatura en Administración Pública y Ciencias Políticas​"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Economía y Relaciones Internacionales",
+      "career": "Licenciatura en Economía​"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Economía y Relaciones Internacionales",
+      "career": "Licenciatura en Relaciones Internacionales"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Ciencias de la Comunicación"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Docencia de la Lengua y la Literatura"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Docencia de la Matemática"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Filosofía"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Historia"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Lengua y Literatura de Hispanoamérica"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Psicopedagogía"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Humanidades y Ciencias Sociales",
+      "career": "Licenciatura en Sociología"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Enseñanza de Lenguas"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Idiomas",
+      "career": "Licenciatura en Traducción"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Medicina y Psicología",
+      "career": "Licenciatura en Medicina"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Medicina y Psicología",
+      "career": "Licenciatura en Nutrición"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Medicina y Psicología",
+      "career": "Licenciatura en Psicología"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Odontología",
+      "career": "Licenciatura en Cirujano Dentista"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Turismo y Mercadotecnia",
+      "career": "Licenciatura en Gastronomía"
+    },
+    {
+      "campus": "Tijuana",
+      "faculty": "Facultad de Turismo y Mercadotecnia",
+      "career": "Licenciatura en Gestión Turística"
+    }
+  ]
+}

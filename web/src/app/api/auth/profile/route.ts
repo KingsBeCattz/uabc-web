@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { isValidAcademicSelection } from "@/lib/academic-offer";
 
 export const runtime = "nodejs";
 
@@ -48,11 +49,15 @@ export async function POST(request: Request) {
   const color = cleanName(form.get("color"));
   const bio = cleanName(form.get("bio"));
   const birthDate = cleanName(form.get("birthDate"));
+  const campus = cleanName(form.get("campus"));
+  const faculty = cleanName(form.get("faculty"));
+  const career = cleanName(form.get("career"));
   const avatar = form.get("avatar");
   const banner = form.get("banner");
   if (!usernamePattern.test(username)) return NextResponse.json({ error: "Elige un usuario de 3 a 24 caracteres: letras, números, puntos o guiones bajos.", field: "username" }, { status: 400 });
   if (firstName.length < 2 || firstName.length > 80) return NextResponse.json({ error: "Escribe tu primer nombre.", field: "firstName" }, { status: 400 });
   if (lastName.length < 2 || lastName.length > 80) return NextResponse.json({ error: "Escribe tu apellido.", field: "lastName" }, { status: 400 });
+  if (!isValidAcademicSelection({ campus, faculty, career })) return NextResponse.json({ error: "Elige un campus, unidad académica y carrera válidos.", field: "academic" }, { status: 400 });
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) return NextResponse.json({ error: "Elige un color.", field: "color" }, { status: 400 });
   if (bio.length > 240) return NextResponse.json({ error: "La bio puede tener hasta 240 caracteres.", field: "bio" }, { status: 400 });
   if (birthDate && !validDate(birthDate)) return NextResponse.json({ error: "Elige una fecha de nacimiento válida.", field: "birthDate" }, { status: 400 });
@@ -67,8 +72,8 @@ export async function POST(request: Request) {
   if (avatarBuffer && avatar instanceof File && !matchesImageBytes(avatarBuffer, avatar.type)) return NextResponse.json({ error: "El avatar no es una imagen válida.", field: "avatar" }, { status: 400 });
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida.", field: "banner" }, { status: 400 });
   try {
-    db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
-      .run(username, firstName, lastName, `${firstName} ${lastName}`, color.toLowerCase(), bio, birthDate || null,
+    db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
+      .run(username, firstName, lastName, `${firstName} ${lastName}`, campus, faculty, career, color.toLowerCase(), bio, birthDate || null,
         avatarBuffer, avatar instanceof File ? avatar.type : null, bannerBuffer, banner instanceof File ? banner.type : null, account.id);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado.", field: "username" }, { status: 409 });

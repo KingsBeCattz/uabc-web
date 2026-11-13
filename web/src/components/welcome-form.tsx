@@ -7,14 +7,16 @@ import { parseDate } from "@internationalized/date";
 import { ArrowLeft, ArrowRight, ImagePlus, UserRound } from "lucide-react";
 import {
   Button, Calendar, Card, ColorSwatchPicker, DateField, DatePicker, FieldError,
-  Fieldset, Form, Input, Label, TextArea, TextField,
+  Fieldset, Form, Input, Label, ListBox, Select, TextArea, TextField,
   Typography, parseColor,
 } from "@heroui/react";
 import { JourneyProgress } from "@/components/journey-progress";
+import { academicOptions, academicSource } from "@/lib/academic-offer";
 
-const steps = ["Usuario", "Nombre", "Personalización", "Avatar y banner"] as const;
-const stageToStep = [0, 1, 1, 2, 3];
-const stepToStage = [0, 1, 3, 4];
+const steps = ["Usuario", "Nombre", "Carrera", "Personalización", "Avatar y banner"] as const;
+const stageToStep = [0, 1, 1, 2, 3, 4];
+const stepToStage = [0, 1, 3, 4, 5];
+const campuses = [...new Set(academicOptions.map((option) => option.campus))];
 const colors = ["#00723f", "#ca4944", "#dd7c32", "#b48b24", "#26789b", "#7a5aa3", "#ce6495"];
 const usernamePattern = /^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/;
 function validBirthDate(value: string) {
@@ -31,6 +33,9 @@ export function WelcomeForm() {
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [campus, setCampus] = useState("");
+  const [faculty, setFaculty] = useState("");
+  const [career, setCareer] = useState("");
   const [color, setColor] = useState(colors[0]);
   const [bio, setBio] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -43,6 +48,8 @@ export function WelcomeForm() {
   const [leaving, setLeaving] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const faculties = [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))];
+  const careers = [...new Set(academicOptions.filter((option) => option.campus === campus && option.faculty === faculty).map((option) => option.career))];
 
   useEffect(() => () => { if (transitionTimer.current) clearTimeout(transitionTimer.current); }, []);
 
@@ -117,9 +124,14 @@ export function WelcomeForm() {
       return;
     }
     if (stage === 3) {
+      if (!campus || !faculty || !career) { setError("Elige tu campus, unidad académica y carrera."); return; }
+      goTo(4);
+      return;
+    }
+    if (stage === 4) {
       if (bio.trim().length > 240) { setError("La bio puede tener hasta 240 caracteres."); return; }
       if (birthDate && !validBirthDate(birthDate)) { setError("Elige una fecha de nacimiento válida."); return; }
-      goTo(4);
+      goTo(5);
       return;
     }
 
@@ -127,6 +139,9 @@ export function WelcomeForm() {
     form.set("username", username);
     form.set("firstName", firstName);
     form.set("lastName", lastName);
+    form.set("campus", campus);
+    form.set("faculty", faculty);
+    form.set("career", career);
     form.set("color", color);
     form.set("bio", bio);
     form.set("birthDate", birthDate);
@@ -137,8 +152,13 @@ export function WelcomeForm() {
       const response = await fetch("/api/auth/profile", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) {
-        if (result.field === "birthDate" || result.field === "bio" || result.field === "color") {
+        if (result.field === "academic") {
           goTo(3);
+          window.setTimeout(() => setError(result.error ?? "Revisa tu carrera."), reducedMotion ? 0 : 410);
+          return;
+        }
+        if (result.field === "birthDate" || result.field === "bio" || result.field === "color") {
+          goTo(4);
           window.setTimeout(() => setError(result.error ?? "Revisa tus datos."), reducedMotion ? 0 : 410);
           return;
         }
@@ -152,7 +172,7 @@ export function WelcomeForm() {
 
   const progressStep = stageToStep[stage];
   const simple = stage <= 2;
-  const heading = ["Elige tu nombre de usuario", "¿Cuál es tu primer nombre?", "¿Y tu apellido?", "Personaliza tu perfil", "¡Queremos verte!"][stage];
+  const heading = ["Elige tu nombre de usuario", "¿Cuál es tu primer nombre?", "¿Y tu apellido?", "¿Dónde estudias?", "Personaliza tu perfil", "¡Queremos verte!"][stage];
   const content = <div className="welcome-panel" key={stage}>
     <Typography type="h1">{heading}</Typography>
     {stage <= 2 && <Form className="welcome-form" validationBehavior="aria" onSubmit={(event) => { event.preventDefault(); void next(); }}>
@@ -166,7 +186,27 @@ export function WelcomeForm() {
       </TextField>
       <div className="welcome-actions">{stage > 0 && <Button type="button" variant="outline" onPress={() => goTo(stage - 1)}><ArrowLeft size={16} />Volver</Button>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Comprobando" : "Siguiente"}<ArrowRight size={16} /></Button></div>
     </Form>}
-    {stage === 3 && <div className="welcome-form welcome-customization">
+    {stage === 3 && <div className="welcome-form welcome-academic-form">
+      <Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); setError(""); }}>
+        <Label>Campus</Label>
+        <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+        <Select.Popover><ListBox>{campuses.map((option) => <ListBox.Item id={option} key={option} textValue={option}>{option}</ListBox.Item>)}</ListBox></Select.Popover>
+      </Select>
+      <Select value={faculty || null} placeholder="Elige tu facultad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); setError(""); }}>
+        <Label>Facultad o unidad académica</Label>
+        <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+        <Select.Popover><ListBox>{faculties.map((option) => <ListBox.Item id={option} key={option} textValue={option}>{option}</ListBox.Item>)}</ListBox></Select.Popover>
+      </Select>
+      <Select value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => { setCareer(String(value ?? "")); setError(""); }}>
+        <Label>Carrera</Label>
+        <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+        <Select.Popover><ListBox>{careers.map((option) => <ListBox.Item id={option} key={option} textValue={option}>{option}</ListBox.Item>)}</ListBox></Select.Popover>
+      </Select>
+      {error && <p className="welcome-error" role="alert">{error}</p>}
+      <a className="welcome-academic-source" href={academicSource} target="_blank" rel="noreferrer">Consulta la oferta oficial de UABC ↗</a>
+      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(2)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
+    </div>}
+    {stage === 4 && <div className="welcome-form welcome-customization">
       <div className="welcome-color"><Label>Tu color favorito</Label><ColorSwatchPicker aria-label="Tu color favorito" value={parseColor(color)} onChange={(value) => setColor(value.toString("hex"))}>{colors.map((choice) => <ColorSwatchPicker.Item key={choice} color={choice}><ColorSwatchPicker.Swatch /><ColorSwatchPicker.Indicator /></ColorSwatchPicker.Item>)}</ColorSwatchPicker></div>
       <Fieldset><Fieldset.Legend>Dinos algo de ti</Fieldset.Legend><Fieldset.Group><TextField><Label>Bio</Label><TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} placeholder="Una frase sobre ti" /></TextField></Fieldset.Group></Fieldset>
       <DatePicker value={birthDate ? parseDate(birthDate) : null} onChange={(value) => setBirthDate(value?.toString() ?? "")}>
@@ -175,15 +215,15 @@ export function WelcomeForm() {
         <DatePicker.Popover><Calendar aria-label="Fecha de nacimiento"><Calendar.Header><Calendar.YearPickerTrigger><Calendar.YearPickerTriggerHeading /><Calendar.YearPickerTriggerIndicator /></Calendar.YearPickerTrigger><Calendar.NavButton slot="previous" /><Calendar.NavButton slot="next" /></Calendar.Header><Calendar.Grid><Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader><Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody></Calendar.Grid></Calendar></DatePicker.Popover>
       </DatePicker>
       {error && <p className="welcome-error" role="alert">{error}</p>}
-      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(2)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
+      <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" onPress={() => void next()}>Siguiente<ArrowRight size={16} /></Button></div>
     </div>}
-    {stage === 4 && <div className="welcome-form welcome-media-form">
+    {stage === 5 && <div className="welcome-form welcome-media-form">
       <div className="welcome-upload-row">
         <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("avatar", event.target.files?.[0])} /></label>
         <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("banner", event.target.files?.[0])} /></label>
       </div>
       {error && <p className="welcome-error" role="alert">{error}</p>}
-      <div className="welcome-actions welcome-media-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="ghost" isDisabled={busy} onPress={() => void next(true)}>Omitir</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
+      <div className="welcome-actions welcome-media-actions"><Button variant="outline" onPress={() => goTo(4)}><ArrowLeft size={16} />Volver</Button><Button variant="ghost" isDisabled={busy} onPress={() => void next(true)}>Omitir</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
     </div>}
   </div>;
 
