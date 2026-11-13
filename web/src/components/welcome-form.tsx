@@ -7,7 +7,7 @@ import { parseDate } from "@internationalized/date";
 import { ArrowLeft, ArrowRight, ImagePlus, UserRound } from "lucide-react";
 import {
   Button, Calendar, Card, ColorSwatchPicker, DateField, DatePicker, FieldError,
-  Fieldset, Form, Input, Label, ListBox, Select, TextArea, TextField,
+  Fieldset, Form, Input, Label, TextArea, TextField,
   Typography, parseColor,
 } from "@heroui/react";
 import { JourneyProgress } from "@/components/journey-progress";
@@ -16,7 +16,6 @@ const steps = ["Usuario", "Nombre", "Personalización", "Avatar y banner"] as co
 const stageToStep = [0, 1, 1, 2, 3];
 const stepToStage = [0, 1, 3, 4];
 const colors = ["#00723f", "#ca4944", "#dd7c32", "#b48b24", "#26789b", "#7a5aa3", "#ce6495"];
-const animals = ["Ajolote", "Gato", "Perro", "Capibara", "Zorro", "Pingüino"];
 const usernamePattern = /^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/;
 
 export function WelcomeForm() {
@@ -34,7 +33,6 @@ export function WelcomeForm() {
   const [banner, setBanner] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
   const [bannerPreview, setBannerPreview] = useState("");
-  const [animal, setAnimal] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -143,7 +141,7 @@ export function WelcomeForm() {
 
   const progressStep = stageToStep[stage];
   const simple = stage <= 2;
-  const heading = ["Elige tu nombre de usuario", "¿Cuál es tu primer nombre?", "¿Y tu apellido?", "Personaliza tu perfil", "Tu avatar y banner"][stage];
+  const heading = ["Elige tu nombre de usuario", "¿Cuál es tu primer nombre?", "¿Y tu apellido?", "Personaliza tu perfil", "¡Queremos verte!"][stage];
   const content = <div className="welcome-panel" key={stage}>
     <Typography type="h1">{heading}</Typography>
     {stage <= 2 && <Form className="welcome-form" validationBehavior="aria" onSubmit={(event) => { event.preventDefault(); void next(); }}>
@@ -173,7 +171,6 @@ export function WelcomeForm() {
         <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("avatar", event.target.files?.[0])} /></label>
         <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("banner", event.target.files?.[0])} /></label>
       </div>
-      <div><Select value={animal || null} placeholder="Elige uno" onChange={(value) => setAnimal(String(value ?? ""))}><Label>Tu animal favorito</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{animals.map((item) => <ListBox.Item id={item} key={item} textValue={item}>{item}</ListBox.Item>)}</ListBox></Select.Popover></Select><Typography type="body-sm" color="muted">Solo por diversión: este dato no se guarda ni se usa para nada.</Typography></div>
       {error && <span className="auth-field-error" role="alert">{error}</span>}
       <div className="welcome-actions"><Button variant="outline" onPress={() => goTo(3)}><ArrowLeft size={16} />Volver</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
     </div>}
