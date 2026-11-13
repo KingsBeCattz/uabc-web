@@ -216,6 +216,40 @@
 .dashboard-bento-grid[data-view="perfil"] { grid-template-areas: "a a a a" "b c c d" "b c c d"; }
 .dashboard-bento-grid[data-view="notificaciones"] { grid-template-areas: "a a b b" "a a c c" "a a d d"; }
 .dashboard-bento-grid[data-view="ajustes"] { grid-template-areas: "a b b b" "a c c d" "a c c d"; }
+.dashboard-content:has(.feed-column) { padding-bottom: 64px; }
+.dashboard-content:has(.feed-column) h1 { width: min(680px,100%); margin-inline: auto; }
+.feed-column { display: grid; gap: 16px; width: min(680px,100%); margin-inline: auto; }
+.feed-composer,.feed-card,.feed-activity { border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
+.feed-composer { padding: 20px; }
+.feed-composer-top { display: flex; align-items: flex-start; gap: 12px; }
+.feed-avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid #dce4dd; border-radius: 50%; background: #f0f6f1; color: #006a3b; font-size: 12px; font-weight: 700; background-position: center; background-size: cover; }
+.feed-composer-field { flex: 1; min-width: 0; }
+.feed-composer-field textarea { display: block; width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; border: 1px solid #e3e8e4; border-radius: 12px; outline: none; background: #fff; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; }
+.feed-composer-field textarea:focus { border-color: #00723f; }
+.feed-composer-field textarea::placeholder { color: #7a827b; }
+.feed-composer-bottom { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 12px; color: #7a827b; font-size: 12px; }
+.feed-composer-bottom button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid #00723f; border-radius: 999px; background: #00723f; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.feed-composer-bottom button:disabled { border-color: #dce4dd; background: #f4f7f4; color: #87918a; cursor: default; }
+.feed-error { margin: 8px 0 0 52px; color: #b42318; font-size: 13px; }
+.feed-list { display: grid; gap: 16px; }
+.feed-card { padding: 20px; }
+.feed-card-head { display: flex; align-items: center; gap: 12px; }
+.feed-card-author { display: grid; gap: 2px; }
+.feed-card-author strong,.feed-activity strong { color: #202420; font-size: 14px; font-weight: 600; }
+.feed-card-author span,.feed-activity > div > span,.feed-activity time { color: #778078; font-size: 12px; }
+.feed-card-body { margin: 16px 0 20px; color: #28332b; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feed-card-actions { padding-top: 12px; border-top: 1px solid #edf0ed; }
+.feed-card-actions button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: #68746a; font: inherit; font-size: 13px; cursor: pointer; }
+.feed-card-actions button:hover,.feed-card-actions button[aria-pressed="true"] { color: #00723f; }
+.feed-example-heading { display: flex; justify-content: space-between; gap: 12px; margin: 16px 2px 0; color: #6d786f; font-size: 12px; }
+.feed-example-heading span:first-child { font-weight: 600; color: #303b32; }
+.feed-activity { display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 16px 20px; }
+.feed-activity-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid #dce7de; border-radius: 12px; color: #00723f; }
+.feed-activity > div { flex: 1; min-width: 0; }
+.feed-activity p { margin: 0 0 4px; color: #303b32; font-size: 14px; }
+.feed-activity time { align-self: flex-start; white-space: nowrap; }
+.feed-composer button:focus-visible,.feed-card button:focus-visible { outline: 2px solid #00723f; outline-offset: 3px; }
+@media (max-width: 600px) { .feed-composer,.feed-card { padding: 16px; } .feed-activity { align-items: flex-start; gap: 12px; padding: 16px; } .feed-activity time { display: none; } }
 @media (max-width: 1100px) {
   .dashboard-header { height: 120px; }
   .dashboard-top-navigation { position: absolute; top: 56px; left: 0; width: 100%; height: 64px; }

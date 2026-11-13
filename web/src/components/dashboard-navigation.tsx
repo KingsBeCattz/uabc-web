@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -46,10 +47,11 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar }: { username: string; hasAvatar: boolean }) {
+export function DashboardNavigation({ username, hasAvatar, initialPosts }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[] }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [open, setOpen] = useState(false);
+  const [posts, setPosts] = useState(initialPosts);
   const menuRef = useRef<HTMLDivElement>(null);
   const lastNavIndex = useRef(0);
   const reducedMotion = useReducedMotion();
@@ -133,9 +135,10 @@ export function DashboardNavigation({ username, hasAvatar }: { username: string;
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        <div className="dashboard-bento-grid" data-view={active}>
-          {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
-        </div>
+        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} /> :
+          <div className="dashboard-bento-grid" data-view={active}>
+            {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}><h2>{panel}</h2></div>)}
+          </div>}
       </motion.section>
     </AnimatePresence>
   </>;

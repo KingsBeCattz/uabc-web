@@ -57,6 +57,13 @@ export function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS plans_user ON saved_plans(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS feed_posts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS feed_posts_recent ON feed_posts(created_at DESC);
   `);
   if (!(database.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "campus")) {
     database.exec("ALTER TABLE users ADD COLUMN campus TEXT");
