@@ -2,6 +2,7 @@
 /* Landing, account, and dashboard use the same white and UABC green as the planner. */
 .landing-page,.dashboard-page,.auth-page { min-height: 100dvh; background: #fff; color: #202420; }
 .dashboard-page { overflow-x: clip; }
+html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .landing-page a,.dashboard-page a,.auth-page a { text-decoration: none; }
 .site-header,.auth-header { width: min(1440px,calc(100% - 64px)); height: 72px; margin: auto; display: flex; align-items: center; justify-content: space-between; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; color: #202420; font-size: 22px; font-weight: 700; letter-spacing: -.06em; line-height: 1; }
@@ -215,6 +216,9 @@
 .dashboard-bento h2 { margin: 0; color: #59645c; font-size: 15px; font-weight: 500; line-height: 1.4; }
 .dashboard-preview-list { display: grid; gap: 12px; margin-top: 20px; }
 .dashboard-preview-list p { display: grid; gap: 4px; margin: 0; padding: 12px 0; border-top: 1px solid #e3e8e4; }
+.dashboard-preview-card { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #e3e8e4; }
+.dashboard-preview-card img { flex: none; width: 88px; height: 72px; border-radius: 10px; object-fit: cover; }
+.dashboard-preview-card p { min-width: 0; padding: 0; border: 0; }
 .dashboard-preview-list strong { color: #202420; font-size: 14px; font-weight: 600; }
 .dashboard-preview-list span { color: #778078; font-size: 12px; }
 .dashboard-bento[data-slot="1"] { grid-area: a; }
@@ -267,21 +271,19 @@
 .feed-activity-head { display: flex; align-items: center; gap: 12px; }
 .feed-activity-head p { margin: 0; color: #303b32; font-size: 14px; line-height: 1.4; }
 .feed-activity-head p span { color: #778078; font-size: 12px; white-space: nowrap; }
-.feed-activity-content { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: 52px; }
-.feed-activity-asset { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid #e3e8e4; border-radius: 10px; color: #00723f; }
-.feed-activity[data-kind="rating"] .feed-activity-asset { color: #ad7925; }
-.feed-asset-week { display: flex; align-items: end; gap: 3px; height: 20px; }
-.feed-asset-week i { width: 3px; height: 12px; border-radius: 3px; background: #80b79b; }
-.feed-asset-week i:nth-child(2),.feed-asset-week i:nth-child(4) { height: 19px; background: #00723f; }
-.feed-asset-book { position: relative; display: grid; align-content: center; gap: 4px; width: 21px; height: 25px; padding-left: 6px; border: 1.5px solid currentColor; border-left-width: 4px; border-radius: 2px 4px 4px 2px; transform: rotate(-6deg); }
-.feed-asset-book i { width: 10px; height: 1px; background: currentColor; }
-.feed-asset-plate { position: relative; width: 23px; height: 23px; border: 1.5px solid currentColor; border-radius: 50%; }
-.feed-asset-plate::before { content: ""; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 50%; }
-.feed-asset-plate i { position: absolute; top: -3px; right: -5px; width: 1.5px; height: 26px; border-radius: 2px; background: currentColor; transform: rotate(18deg); }
+.feed-activity-content { display: flex; align-items: center; gap: 16px; min-width: 0; margin-left: 52px; }
+.feed-activity-content[data-schedule="true"] { display: block; }
+.feed-activity-photo { flex: none; width: 108px; height: 78px; border: 1px solid #e3e8e4; border-radius: 10px; object-fit: cover; }
 .feed-activity-detail { flex: 1; min-width: 0; }
 .feed-activity-detail > span { color: #626d64; font-size: 13px; line-height: 1.4; }
-.feed-course-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.feed-course-list span { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid #dce7de; border-radius: 999px; color: #326a49; font-size: 11px; white-space: nowrap; }
+.feed-schedule-preview { margin-top: 12px; overflow: hidden; border: 1px solid #e3e8e4; border-radius: 12px; }
+.feed-schedule-grid { display: grid; grid-template-columns: 44px repeat(5,minmax(0,1fr)); }
+.feed-schedule-corner,.feed-schedule-day { display: grid; place-items: center; height: 28px; border-bottom: 1px solid #e3e8e4; background: #f9faf9; color: #7a847c; font-size: 10px; font-weight: 600; }
+.feed-schedule-day { border-left: 1px solid #e3e8e4; color: #536258; }
+.feed-schedule-hour { padding: 7px 4px 0; color: #929c94; font-size: 9px; text-align: right; font-variant-numeric: tabular-nums; }
+.feed-schedule-cell { display: flex; align-items: center; height: 40px; min-width: 0; border-left: 1px solid #edf0ed; border-bottom: 1px solid #edf0ed; }
+.feed-schedule-hour:nth-last-child(-n+6),.feed-schedule-cell:nth-last-child(-n+6) { border-bottom: 0; }
+.feed-schedule-event { display: flex; align-items: center; width: calc(100% - 6px); min-height: 32px; min-width: 0; margin: 0 3px; padding: 3px 5px; overflow: hidden; border: 1px solid var(--subject-border); border-left: 3px solid var(--subject-ink); border-radius: 6px; background: var(--subject-bg); color: var(--subject-ink); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .feed-activity-link { flex: none; gap: 6px; min-height: 32px; }
 .feed-activity-link:hover { border-color: #00723f; }
 .feed-comments { overflow: hidden; }
@@ -300,7 +302,7 @@
 .feed-comment-form button:hover { transform: translateY(-2px); }
 .feed-comment-form button:disabled { border-color: #dce4dd; background: #f4f7f4; color: #87918a; cursor: default; }
 .feed-composer button:focus-visible,.feed-card button:focus-visible,.feed-activity button:focus-visible { outline: 2px solid #00723f; outline-offset: 3px; }
-@media (max-width: 600px) { .feed-composer,.feed-card,.feed-activity { padding: 16px; } .feed-activity-content { flex-wrap: wrap; } .feed-activity-link { margin-left: auto; } }
+@media (max-width: 600px) { .feed-composer,.feed-card,.feed-activity { padding: 16px; } .feed-activity-content { flex-wrap: wrap; } .feed-activity-link { margin-left: auto; } .feed-schedule-grid { min-width: 440px; } .feed-schedule-preview { overflow-x: auto; } }
 @media (max-width: 1100px) {
   .dashboard-header { height: 120px; }
   .dashboard-top-navigation { position: absolute; top: 56px; left: 0; width: 100%; height: 64px; }

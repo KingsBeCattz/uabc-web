@@ -1,10 +1,11 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { Avatar, Button, Dropdown } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
-import { ArrowRight, BarChart3, CalendarDays, Ellipsis, Flag, Heart, MessageCircle, Send, Star, Store, Utensils, UserRound } from "lucide-react";
+import { ArrowRight, BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
 
 export type FeedPost = FeedPostRow;
@@ -157,21 +158,47 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
 }
 
 const activity = [
-  { id: "schedule", icon: CalendarDays, name: "Valeria C.", action: "creó un horario", time: "35 min", detail: "Cinco materias organizadas para el semestre.", courses: ["Álgebra Superior", "Cálculo Diferencial", "Programación"], destination: null },
-  { id: "rating", icon: Star, name: "Jorge P.", action: "calificó a un profesor", time: "1 h", detail: "Nueva opinión en el ranking de docentes.", courses: [], destination: "profesores" },
-  { id: "food", icon: Utensils, name: "Ana L.", action: "reseñó un lugar para comer", time: "3 h", detail: "Una recomendación cerca del campus.", courses: [], destination: "comida" },
-  { id: "market", icon: Store, name: "Carlos N.", action: "agregó un producto", time: "1 d", detail: "Libro de cálculo en buen estado.", courses: [], destination: "marketplace" },
+  { id: "schedule", name: "Valeria C.", action: "creó un horario", time: "35 min", detail: "Cinco materias organizadas para el semestre.", destination: null },
+  { id: "rating", name: "Jorge P.", action: "calificó a un profesor", time: "1 h", detail: "Nueva opinión en el ranking de docentes.", destination: "profesores" },
+  { id: "food", name: "Ana L.", action: "reseñó un lugar para comer", time: "3 h", detail: "Una recomendación cerca del campus.", destination: "comida" },
+  { id: "market", name: "Carlos N.", action: "agregó un producto", time: "1 d", detail: "Libro de cálculo en buen estado.", destination: "marketplace" },
 ] as const;
 
+const scheduleDays = ["Lun", "Mar", "Mié", "Jue", "Vie"];
+const scheduleHours = ["08:00", "09:00", "10:00", "11:00"];
+const scheduleEvents: Record<string, { name: string; tone: number }> = {
+  "0-0": { name: "Álgebra", tone: 0 }, "0-2": { name: "Programación", tone: 2 },
+  "1-1": { name: "Cálculo", tone: 4 }, "1-3": { name: "Inglés", tone: 3 },
+  "2-0": { name: "Álgebra", tone: 0 }, "2-2": { name: "Comunicación", tone: 5 },
+  "3-1": { name: "Cálculo", tone: 4 }, "3-2": { name: "Programación", tone: 2 },
+  "4-0": { name: "Inglés", tone: 3 }, "4-2": { name: "Comunicación", tone: 5 },
+};
+
+function SchedulePreview() {
+  return <div className="feed-schedule-preview" aria-label="Vista previa del horario de Valeria, de lunes a viernes">
+    <div className="feed-schedule-grid">
+      <span className="feed-schedule-corner">Hora</span>
+      {scheduleDays.map((day) => <span className="feed-schedule-day" key={day}>{day}</span>)}
+      {scheduleHours.map((hour, row) => <Fragment key={hour}>
+        <span className="feed-schedule-hour">{hour}</span>
+        {scheduleDays.map((day, column) => {
+          const event = scheduleEvents[`${column}-${row}`];
+          return <span className="feed-schedule-cell" key={day}>{event && <span className={`feed-schedule-event tone-${event.tone}`} title={`${event.name} · ${hour}`}>{event.name}</span>}</span>;
+        })}
+      </Fragment>)}
+    </div>
+  </div>;
+}
+
 function ActivityCard({ item, onNavigate }: { item: typeof activity[number]; onNavigate: (destination: Destination) => void }) {
-  const Icon = item.icon;
+  const photo = item.id === "rating" ? { src: "/assets/feed/professor.jpg", alt: "Clase universitaria" }
+    : item.id === "food" ? { src: "/assets/feed/food.jpg", alt: "Burrito servido con limón" }
+      : { src: "/assets/feed/books.jpg", alt: "Libros apilados" };
   return <article className="feed-activity" data-kind={item.id}>
     <div className="feed-activity-head"><FeedAvatar name={item.name} /><p><strong>{item.name}</strong> {item.action}<span> · {item.time}</span></p></div>
-    <div className="feed-activity-content">
-      <span className="feed-activity-asset" aria-hidden="true">
-        {item.id === "schedule" ? <span className="feed-asset-week"><i /><i /><i /><i /><i /></span> : item.id === "market" ? <span className="feed-asset-book"><i /><i /></span> : item.id === "food" ? <span className="feed-asset-plate"><i /></span> : <Icon size={20} strokeWidth={1.6} />}
-      </span>
-      <div className="feed-activity-detail"><span>{item.detail}</span>{item.courses.length > 0 && <div className="feed-course-list">{item.courses.map((course) => <span key={course}>{course}</span>)}</div>}</div>
+    <div className="feed-activity-content" data-schedule={item.id === "schedule"}>
+      {item.id !== "schedule" && <Image className="feed-activity-photo" src={photo.src} alt={photo.alt} width={108} height={78} />}
+      <div className="feed-activity-detail"><span>{item.detail}</span>{item.id === "schedule" && <SchedulePreview />}</div>
       {item.destination && <Button variant="outline" size="sm" className="feed-activity-link" onPress={() => onNavigate(item.destination as Destination)} data-cuelume-navigate="">Ver <ArrowRight size={15} aria-hidden="true" /></Button>}
     </div>
   </article>;

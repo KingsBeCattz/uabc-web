@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -140,12 +141,15 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts }: { use
             {section.panels.map((panel, index) => <div key={panel} className="dashboard-bento" data-slot={index + 1}>
               <h2>{panel}</h2>
               {active === "marketplace" && index === 0 && <div className="dashboard-preview-list">
-                <p><strong>Libro de cálculo</strong><span>Publicado por Carlos N.</span></p>
+                <div className="dashboard-preview-card"><Image src="/assets/feed/books.jpg" alt="Libros apilados" width={88} height={72} /><p><strong>Libro de cálculo</strong><span>Publicado por Carlos N.</span></p></div>
                 <p><strong>Apuntes de primer semestre</strong><span>Material de la comunidad</span></p>
               </div>}
               {active === "profesores" && index === 0 && <div className="dashboard-preview-list">
-                <p><strong>Busca y compara docentes</strong><span>Explora opiniones antes de armar tu horario.</span></p>
+                <div className="dashboard-preview-card"><Image src="/assets/feed/professor.jpg" alt="Clase universitaria" width={88} height={72} /><p><strong>Busca y compara docentes</strong><span>Explora opiniones antes de armar tu horario.</span></p></div>
                 <p><strong>Tijuana · Mexicali · Ensenada</strong><span>Ranking por campus</span></p>
+              </div>}
+              {active === "comida" && index === 0 && <div className="dashboard-preview-list">
+                <div className="dashboard-preview-card"><Image src="/assets/feed/food.jpg" alt="Burrito servido con limón" width={88} height={72} /><p><strong>Lugares cerca del campus</strong><span>Descubre dónde comer entre clases.</span></p></div>
               </div>}
             </div>)}
           </div>}
