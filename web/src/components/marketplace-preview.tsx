@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Card, Modal, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, MapPin, Plus } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, ImagePlus, MapPin, Plus } from "lucide-react";
 import type { MarketplaceItemRow } from "@/lib/db";
 
 const samples = [
@@ -25,6 +26,7 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const composer = useOverlayState();
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const urls = photos.map((file) => URL.createObjectURL(file));
@@ -67,14 +69,14 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
 
   return <section className="marketplace-preview" aria-label="Marketplace UABC">
     <div className="marketplace-preview-heading">
-      <div><Typography type="h2">Artículos recientes</Typography><Typography type="body-sm" color="muted">Compra y vende dentro de tu campus</Typography></div>
+      <Typography type="h2">Artículos recientes</Typography>
       <Button variant="primary" data-cuelume-open="" onPress={() => { setError(""); composer.open(); }}><Plus size={16} aria-hidden="true" />Publicar artículo</Button>
     </div>
     <div className="marketplace-view-tabs" role="tablist" aria-label="Publicaciones de Marketplace">
-      <button type="button" role="tab" aria-selected={view === "all"} onClick={() => setView("all")}>Explorar</button>
-      <button type="button" role="tab" aria-selected={view === "mine"} onClick={() => setView("mine")}>Mis publicaciones</button>
+      <button type="button" role="tab" aria-selected={view === "all"} onClick={() => setView("all")}>Explorar{view === "all" && <motion.span layoutId="marketplace-tab-active" className="marketplace-tab-active" transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }} />}</button>
+      <button type="button" role="tab" aria-selected={view === "mine"} onClick={() => setView("mine")}>Mis publicaciones{view === "mine" && <motion.span layoutId="marketplace-tab-active" className="marketplace-tab-active" transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }} />}</button>
     </div>
-    {gallery.length ? <div className="marketplace-products">
+    <AnimatePresence mode="wait"><motion.div key={view} initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}>{gallery.length ? <div className="marketplace-products">
       {gallery.map((product) => <Card className="marketplace-product" key={product.id}>
         <div className="marketplace-collage" data-count={product.photos.length} aria-label={`Fotos de ${product.title}`}>
           {product.photos.map((photo, index) => <div className="marketplace-collage-photo" key={photo}><Image src={photo} alt={`${product.title}, foto ${index + 1}`} width={640} height={420} sizes="(max-width: 700px) 90vw, 44vw" unoptimized={photo.startsWith("/api/")} /></div>)}
@@ -85,17 +87,18 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
           {product.demo ? <span className="marketplace-sample-label">Muestra</span> : <a href={`https://wa.me/${product.whatsapp}?text=${encodeURIComponent(`Hola, vi tu publicación de ${product.title} en UABC.app. ¿Sigue disponible?`)}`} target="_blank" rel="noopener noreferrer" className="marketplace-contact" data-cuelume-navigate="">Contactar <ArrowUpRight size={15} aria-hidden="true" /></a>}
         </div>
       </Card>)}
-    </div> : <Card className="marketplace-empty"><Typography type="h3">Todavía no tienes publicaciones</Typography><Typography type="body-sm" color="muted">Publica un artículo para que otros estudiantes puedan encontrarlo.</Typography><Button variant="outline" onPress={() => composer.open()}>Publicar artículo</Button></Card>}
+    </div> : <Card className="marketplace-empty"><Typography type="h3">Todavía no tienes publicaciones</Typography><Typography type="body-sm" color="muted">Publica un artículo para que otros estudiantes puedan encontrarlo.</Typography><Button variant="outline" onPress={() => composer.open()}>Publicar artículo</Button></Card>}</motion.div></AnimatePresence>
     <Modal state={composer}><Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog>
       <Modal.CloseTrigger data-cuelume-close="" /><Modal.Header><Modal.Heading>Publicar un artículo</Modal.Heading></Modal.Header>
       <Modal.Body><form id="marketplace-form" className="marketplace-form" onSubmit={(event) => void publish(event)}>
-        <label>Título<input name="title" required minLength={4} maxLength={80} placeholder="¿Qué vendes?" /></label>
-        <div className="marketplace-form-row"><label>Precio en MXN<input name="price" type="number" min="0" max="1000000" step="1" required placeholder="0" /></label><label>Categoría<select name="category" defaultValue="" required><option value="" disabled>Elige una</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label></div>
-        <label>Descripción<textarea name="description" required minLength={10} maxLength={1000} rows={3} placeholder="Estado, medidas, entrega y otros detalles" /></label>
-        <div className="marketplace-form-row"><label>Campus<select name="campus" defaultValue={userCampus ?? ""} required><option value="" disabled>Elige tu campus</option>{campuses.map((campus) => <option key={campus} value={campus}>{campus}</option>)}</select></label><label>WhatsApp<input name="whatsapp" type="tel" required inputMode="tel" pattern="[0-9+() -]{10,20}" placeholder="10 dígitos" /></label></div>
-        <label>Fotos (1 a 3)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required onChange={(event) => { const files = Array.from(event.target.files ?? []); setPhotos(files); setError(files.length > 3 ? "Elige como máximo tres fotos." : ""); }} /></label>
+        <div className="marketplace-form-intro"><Typography type="body-sm" color="muted">Agrega los datos que ayudarán a encontrar tu artículo.</Typography></div>
+        <label>¿Qué vendes?<input name="title" required minLength={4} maxLength={80} placeholder="Por ejemplo, libros de cálculo" /></label>
+        <div className="marketplace-form-row"><label><span>Precio <small>MXN</small></span><input name="price" type="number" min="0" max="1000000" step="1" required placeholder="0" /></label><label>Categoría<select name="category" defaultValue="" required><option value="" disabled>Selecciona una categoría</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label></div>
+        <label>Descripción<textarea name="description" required minLength={10} maxLength={1000} rows={3} placeholder="Estado del artículo, detalles y entrega" /></label>
+        <div className="marketplace-form-row"><label>Campus<select name="campus" defaultValue={userCampus ?? ""} required><option value="" disabled>Selecciona tu campus</option>{campuses.map((campus) => <option key={campus} value={campus}>{campus}</option>)}</select></label><label>WhatsApp<input name="whatsapp" type="tel" required inputMode="tel" pattern="[0-9+() -]{10,20}" placeholder="Número de 10 dígitos" /></label></div>
+        <div className="marketplace-photo-field"><span>Fotos <small>1 a 3 imágenes</small></span><label className="marketplace-upload-dropzone"><input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required onChange={(event) => { const files = Array.from(event.target.files ?? []); setPhotos(files); setError(files.length > 3 ? "Elige como máximo tres fotos." : ""); }} /><ImagePlus size={22} strokeWidth={1.6} aria-hidden="true" /><strong>{photos.length ? `${photos.length} ${photos.length === 1 ? "foto seleccionada" : "fotos seleccionadas"}` : "Seleccionar fotos"}</strong><small>JPG, PNG o WebP · Hasta 2 MB cada una</small></label></div>
         {previews.length > 0 && <div className="marketplace-upload-preview">{previews.map((url, index) => <img key={url} src={url} alt={`Foto ${index + 1} seleccionada`} />)}</div>}
-        <Typography type="body-xs" color="muted">Tu número será visible para quien quiera contactarte por WhatsApp.</Typography>
+        <Typography type="body-xs" color="muted">Tu WhatsApp será visible para que puedan contactarte.</Typography>
         {error && <p className="marketplace-form-error" role="alert">{error}</p>}
       </form></Modal.Body>
       <Modal.Footer><Button variant="outline" data-cuelume-close="" onPress={() => composer.close()}>Cancelar</Button><Button variant="primary" form="marketplace-form" type="submit" isDisabled={busy || photos.length < 1 || photos.length > 3}>{busy ? "Publicando…" : "Publicar"}</Button></Modal.Footer>

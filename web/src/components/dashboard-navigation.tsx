@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarDays, ChevronDown, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { useRef, useState } from "react";
+import { Bell, CalendarDays, House, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
@@ -55,9 +55,7 @@ const sectionVariants = {
 export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; professors: Professor[]; account: DashboardAccount }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
-  const [open, setOpen] = useState(false);
   const [posts, setPosts] = useState(initialPosts);
-  const menuRef = useRef<HTMLDivElement>(null);
   const lastNavIndex = useRef(0);
   const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
@@ -72,52 +70,16 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   };
 
   const selectSidebar = (id: SidebarSection) => {
-    setOpen(false);
     if (id === active) return;
     setSectionChange({ source: "sidebar", direction: 1 });
     setActive(id);
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const closeOnOutside = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
-
   return <>
     <header className="dashboard-header">
-      <div className="dashboard-account-menu" ref={menuRef} data-open={open}>
-        <button type="button" className="dashboard-account-trigger" aria-expanded={open} aria-controls="dashboard-account-options" onClick={() => setOpen((value) => !value)} data-cuelume-open="">
-          <span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>
-            {!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}
-          </span>
-          <span className="dashboard-account-name">{username}</span>
-          <ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-        <div className="dashboard-account-expand" id="dashboard-account-options" inert={!open}>
-          <nav className="dashboard-account-links" aria-label="Opciones de la cuenta">
-            {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
-              <Link key={id} href="/dashboard/horarios" className="dashboard-account-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
-              <button key={id} type="button" className="dashboard-account-item" aria-pressed={active === id} onClick={() => selectSidebar(id)}>
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}
-              </button>,
-            )}
-            <form action="/api/auth/logout" method="post" className="dashboard-account-logout">
-              <button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button>
-            </form>
-          </nav>
-        </div>
-      </div>
+      <form action="/api/auth/logout" method="post" className="dashboard-header-logout">
+        <button type="submit" data-cuelume-close=""><LogOut size={17} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button>
+      </form>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
@@ -135,6 +97,15 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         )}
       </nav>
     </header>
+    <div className="dashboard-shell">
+      <aside className="dashboard-sidebar" aria-label="Tu espacio">
+        <div className="dashboard-sidebar-account"><span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>{!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}</span><span>{username}</span></div>
+        <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
+          {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
+            <Link key={id} href="/dashboard/horarios" className="dashboard-sidebar-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
+            <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} onClick={() => selectSidebar(id)}><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</button>)}
+        </nav>
+      </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>
       <motion.section key={active} className="dashboard-content" aria-labelledby="dashboard-section-title"
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
@@ -149,5 +120,6 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>
+    </div>
   </>;
 }
