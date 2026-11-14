@@ -17,7 +17,7 @@ function ratingOf(reviews: ReviewRow[]) {
   return reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : null;
 }
 
-export function ProfessorExplorer({ professors, reviews, signedIn }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean }) {
+export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedKey, setSelectedKey] = useState(professors[0]?.key ?? "");
@@ -35,7 +35,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn }: { professor
     const normalized = query.trim().toLocaleLowerCase("es-MX");
     return professors.filter((professor) => !normalized || `${professor.name} ${professor.courses.join(" ")} ${professor.careers.join(" ")}`.toLocaleLowerCase("es-MX").includes(normalized));
   }, [professors, query]);
-  const selected = filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
+  const selected = selectedProfessorKey ? professors.find((professor) => professor.key === selectedProfessorKey) : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
   const selectedReviews = selected ? reviewsByTeacher.get(selected.key) ?? [] : [];
 
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
@@ -58,8 +58,8 @@ export function ProfessorExplorer({ professors, reviews, signedIn }: { professor
     } finally { setSending(false); }
   }
 
-  return <div className="professor-explorer">
-    <div className="professor-list-pane">
+  return <div className={`professor-explorer${selectedProfessorKey ? " professor-explorer-standalone" : ""}`}>
+    {!selectedProfessorKey && <div className="professor-list-pane">
       <div className="professor-search"><Search size={17} aria-hidden="true" /><Input aria-label="Buscar profesores o materias" data-cuelume-type="" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(10); }} placeholder="Buscar profesor o materia" /></div>
       <div className="professor-list" role="list" aria-label="Profesores encontrados">
         {filtered.slice(0, limit).map((professor) => {
@@ -74,7 +74,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn }: { professor
       </div>
       {filtered.length > limit && <Button variant="ghost" size="sm" className="professor-more" onPress={() => setLimit((value) => value + 10)}>Ver más profesores <ArrowRight size={15} /></Button>}
       <div className="professor-list-footer">{filtered.length} resultados · La oferta es de 2024-2</div>
-    </div>
+    </div>}
 
     <Card className="professor-profile">
       {selected ? <>

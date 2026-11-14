@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 export type Account = { id: string; name: string; email: string; created_at: string };
-export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string };
+export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment"; actor: string; detail: string; post_id: string; created_at: string };
@@ -176,7 +176,7 @@ export function feedPostFor(postId: string, userId: string): FeedPostRow | undef
 }
 
 export function allReviews(): ReviewRow[] {
-  return db().prepare(`SELECT reviews.id, teacher_key, rating, body, reviews.created_at, users.name AS author
+  return db().prepare(`SELECT reviews.id, teacher_key, rating, body, reviews.created_at, users.name AS author, users.campus
     FROM reviews JOIN users ON users.id = reviews.user_id ORDER BY reviews.created_at DESC`).all() as ReviewRow[];
 }
 

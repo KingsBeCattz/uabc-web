@@ -7,7 +7,7 @@ import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
 import { FoodSection, SupportSection } from "@/components/dashboard-sections";
 import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
-import { ProfessorExplorer } from "@/components/professor-explorer";
+import { DashboardProfessorRanking } from "@/components/dashboard-professor-ranking";
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
 
@@ -20,7 +20,7 @@ function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWi
 const destinations = [
   { id: "feed", label: "Feed", icon: House },
   { id: "marketplace", label: "Marketplace", icon: Store },
-  { id: "profesores", label: "Ranking de profesores", icon: RankingPodium },
+  { id: "profesores", label: "Ranking", icon: RankingPodium },
   { id: "comida", label: "Comida", icon: Utensils },
 ] as const;
 
@@ -37,7 +37,7 @@ const sidebarSections = [
 const sectionLayouts: Record<Destination | SidebarSection, { title: string; panels: readonly [string, string, string, string] }> = {
   feed: { title: "Feed", panels: ["Publicaciones", "Comunidad", "Novedades", "Actividad"] },
   marketplace: { title: "Marketplace", panels: ["Explorar", "Categorías", "Publicaciones", "Guardados"] },
-  profesores: { title: "Ranking de profesores", panels: ["Ranking", "Por campus", "Reseñas", "Buscar profesor"] },
+  profesores: { title: "Ranking", panels: ["Ranking", "Por campus", "Reseñas", "Buscar profesor"] },
   comida: { title: "Comida", panels: ["Lugares", "Cerca de ti", "Reseñas", "Favoritos"] },
   perfil: { title: "Perfil", panels: ["Portada", "Información", "Publicaciones", "Reseñas"] },
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
@@ -137,7 +137,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <h1 id="dashboard-section-title">{section.title}</h1>
         {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus} /> :
-        active === "profesores" ? <ProfessorExplorer professors={professors} reviews={initialReviews} signedIn /> :
+        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} /> :
