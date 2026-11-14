@@ -5,7 +5,8 @@ import path from "node:path";
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
-export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number };
+export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
+export type PersonalNotification = { id: string; kind: "like" | "comment"; actor: string; detail: string; post_id: string; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
 
@@ -72,6 +73,7 @@ export function db() {
     CREATE TABLE IF NOT EXISTS feed_likes (
       post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (post_id, user_id)
     );
     CREATE TABLE IF NOT EXISTS feed_views (
@@ -125,6 +127,7 @@ export function db() {
   const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
   if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
   if (!postColumns.has("base_views")) database.exec("ALTER TABLE feed_posts ADD COLUMN base_views INTEGER NOT NULL DEFAULT 0");
+  if (!(database.pragma("table_info(feed_likes)") as { name: string }[]).some((column) => column.name === "created_at")) database.exec("ALTER TABLE feed_likes ADD COLUMN created_at TEXT");
   const demo = database.prepare("SELECT id FROM users WHERE email = ?").get("demo@uabc.app.test") as { id: string } | undefined;
   if (demo) {
     const seed = database.prepare(`INSERT OR IGNORE INTO feed_posts (id, user_id, body, author_label, base_views, created_at)
@@ -144,6 +147,9 @@ export function db() {
     bio: "TEXT", birth_date: "TEXT", avatar_data: "BLOB", avatar_mime: "TEXT",
     banner_data: "BLOB", banner_mime: "TEXT", role: "TEXT NOT NULL DEFAULT 'user'",
     faculty: "TEXT", career: "TEXT",
+    show_campus: "INTEGER NOT NULL DEFAULT 1", show_faculty: "INTEGER NOT NULL DEFAULT 1",
+    show_career: "INTEGER NOT NULL DEFAULT 1", allow_post_likes: "INTEGER NOT NULL DEFAULT 1",
+    allow_post_comments: "INTEGER NOT NULL DEFAULT 1",
   })) {
     if (!userColumns.has(column)) database.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
   }
@@ -154,6 +160,7 @@ export function db() {
 
 const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at,
   COALESCE(feed_posts.author_label, users.username, users.name) AS author,
+  users.allow_post_likes, users.allow_post_comments,
   feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
   (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
   (SELECT COUNT(*) FROM feed_comments WHERE post_id = feed_posts.id) AS comments,
@@ -174,7 +181,7 @@ export function allReviews(): ReviewRow[] {
 }
 
 export function plansForUser(userId: string): SavedPlanRow[] {
-  return db().prepare("SELECT id, name, career, period, data, created_at FROM saved_plans WHERE user_id = ? ORDER BY created_at DESC LIMIT 20").all(userId) as SavedPlanRow[];
+  return db().prepare("SELECT id, name, career, period, data, created_at FROM saved_plans WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 100").all(userId) as SavedPlanRow[];
 }
 
 export function marketplaceItems(): MarketplaceItemRow[] {
@@ -192,4 +199,23 @@ export function allSupportTickets(): SupportTicketRow[] {
   return db().prepare(`SELECT support_tickets.id, subject, body, status, support_tickets.created_at,
     COALESCE(users.username, users.name) AS requester FROM support_tickets JOIN users ON users.id = support_tickets.user_id
     ORDER BY support_tickets.created_at DESC, support_tickets.rowid DESC LIMIT 100`).all() as SupportTicketRow[];
+}
+
+export function personalNotificationsFor(userId: string): PersonalNotification[] {
+  return db().prepare(`
+    SELECT feed_likes.post_id || ':' || feed_likes.user_id || ':like' AS id, 'like' AS kind,
+      COALESCE(actor.username, actor.name) AS actor, substr(feed_posts.body, 1, 110) AS detail,
+      feed_posts.id AS post_id, feed_likes.created_at AS created_at
+    FROM feed_likes JOIN feed_posts ON feed_posts.id = feed_likes.post_id
+      JOIN users AS actor ON actor.id = feed_likes.user_id
+    WHERE feed_posts.user_id = ? AND feed_likes.user_id != ? AND feed_likes.created_at IS NOT NULL
+    UNION ALL
+    SELECT feed_comments.id, 'comment' AS kind, COALESCE(actor.username, actor.name) AS actor,
+      substr(feed_comments.body, 1, 110) AS detail, feed_posts.id AS post_id, feed_comments.created_at
+    FROM feed_comments JOIN feed_posts ON feed_posts.id = feed_comments.post_id
+      JOIN users AS actor ON actor.id = feed_comments.user_id
+    WHERE feed_comments.user_id != ? AND (feed_posts.user_id = ? OR EXISTS (
+      SELECT 1 FROM feed_likes AS mine WHERE mine.post_id = feed_posts.id AND mine.user_id = ?))
+    ORDER BY created_at DESC LIMIT 40
+  `).all(userId, userId, userId, userId, userId) as PersonalNotification[];
 }

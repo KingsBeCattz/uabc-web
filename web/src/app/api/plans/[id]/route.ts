@@ -1,15 +1,18 @@
 import { currentAccount } from "@/lib/auth";
 import { db, type SavedPlanRow } from "@/lib/db";
-import { type Bundle } from "@/lib/scheduler";
+import { careers, catalogMeta, coursesForCareer, type Bundle } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(request: Request, context: Context) {
   const account = await currentAccount();
   if (!account) return new Response("Inicia sesión.", { status: 401 });
   const { id } = await context.params;
   const plan = db().prepare("SELECT id, name, career, period, data, created_at FROM saved_plans WHERE id = ? AND user_id = ?").get(id, account.id) as SavedPlanRow | undefined;
   if (!plan) return new Response("Horario no encontrado.", { status: 404 });
+  if (new URL(request.url).searchParams.get("format") === "json") return Response.json({ plan }, { headers: { "Cache-Control": "private, no-store" } });
   const bundles = JSON.parse(plan.data) as Bundle[];
   const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
   const rows = [["Materia", "Clave", "Grupo", "Profesor", "Día", "Inicio", "Fin"],
@@ -22,4 +25,43 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   return new Response(csv, {
     headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="horario-uabc-${plan.period}.csv"`, "Cache-Control": "private, no-store" },
   });
+}
+
+export async function PATCH(request: Request, context: Context) {
+  const account = await currentAccount();
+  if (!account) return Response.json({ error: "Inicia sesión." }, { status: 401 });
+  const { id } = await context.params;
+  const input = await request.json().catch(() => null) as { name?: unknown } | null;
+  const name = typeof input?.name === "string" ? input.name.trim() : "";
+  if (name.length < 3 || name.length > 80) return Response.json({ error: "El nombre debe tener entre 3 y 80 caracteres." }, { status: 400 });
+  const result = db().prepare("UPDATE saved_plans SET name = ? WHERE id = ? AND user_id = ?").run(name, id, account.id);
+  if (!result.changes) return Response.json({ error: "Horario no encontrado." }, { status: 404 });
+  return Response.json({ name });
+}
+
+export async function DELETE(_request: Request, context: Context) {
+  const account = await currentAccount();
+  if (!account) return Response.json({ error: "Inicia sesión." }, { status: 401 });
+  const { id } = await context.params;
+  const result = db().prepare("DELETE FROM saved_plans WHERE id = ? AND user_id = ?").run(id, account.id);
+  if (!result.changes) return Response.json({ error: "Horario no encontrado." }, { status: 404 });
+  return Response.json({ ok: true });
+}
+
+export async function PUT(request: Request, context: Context) {
+  const account = await currentAccount();
+  if (!account) return Response.json({ error: "Inicia sesión." }, { status: 401 });
+  const { id } = await context.params;
+  const current = db().prepare("SELECT id FROM saved_plans WHERE id = ? AND user_id = ?").get(id, account.id);
+  if (!current) return Response.json({ error: "Horario no encontrado." }, { status: 404 });
+  const input = await request.json().catch(() => null) as { career?: unknown; bundleIds?: unknown } | null;
+  const career = typeof input?.career === "string" ? input.career : "";
+  const bundleIds = Array.isArray(input?.bundleIds) ? input.bundleIds : [];
+  if (!careers.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((key) => typeof key !== "string") || new Set(bundleIds).size !== bundleIds.length) return Response.json({ error: "Horario inválido." }, { status: 400 });
+  const available = new Map(coursesForCareer(career).flatMap((course) => course.bundles.map((bundle) => [bundle.id, bundle] as const)));
+  const bundles = bundleIds.map((key) => available.get(key));
+  if (bundles.some((bundle) => !bundle) || new Set(bundles.map((bundle) => bundle?.clave)).size !== bundles.length) return Response.json({ error: "Hay grupos fuera de la oferta." }, { status: 400 });
+  db().prepare("UPDATE saved_plans SET career = ?, period = ?, data = ? WHERE id = ? AND user_id = ?")
+    .run(career, catalogMeta.period, JSON.stringify(bundles), id, account.id);
+  return Response.json({ id });
 }

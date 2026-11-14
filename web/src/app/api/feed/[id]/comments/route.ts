@@ -23,7 +23,9 @@ export async function POST(request: Request, context: Context) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión para comentar." }, { status: 401 });
   const { id } = await context.params;
-  if (!db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
+  const post = db().prepare("SELECT users.allow_post_comments FROM feed_posts JOIN users ON users.id = feed_posts.user_id WHERE feed_posts.id = ?").get(id) as { allow_post_comments: number } | undefined;
+  if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
+  if (!post.allow_post_comments) return NextResponse.json({ error: "Esta publicación no acepta comentarios." }, { status: 403 });
   let input: unknown;
   try { input = await request.json(); }
   catch { return NextResponse.json({ error: "No pudimos leer el comentario." }, { status: 400 }); }

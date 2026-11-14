@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, plansForUser } from "@/lib/db";
 import { careers, coursesForCareer, catalogMeta } from "@/lib/scheduler";
 import { careerName } from "@/lib/professors";
 
 export const runtime = "nodejs";
+
+export async function GET() {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  return NextResponse.json({ plans: plansForUser(account.id) }, { headers: { "Cache-Control": "private, no-store" } });
+}
 
 export async function POST(request: Request) {
   const account = await currentAccount();

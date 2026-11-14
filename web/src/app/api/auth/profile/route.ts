@@ -81,3 +81,36 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ ok: true });
 }
+
+export async function PATCH(request: Request) {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  const form = await request.formData().catch(() => null);
+  if (!form) return NextResponse.json({ error: "No pudimos leer tu perfil." }, { status: 400 });
+  const username = cleanName(form.get("username")).toLowerCase();
+  const firstName = cleanName(form.get("firstName"));
+  const lastName = cleanName(form.get("lastName"));
+  const bio = cleanName(form.get("bio"));
+  const campus = cleanName(form.get("campus"));
+  const faculty = cleanName(form.get("faculty"));
+  const career = cleanName(form.get("career"));
+  const avatar = form.get("avatar");
+  if (!usernamePattern.test(username)) return NextResponse.json({ error: "El usuario debe tener entre 3 y 24 caracteres." }, { status: 400 });
+  if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) return NextResponse.json({ error: "Escribe tu nombre y apellido." }, { status: 400 });
+  if (bio.length > 240) return NextResponse.json({ error: "La bio puede tener hasta 240 caracteres." }, { status: 400 });
+  if (!isValidAcademicSelection({ campus, faculty, career })) return NextResponse.json({ error: "Elige un campus, unidad académica y carrera válidos." }, { status: 400 });
+  if (avatar !== null && (!(avatar instanceof File) || !validImage(avatar, "avatar"))) return NextResponse.json({ error: "El avatar debe ser JPG, PNG o WebP y pesar hasta 2 MB." }, { status: 400 });
+  const avatarBuffer = avatar instanceof File ? Buffer.from(await avatar.arrayBuffer()) : null;
+  if (avatarBuffer && avatar instanceof File && !matchesImageBytes(avatarBuffer, avatar.type)) return NextResponse.json({ error: "El avatar no es una imagen válida." }, { status: 400 });
+  const visible = (key: string) => form.get(key) === "true" ? 1 : 0;
+  try {
+    db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?,
+      show_campus = ?, show_faculty = ?, show_career = ?, avatar_data = COALESCE(?, avatar_data), avatar_mime = COALESCE(?, avatar_mime) WHERE id = ?`)
+      .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career,
+        visible("showCampus"), visible("showFaculty"), visible("showCareer"), avatarBuffer, avatar instanceof File ? avatar.type : null, account.id);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado." }, { status: 409 });
+    throw error;
+  }
+  return NextResponse.json({ ok: true });
+}
