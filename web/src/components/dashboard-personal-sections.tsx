@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertDialog, Avatar, Button, Card, Switch, Typography, useOverlayState } from "@heroui/react";
+import { AlertDialog, Avatar, Button, Card, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
 import { Bell, CalendarDays, Download, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
@@ -73,16 +73,16 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     </Card>
     {editing ? <form className="dashboard-profile-form" onSubmit={(event) => void save(event)}>
       <Card className="dashboard-info-card"><Typography type="h3">Sobre ti</Typography>
-        <div className="dashboard-profile-fields"><label>Foto de perfil<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
-          <label>Usuario<input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
-          <label>Nombre<input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
-          <label>Apellido<input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
-          <label className="dashboard-profile-wide">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
+        <div className="dashboard-profile-fields"><label>Foto de perfil<Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
+          <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
+          <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
+          <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
+          <label className="dashboard-profile-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
       </Card>
       <Card className="dashboard-info-card"><Typography type="h3">Universidad</Typography>
-        <div className="dashboard-profile-fields"><label>Campus<select value={campus} onChange={(event) => { setCampus(event.target.value); setFaculty(""); setCareer(""); }} required><option value="">Elige tu campus</option>{campuses.map((value) => <option key={value}>{value}</option>)}</select></label>
-          <label>Unidad académica<select value={faculty} onChange={(event) => { setFaculty(event.target.value); setCareer(""); }} required disabled={!campus}><option value="">Elige tu unidad</option>{faculties.map((value) => <option key={value}>{value}</option>)}</select></label>
-          <label className="dashboard-profile-wide">Carrera<select value={career} onChange={(event) => setCareer(event.target.value)} required disabled={!faculty}><option value="">Elige tu carrera</option>{careers.map((value) => <option key={value}>{value}</option>)}</select></label></div>
+        <div className="dashboard-profile-fields"><Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Campus</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+          <Select value={faculty || null} placeholder="Elige tu unidad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Unidad académica</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+          <Select className="dashboard-profile-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careers.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select></div>
       </Card>
       <Card className="dashboard-info-card"><Typography type="h3">Qué muestras en tu perfil</Typography>
         <div className="dashboard-toggle-list">{[["Mostrar campus", showCampus, setShowCampus], ["Mostrar unidad académica", showFaculty, setShowFaculty], ["Mostrar carrera", showCareer, setShowCareer]].map(([label, selected, setter]) => <div key={label as string}><span>{label as string}</span><Switch aria-label={label as string} isSelected={selected as boolean} onChange={setter as (value: boolean) => void}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>)}</div>
