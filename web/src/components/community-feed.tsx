@@ -135,13 +135,13 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     } finally { setSendingComment(false); }
   }
 
-  return <article className="feed-card" ref={cardRef}>
+  return <article className="feed-card" ref={cardRef} id={`post-${post.id}`}>
     <FeedAvatar name={post.author} own={post.author === username} hasAvatar={hasAvatar} />
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><strong>{post.author}</strong><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body">{post.body}</p>
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
-      <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>
+      {Boolean(post.allow_post_likes) && <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>}
       <Button variant="ghost" size="sm" className="feed-action" aria-label={"Comentarios: " + post.comments} aria-expanded={commentOpen} onPress={() => void toggleComments()} data-cuelume-open={!commentOpen ? "" : undefined} data-cuelume-close={commentOpen ? "" : undefined}><MessageCircle size={18} /><span>{post.comments}</span></Button>
       <span className="feed-views" aria-label={post.views + " vistas"}><BarChart3 size={19} /><span>{post.views}</span></span>
     </div>
@@ -149,7 +149,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     <AnimatePresence initial={false}>
       {commentOpen && <motion.div className="feed-comments" initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
         {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{comments.map((comment) => <div className="feed-comment" key={comment.id}><FeedAvatar name={comment.author} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /><div><strong>{comment.author}</strong><span>{timeAgo(comment.created_at)}</span><p>{comment.body}</p></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
-        <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={!commentText.trim() || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></Button></form>
+        {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={!commentText.trim() || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></Button></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
         {commentError && <p className="feed-error" role="alert">{commentError}</p>}
       </motion.div>}
     </AnimatePresence>

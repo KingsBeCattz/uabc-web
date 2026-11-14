@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
-import { FoodSection, NotificationsSection, ProfileSection, SettingsSection, SupportSection, type DashboardAccount } from "@/components/dashboard-sections";
+import { FoodSection, SupportSection } from "@/components/dashboard-sections";
+import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
 import { ProfessorExplorer } from "@/components/professor-explorer";
-import type { MarketplaceItemRow, ReviewRow } from "@/lib/db";
+import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
@@ -25,14 +25,13 @@ const destinations = [
 ] as const;
 
 type Destination = (typeof destinations)[number]["id"];
-type SidebarSection = "notificaciones" | "ajustes" | "perfil" | "soporte";
+type SidebarSection = "horarios" | "notificaciones" | "ajustes" | "perfil" | "soporte";
 
 const sidebarSections = [
-  { id: "perfil", label: "Perfil", icon: UserRound },
-  { id: "notificaciones", label: "Notificaciones", icon: Bell },
   { id: "horarios", label: "Horarios", icon: CalendarDays },
+  { id: "notificaciones", label: "Notificaciones", icon: Bell },
   { id: "ajustes", label: "Ajustes", icon: Settings2 },
-  { id: "soporte", label: "Soporte", icon: LifeBuoy },
+  { id: "perfil", label: "Perfil", icon: UserRound },
 ] as const;
 
 const sectionLayouts: Record<Destination | SidebarSection, { title: string; panels: readonly [string, string, string, string] }> = {
@@ -43,6 +42,7 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   perfil: { title: "Perfil", panels: ["Portada", "Información", "Publicaciones", "Reseñas"] },
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
+  horarios: { title: "Horarios", panels: ["Guardados", "Agregar", "Editar", "Eliminar"] },
   soporte: { title: "Soporte", panels: ["Tus tickets", "Nuevo ticket", "Estado", "Ayuda"] },
 };
 
@@ -54,10 +54,13 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; professors: Professor[]; account: DashboardAccount }) {
+export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; account: DashboardAccount }) {
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
+  const [personalNotifications, setPersonalNotifications] = useState(notifications);
+  useEffect(() => { setPosts(initialPosts); }, [initialPosts]);
+  useEffect(() => { setPersonalNotifications(notifications); }, [notifications]);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const lastNavIndex = useRef(0);
@@ -74,6 +77,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   };
 
   const selectSidebar = (id: SidebarSection) => {
+    setAccountOpen(false);
+    if (id === "notificaciones") void fetch("/api/notifications").then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
     if (id === active) return;
     setSectionChange({ source: "sidebar", direction: 1 });
     setActive(id);
@@ -96,7 +101,10 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
           <span className="dashboard-account-name">{username}</span><ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
         </button>
         <div className="dashboard-account-expand" id="dashboard-account-options" inert={!accountOpen}>
-          <form action="/api/auth/logout" method="post" className="dashboard-account-logout"><button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button></form>
+          <div className="dashboard-account-options">
+            <button type="button" className="dashboard-account-item" onClick={() => selectSidebar("soporte")}><LifeBuoy size={18} strokeWidth={1.8} aria-hidden="true" />Soporte</button>
+            <form action="/api/auth/logout" method="post" className="dashboard-account-logout"><button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button></form>
+          </div>
         </div>
       </div>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
@@ -119,9 +127,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
-          {sidebarSections.map(({ id, label, icon: Icon }) => id === "horarios" ?
-            <Link key={id} href="/dashboard/horarios" className="dashboard-sidebar-item" data-cuelume-navigate=""><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</Link> :
-            <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} onClick={() => selectSidebar(id)}><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</button>)}
+          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} onClick={() => selectSidebar(id)}><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{label}</button>)}
         </nav>
       </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>
@@ -133,8 +139,9 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus} /> :
         active === "profesores" ? <ProfessorExplorer professors={professors} reviews={initialReviews} signedIn /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
-        active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} items={initialItems} /> :
-        active === "notificaciones" ? <NotificationsSection items={initialItems} reviews={initialReviews} posts={posts} /> :
+        active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
+        active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} /> :
+        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={() => selectNav("feed")} /> :
         active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>

@@ -277,6 +277,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const [result, setResult] = useState<SolveResult | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [savedPlanId, setSavedPlanId] = useState<string | null>(null);
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [loadingTipIndex, setLoadingTipIndex] = useState(0);
@@ -304,6 +305,24 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
   const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("edit");
+    if (!id) return;
+    const controller = new AbortController();
+    fetch(`/api/plans/${encodeURIComponent(id)}?format=json`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (!data?.plan) return;
+        const bundles = JSON.parse(data.plan.data) as Bundle[];
+        setCareer(data.plan.career);
+        setSelected([...new Set(bundles.map((bundle) => bundle.clave))]);
+        setEditingPlanId(id);
+        setSetupStep("courses");
+        setStage("setup");
+      }).catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (setupTransition !== "resize" && setupTransition !== "enter") return;
@@ -558,7 +577,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
 
   async function savePlan(plan: Plan, option: number) {
     try {
-      const response = await fetch("/api/plans", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ career, bundleIds: plan.bundles.map((bundle) => bundle.id), option }) });
+      const response = await fetch(editingPlanId ? `/api/plans/${encodeURIComponent(editingPlanId)}` : "/api/plans", { method: editingPlanId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ career, bundleIds: plan.bundles.map((bundle) => bundle.id), option }) });
       if (!response.ok) {
         if (response.status === 401) { window.location.assign("/login?next=/dashboard/horarios"); return; }
         throw new Error("No se pudo guardar el horario.");
