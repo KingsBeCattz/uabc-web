@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
+import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import externalIndex from "@/data/misprofesores-uabc-index.json";
 
@@ -20,7 +21,7 @@ const publicProfessors = externalIndex.map((entry) => ({
   ...entry,
   key: `misprofesores:${entry.id}`,
   rating: entry.rating_10 / 2,
-  courses: entry.subjects.map((subject) => subject.name),
+  courses: cleanProfessorCourses(entry.subjects),
 }));
 const publicCatalogKeys = new Set(publicProfessors.map((entry) => normalizedName(entry.catalog_key)));
 

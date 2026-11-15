@@ -9,6 +9,7 @@ import { play } from "cuelume";
 import { type ReviewRow } from "@/lib/db";
 import { type Professor } from "@/lib/professors";
 import { parseReviewTags, reviewTags } from "@/lib/review-tags";
+import { cleanProfessorCourses } from "@/lib/professor-courses";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -34,27 +35,6 @@ type PublicProfile = {
 
 function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
-}
-
-function uniqueCourses(courses: string[]) {
-  const unique = new Map<string, string>();
-  const names = courses.map((course) => course.trim().replace(/\s+/g, " "));
-  const words = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  for (const course of courses) {
-    const name = course.trim().replace(/\s+/g, " ");
-    const parts = words(name);
-    const matches = parts.length < 2 ? [] : names.filter((candidate) => {
-      const full = words(candidate);
-      return full.length === parts.length && full.some((word, index) => word !== parts[index]) && parts.every((word, index) => word === full[index] || (word.length >= 2 && full[index].startsWith(word)));
-    }).map(normalizedName);
-    const key = new Set(matches).size === 1 ? matches[0] : normalizedName(name);
-    if (!key) continue;
-    const previous = unique.get(key);
-    if (!previous || name.length > previous.length || (name.length === previous.length && (name.match(/[áéíóúüñ]/gi)?.length ?? 0) > (previous.match(/[áéíóúüñ]/gi)?.length ?? 0))) {
-      unique.set(key, name);
-    }
-  }
-  return [...unique.values()];
 }
 
 function tagKey(value: string) {
@@ -88,7 +68,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const reviewTeacherKey = publicProfile && selectedProfessorKey ? selectedProfessorKey : selected?.key ?? "";
   const selectedReviews = selected ? [...new Map([...(reviewsByTeacher.get(selected.key) ?? []), ...(reviewsByTeacher.get(reviewTeacherKey) ?? [])].map((review) => [review.id, review])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
-  const displayedCourses = uniqueCourses(publicProfile?.subjects.length ? publicProfile.subjects.map((subject) => subject.name) : selected?.courses ?? []);
+  const displayedCourses = cleanProfessorCourses(publicProfile?.subjects.length ? publicProfile.subjects : (selected?.courses ?? []).map((name) => ({ name })));
   const displayedTags = new Map<string, string>();
   for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), tag);
   for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), tag.name);

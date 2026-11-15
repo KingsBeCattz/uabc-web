@@ -225,18 +225,18 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-ranking-filter-fields > button { grid-column: 1 / -1; justify-self: end; }
 .dashboard-ranking-filter-fields [data-slot="select"] { min-width: 0; }
 .dashboard-ranking-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
-.dashboard-ranking-card { display: flex; min-width: 0; height: 380px; flex-direction: column; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: none; }
+.dashboard-ranking-card { display: flex; min-width: 0; height: 440px; flex-direction: column; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: none; }
 .dashboard-ranking-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dashboard-ranking-card-header h3 { margin: 0; font-size: 18px; }
 .dashboard-ranking-card-header span { color: #738077; font-size: 11px; white-space: nowrap; }
 .dashboard-ranking-scroll { flex: 1; min-height: 0; margin-top: 16px; overflow-y: auto; scrollbar-width: none; }
 .dashboard-ranking-scroll::-webkit-scrollbar { display: none; }
 .dashboard-ranking-list { display: grid; gap: 2px; }
-.dashboard-ranking-row { display: grid; grid-template-columns: 24px 32px minmax(0,1fr) 24px; gap: 8px; align-items: center; min-height: 60px; padding: 8px 4px; border-radius: 10px; cursor: pointer; }
+.dashboard-ranking-row { display: grid; grid-template-columns: 24px 32px minmax(0,1fr) 24px; gap: 8px; align-items: center; min-height: 68px; padding: 8px 4px; border-radius: 10px; cursor: pointer; }
 .dashboard-ranking-row:hover,.dashboard-ranking-row[data-hovered] { background: #f4f7f4; }
 .dashboard-ranking-place { display: grid; width: 24px; place-items: center; color: #7c8880; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dashboard-ranking-place[data-medal="gold"] { color: #a8780e; }.dashboard-ranking-place[data-medal="silver"] { color: #697784; }.dashboard-ranking-place[data-medal="bronze"] { color: #a9653e; }
-.dashboard-ranking-name { min-width: 0; overflow: hidden; color: #202420; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-ranking-name { min-width: 0; color: #202420; font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .dashboard-ranking-stars { display: flex; align-items: center; gap: 2px; margin-top: 4px; color: #a77c22; }
 .dashboard-ranking-stars small { margin-left: 4px; color: #778078; font-size: 11px; font-weight: 500; }
 .dashboard-ranking-movement { display: flex; align-items: center; justify-content: center; gap: 1px; min-width: 24px; color: #9ba69e; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -253,7 +253,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-tags { margin-top: 20px; }
 .profile-tags > p { margin: 0; font-size: 14px; }
 .profile-tags > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.professor-explorer-standalone { display: block; min-height: 0; }.professor-explorer-standalone .professor-profile { border-radius: 18px; }
+.professor-explorer-standalone { display: block; min-height: 0; max-width: 900px; margin-inline: auto; }.professor-explorer-standalone .professor-profile { border-radius: 18px; }
 .dashboard-shell { position: relative; width: 100%; }
 .dashboard-sidebar { position: fixed; z-index: 10; top: 50%; left: 24px; width: 240px; transform: translateY(-50%); }
 .dashboard-sidebar-links { display: flex; flex-direction: column; gap: 4px; }
@@ -261,8 +261,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-sidebar-item:hover,.dashboard-sidebar-item[aria-current="page"] { background: #f4f8f5; color: #00723f; }
 .dashboard-sidebar-item:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
 .dashboard-content { width: min(900px,calc(100% - 48px)); min-width: 0; margin: 48px auto 0; }
-.dashboard-shell:has(.dashboard-ranking) { display: grid; grid-template-columns: 264px minmax(0,1fr); }
-.dashboard-shell:has(.dashboard-ranking) > .dashboard-content { grid-column: 2; width: min(900px,calc(100% - 48px)); }
+.dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: min(1320px,calc(100% - 576px)); }
 .dashboard-content h1 { margin: 0 0 24px; color: #202420; font-size: 30px; font-weight: 600; line-height: 1.2; }
 .dashboard-bento-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 16px; height: min(600px,calc(100dvh - 220px)); min-height: 420px; }
 .dashboard-bento { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: transparent; }
@@ -499,10 +498,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 @media (max-width: 1100px) {
   .dashboard-header { height: 120px; }
   .dashboard-top-navigation { position: absolute; top: 56px; left: 0; width: 100%; height: 64px; }
-  .dashboard-shell:has(.dashboard-ranking) { display: block; }
-  .dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: min(900px,calc(100% - 120px)); }
+  .dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: calc(100% - 160px); }
 }
-@media (max-width: 1439px) and (min-width: 1101px) { .dashboard-sidebar { left: 16px; width: 168px; } .dashboard-content { width: min(900px,calc(100% - 400px)); } .dashboard-shell:has(.dashboard-ranking) { grid-template-columns: 200px minmax(0,1fr); } }
+@media (max-width: 1439px) and (min-width: 1101px) { .dashboard-sidebar { left: 16px; width: 168px; } .dashboard-content { width: min(900px,calc(100% - 400px)); } .dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: calc(100% - 416px); } }
+@media (max-width: 1599px) and (min-width: 801px) { .dashboard-ranking-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 1100px) and (min-width: 801px) { .dashboard-sidebar { left: 12px; width: 56px; } .dashboard-sidebar-item { justify-content: center; padding: 0; font-size: 0; } }
 @media (max-width: 800px) {
   .dashboard-ranking-filter-fields { grid-template-columns: 1fr; }
