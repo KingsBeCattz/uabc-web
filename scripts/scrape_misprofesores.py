@@ -58,21 +58,45 @@ def display_name(value: str) -> str:
 
 def sentence_case(value: str) -> str:
     value = " ".join(value.split()).lower()
+    accents = {
+        "algebra": "álgebra", "calculo": "cálculo", "quimica": "química",
+        "matematicas": "matemáticas", "estadistica": "estadística",
+        "programacion": "programación", "comunicacion": "comunicación",
+        "introduccion": "introducción", "ingenieria": "ingeniería",
+        "diseno": "diseño", "dinamica": "dinámica", "mecanica": "mecánica",
+        "metodos": "métodos", "administracion": "administración",
+        "ingles": "inglés", "fisica": "física", "bioquimica": "bioquímica",
+    }
+    value = re.sub(r"\b\w+\b", lambda match: accents.get(match.group(), match.group()), value)
     value = value[:1].upper() + value[1:]
     return re.sub(r"\b(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\b", lambda match: match.group().upper(), value)
 
 
 def grouped_labels(labels: list[dict], count_key: str) -> list[dict]:
     grouped: dict[str, dict] = {}
+    names = [" ".join(label["name"].split()) for label in labels]
+    def canonical_key(name: str) -> str:
+        words = re.findall(r"[a-z0-9]+", normalized(name))
+        if len(words) < 2:
+            return normalized(name)
+        matches = []
+        for candidate in names:
+            candidate_words = re.findall(r"[a-z0-9]+", normalized(candidate))
+            if len(candidate_words) != len(words) or candidate_words == words:
+                continue
+            if all(short == long or (len(short) >= 2 and long.startswith(short)) for short, long in zip(words, candidate_words)):
+                matches.append(normalized(candidate))
+        return matches[0] if len(set(matches)) == 1 else normalized(name)
+
     for label in labels:
         raw_name = " ".join(label["name"].split())
-        key = normalized(raw_name)
-        if not key:
+        key = canonical_key(raw_name) if count_key == "mentions" else normalized(raw_name)
+        if not key or (count_key == "mentions" and key in {"---", "clase", "materia", "n/a", "na"}):
             continue
         count = label.get(count_key, 0)
         current = grouped.get(key)
         # Prefer the source spelling with accents, then the most frequent one.
-        quality = (sum(char.lower() != normalized(char) for char in raw_name), count)
+        quality = (len(raw_name.split()), sum(char.lower() != normalized(char) for char in raw_name), count)
         if current is None:
             grouped[key] = {"name": sentence_case(raw_name), count_key: count, "quality": quality}
         else:

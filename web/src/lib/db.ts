@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 
 export type Account = { id: string; name: string; email: string; created_at: string };
-export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; created_at: string; author: string; campus: string | null };
+export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment"; actor: string; detail: string; post_id: string; created_at: string };
@@ -128,6 +128,7 @@ export function db() {
   if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
   if (!postColumns.has("base_views")) database.exec("ALTER TABLE feed_posts ADD COLUMN base_views INTEGER NOT NULL DEFAULT 0");
   if (!(database.pragma("table_info(feed_likes)") as { name: string }[]).some((column) => column.name === "created_at")) database.exec("ALTER TABLE feed_likes ADD COLUMN created_at TEXT");
+  if (!(database.pragma("table_info(reviews)") as { name: string }[]).some((column) => column.name === "tags")) database.exec("ALTER TABLE reviews ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
   const demo = database.prepare("SELECT id FROM users WHERE email = ?").get("demo@uabc.app.test") as { id: string } | undefined;
   if (demo) {
     const seed = database.prepare(`INSERT OR IGNORE INTO feed_posts (id, user_id, body, author_label, base_views, created_at)
@@ -176,7 +177,7 @@ export function feedPostFor(postId: string, userId: string): FeedPostRow | undef
 }
 
 export function allReviews(): ReviewRow[] {
-  return db().prepare(`SELECT reviews.id, teacher_key, rating, body, reviews.created_at, users.name AS author, users.campus
+  return db().prepare(`SELECT reviews.id, teacher_key, rating, body, tags, reviews.created_at, users.name AS author, users.campus
     FROM reviews JOIN users ON users.id = reviews.user_id ORDER BY reviews.created_at DESC`).all() as ReviewRow[];
 }
 

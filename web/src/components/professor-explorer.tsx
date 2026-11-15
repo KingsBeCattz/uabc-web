@@ -8,6 +8,7 @@ import { Avatar, Button, Card, Chip, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
 import { type ReviewRow } from "@/lib/db";
 import { type Professor } from "@/lib/professors";
+import { parseReviewTags, reviewTags } from "@/lib/review-tags";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -37,16 +38,28 @@ function normalizedName(value: string) {
 
 function uniqueCourses(courses: string[]) {
   const unique = new Map<string, string>();
+  const names = courses.map((course) => course.trim().replace(/\s+/g, " "));
+  const words = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
   for (const course of courses) {
     const name = course.trim().replace(/\s+/g, " ");
-    const key = normalizedName(name);
+    const parts = words(name);
+    const matches = parts.length < 2 ? [] : names.filter((candidate) => {
+      const full = words(candidate);
+      return full.length === parts.length && full.some((word, index) => word !== parts[index]) && parts.every((word, index) => word === full[index] || (word.length >= 2 && full[index].startsWith(word)));
+    }).map(normalizedName);
+    const key = new Set(matches).size === 1 ? matches[0] : normalizedName(name);
     if (!key) continue;
     const previous = unique.get(key);
-    if (!previous || (name.match(/[áéíóúüñ]/gi)?.length ?? 0) > (previous.match(/[áéíóúüñ]/gi)?.length ?? 0)) {
+    if (!previous || name.length > previous.length || (name.length === previous.length && (name.match(/[áéíóúüñ]/gi)?.length ?? 0) > (previous.match(/[áéíóúüñ]/gi)?.length ?? 0))) {
       unique.set(key, name);
     }
   }
   return [...unique.values()];
+}
+
+function tagKey(value: string) {
+  const key = normalizedName(value);
+  return ({ losexamenessondificiles: "examenesdificiles", lasclasessonlargas: "claseslargas" } as Record<string, string>)[key] ?? key;
 }
 
 export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile }) {
@@ -56,6 +69,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const [limit, setLimit] = useState(10);
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");
   const reviewsByTeacher = useMemo(() => {
@@ -71,21 +85,30 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const selected = selectedProfessorKey
     ? localForPublic ?? professors.find((professor) => professor.key === selectedProfessorKey) ?? (publicProfile ? { key: selectedProfessorKey, name: publicProfile.name, careers: [], courses: publicProfile.subjects.map((subject) => subject.name), groups: 0 } : undefined)
     : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
-  const selectedReviews = selected ? reviewsByTeacher.get(selected.key) ?? [] : [];
+  const reviewTeacherKey = publicProfile && selectedProfessorKey ? selectedProfessorKey : selected?.key ?? "";
+  const selectedReviews = selected ? [...new Map([...(reviewsByTeacher.get(selected.key) ?? []), ...(reviewsByTeacher.get(reviewTeacherKey) ?? [])].map((review) => [review.id, review])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
   const displayedCourses = uniqueCourses(publicProfile?.subjects.length ? publicProfile.subjects.map((subject) => subject.name) : selected?.courses ?? []);
+  const displayedTags = new Map<string, string>();
+  for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), tag);
+  for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), tag.name);
+
+  function toggleTag(tag: string) {
+    setSelectedTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : current.length < 4 ? [...current, tag] : current);
+  }
 
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || sending || (publicProfile && !localForPublic)) return;
+    if (!selected || sending) return;
     setSending(true);
     setFeedback("");
     try {
-      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ teacher: selected.key, rating, text }) });
+      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ teacher: reviewTeacherKey, rating, text, tags: selectedTags }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "No se pudo guardar la reseña.");
       setText("");
       setRating(0);
+      setSelectedTags([]);
       setFeedback("Reseña guardada");
       play("success", { theme: "bubble", emphasis: "subtle" });
       router.refresh();
@@ -124,9 +147,9 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
           {!publicProfile && <div><Star size={17} aria-hidden="true" /><span><strong>{ratingOf(selectedReviews) ?? "—"}</strong> {selectedReviews.length ? `de 5 · ${selectedReviews.length} reseñas` : "sin reseñas"}</span></div>}
         </div>
         <div className="profile-subjects"><Typography type="body-sm" weight="semibold">Materias</Typography><div>{displayedCourses.slice(0, 8).map((course) => <Chip key={course} size="sm" variant="soft">{course}</Chip>)}</div></div>
-        {publicProfile && publicProfile.tags.length > 0 && <div className="profile-tags"><Typography type="body-sm" weight="semibold">Etiquetas</Typography><div>{publicProfile.tags.slice(0, 12).map((tag) => <Chip key={tag.name} size="sm" variant="soft">{tag.name}</Chip>)}</div></div>}
-        <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p></article>) : <p className="review-empty">{publicProfile && !localForPublic ? "Aún no hay reseñas en UABC.app." : "Sé el primero en reseñar a este profesor."}</p>}</div></div>
-        {signedIn && (!publicProfile || localForPublic) ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><label>Tu reseña</label><div className="rating-picker" aria-label="Calificación">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} estrellas`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={21} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><textarea value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Cuenta cómo fue tu experiencia en clase" minLength={20} maxLength={1000} required /><div className="review-form-bottom"><span aria-live="polite">{feedback}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div></form>
+        {displayedTags.size > 0 && <div className="profile-tags"><Typography type="body-sm" weight="semibold">Etiquetas</Typography><div>{[...displayedTags].slice(0, 12).map(([key, label]) => <Chip key={key} size="sm" variant="soft">{label}</Chip>)}</div></div>}
+        <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p>{parseReviewTags(review.tags).length > 0 && <div className="review-item-tags">{parseReviewTags(review.tags).map((tag) => <Chip key={tag} size="sm" variant="soft">{tag}</Chip>)}</div>}</article>) : <p className="review-empty">Sé el primero en reseñar a este profesor.</p>}</div></div>
+        {signedIn ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><label>Tu reseña</label><div className="rating-picker" aria-label="Calificación">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} estrellas`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={21} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><div className="review-tag-picker"><Typography type="body-sm" color="muted">Etiquetas · hasta 4</Typography><div>{reviewTags.map((tag) => <button className="review-tag-choice" type="button" key={tag} aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}><Chip size="sm" variant="soft">{tag}</Chip></button>)}</div></div><textarea value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Cuenta cómo fue tu experiencia en clase" minLength={20} maxLength={1000} required /><div className="review-form-bottom"><span aria-live="polite">{feedback}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div></form>
           : !signedIn ? <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link> : null}
       </> : <Typography type="body-sm">Busca un profesor para ver su perfil.</Typography>}
     </Card>
