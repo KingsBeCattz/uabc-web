@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
@@ -56,6 +57,7 @@ const sectionVariants = {
 };
 
 export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; account: DashboardAccount }) {
+  const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
@@ -63,11 +65,24 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   useEffect(() => { setPosts(initialPosts); }, [initialPosts]);
   useEffect(() => { setPersonalNotifications(notifications); }, [notifications]);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [leavingForPlanner, setLeavingForPlanner] = useState(false);
+  const plannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const lastNavIndex = useRef(0);
   const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
   const section = sectionLayouts[active];
+
+  useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); }, []);
+
+  const createSchedule = () => {
+    if (plannerTimer.current || leavingForPlanner) return;
+    setLeavingForPlanner(true);
+    plannerTimer.current = setTimeout(() => {
+      plannerTimer.current = null;
+      router.push("/dashboard/horarios");
+    }, reducedMotion ? 0 : 360);
+  };
 
   const selectNav = (id: Destination) => {
     if (id === active) return;
@@ -94,7 +109,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
   }, [accountOpen]);
 
-  return <>
+  return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
     <header className="dashboard-header">
       <div className="dashboard-account-menu" ref={accountMenuRef} data-open={accountOpen}>
         <button type="button" className="dashboard-account-trigger" aria-expanded={accountOpen} aria-controls="dashboard-account-options" onClick={() => setAccountOpen((value) => !value)} data-cuelume-open="">
@@ -141,12 +156,12 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
-        active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} /> :
+        active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={() => selectNav("feed")} /> :
         active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>
     </div>
-  </>;
+  </div>;
 }

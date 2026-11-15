@@ -699,8 +699,8 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         <AlertDialog.Footer><Button variant="outline" data-cuelume-close="" onPress={() => groupAlertDialog.close()}>Cancelar</Button><Button variant="primary" data-cuelume-tap="" onPress={confirmGroupChange}>Cambiar grupo y recalcular</Button></AlertDialog.Footer>
       </AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop>
     </AlertDialog>
-    <AnimatePresence initial={false} mode="wait">
-    {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: easeOut }}>
+    <AnimatePresence mode="wait">
+    {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}>
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
@@ -720,7 +720,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       <AnimatePresence initial={false} mode="wait">{!loadingComplete && <motion.div key={loadingTipIndex} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24, ease: easeOut }}><Typography type="body-sm" color="muted">{loadingTips[loadingTipIndex]}</Typography></motion.div>}</AnimatePresence>
     </motion.section>}
 
-    {stage !== "career" && !loading && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
+    {stage !== "career" && !loading && <motion.div key="workspace" className="workspace-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}><div className="workspace-page">
       <div className="workspace-intro">
         <div><Typography type="h1">{stage === "setup" ? "Arma tu horario" : result?.relaxed ? "Horario sugerido" : "Tu horario"}</Typography></div>
         <div className="journey-progress-slot" aria-hidden="true" />
