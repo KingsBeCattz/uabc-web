@@ -106,7 +106,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     </motion.div>}</AnimatePresence>
     <div className="dashboard-ranking-grid">
       {leaders.map(({ campus, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={campus}>
-        <div className="dashboard-ranking-card-header"><Typography type="h3">{campus}</Typography>{reviewedCount > 0 && <span>{reviewedCount} docentes calificados</span>}</div>
+        <div className="dashboard-ranking-card-header"><Typography type="h3">{campus}</Typography>{reviewedCount > 0 && <span aria-label={`${reviewedCount} docentes calificados`}>{reviewedCount}</span>}</div>
         <ScrollShadow className="dashboard-ranking-scroll" size={16}>
           {entries.length ? <ListBox aria-label={`Ranking de ${campus}`} className="dashboard-ranking-list">
             {entries.map(({ professor, rating, count }, index) => {

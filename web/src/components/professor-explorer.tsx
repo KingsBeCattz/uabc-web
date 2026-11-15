@@ -35,6 +35,20 @@ function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
+function uniqueCourses(courses: string[]) {
+  const unique = new Map<string, string>();
+  for (const course of courses) {
+    const name = course.trim().replace(/\s+/g, " ");
+    const key = normalizedName(name);
+    if (!key) continue;
+    const previous = unique.get(key);
+    if (!previous || (name.match(/[áéíóúüñ]/gi)?.length ?? 0) > (previous.match(/[áéíóúüñ]/gi)?.length ?? 0)) {
+      unique.set(key, name);
+    }
+  }
+  return [...unique.values()];
+}
+
 export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -59,7 +73,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
     : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
   const selectedReviews = selected ? reviewsByTeacher.get(selected.key) ?? [] : [];
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
-  const displayedCourses = publicProfile?.subjects.length ? publicProfile.subjects.map((subject) => subject.name) : selected?.courses ?? [];
+  const displayedCourses = uniqueCourses(publicProfile?.subjects.length ? publicProfile.subjects.map((subject) => subject.name) : selected?.courses ?? []);
 
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,7 +125,6 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
         </div>
         <div className="profile-subjects"><Typography type="body-sm" weight="semibold">Materias</Typography><div>{displayedCourses.slice(0, 8).map((course) => <Chip key={course} size="sm" variant="soft">{course}</Chip>)}</div></div>
         {publicProfile && publicProfile.tags.length > 0 && <div className="profile-tags"><Typography type="body-sm" weight="semibold">Etiquetas</Typography><div>{publicProfile.tags.slice(0, 12).map((tag) => <Chip key={tag.name} size="sm" variant="soft">{tag.name}</Chip>)}</div></div>}
-        {publicProfile && <a className="profile-external-link" href={publicProfile.profile_url} target="_blank" rel="noopener noreferrer">Ver ficha en MisProfesores <ArrowRight size={14} /></a>}
         <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p></article>) : <p className="review-empty">{publicProfile && !localForPublic ? "Aún no hay reseñas en UABC.app." : "Sé el primero en reseñar a este profesor."}</p>}</div></div>
         {signedIn && (!publicProfile || localForPublic) ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><label>Tu reseña</label><div className="rating-picker" aria-label="Calificación">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} estrellas`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={21} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><textarea value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Cuenta cómo fue tu experiencia en clase" minLength={20} maxLength={1000} required /><div className="review-form-bottom"><span aria-live="polite">{feedback}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div></form>
           : !signedIn ? <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link> : null}

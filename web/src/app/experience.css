@@ -245,8 +245,6 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-tags { margin-top: 20px; }
 .profile-tags > p { margin: 0; font-size: 14px; }
 .profile-tags > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.profile-external-link { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 16px; color: #00723f; font-size: 13px; font-weight: 600; text-decoration: none; }
-.profile-external-link:hover { text-decoration: underline; }
 .professor-explorer-standalone { display: block; min-height: 0; }.professor-explorer-standalone .professor-profile { border-radius: 18px; }
 .dashboard-shell { position: relative; width: 100%; }
 .dashboard-sidebar { position: fixed; z-index: 10; top: 50%; left: 24px; width: 240px; transform: translateY(-50%); }

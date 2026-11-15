@@ -56,6 +56,33 @@ def display_name(value: str) -> str:
     return " ".join(word.lower() if index and word.lower() in particles else word.title() for index, word in enumerate(words))
 
 
+def sentence_case(value: str) -> str:
+    value = " ".join(value.split()).lower()
+    value = value[:1].upper() + value[1:]
+    return re.sub(r"\b(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\b", lambda match: match.group().upper(), value)
+
+
+def grouped_labels(labels: list[dict], count_key: str) -> list[dict]:
+    grouped: dict[str, dict] = {}
+    for label in labels:
+        raw_name = " ".join(label["name"].split())
+        key = normalized(raw_name)
+        if not key:
+            continue
+        count = label.get(count_key, 0)
+        current = grouped.get(key)
+        # Prefer the source spelling with accents, then the most frequent one.
+        quality = (sum(char.lower() != normalized(char) for char in raw_name), count)
+        if current is None:
+            grouped[key] = {"name": sentence_case(raw_name), count_key: count, "quality": quality}
+        else:
+            current[count_key] += count
+            if quality > current["quality"]:
+                current["name"] = sentence_case(raw_name)
+                current["quality"] = quality
+    return [{"name": item["name"], count_key: item[count_key]} for item in sorted(grouped.values(), key=lambda item: (-item[count_key], item["name"]))]
+
+
 def campus_for(school: str) -> str | None:
     name = normalized(school)
     if any(word in name for word in ("tijuana", "valle de las palmas", "rosarito", "tecate")):
@@ -157,8 +184,8 @@ def save_index(data: dict) -> None:
         "rating_count": item.get("rating_count", 0),
         "campuses": sorted({campus for campus in [campus_for(item.get("profile_city") or ""), *(school["campus"] for school in item["schools"])] if campus}),
         "departments": sorted({display_name(school["department"]) for school in item["schools"] if school["department"]}),
-        "subjects": item.get("subjects", []),
-        "tags": [{"name": display_name(tag["name"]), "count": tag["count"]} for tag in item.get("tags", [])],
+        "subjects": grouped_labels(item.get("subjects", []), "mentions"),
+        "tags": grouped_labels(item.get("tags", []), "count"),
         "average_grade_received": item.get("average_grade_received"),
         "grade_count": item.get("grade_count", 0),
         "profile_url": item.get("profile_url", profile_url(item)),
