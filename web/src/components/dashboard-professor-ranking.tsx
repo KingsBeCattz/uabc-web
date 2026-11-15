@@ -8,11 +8,24 @@ import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
 import { ProfessorExplorer } from "@/components/professor-explorer";
+import externalIndex from "@/data/misprofesores-uabc-index.json";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
+function normalizedName(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+
+const publicProfessors = externalIndex.map((entry) => ({
+  ...entry,
+  key: `misprofesores:${entry.id}`,
+  rating: entry.rating_10 / 2,
+  courses: entry.subjects.map((subject) => subject.name),
+}));
+const publicCatalogKeys = new Set(publicProfessors.map((entry) => normalizedName(entry.catalog_key)));
+
 function matches(value: string, query: string) {
-  return value.toLocaleLowerCase("es-MX").includes(query.toLocaleLowerCase("es-MX"));
+  return normalizedName(value).includes(normalizedName(query));
 }
 
 export function DashboardProfessorRanking({ professors, reviews }: { professors: Professor[]; reviews: ReviewRow[] }) {
@@ -31,6 +44,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     return true;
   }), [professors, career, faculty, careers]);
   const professorByKey = useMemo(() => new Map(professors.map((professor) => [professor.key, professor])), [professors]);
+  const localByName = useMemo(() => new Map(professors.map((professor) => [normalizedName(professor.key), professor])), [professors]);
   const leaders = useMemo(() => campuses.map((campus) => {
     const byProfessor = new Map<string, { sum: number; count: number }>();
     for (const review of reviews) {
@@ -43,12 +57,24 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     const reviewed = [...byProfessor].map(([key, score]) => ({ professor: professorByKey.get(key)!, rating: score.sum / score.count, count: score.count }))
       .filter(({ professor }) => candidates.includes(professor))
       .sort((a, b) => b.rating - a.rating || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
+    const external = publicProfessors.filter((entry) => entry.campuses.includes(campus) && entry.rating_count > 0)
+      .filter((entry) => {
+        const local = localByName.get(normalizedName(entry.catalog_key));
+        if (career) return Boolean(local?.careers.includes(career));
+        if (faculty) return entry.departments.some((department) => normalizedName(department).includes(normalizedName(faculty)) || normalizedName(faculty).includes(normalizedName(department))) || Boolean(local?.careers.some((name) => careers.includes(name)));
+        return true;
+      })
+      .filter((entry) => !byProfessor.has(localByName.get(normalizedName(entry.catalog_key))?.key ?? ""))
+      .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
+      .map((entry) => ({ professor: { key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 }, rating: entry.rating, count: entry.rating_count }));
     const campusCareers = new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.career));
-    const unreviewed = candidates.filter((professor) => !byProfessor.has(professor.key) && professor.careers.some((name) => campusCareers.has(name)))
+    const externalNames = new Set(publicProfessors.filter((entry) => entry.campuses.includes(campus) && entry.rating_count > 0).map((entry) => normalizedName(entry.catalog_key)));
+    const unreviewed = candidates.filter((professor) => !byProfessor.has(professor.key) && !externalNames.has(normalizedName(professor.key)) && professor.careers.some((name) => campusCareers.has(name)))
       .sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name, "es"))
       .map((professor) => ({ professor, rating: null, count: 0 }));
-    return { campus, entries: [...reviewed, ...unreviewed].slice(0, 7), reviewedCount: reviewed.length };
-  }), [reviews, professorByKey, candidates]);
+    const ranked = [...reviewed, ...external].sort((a, b) => ((b.rating * b.count + 17.5) / (b.count + 5)) - ((a.rating * a.count + 17.5) / (a.count + 5)) || b.count - a.count);
+    return { campus, entries: [...ranked, ...unreviewed].slice(0, 7), reviewedCount: ranked.length };
+  }), [reviews, professorByKey, candidates, localByName, career, faculty, careers]);
   const currentPositions = useMemo(() => Object.fromEntries(leaders.flatMap(({ campus, entries }) => entries.map(({ professor }, index) => [`${campus}:${professor.key}`, index + 1]))), [leaders]);
   useEffect(() => {
     if (faculty || career) return;
@@ -56,7 +82,9 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     if (saved) { try { setPreviousPositions(JSON.parse(saved)); } catch { /* Old ranking snapshot is ignored. */ } }
     window.localStorage.setItem("uabc-professor-ranks", JSON.stringify(currentPositions));
   }, [currentPositions, faculty, career]);
-  const suggestions = useMemo(() => query.trim() ? candidates.filter((professor) => matches(`${professor.name} ${professor.courses.join(" ")}`, query.trim())).slice(0, 8) : [], [candidates, query]);
+  const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...candidates.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)))]
+    .filter((professor) => matches(`${professor.name} ${professor.courses.join(" ")}`, query.trim())).slice(0, 8) : [], [candidates, query]);
+  const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
 
   function selectProfessor(professor: Professor) {
     setSelectedKey(professor.key);
@@ -78,7 +106,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     </motion.div>}</AnimatePresence>
     <div className="dashboard-ranking-grid">
       {leaders.map(({ campus, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={campus}>
-        <div className="dashboard-ranking-card-header"><Typography type="h3">{campus}</Typography>{reviewedCount > 0 && <span>{reviewedCount} {reviewedCount === 1 ? "reseña" : "reseñas"}</span>}</div>
+        <div className="dashboard-ranking-card-header"><Typography type="h3">{campus}</Typography>{reviewedCount > 0 && <span>{reviewedCount} docentes calificados</span>}</div>
         <ScrollShadow className="dashboard-ranking-scroll" size={16}>
           {entries.length ? <ListBox aria-label={`Ranking de ${campus}`} className="dashboard-ranking-list">
             {entries.map(({ professor, rating, count }, index) => {
@@ -87,7 +115,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
               return <ListBox.Item id={`${campus}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" onAction={() => selectProfessor(professor)}>
               <span className="dashboard-ranking-place" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
               <Avatar size="sm"><Avatar.Fallback>{professor.name.slice(0, 1)}</Avatar.Fallback></Avatar>
-              <span className="dashboard-ranking-name">{professor.name}<span className="dashboard-ranking-stars" aria-label={rating === null ? "Sin calificación" : `${rating.toFixed(1)} de 5, ${count} reseñas`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={rating !== null && star < Math.round(rating) ? "currentColor" : "none"} />)}{rating !== null && <small>{rating.toFixed(1)}</small>}</span></span>
+              <span className="dashboard-ranking-name">{professor.name}<span className="dashboard-ranking-stars" aria-label={rating === null ? "Sin calificación" : `${rating.toFixed(1)} de 5, ${count} valoraciones${professor.key.startsWith("misprofesores:") ? " en MisProfesores" : " en UABC.app"}`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={rating !== null && star < Math.round(rating) ? "currentColor" : "none"} />)}{rating !== null && <small>{rating.toFixed(1)}</small>}</span></span>
               <span className="dashboard-ranking-movement" data-direction={movement > 0 ? "up" : movement < 0 ? "down" : undefined} aria-label={movement > 0 ? `Subió ${movement} puestos` : movement < 0 ? `Bajó ${-movement} puestos` : "Sin cambio registrado"}>{movement > 0 ? <><ArrowUp size={14} />{movement}</> : movement < 0 ? <><ArrowDown size={14} />{-movement}</> : "—"}</span>
             </ListBox.Item>;
             })}
@@ -102,6 +130,6 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
         {suggestions.length ? suggestions.map((professor) => <button key={professor.key} type="button" role="option" aria-selected={false} onMouseDown={(event) => event.preventDefault()} onClick={() => selectProfessor(professor)}>{professor.name}<small>{professor.courses[0]}</small></button>) : <p>No encontramos profesores.</p>}
       </div>}
     </div>
-    {selectedKey && <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} />}
+    {selectedKey && <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />}
   </div>;
 }

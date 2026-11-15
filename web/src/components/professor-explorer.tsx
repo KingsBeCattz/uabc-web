@@ -17,7 +17,25 @@ function ratingOf(reviews: ReviewRow[]) {
   return reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : null;
 }
 
-export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string }) {
+type PublicProfile = {
+  name: string;
+  catalog_key: string;
+  campuses: string[];
+  departments: string[];
+  rating_10: number;
+  rating_count: number;
+  subjects: { name: string; mentions: number }[];
+  tags: { name: string; count: number }[];
+  average_grade_received: number | null;
+  grade_count: number;
+  profile_url: string;
+};
+
+function normalizedName(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+
+export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedKey, setSelectedKey] = useState(professors[0]?.key ?? "");
@@ -35,12 +53,17 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
     const normalized = query.trim().toLocaleLowerCase("es-MX");
     return professors.filter((professor) => !normalized || `${professor.name} ${professor.courses.join(" ")} ${professor.careers.join(" ")}`.toLocaleLowerCase("es-MX").includes(normalized));
   }, [professors, query]);
-  const selected = selectedProfessorKey ? professors.find((professor) => professor.key === selectedProfessorKey) : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
+  const localForPublic = publicProfile ? professors.find((professor) => normalizedName(professor.key) === normalizedName(publicProfile.catalog_key)) : undefined;
+  const selected = selectedProfessorKey
+    ? localForPublic ?? professors.find((professor) => professor.key === selectedProfessorKey) ?? (publicProfile ? { key: selectedProfessorKey, name: publicProfile.name, careers: [], courses: publicProfile.subjects.map((subject) => subject.name), groups: 0 } : undefined)
+    : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
   const selectedReviews = selected ? reviewsByTeacher.get(selected.key) ?? [] : [];
+  const displayedName = publicProfile?.name ?? selected?.name ?? "";
+  const displayedCourses = publicProfile?.subjects.length ? publicProfile.subjects.map((subject) => subject.name) : selected?.courses ?? [];
 
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || sending) return;
+    if (!selected || sending || (publicProfile && !localForPublic)) return;
     setSending(true);
     setFeedback("");
     try {
@@ -78,12 +101,20 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
 
     <Card className="professor-profile">
       {selected ? <>
-        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Fallback>{initials(selected.name)}</Avatar.Fallback></Avatar><div><Typography type="h3">{selected.name}</Typography><Typography type="body-sm" color="muted">{selected.careers.join(" · ")}</Typography></div></div></div>
-        <div className="profile-facts"><div><Users size={17} aria-hidden="true" /><span><strong>{selected.groups}</strong> {selected.groups === 1 ? "grupo ofertado" : "grupos ofertados"}</span></div><div><BookOpen size={17} aria-hidden="true" /><span><strong>{selected.courses.length}</strong> {selected.courses.length === 1 ? "materia" : "materias"}</span></div><div><Star size={17} aria-hidden="true" /><span><strong>{ratingOf(selectedReviews) ?? "—"}</strong> {selectedReviews.length ? `de 5 · ${selectedReviews.length} reseñas` : "sin reseñas"}</span></div></div>
-        <div className="profile-subjects"><Typography type="body-sm" weight="semibold">Materias</Typography><div>{selected.courses.slice(0, 6).map((course) => <Chip key={course} size="sm" variant="soft">{course}</Chip>)}</div></div>
-        <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p></article>) : <p className="review-empty">Sé el primero en reseñar a este profesor.</p>}</div></div>
-        {signedIn ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><label>Tu reseña</label><div className="rating-picker" aria-label="Calificación">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} estrellas`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={21} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><textarea value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Cuenta cómo fue tu experiencia en clase" minLength={20} maxLength={1000} required /><div className="review-form-bottom"><span aria-live="polite">{feedback}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div></form>
-          : <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link>}
+        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Fallback>{initials(displayedName)}</Avatar.Fallback></Avatar><div><Typography type="h3">{displayedName}</Typography><Typography type="body-sm" color="muted">{selected.careers.length ? selected.careers.join(" · ") : [...(publicProfile?.campuses ?? []), ...(publicProfile?.departments.slice(0, 1) ?? [])].join(" · ")}</Typography></div></div></div>
+        <div className="profile-facts">
+          {selected.groups > 0 && <div><Users size={17} aria-hidden="true" /><span><strong>{selected.groups}</strong> {selected.groups === 1 ? "grupo ofertado" : "grupos ofertados"}</span></div>}
+          <div><BookOpen size={17} aria-hidden="true" /><span><strong>{displayedCourses.length}</strong> {displayedCourses.length === 1 ? "materia" : "materias"}</span></div>
+          {publicProfile && <div><Star size={17} aria-hidden="true" /><span><strong>{publicProfile.rating_10.toFixed(1)}/10</strong> · {publicProfile.rating_count} valoraciones</span></div>}
+          {publicProfile?.average_grade_received !== null && publicProfile?.average_grade_received !== undefined && <div><BookOpen size={17} aria-hidden="true" /><span>Promedio recibido <strong>{publicProfile.average_grade_received.toFixed(1)}/10</strong> · {publicProfile.grade_count} notas</span></div>}
+          {!publicProfile && <div><Star size={17} aria-hidden="true" /><span><strong>{ratingOf(selectedReviews) ?? "—"}</strong> {selectedReviews.length ? `de 5 · ${selectedReviews.length} reseñas` : "sin reseñas"}</span></div>}
+        </div>
+        <div className="profile-subjects"><Typography type="body-sm" weight="semibold">Materias</Typography><div>{displayedCourses.slice(0, 8).map((course) => <Chip key={course} size="sm" variant="soft">{course}</Chip>)}</div></div>
+        {publicProfile && publicProfile.tags.length > 0 && <div className="profile-tags"><Typography type="body-sm" weight="semibold">Etiquetas</Typography><div>{publicProfile.tags.slice(0, 12).map((tag) => <Chip key={tag.name} size="sm" variant="soft">{tag.name}</Chip>)}</div></div>}
+        {publicProfile && <a className="profile-external-link" href={publicProfile.profile_url} target="_blank" rel="noopener noreferrer">Ver ficha en MisProfesores <ArrowRight size={14} /></a>}
+        <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p></article>) : <p className="review-empty">{publicProfile && !localForPublic ? "Aún no hay reseñas en UABC.app." : "Sé el primero en reseñar a este profesor."}</p>}</div></div>
+        {signedIn && (!publicProfile || localForPublic) ? <form className="review-form" onSubmit={(event) => void submitReview(event)}><label>Tu reseña</label><div className="rating-picker" aria-label="Calificación">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} estrellas`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={21} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><textarea value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Cuenta cómo fue tu experiencia en clase" minLength={20} maxLength={1000} required /><div className="review-form-bottom"><span aria-live="polite">{feedback}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div></form>
+          : !signedIn ? <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link> : null}
       </> : <Typography type="body-sm">Busca un profesor para ver su perfil.</Typography>}
     </Card>
   </div>;
