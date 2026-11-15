@@ -7,23 +7,14 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
 import { ArrowRight, BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 
 export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; body: string; created_at: string; author: string; mine: number };
 type Destination = "profesores" | "marketplace" | "comida";
 
-const avatarPhotos = [
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-];
-
-function avatarFor(name: string) {
-  return avatarPhotos[[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % avatarPhotos.length];
-}
-
 function FeedAvatar({ name, own = false, hasAvatar = false }: { name: string; own?: boolean; hasAvatar?: boolean }) {
-  return <Avatar size="sm" className="feed-avatar"><Avatar.Image src={own && hasAvatar ? "/api/auth/avatar" : avatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} aria-hidden="true" /></Avatar.Fallback></Avatar>;
+  return <Avatar size="sm" className="feed-avatar"><Avatar.Image src={own && hasAvatar ? "/api/auth/avatar" : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} aria-hidden="true" /></Avatar.Fallback></Avatar>;
 }
 
 function timeAgo(value: string) {

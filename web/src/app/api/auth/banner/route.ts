@@ -1,0 +1,15 @@
+import { currentAccount } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  const account = await currentAccount();
+  if (!account) return new Response(null, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  const banner = db().prepare("SELECT banner_data, banner_mime FROM users WHERE id = ?")
+    .get(account.id) as { banner_data: Buffer | null; banner_mime: string | null } | undefined;
+  if (!banner?.banner_data || !banner.banner_mime) return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  return new Response(new Uint8Array(banner.banner_data), {
+    headers: { "Content-Type": banner.banner_mime, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+  });
+}

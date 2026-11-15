@@ -10,6 +10,7 @@ import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSe
 import { DashboardProfessorRanking } from "@/components/dashboard-professor-ranking";
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -97,7 +98,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     <header className="dashboard-header">
       <div className="dashboard-account-menu" ref={accountMenuRef} data-open={accountOpen}>
         <button type="button" className="dashboard-account-trigger" aria-expanded={accountOpen} aria-controls="dashboard-account-options" onClick={() => setAccountOpen((value) => !value)} data-cuelume-open="">
-          <span className="dashboard-account-avatar" aria-hidden="true" style={hasAvatar ? { backgroundImage: "url('/api/auth/avatar')" } : undefined}>{!hasAvatar && <UserRound size={18} strokeWidth={1.8} />}</span>
+          <span className="dashboard-account-avatar" aria-hidden="true" style={{ backgroundImage: `url("${hasAvatar ? "/api/auth/avatar" : defaultAvatarFor(username)}")` }} />
           <span className="dashboard-account-name">{username}</span><ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
         </button>
         <div className="dashboard-account-expand" id="dashboard-account-options" inert={!accountOpen}>

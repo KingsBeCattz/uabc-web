@@ -327,7 +327,12 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-section-stack { display: grid; gap: 16px; }
 .dashboard-section-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .dashboard-profile-card,.dashboard-info-card { border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: none; }
-.dashboard-profile-card { display: flex; align-items: center; gap: 20px; min-height: 128px; padding: 24px; }
+.dashboard-profile-card { overflow: hidden; padding: 0; }
+.dashboard-profile-banner { height: 144px; border-bottom: 1px solid #e3e8e4; background-color: #f3f6f3; background-position: center; background-size: cover; }
+.dashboard-profile-identity { display: flex; align-items: center; gap: 20px; min-height: 112px; padding: 0 24px 24px; }
+.dashboard-profile-avatar { flex: none; width: 72px; height: 72px; margin-top: -28px; border: 4px solid #fff; background: #f4f7f4; }
+.dashboard-profile-identity > div:nth-child(2) { flex: 1; min-width: 0; padding-top: 16px; }
+.dashboard-profile-identity > button { flex: none; margin-top: 16px; }
 .dashboard-profile-card h2,.dashboard-info-card h3 { margin: 0; }
 .dashboard-profile-card p { margin: 8px 0 0; }
 .dashboard-info-card { padding: 24px; }
@@ -347,8 +352,13 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-activity-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1px solid #e3e8e4; border-radius: 10px; color: #00723f; }
 .dashboard-empty-state { display: grid; justify-items: start; align-content: start; gap: 8px; padding: 24px; color: #68746a; }
 .dashboard-empty-state > p { margin: 0; }
-.dashboard-profile-header > div:nth-child(2) { flex: 1; min-width: 0; }
-.dashboard-profile-header > button { flex: none; }
+.dashboard-profile-upload > span { display: inline-flex; align-items: center; gap: 8px; }
+.dashboard-profile-upload input[type="file"] { cursor: pointer; }
+.dashboard-profile-upload input[type="file"]::file-selector-button { margin-right: 12px; padding: 4px 8px; border: 1px solid #dce4dd; border-radius: 8px; background: #fff; color: #202420; font: inherit; cursor: pointer; }
+.dashboard-schedules-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 260px; padding: 32px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; text-align: center; }
+.dashboard-schedules-empty > svg { color: #00723f; }
+.dashboard-schedules-empty h3,.dashboard-schedules-empty p { margin: 0; }
+.dashboard-schedules-empty > button { margin-top: 8px; }
 .dashboard-profile-form { display: grid; gap: 16px; }
 .dashboard-profile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .dashboard-profile-fields label { display: grid; align-content: start; gap: 8px; color: #48554c; font-size: 13px; }
@@ -505,7 +515,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   .dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: calc(100% - 24px); }
   .dashboard-bento-grid[data-view] { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); grid-template-areas: "a b" "c d"; height: min(520px,calc(100dvh - 240px)); min-height: 360px; }
 }
-@media (max-width: 600px) { .dashboard-profile-fields { grid-template-columns: 1fr; } .dashboard-profile-card { flex-wrap: wrap; } .dashboard-profile-header > button { width: 100%; } .dashboard-notification-card { align-items: flex-start; } .dashboard-schedule-sessions > div { grid-template-columns: 1fr 1fr; } .dashboard-schedule-sessions small { text-align: left; } }
+@media (max-width: 600px) { .dashboard-profile-fields { grid-template-columns: 1fr; } .dashboard-profile-identity { flex-wrap: wrap; gap: 12px; } .dashboard-profile-identity > button { width: 100%; margin-top: 0; } .dashboard-notification-card { align-items: flex-start; } .dashboard-schedule-sessions > div { grid-template-columns: 1fr 1fr; } .dashboard-schedule-sessions small { text-align: left; } }
 
 @media (max-width: 900px) {
   .site-header,.auth-header,.landing-hero-top,.landing-directory,.schedule-callout,.site-footer { width: min(100% - 32px,720px); }

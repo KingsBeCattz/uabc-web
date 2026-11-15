@@ -3,15 +3,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertDialog, Avatar, Button, Card, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { Bell, CalendarDays, Download, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
+import { Bell, CalendarDays, Camera, Download, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { academicOptions } from "@/lib/academic-offer";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
 
 export type DashboardAccount = {
   id: string; email: string; name: string; firstName: string; lastName: string;
-  campus: string | null; faculty: string | null; career: string | null; bio: string | null;
+  campus: string | null; faculty: string | null; career: string | null; bio: string | null; birthDate: string | null; hasBanner: boolean;
   savedPlans: number; role: string; showCampus: boolean; showFaculty: boolean;
   showCareer: boolean; allowPostLikes: boolean; allowPostComments: boolean;
 };
@@ -28,6 +29,7 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
   const [firstName, setFirstName] = useState(account.firstName || account.name.split(" ")[0] || "");
   const [lastName, setLastName] = useState(account.lastName || account.name.split(" ").slice(1).join(" ") || "");
   const [bio, setBio] = useState(account.bio ?? "");
+  const [birthDate, setBirthDate] = useState(account.birthDate ?? "");
   const [campus, setCampus] = useState(account.campus ?? "");
   const [faculty, setFaculty] = useState(account.faculty ?? "");
   const [career, setCareer] = useState(account.career ?? "");
@@ -36,6 +38,8 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
   const [showCareer, setShowCareer] = useState(account.showCareer);
   const [avatar, setAvatar] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [banner, setBanner] = useState<File | null>(null);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const campuses = [...new Set(academicOptions.map((option) => option.campus))];
@@ -49,34 +53,47 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     return () => URL.revokeObjectURL(url);
   }, [avatar]);
 
+  useEffect(() => {
+    if (!banner) { setBannerPreview(null); return; }
+    const url = URL.createObjectURL(banner);
+    setBannerPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [banner]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true); setMessage("");
     const form = new FormData();
-    for (const [key, value] of Object.entries({ username: user, firstName, lastName, bio, campus, faculty, career,
+    for (const [key, value] of Object.entries({ username: user, firstName, lastName, bio, birthDate, campus, faculty, career,
       showCampus: String(showCampus), showFaculty: String(showFaculty), showCareer: String(showCareer) })) form.set(key, value);
     if (avatar) form.set("avatar", avatar);
+    if (banner) form.set("banner", banner);
     try {
       const response = await fetch("/api/auth/profile", { method: "PATCH", body: form });
       if (!response.ok) throw new Error(await responseMessage(response, "No pudimos guardar el perfil."));
-      setEditing(false); setAvatar(null); setMessage("Perfil actualizado."); router.refresh();
+      setEditing(false); setAvatar(null); setBanner(null); setMessage("Perfil actualizado."); router.refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : "No pudimos guardar el perfil."); }
     finally { setBusy(false); }
   }
 
   return <div className="dashboard-section-stack">
     <Card className="dashboard-profile-card dashboard-profile-header">
-      <Avatar size="lg">{avatarPreview ? <Avatar.Image src={avatarPreview} alt="" /> : hasAvatar ? <Avatar.Image src="/api/auth/avatar" alt="" /> : null}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
-      <div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <p>{account.bio}</p>}</div>
-      <Button variant="outline" onPress={() => { setEditing((value) => !value); setMessage(""); }}><Pencil size={16} />{editing ? "Cancelar" : "Editar perfil"}</Button>
+      <div className="dashboard-profile-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined} />
+      <div className="dashboard-profile-identity">
+        <Avatar size="lg" className="dashboard-profile-avatar"><Avatar.Image src={avatarPreview ?? (hasAvatar ? "/api/auth/avatar" : defaultAvatarFor(username))} alt="" /><Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
+        <div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <Typography type="body-sm">{account.bio}</Typography>}</div>
+        <Button variant="outline" onPress={() => { setEditing((value) => !value); setMessage(""); }}><Pencil size={16} />{editing ? "Cancelar" : "Editar perfil"}</Button>
+      </div>
     </Card>
     {editing ? <form className="dashboard-profile-form" onSubmit={(event) => void save(event)}>
-      <Card className="dashboard-info-card"><Typography type="h3">Sobre ti</Typography>
-        <div className="dashboard-profile-fields"><label>Foto de perfil<Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
+      <Card className="dashboard-info-card"><Typography type="h3">Tu perfil</Typography>
+        <div className="dashboard-profile-fields"><label className="dashboard-profile-upload"><span><Camera size={16} /> Avatar</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
+          <label className="dashboard-profile-upload"><span><Camera size={16} /> Banner</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
           <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
           <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
           <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
+          <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
           <label className="dashboard-profile-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
       </Card>
       <Card className="dashboard-info-card"><Typography type="h3">Universidad</Typography>
@@ -88,7 +105,7 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
         <div className="dashboard-toggle-list">{[["Mostrar campus", showCampus, setShowCampus], ["Mostrar unidad académica", showFaculty, setShowFaculty], ["Mostrar carrera", showCareer, setShowCareer]].map(([label, selected, setter]) => <div key={label as string}><span>{label as string}</span><Switch aria-label={label as string} isSelected={selected as boolean} onChange={setter as (value: boolean) => void}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>)}</div>
       </Card>
       <div className="dashboard-form-actions">{message && <p role="alert" className="dashboard-form-message">{message}</p>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</Button></div>
-    </form> : <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Tu información</Typography><dl><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div><div><dt>Unidad académica</dt><dd>{account.faculty ?? "Sin elegir"}</dd></div><div><dt>Carrera</dt><dd>{account.career ?? "Sin elegir"}</dd></div></dl></Card><Card className="dashboard-info-card"><Typography type="h3">Tu actividad</Typography><p><CalendarDays size={17} />{account.savedPlans} horarios guardados</p><Link href="/dashboard/horarios" className="dashboard-text-link">Crear otro horario →</Link></Card></div>}
+    </form> : <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Tu información</Typography><dl><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div><div><dt>Unidad académica</dt><dd>{account.faculty ?? "Sin elegir"}</dd></div><div><dt>Carrera</dt><dd>{account.career ?? "Sin elegir"}</dd></div><div><dt>Cumpleaños</dt><dd>{account.birthDate ? new Date(`${account.birthDate}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "Sin elegir"}</dd></div></dl></Card><Card className="dashboard-info-card"><Typography type="h3">Tu actividad</Typography><p><CalendarDays size={17} />{account.savedPlans} horarios guardados</p><Link href="/dashboard/horarios" className="dashboard-text-link">Ver mis horarios →</Link></Card></div>}
     {!editing && message && <p role="status" className="dashboard-form-message">{message}</p>}
   </div>;
 }
@@ -162,7 +179,7 @@ export function SavedSchedulesSection({ initialPlans }: { initialPlans: SavedPla
       <div className="dashboard-schedule-courses">{bundles.map((bundle) => <span key={bundle.id}>{bundle.materia} · Grupo {bundle.grupoPagina}</span>)}</div>
       <details className="dashboard-schedule-detail"><summary>Ver clases y horarios</summary><div className="dashboard-schedule-sessions">{bundles.flatMap((bundle) => bundle.sessions.map((session, index) => <div key={`${bundle.id}-${index}`}><strong>{session.dia}</strong><span>{session.inicio}–{session.fin}</span><span>{bundle.materia}</span><small>Grupo {bundle.grupoPagina}</small></div>))}</div></details>
       <div className="dashboard-schedule-actions"><Button size="sm" variant="outline" onPress={() => { setName(plan.name); setRenaming(plan.id); }}><Pencil size={15} />Nombre</Button><Link className="dashboard-schedule-link" href={`/dashboard/horarios?edit=${encodeURIComponent(plan.id)}`}><Pencil size={15} />Editar grupos</Link><a className="dashboard-schedule-link" href={`/api/plans/${encodeURIComponent(plan.id)}`}><Download size={15} />CSV</a><Button size="sm" variant="outline" className="dashboard-delete-plan" isDisabled={busy === plan.id} onPress={() => { setPendingDelete(plan.id); deleteDialog.open(); }}><Trash2 size={15} />Eliminar</Button></div>
-    </Card>; }) : <Card className="dashboard-info-card dashboard-empty-state"><CalendarDays size={22} /><Typography type="body-sm">Todavía no tienes horarios guardados.</Typography><Link className="dashboard-text-link" href="/dashboard/horarios">Armar mi primer horario →</Link></Card>}
+    </Card>; }) : <EmptyState className="dashboard-schedules-empty"><CalendarDays size={28} strokeWidth={1.5} /><Typography type="h3">Aún no tienes horarios</Typography><Typography type="body-sm" color="muted">Crea uno para ver tus materias y grupos aquí.</Typography><Button variant="outline" onPress={() => { window.location.href = "/dashboard/horarios"; }}><Plus size={16} />Crear mi primer horario</Button></EmptyState>}
     <AlertDialog isOpen={deleteDialog.isOpen} onOpenChange={deleteDialog.setOpen}><AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog><AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Eliminar horario?</AlertDialog.Heading></AlertDialog.Header><AlertDialog.Body>El horario guardado se eliminará de tu cuenta.</AlertDialog.Body><AlertDialog.Footer><Button variant="outline" onPress={() => { deleteDialog.close(); setPendingDelete(null); }}>Cancelar</Button><Button variant="primary" isDisabled={!pendingDelete || Boolean(busy)} onPress={() => { if (pendingDelete) void remove(pendingDelete); }}>Eliminar</Button></AlertDialog.Footer></AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop></AlertDialog>
   </div>;
 }
