@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
 import { BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import type { Bundle } from "@/lib/scheduler";
 
@@ -15,7 +16,7 @@ type Destination = "profesores" | "marketplace" | "comida";
 
 function FeedAvatar({ name, avatarId, own = false, hasAvatar = false }: { name: string; avatarId?: string | null; own?: boolean; hasAvatar?: boolean }) {
   const image = avatarId ? "/api/auth/avatar?user=" + encodeURIComponent(avatarId) : own && hasAvatar ? "/api/auth/avatar" : null;
-  return <Avatar size="sm" className="feed-avatar">{image && <Avatar.Image src={image} alt="" />}<Avatar.Fallback><UserRound size={18} aria-hidden="true" /></Avatar.Fallback></Avatar>;
+  return <Avatar size="sm" className="feed-avatar"><Avatar.Image src={image ?? defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} aria-hidden="true" /></Avatar.Fallback></Avatar>;
 }
 
 function timeAgo(value: string) {

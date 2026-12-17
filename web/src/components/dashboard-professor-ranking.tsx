@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Button, Card, Input, Label, ListBox, ScrollShadow, Select, Typography } from "@heroui/react";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ArrowDown, ArrowUp, Search, SlidersHorizontal, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
@@ -115,7 +116,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
               const movement = !faculty && !career && previous && previous !== index + 1 && rating !== null ? previous - (index + 1) : 0;
               return <ListBox.Item id={`${campus}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" onAction={() => selectProfessor(professor)}>
               <span className="dashboard-ranking-place" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
-              <Avatar size="sm"><Avatar.Fallback>{professor.name.slice(0, 1)}</Avatar.Fallback></Avatar>
+              <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(professor.name)} alt="" /><Avatar.Fallback>{professor.name.slice(0, 1)}</Avatar.Fallback></Avatar>
               <span className="dashboard-ranking-name">{professor.name}<span className="dashboard-ranking-stars" aria-label={rating === null ? "Sin calificación" : `${rating.toFixed(1)} de 5, ${count} valoraciones${professor.key.startsWith("misprofesores:") ? " en MisProfesores" : " en UABC.app"}`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={rating !== null && star < Math.round(rating) ? "currentColor" : "none"} />)}{rating !== null && <small>{rating.toFixed(1)}</small>}</span></span>
               <span className="dashboard-ranking-movement" data-direction={movement > 0 ? "up" : movement < 0 ? "down" : undefined} aria-label={movement > 0 ? `Subió ${movement} puestos` : movement < 0 ? `Bajó ${-movement} puestos` : "Sin cambio registrado"}>{movement > 0 ? <><ArrowUp size={14} />{movement}</> : movement < 0 ? <><ArrowDown size={14} />{-movement}</> : "—"}</span>
             </ListBox.Item>;

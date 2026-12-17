@@ -20,6 +20,7 @@ import { play } from "cuelume";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
 import publicIndex from "@/data/misprofesores-uabc-index.json";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 
 const columns = [
   { title: "Producto", links: ["In progress"] },
@@ -150,11 +151,6 @@ const tradingCards = [
 ] as const;
 
 const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
-const rankingTeacherPhotos = [
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-] as const;
 const rankingTeachersByCampus = Object.fromEntries(rankingCampuses.map((campus) => [campus, publicIndex
   .filter((teacher) => teacher.campuses.includes(campus) && teacher.rating_count > 0)
   .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
@@ -723,7 +719,7 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                   {rankingTeachersByCampus[campus].map((teacher, index) => (
                     <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, ${teacher.rating_10.toFixed(1)} de 10`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${teacher.id}`} key={`${campus}-${teacher.id}`} textValue={teacher.name}>
                       <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
-                      <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
+                      <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(teacher.name)} alt="" /><Avatar.Fallback /></Avatar>
                       <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.rating_count} {teacher.rating_count === 1 ? "Valoración" : "Valoraciones"}</Description></span>
                       <span className="phantom-ranking-stars" aria-label={`${(teacher.rating_10 / 2).toFixed(1)} de 5 estrellas`}>
                         {Array.from({ length: 5 }, (_, star) => {

@@ -10,6 +10,7 @@ import { type ReviewRow } from "@/lib/db";
 import { type Professor } from "@/lib/professors";
 import { parseReviewTags, reviewTags } from "@/lib/review-tags";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -105,7 +106,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
         {filtered.slice(0, limit).map((professor) => {
           const count = reviewsByTeacher.get(professor.key)?.length ?? 0;
           return <button className={`professor-row ${selected?.key === professor.key ? "is-selected" : ""}`} type="button" role="listitem" data-cuelume-select="" key={professor.key} onClick={() => { setSelectedKey(professor.key); setFeedback(""); setRating(0); setText(""); }}>
-            <span className="professor-avatar" aria-hidden="true">{initials(professor.name)}</span>
+            <Avatar size="sm" className="professor-avatar" aria-hidden="true"><Avatar.Image src={defaultAvatarFor(professor.name)} alt="" /><Avatar.Fallback>{initials(professor.name)}</Avatar.Fallback></Avatar>
             <span className="professor-row-main"><strong>{professor.name}</strong><small>{professor.courses[0] ?? "Materia por confirmar"}</small></span>
             <span className="professor-row-rating">{count ? <><Star size={14} fill="currentColor" aria-hidden="true" />{ratingOf(reviewsByTeacher.get(professor.key) ?? [])}</> : "—"}</span>
           </button>;
@@ -118,7 +119,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
 
     <Card className="professor-profile">
       {selected ? <>
-        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Fallback>{initials(displayedName)}</Avatar.Fallback></Avatar><div><Typography type="h3">{displayedName}</Typography><Typography type="body-sm" color="muted">{selected.careers.length ? selected.careers.join(" · ") : [...(publicProfile?.campuses ?? []), ...(publicProfile?.departments.slice(0, 1) ?? [])].join(" · ")}</Typography></div></div></div>
+        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Image src={defaultAvatarFor(displayedName)} alt="" /><Avatar.Fallback>{initials(displayedName)}</Avatar.Fallback></Avatar><div><Typography type="h3">{displayedName}</Typography><Typography type="body-sm" color="muted">{selected.careers.length ? selected.careers.join(" · ") : [...(publicProfile?.campuses ?? []), ...(publicProfile?.departments.slice(0, 1) ?? [])].join(" · ")}</Typography></div></div></div>
         <div className="profile-facts">
           {selected.groups > 0 && <div><Users size={17} aria-hidden="true" /><span><strong>{selected.groups}</strong> {selected.groups === 1 ? "grupo ofertado" : "grupos ofertados"}</span></div>}
           <div><BookOpen size={17} aria-hidden="true" /><span><strong>{displayedCourses.length}</strong> {displayedCourses.length === 1 ? "materia" : "materias"}</span></div>
