@@ -28,11 +28,10 @@ const destinations = [
 ] as const;
 
 type Destination = (typeof destinations)[number]["id"];
-type SidebarSection = "horarios" | "mensajes" | "notificaciones" | "ajustes" | "perfil" | "soporte";
+type SidebarSection = "horarios" | "notificaciones" | "ajustes" | "perfil" | "soporte";
 
 const sidebarSections = [
   { id: "horarios", label: "Horarios", icon: CalendarDays },
-  { id: "mensajes", label: "Mensajes", icon: MessageCircle },
   { id: "notificaciones", label: "Notificaciones", icon: Bell },
   { id: "ajustes", label: "Ajustes", icon: Settings2 },
   { id: "perfil", label: "Perfil", icon: UserRound },
@@ -47,7 +46,6 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
   horarios: { title: "Horarios", panels: ["Guardados", "Agregar", "Editar", "Eliminar"] },
-  mensajes: { title: "Mensajes", panels: ["Conversaciones", "Chat", "Enviar", "Recibir"] },
   soporte: { title: "Soporte", panels: ["Tus tickets", "Nuevo ticket", "Estado", "Ayuda"] },
 };
 
@@ -63,6 +61,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
+  const [messagesOpen, setMessagesOpen] = useState(false);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
@@ -198,8 +197,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <h1 id="dashboard-section-title">{section.title}</h1>
         {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
-          onMessage={seller => { setMessagePeer(seller); selectSidebar("mensajes"); }} /> :
-        active === "mensajes" ? <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} /> :
+          onMessage={seller => { setMessagePeer(seller); setMessagesOpen(true); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
@@ -209,6 +207,14 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>
+    </div>
+    <div className="dashboard-message-dock">
+      <AnimatePresence>
+        {messagesOpen && <motion.div className="dashboard-message-window" initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }} transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}>
+          <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onClose={() => setMessagesOpen(false)} />
+        </motion.div>}
+      </AnimatePresence>
+      {!messagesOpen && <button type="button" className="dashboard-message-launcher" onClick={() => setMessagesOpen(true)} aria-label="Abrir mensajes"><MessageCircle size={21} strokeWidth={1.8} aria-hidden="true" /><span>Mensajes</span></button>}
     </div>
   </div>;
 }
