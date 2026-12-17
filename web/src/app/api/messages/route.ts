@@ -10,15 +10,15 @@ export async function GET(request: Request) {
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
   const peer = new URL(request.url).searchParams.get("peer");
   if (peer) {
-    const user = await db().prepare("SELECT id, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
+    const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
     const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at FROM direct_messages
       WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
       ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
     return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
   }
-  const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
-    messages.body, messages.created_at FROM users JOIN direct_messages AS messages
+  const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.last_active_at, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
+    messages.body, messages.sender_id, messages.created_at FROM users JOIN direct_messages AS messages
     ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
     WHERE (messages.sender_id = ? OR messages.recipient_id = ?)
     AND messages.rowid = (SELECT MAX(latest.rowid) FROM direct_messages AS latest

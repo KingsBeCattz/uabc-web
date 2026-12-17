@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, MessageCircle, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { DirectMessages } from "@/components/direct-messages";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
@@ -107,6 +107,15 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   }, []);
   useEffect(() => { document.title = section.title + " · UABC.app"; }, [section.title]);
   useEffect(() => {
+    const heartbeat = () => {
+      if (document.visibilityState === "visible") void fetch("/api/messages/presence", { method: "POST", cache: "no-store" }).catch(() => {});
+    };
+    heartbeat();
+    const timer = window.setInterval(heartbeat, 60_000);
+    document.addEventListener("visibilitychange", heartbeat);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", heartbeat); };
+  }, []);
+  useEffect(() => {
     if (active !== "feed") return;
     const controller = new AbortController();
     fetch("/api/feed", { cache: "no-store", signal: controller.signal })
@@ -209,12 +218,9 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     </AnimatePresence>
     </div>
     <div className="dashboard-message-dock">
-      <AnimatePresence>
-        {messagesOpen && <motion.div className="dashboard-message-window" initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.97 }} transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}>
-          <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onClose={() => setMessagesOpen(false)} />
-        </motion.div>}
-      </AnimatePresence>
-      {!messagesOpen && <button type="button" className="dashboard-message-launcher" onClick={() => setMessagesOpen(true)} aria-label="Abrir mensajes"><MessageCircle size={21} strokeWidth={1.8} aria-hidden="true" /><span>Mensajes</span></button>}
+      <div className="dashboard-message-window" data-open={messagesOpen}>
+        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} onToggle={() => setMessagesOpen((value) => !value)} />
+      </div>
     </div>
   </div>;
 }

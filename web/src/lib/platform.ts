@@ -140,7 +140,7 @@ export function db() {
     username: "TEXT", first_name: "TEXT", last_name: "TEXT", favorite_color: "TEXT",
     bio: "TEXT", birth_date: "TEXT", avatar_data: "BLOB", avatar_mime: "TEXT",
     banner_data: "BLOB", banner_mime: "TEXT", role: "TEXT NOT NULL DEFAULT 'user'",
-    faculty: "TEXT", career: "TEXT",
+    faculty: "TEXT", career: "TEXT", last_active_at: "TEXT",
     show_campus: "INTEGER NOT NULL DEFAULT 1", show_faculty: "INTEGER NOT NULL DEFAULT 1",
     show_career: "INTEGER NOT NULL DEFAULT 1", allow_post_likes: "INTEGER NOT NULL DEFAULT 1",
     allow_post_comments: "INTEGER NOT NULL DEFAULT 1",

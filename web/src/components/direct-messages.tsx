@@ -1,22 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Card } from "@heroui/react";
-import { ArrowLeft, MessageCircle, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle, Send, UserRound } from "lucide-react";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 
-type Thread = { id: string; name: string; avatar_id: string | null; body: string; created_at: string };
+type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; created_at: string };
+type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
 
-export function DirectMessages({ userId, peer, onPeerChange, onClose }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; onClose: () => void;
+function dateOf(value: string): Date {
+  return new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
+}
+
+function timeAgo(value: string, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - dateOf(value).getTime()) / 60_000));
+  if (!Number.isFinite(minutes)) return "";
+  if (minutes < 1) return "ahora";
+  if (minutes < 60) return `hace ${minutes} min`;
+  if (minutes < 1440) return `hace ${Math.floor(minutes / 60)} h`;
+  const days = Math.floor(minutes / 1440);
+  return `hace ${days} ${days === 1 ? "día" : "días"}`;
+}
+
+function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarId: string | null; large?: boolean }) {
+  return <Avatar size={large ? "md" : "sm"} className="direct-message-avatar"><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
+}
+
+export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
+  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; onToggle: () => void;
 }) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [peerName, setPeerName] = useState("");
+  const [peerUser, setPeerUser] = useState<Peer | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const threadScroll = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => { if (open) setNow(Date.now()); }, [open]);
 
   useEffect(() => {
     let current = true;
@@ -35,13 +62,15 @@ export function DirectMessages({ userId, peer, onPeerChange, onClose }: {
 
   useEffect(() => {
     if (!peer) return;
+    setPeerUser(null);
+    setMessages([]);
     let current = true;
     const refresh = async () => {
       try {
         const response = await fetch(`/api/messages?peer=${encodeURIComponent(peer)}`, { cache: "no-store" });
         if (!response.ok) throw new Error("No pudimos cargar la conversación.");
         const data = await response.json();
-        if (current) { setMessages(data.messages); setPeerName(data.user.name); setError(""); }
+        if (current) { setMessages(data.messages); setPeerUser(data.user); setError(""); }
       } catch { if (current) setError("No pudimos cargar la conversación."); }
     };
     void refresh();
@@ -62,27 +91,41 @@ export function DirectMessages({ userId, peer, onPeerChange, onClose }: {
       });
       if (!response.ok) throw new Error((await response.json()).error ?? "No pudimos enviar el mensaje.");
       setDraft("");
-      const updated = await fetch(`/api/messages?peer=${encodeURIComponent(peer)}`, { cache: "no-store" }).then(result => result.json());
-      setMessages(updated.messages);
+      const [updated, recent] = await Promise.all([
+        fetch(`/api/messages?peer=${encodeURIComponent(peer)}`, { cache: "no-store" }),
+        fetch("/api/messages", { cache: "no-store" }),
+      ]);
+      if (updated.ok) setMessages((await updated.json()).messages);
+      if (recent.ok) setThreads((await recent.json()).threads);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos enviar el mensaje."); }
     finally { setSending(false); }
   }
 
+  const activity = peerUser?.last_active_at
+    ? now - dateOf(peerUser.last_active_at).getTime() < 120_000 ? "Activo ahora" : `Activo ${timeAgo(peerUser.last_active_at, now)}`
+    : "Sin actividad reciente";
+  const activeNow = activity === "Activo ahora";
+
   return <Card className="direct-messages" aria-label="Mensajes">
-    <header className="direct-messages-header">
-      {peer && <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>}
-      <strong>{peer ? peerName || "Conversación" : "Mensajes"}</strong>
-      <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onClose}><X size={18} /></Button>
-    </header>
-    {peer ? <section className="direct-messages-chat" aria-label={peerName ? `Chat con ${peerName}` : "Chat"}>
-        <div className="direct-messages-thread" ref={threadScroll}>{messages.map(message => <p key={message.id} className={message.sender_id === userId ? "is-mine" : ""}>{message.body}</p>)}</div>
-        {error && <p role="alert" className="direct-messages-error">{error}</p>}
-        <form onSubmit={event => void send(event)}><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)}
-          maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje"
-          isDisabled={!draft.trim() || sending}><Send size={17} /></Button></form>
-    </section> : <section className="direct-messages-list" aria-label="Conversaciones">
-      {threads.length ? threads.map(thread => <button key={thread.id} type="button" onClick={() => onPeerChange(thread.id)}>
-        <Avatar size="sm">{thread.avatar_id && <Avatar.Image src={`/api/auth/avatar?user=${encodeURIComponent(thread.avatar_id)}`} alt="" />}<Avatar.Fallback><UserRound size={16} /></Avatar.Fallback></Avatar><span><strong>{thread.name}</strong><small>{thread.body}</small></span>
+    {open ? <header className="direct-messages-header">
+      {peer ? <>
+        <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
+        <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} large />
+        <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
+      </> : <strong className="direct-messages-title">Mensajes</strong>}
+      <Button variant="ghost" size="sm" isIconOnly aria-label="Minimizar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
+    </header> : <button type="button" className="direct-messages-collapsed" aria-label="Abrir mensajes" aria-expanded={false} onClick={onToggle}><MessageCircle size={20} strokeWidth={1.8} /><strong>Mensajes</strong><ChevronUp size={19} strokeWidth={1.8} /></button>}
+    {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
+      <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
+        {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
+        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time></div>
+      </Fragment>)}</div>
+      {error && <p role="alert" className="direct-messages-error">{error}</p>}
+      <form onSubmit={event => void send(event)}><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={!draft.trim() || sending}><Send size={17} /></Button></form>
+    </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
+      {threads.length ? threads.map(thread => <button key={thread.id} type="button" onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
+        <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />
+        <span className="direct-messages-row-main"><span><strong>{thread.name}</strong><time dateTime={thread.created_at}>{timeAgo(thread.created_at, now)}</time></span><small><b>{thread.sender_id === userId ? "Tú" : thread.name}:</b> {thread.body}</small></span>
       </button>) : <div className="direct-messages-empty"><MessageCircle size={24} strokeWidth={1.6} /><strong>Aún no tienes conversaciones</strong><span>Cuando escribas a alguien, su chat aparecerá aquí.</span></div>}
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
     </section>}
