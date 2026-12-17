@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     ["INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)",
       id, account.id, name, career, catalogMeta.period, JSON.stringify(bundles)],
     ["INSERT INTO feed_posts (id, user_id, body, schedule_id) VALUES (?, ?, ?, ?)",
-      `schedule-${id}`, account.id, `Guard? un horario de ${careerName(career)}`, id],
+      `schedule-${id}`, account.id, `Guardó un horario de ${careerName(career)}`, id],
   ]);
   return NextResponse.json({ id, name }, { status: 201 });
 }

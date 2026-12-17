@@ -19,12 +19,21 @@ const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at
   FROM feed_posts JOIN users ON users.id = feed_posts.user_id
   LEFT JOIN saved_plans ON saved_plans.id = feed_posts.schedule_id`;
 
+function normalizeSchedulePost(post: FeedPostRow): FeedPostRow {
+  if (!post.schedule) return post;
+  const phrase = "un horario de ";
+  const start = post.body.indexOf(phrase);
+  return start < 0 ? post : { ...post, body: `Guardó ${post.body.slice(start)}` };
+}
+
 export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
-  return await db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
+  const posts = await db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
+  return posts.map(normalizeSchedulePost);
 }
 
 export async function feedPostFor(postId: string, userId: string): Promise<FeedPostRow | undefined> {
-  return await db().prepare(`${feedSelect} WHERE feed_posts.id = ?`).get(userId, postId) as FeedPostRow | undefined;
+  const post = await db().prepare(`${feedSelect} WHERE feed_posts.id = ?`).get(userId, postId) as FeedPostRow | undefined;
+  return post && normalizeSchedulePost(post);
 }
 
 export async function allReviews(): Promise<ReviewRow[]> {
