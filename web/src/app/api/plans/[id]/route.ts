@@ -1,6 +1,6 @@
 import { currentAccount } from "@/lib/auth";
 import { db, type SavedPlanRow } from "@/lib/db";
-import { careers, catalogMeta, coursesForCareer, type Bundle } from "@/lib/scheduler";
+import { programs, catalogMeta, coursesForCareer, type Bundle } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 
@@ -57,7 +57,7 @@ export async function PUT(request: Request, context: Context) {
   const input = await request.json().catch(() => null) as { career?: unknown; bundleIds?: unknown } | null;
   const career = typeof input?.career === "string" ? input.career : "";
   const bundleIds = Array.isArray(input?.bundleIds) ? input.bundleIds : [];
-  if (!careers.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((key) => typeof key !== "string") || new Set(bundleIds).size !== bundleIds.length) return Response.json({ error: "Horario inválido." }, { status: 400 });
+  if (!programs.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((key) => typeof key !== "string") || new Set(bundleIds).size !== bundleIds.length) return Response.json({ error: "Horario inválido." }, { status: 400 });
   const available = new Map(coursesForCareer(career).flatMap((course) => course.bundles.map((bundle) => [bundle.id, bundle] as const)));
   const bundles = bundleIds.map((key) => available.get(key));
   if (bundles.some((bundle) => !bundle) || new Set(bundles.map((bundle) => bundle?.clave)).size !== bundles.length) return Response.json({ error: "Hay grupos fuera de la oferta." }, { status: 400 });

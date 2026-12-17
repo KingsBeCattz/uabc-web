@@ -1,3 +1,5 @@
+import { careerName } from "./career-names";
+export { careerName };
 import rawCatalog from "@/data/oferta-2027-1.json";
 import { type Offering } from "@/lib/scheduler";
 
@@ -8,19 +10,6 @@ export type Professor = {
   courses: string[];
   groups: number;
 };
-
-const careerNames: Record<string, string> = {
-  BIOINGENIERO: "Bioingeniería",
-  "INGENIERO CIVIL": "Ingeniería Civil",
-  "INGENIERO EN COMPUTACION": "Ingeniería en Computación",
-  "INGENIERO EN MECATRONICA": "Ingeniería en Mecatrónica",
-  "INGENIERO INDUSTRIAL": "Ingeniería Industrial",
-  "TRONCO COMUN (AREA DE INGENIERIA)": "Tronco común",
-};
-
-export function careerName(value: string) {
-  return careerNames[value] ?? value;
-}
 
 function properName(value: string) {
   return value.toLocaleLowerCase("es-MX").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-MX"));

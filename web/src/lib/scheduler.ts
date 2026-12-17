@@ -54,7 +54,12 @@ export type SolveResult = {
 
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
 export const maxSelectedCourses = 7;
-export const careers = (rawCatalog.carreras as string[]).filter((career) => !career.startsWith("TRONCO COMUN") && career !== "NIVELACION" && !career.startsWith("MAESTRIA"));
+export const programs = rawCatalog.carreras.filter(name => name !== "NIVELACION" && !name.startsWith("MAESTRIA"));
+export const careers = programs.filter(name => !name.startsWith("TRONCO COMUN"));
+export const campusPrograms = [
+  { campus: "Mexicali", names: programs.filter(name => !rawCatalog.carrerasEnsenada.includes(name)) },
+  { campus: "Ensenada", names: programs.filter(name => rawCatalog.carrerasEnsenada.includes(name)) },
+];
 export const catalogMeta = {
   period: rawCatalog.periodo,
   source: rawCatalog.fuente,
@@ -142,7 +147,8 @@ const catalogByCareer = new Map<string, Course[]>();
 export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
-  const core = rawCatalog.carrerasEnsenada.includes(career)
+  if (!programs.includes(career)) return [];
+  const core = career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
     ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
     : commonCareer;
   const groups = new Map<string, Offering[]>();

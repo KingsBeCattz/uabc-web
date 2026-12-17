@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, plansForUser } from "@/lib/db";
-import { careers, coursesForCareer, catalogMeta } from "@/lib/scheduler";
+import { programs, coursesForCareer, catalogMeta } from "@/lib/scheduler";
 import { careerName } from "@/lib/professors";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Datos inválidos." }, { status: 400 }); }
   const career = typeof body.career === "string" ? body.career : "";
   const bundleIds = Array.isArray(body.bundleIds) ? body.bundleIds : [];
-  if (!careers.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((id) => typeof id !== "string") || new Set(bundleIds).size !== bundleIds.length) {
+  if (!programs.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((id) => typeof id !== "string") || new Set(bundleIds).size !== bundleIds.length) {
     return NextResponse.json({ error: "Horario inválido." }, { status: 400 });
   }
   const available = new Map(coursesForCareer(career).flatMap((course) => course.bundles.map((bundle) => [bundle.id, bundle] as const)));

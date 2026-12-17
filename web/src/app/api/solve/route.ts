@@ -1,6 +1,6 @@
 import { runSolver, engine } from "@/lib/solver";
 import { currentAccount } from "@/lib/auth";
-import { bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
+import { bundleTeacherNames, programs, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 
@@ -32,7 +32,7 @@ function validBody(value: unknown): value is RequestBody {
       || choice.preferred.length > 50 || choice.vetoed.length > 50
       || [...choice.preferred, ...choice.vetoed].some((name) => typeof name !== "string" || name.length > 120))) return false;
   }
-  return typeof body.career === "string" && careers.includes(body.career)
+  return typeof body.career === "string" && programs.includes(body.career)
     && Array.isArray(body.selected) && body.selected.length > 0 && body.selected.length <= maxSelectedCourses
     && body.selected.every((key) => typeof key === "string") && new Set(body.selected).size === body.selected.length
     && Boolean(p) && validTime(p?.start) && validTime(p?.end) && validTime(p?.freeStart) && validTime(p?.freeEnd)

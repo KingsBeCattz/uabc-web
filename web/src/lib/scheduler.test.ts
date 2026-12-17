@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
+import { campusPrograms, catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
+  it("ofrece todos los programas del ciclo, incluidos los troncos comunes", () => {
+    expect(catalogMeta.period).toBe("2027-1");
+    expect(campusPrograms.map(group => [group.campus, group.names.length])).toEqual([
+      ["Mexicali", 14], ["Ensenada", 7],
+    ]);
+    expect(campusPrograms.flatMap(group => group.names).sort()).toEqual([...programs].sort());
+    for (const core of programs.filter(name => name.startsWith("TRONCO COMUN"))) {
+      const bundles = coursesForCareer(core).flatMap(course => course.bundles);
+      expect(bundles.length).toBeGreaterThan(0);
+      expect(bundles.every(bundle => bundle.carrera === core)).toBe(true);
+    }
+    expect(coursesForCareer("desconocida")).toEqual([]);
+  });
+
   it("incluye tronco común y 18 carreras de ambos campus", () => {
     expect(careers).toHaveLength(18);
     for (const career of careers) {

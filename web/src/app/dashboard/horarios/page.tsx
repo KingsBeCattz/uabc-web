@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Header, Input, Label, ListBox, Modal, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
+import { careerName } from "@/lib/career-names";
 import { JourneyProgress } from "@/components/journey-progress";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { play } from "cuelume";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
-  bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
+  bundleTeacherNames, campusPrograms, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
 import publicProfessorIndex from "@/data/misprofesores-uabc-index.json";
@@ -37,17 +38,6 @@ const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",
   viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
 };
-
-function prettyCareer(name: string) {
-  const labels: Record<string, string> = {
-    BIOINGENIERO: "Bioingeniería",
-    "INGENIERO CIVIL": "Ingeniería Civil",
-    "INGENIERO EN COMPUTACION": "Ingeniería en Computación",
-    "INGENIERO EN MECATRONICA": "Ingeniería en Mecatrónica",
-    "INGENIERO INDUSTRIAL": "Ingeniería Industrial",
-  };
-  return labels[name] ?? name;
-}
 
 function formatDuration(value: number) {
   const hours = Math.floor(value / 60);
@@ -298,6 +288,8 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     const matchesSemester = semesterFilter === "all" || (semesterFilter === "unknown" ? semester === null : semester === Number(semesterFilter));
     return matchesSemester && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"));
   }), [career, courses, query, semesterFilter]);
+  const semesters = useMemo(() => [...new Set(courses.map(course => courseSemesterForCareer(career, course))
+    .filter((semester): semester is number => semester !== null))].sort((a, b) => a - b), [career, courses]);
   const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
   const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
   const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
@@ -716,11 +708,20 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
           onOpenChange={(isOpen) => { if (isOpen) play("open", { theme: "bubble" }); }}
           onChange={(value) => { play("select", { theme: "bubble", emphasis: "subtle" }); changeCareer(String(value ?? "")); }}>
-          <Label>Carrera</Label>
+          <Label>Carrera · {catalogMeta.period}</Label>
           <Select.Trigger data-cuelume-skip=""><Select.Value /><Select.Indicator /></Select.Trigger>
-          <Select.Popover data-cuelume-skip=""><ListBox>{careers.map((name) =>
-            <ListBox.Item key={name} id={name} textValue={prettyCareer(name)}>{prettyCareer(name)}</ListBox.Item>
-          )}</ListBox></Select.Popover>
+          <Select.Popover data-cuelume-skip="">
+            <ListBox>
+              {campusPrograms.map(({ campus, names }) => (
+                <ListBox.Section key={campus}>
+                  <Header>{campus}</Header>
+                  {names.map(name => (
+                    <ListBox.Item key={name} id={name} textValue={careerName(name)}>{careerName(name)}</ListBox.Item>
+                  ))}
+                </ListBox.Section>
+              ))}
+            </ListBox>
+          </Select.Popover>
         </Select>
         <Button variant="primary" className="career-next" data-cuelume-tap="" isDisabled={!career} onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Continuar <span aria-hidden="true">↗</span></Button>
       </div>
@@ -770,18 +771,18 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
             }}>
       {(setupTransition === "idle" || setupTransition === "enter") && (setupStep === "courses" ? <motion.div key="courses" className="catalog-view" aria-labelledby="catalog-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>
         <div className="catalog-top">
-          <Typography type="h3" id="catalog-title">Materias de {prettyCareer(career)}</Typography>
+          <Typography type="h3" id="catalog-title">Materias de {careerName(career)}</Typography>
           <Chip size="sm" variant="soft">{selected.length}/{maxSelectedCourses} elegidas</Chip>
         </div>
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" data-cuelume-type="" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
-          <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" data-cuelume-skip="" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => { play("select", { theme: "bubble", emphasis: "subtle" }); setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all")); }}>
+          {semesters.length > 0 && <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" data-cuelume-skip="" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => { play("select", { theme: "bubble", emphasis: "subtle" }); setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all")); }}>
             <TagGroup.List>
               <Tag id="all">Todos</Tag>
-              {Array.from({ length: 8 }, (_, index) => <Tag id={String(index + 1)} key={index + 1}>{index + 1}.º</Tag>)}
+              {semesters.map(semester => <Tag id={String(semester)} key={semester}>{semester}.º</Tag>)}
               {hasUnconfirmedSemester && <Tag id="unknown">Sin semestre</Tag>}
             </TagGroup.List>
-          </TagGroup>
+          </TagGroup>}
           {curriculumSource && <a href={curriculumSource.url} target="_blank" rel="noreferrer" data-cuelume-navigate=""><Typography type="body-xs" color="muted">Ver plan oficial ↗</Typography></a>}
         </div>
         <AnimatePresence initial={false}>
