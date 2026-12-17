@@ -472,7 +472,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-more { display: grid; flex: none; place-items: center; width: 28px; height: 28px; min-width: 28px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #68746a; cursor: pointer; transition: color 160ms ease; }
 .feed-more:hover { color: #00723f; }
 .feed-more:active { transform: none; }
-.feed-card-author { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.feed-card-author { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
 .feed-card-author strong,.feed-activity strong { color: #202420; font-size: 14px; font-weight: 600; }
 .feed-card-author span,.feed-activity > div > span,.feed-activity time { color: #778078; font-size: 12px; }
 .feed-card-author .feed-card-handle { font-size: 14px; }
