@@ -8,12 +8,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ImagePlus, MapPin, Plus } from "lucide-react";
 import type { MarketplaceItemRow } from "@/lib/db";
 
-const samples = [
-  { id: "books", title: "Libros para cálculo", price: 320, campus: "Tijuana", category: "Libros y apuntes", photos: ["/assets/feed/books.jpg", "/assets/marketplace/books-2.jpg", "/assets/marketplace/books-3.jpg"] },
-  { id: "laptop", title: "Laptop para clases", price: 6500, campus: "Mexicali", category: "Tecnología", photos: ["/assets/marketplace/laptop-1.jpg", "/assets/marketplace/laptop-2.jpg", "/assets/marketplace/laptop-3.jpg"] },
-  { id: "headphones", title: "Audífonos de diadema", price: 480, campus: "Ensenada", category: "Tecnología", photos: ["/assets/marketplace/headphones-1.jpg", "/assets/marketplace/headphones-2.jpg", "/assets/marketplace/headphones-3.jpg"] },
-  { id: "notes", title: "Material de estudio", price: 150, campus: "Tijuana", category: "Libros y apuntes", photos: ["/assets/marketplace/notes-1.jpg", "/assets/marketplace/notes-2.jpg", "/assets/marketplace/notes-3.jpg"] },
-] as const;
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 const categories = ["Libros y apuntes", "Tecnología", "Ropa", "Otros"] as const;
 
@@ -65,7 +59,7 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
   }
 
   const visible = view === "mine" ? items.filter((item) => item.user_id === userId) : items;
-  const gallery = visible.length ? visible.map((item) => ({ ...item, demo: false, photos: Array.from({ length: item.photo_count }, (_, index) => `/api/marketplace/${item.id}/photos/${index}`) })) : view === "all" && items.length === 0 ? samples.map((item) => ({ ...item, description: "", whatsapp: "", user_id: "", seller: "", demo: true })) : [];
+  const gallery = visible.map((item) => ({ ...item, photos: Array.from({ length: item.photo_count }, (_, index) => `/api/marketplace/${item.id}/photos/${index}`) }));
 
   return <section className="marketplace-preview" aria-label="Marketplace UABC">
     <div className="marketplace-preview-heading">
@@ -81,10 +75,10 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
         <div className="marketplace-collage" data-count={product.photos.length} aria-label={`Fotos de ${product.title}`}>
           {product.photos.map((photo, index) => <div className="marketplace-collage-photo" key={photo}><Image src={photo} alt={`${product.title}, foto ${index + 1}`} width={640} height={420} sizes="(max-width: 700px) 90vw, 44vw" unoptimized={photo.startsWith("/api/")} /></div>)}
         </div>
-        <div className="marketplace-product-details"><div><Typography type="h3">{product.title}</Typography><span>{product.demo ? product.category : `${product.category} · ${product.seller}`}</span></div><strong>{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(product.price)}</strong></div>
+        <div className="marketplace-product-details"><div><Typography type="h3">{product.title}</Typography><span>{product.category} · {product.seller}</span></div><strong>{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(product.price)}</strong></div>
         {product.description && <p className="marketplace-product-description">{product.description}</p>}
         <div className="marketplace-product-bottom"><span><MapPin size={14} strokeWidth={1.8} aria-hidden="true" /> Campus {product.campus}</span>
-          {product.demo ? <span className="marketplace-sample-label">Muestra</span> : <a href={`https://wa.me/${product.whatsapp}?text=${encodeURIComponent(`Hola, vi tu publicación de ${product.title} en UABC.app. ¿Sigue disponible?`)}`} target="_blank" rel="noopener noreferrer" className="marketplace-contact" data-cuelume-navigate="">Contactar <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          <a href={`https://wa.me/${product.whatsapp}?text=${encodeURIComponent(`Hola, vi tu publicación de ${product.title} en UABC.app. ¿Sigue disponible?`)}`} target="_blank" rel="noopener noreferrer" className="marketplace-contact" data-cuelume-navigate="">Contactar <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
       </Card>)}
     </div> : <Card className="marketplace-empty"><Typography type="h3">Todavía no tienes publicaciones</Typography><Typography type="body-sm" color="muted">Publica un artículo para que otros estudiantes puedan encontrarlo.</Typography><Button variant="outline" onPress={() => composer.open()}>Publicar artículo</Button></Card>}</motion.div></AnimatePresence>

@@ -129,16 +129,6 @@ export function db() {
   if (!postColumns.has("base_views")) database.exec("ALTER TABLE feed_posts ADD COLUMN base_views INTEGER NOT NULL DEFAULT 0");
   if (!(database.pragma("table_info(feed_likes)") as { name: string }[]).some((column) => column.name === "created_at")) database.exec("ALTER TABLE feed_likes ADD COLUMN created_at TEXT");
   if (!(database.pragma("table_info(reviews)") as { name: string }[]).some((column) => column.name === "tags")) database.exec("ALTER TABLE reviews ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'");
-  const demo = database.prepare("SELECT id FROM users WHERE email = ?").get("demo@uabc.app.test") as { id: string } | undefined;
-  if (demo) {
-    const seed = database.prepare(`INSERT OR IGNORE INTO feed_posts (id, user_id, body, author_label, base_views, created_at)
-      VALUES (?, ?, ?, ?, ?, datetime('now', ?))`);
-    for (const [id, name, body, views, age] of [
-      ["seed-mariana", "Mariana R.", "¿Alguien ya armó su horario para el próximo semestre? Estoy buscando una opción sin clases los viernes.", 124, "-2 hours"],
-      ["seed-diego", "Diego A.", "Encontré mis apuntes de Álgebra Superior. Si a alguien le sirven para repasar, se los puedo compartir.", 89, "-1 day"],
-      ["seed-sofia", "Sofía M.", "¿Qué lugar cerca del campus recomiendan para comer entre clases? Tengo una hora libre al mediodía.", 56, "-2 days"],
-    ] as const) seed.run(id, demo.id, body, name, views, age);
-  }
   if (!(database.pragma("table_info(users)") as { name: string }[]).some((column) => column.name === "campus")) {
     database.exec("ALTER TABLE users ADD COLUMN campus TEXT");
   }
