@@ -6,3 +6,6 @@ out/
 .env*
 data/*.sqlite*
 data/*.log
+/dist/
+.vinext/
+.cloudflare/

@@ -1,0 +1,38 @@
+import { bindings, defineConfig, defineWorker } from "cf/config";
+import { createWorkersResponseStoreServiceBindingConfig } from "@vinext/cloudflare/cache/config";
+
+const responseStore = await createWorkersResponseStoreServiceBindingConfig({
+  worker: {
+    name: "uabc-app-response-store",
+    compatibilityDate: "2026-12-17",
+  },
+  bucket: "uabc-app-response-store-cache-bodies",
+});
+
+export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
+
+export default defineConfig({
+  accountId: "5807b60399ca352c55a1780d3b5b8ec9",
+  worker: defineWorker({
+    ...responseStore.applicationWorker,
+    name: "uabc-app",
+    entrypoint: "vinext/server/fetch-handler",
+    compatibilityDate: "2026-12-16",
+    observability: {
+      enabled: true,
+      traces: { enabled: true },
+    },
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+    env: {
+      ...responseStore.applicationWorker.env,
+      ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
+      DB: bindings.d1({ name: "uabc-app", id: "221b53b8-f13f-4923-bc2c-971bf7f5b47a" }),
+      MEDIA: bindings.r2({ name: "uabc-app-media" }),
+    },
+  }),
+});
