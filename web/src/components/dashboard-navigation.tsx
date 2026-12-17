@@ -214,8 +214,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   }, [accountOpen]);
 
   return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
+    <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
     <header className="dashboard-header" data-feed={active === "feed"} data-visible={navVisible}>
-      <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
