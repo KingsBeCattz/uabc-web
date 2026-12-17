@@ -1619,9 +1619,8 @@
 .phantom-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 465px) minmax(0, 1fr);
-  grid-template-rows: 265px 1fr;
-  min-height: 660px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 64px;
   border-radius: 24px;
   background: #ffffff;
   padding: 48px;
@@ -1695,12 +1694,10 @@
 }
 
 .phantom-columns {
-  grid-column: 2;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   column-gap: 58px;
   align-self: start;
-  padding-top: 12px;
 }
 
 .phantom-column h2 {
@@ -1728,6 +1725,12 @@
   font-weight: 650;
   line-height: 1.1;
   text-decoration: none;
+}
+
+.phantom-column-pending {
+  color: #85858d;
+  font-size: 14px;
+  line-height: 1.1;
 }
 
 .phantom-social-mark {
@@ -2248,13 +2251,12 @@
   }
 
   .phantom-card {
-    display: block;
-    min-height: 0;
     padding: 28px;
+    gap: 40px;
   }
 
   .phantom-newsletter {
-    margin-top: 28px;
+    margin-top: 0;
   }
 
   .phantom-email {
@@ -2270,7 +2272,6 @@
   .phantom-columns {
     grid-template-columns: repeat(2, 1fr);
     row-gap: 34px;
-    padding-top: 48px;
   }
 
   .phantom-status {

@@ -12,47 +12,21 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { IconType } from "react-icons";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
-import { FaLinkedinIn } from "react-icons/fa6";
 import { LogIn, Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
-import { SiInstagram, SiReddit, SiX, SiYoutube } from "react-icons/si";
+import { SiDiscord } from "react-icons/si";
 import { play } from "cuelume";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
+import publicIndex from "@/data/misprofesores-uabc-index.json";
 
 const columns = [
-  {
-    title: "Product",
-    links: ["Download", "Security", "Support"],
-  },
-  {
-    title: "Resources",
-    links: ["Explore", "Learn", "Blog", "Docs", "Taxes"],
-  },
-  {
-    title: "Company",
-    links: ["About", "Careers", "Press Kit", "Merch Store"],
-  },
-  {
-    title: "Socials",
-    links: ["X.com", "LinkedIn", "Instagram", "Reddit", "YouTube"],
-  },
+  "Product",
+  "Resources",
+  "Company",
+  "Socials",
 ];
-
-const socialIcons: Record<string, IconType> = {
-  "X.com": SiX,
-  LinkedIn: FaLinkedinIn,
-  Instagram: SiInstagram,
-  Reddit: SiReddit,
-  YouTube: SiYoutube,
-};
-
-function SocialBrandIcon({ name }: { name: string }) {
-  const Icon = socialIcons[name];
-  return Icon ? <Icon aria-hidden="true" className="phantom-social-mark" /> : null;
-}
 
 const navItems = [
   { label: "Features", href: "#feature-cards", menu: [{ label: "Get started", href: "#feature-cards" }, { label: "Security", href: "#feature-cards" }, { label: "Selfhost", href: "#feature-cards" }] },
@@ -181,10 +155,10 @@ const rankingTeacherPhotos = [
   "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
   "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
 ] as const;
-const rankingTeacherExamples = Array.from({ length: 7 }, (_, index) => ({
-  name: `Docente de ejemplo ${index + 1}`,
-  email: `docente${index + 1}@ejemplo.invalid`,
-}));
+const rankingTeachersByCampus = Object.fromEntries(rankingCampuses.map((campus) => [campus, publicIndex
+  .filter((teacher) => teacher.campuses.includes(campus) && teacher.rating_count > 0)
+  .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
+  .slice(0, 7)])) as Record<(typeof rankingCampuses)[number], typeof publicIndex>;
 
 function MirageNav({ forceDark = false, onGreen = false, onLoginClick }: { forceDark?: boolean; onGreen?: boolean; onLoginClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const navRef = useRef<HTMLElement | null>(null);
@@ -745,14 +719,14 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                 <Typography type="h3">{campus}</Typography>
               </div>
               <ScrollShadow className="phantom-ranking-list" size={16}>
-                <ListBox aria-label={`Profesores de ejemplo en ${campus}`} className="phantom-ranking-listbox">
-                  {rankingTeacherExamples.map((teacher, index) => (
-                    <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, sin calificación todavía`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${index}`} key={`${campus}-${index}`} textValue={teacher.name}>
+                <ListBox aria-label={`Profesores de ${campus}`} className="phantom-ranking-listbox">
+                  {rankingTeachersByCampus[campus].map((teacher, index) => (
+                    <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, ${teacher.rating_10.toFixed(1)} de 10`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${teacher.id}`} key={`${campus}-${teacher.id}`} textValue={teacher.name}>
                       <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
                       <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
-                      <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.email}</Description></span>
-                      <span className="phantom-ranking-stars" aria-label="Sin calificación todavía">
-                        {Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}
+                      <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.rating_count} valoraciones</Description></span>
+                      <span className="phantom-ranking-stars" aria-label={`${(teacher.rating_10 / 2).toFixed(1)} de 5 estrellas`}>
+                        {Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={star < Math.round(teacher.rating_10 / 2) ? "currentColor" : "none"} />)}
                       </span>
                     </ListBox.Item>
                   ))}
@@ -943,56 +917,35 @@ export default function Home() {
 
       <section className="phantom-footer-shell">
         <div className="phantom-card">
-          <div className="phantom-logo-slot" role="img" aria-label="UABC.app">
-            <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
-          </div>
-
           <form className="phantom-newsletter">
             <input
               aria-label="Email"
               className="phantom-email"
               data-cuelume-type=""
-              placeholder="Enter your email"
+              placeholder="Tu correo electrónico"
               suppressHydrationWarning
               type="email"
             />
             <div className="phantom-newsletter-row">
-              <p>Sign up for our newsletter and join the growing Mirage community.</p>
-              <button data-cuelume-hover="" data-cuelume-tap="" type="button">Sign up</button>
+              <p>Recibe las novedades de UABC.app en tu correo.</p>
+              <button data-cuelume-hover="" data-cuelume-tap="" type="button">Suscribirme</button>
             </div>
           </form>
 
           <nav className="phantom-columns" aria-label="Footer">
             {columns.map((column) => (
-              <div className="phantom-column" key={column.title}>
-                <h2>{column.title}</h2>
+              <div className="phantom-column" key={column}>
+                <h2>{column}</h2>
                 <ul>
-                  {column.links.map((link) => (
-                    <li key={link}>
-                      <a
-                        data-cuelume-hover=""
-                        data-cuelume-navigate=""
-                        href="#"
-                        id={link === "Blog" || link === "Support" ? link.toLowerCase() : undefined}
-                      >
-                        {column.title === "Socials" && <SocialBrandIcon name={link} />}
-                        {link}
-                      </a>
-                    </li>
-                  ))}
+                  <li>{column === "Socials" ? <a data-cuelume-hover="" data-cuelume-navigate="" href="https://discord.gg/uabc" rel="noopener noreferrer" target="_blank"><SiDiscord aria-hidden="true" className="phantom-social-mark" />Discord</a> : <span className="phantom-column-pending">In progress</span>}</li>
                 </ul>
               </div>
             ))}
           </nav>
-
-          <a className="phantom-status" data-cuelume-hover="" href="#" id="status">
-            <span />
-            Operational
-          </a>
         </div>
 
         <div className="phantom-legal">
-          <p>{"\u00A9 Mirage 2026"}</p>
+          <p>{"\u00A9 UABC.app 2026"}</p>
           <div>
             <a href="#" id="terms">Terms</a>
             <a href="#">Privacy</a>
