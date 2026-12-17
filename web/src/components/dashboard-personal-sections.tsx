@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
 import { Bell, CalendarDays, Camera, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { academicOptions } from "@/lib/academic-offer";
-import { defaultAvatarFor } from "@/lib/default-avatar";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
@@ -82,7 +81,7 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     <Card className="dashboard-profile-card dashboard-profile-header">
       <div className="dashboard-profile-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined} />
       <div className="dashboard-profile-identity">
-        <Avatar size="lg" className="dashboard-profile-avatar"><Avatar.Image src={avatarPreview ?? (hasAvatar ? "/api/auth/avatar" : defaultAvatarFor(username))} alt="" /><Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
+        <Avatar size="lg" className="dashboard-profile-avatar">{(avatarPreview || hasAvatar) && <Avatar.Image src={avatarPreview ?? "/api/auth/avatar"} alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
         <div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <Typography type="body-sm">{account.bio}</Typography>}</div>
         <Button variant="outline" onPress={() => { setEditing((value) => !value); setMessage(""); }}><Pencil size={16} />{editing ? "Cancelar" : "Editar perfil"}</Button>
       </div>

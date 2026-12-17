@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
     return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
   }
-  const threads = await db().prepare(`SELECT users.id, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
+  const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
     messages.body, messages.created_at FROM users JOIN direct_messages AS messages
     ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
     WHERE (messages.sender_id = ? OR messages.recipient_id = ?)

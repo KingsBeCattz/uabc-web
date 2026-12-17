@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Button, Card } from "@heroui/react";
-import { Send } from "lucide-react";
-import { defaultAvatarFor } from "@/lib/default-avatar";
+import { Avatar, Button, Card } from "@heroui/react";
+import { Send, UserRound } from "lucide-react";
 
-type Thread = { id: string; name: string; body: string; created_at: string };
+type Thread = { id: string; name: string; avatar_id: string | null; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; created_at: string };
 
 export function DirectMessages({ userId, peer, onPeerChange }: {
@@ -57,7 +56,7 @@ export function DirectMessages({ userId, peer, onPeerChange }: {
       <h2>Conversaciones</h2>
       {threads.length ? threads.map(thread => <button key={thread.id} type="button" className={peer === thread.id ? "is-active" : ""}
         onClick={() => onPeerChange(thread.id)}>
-        <img src={defaultAvatarFor(thread.name)} alt="" /><span><strong>{thread.name}</strong><small>{thread.body}</small></span>
+        <Avatar size="sm">{thread.avatar_id && <Avatar.Image src={`/api/auth/avatar?user=${encodeURIComponent(thread.avatar_id)}`} alt="" />}<Avatar.Fallback><UserRound size={16} /></Avatar.Fallback></Avatar><span><strong>{thread.name}</strong><small>{thread.body}</small></span>
       </button>) : <p>Aún no tienes conversaciones.</p>}
     </aside>
     <section className="direct-messages-chat" aria-label={peerName ? `Chat con ${peerName}` : "Chat"}>
