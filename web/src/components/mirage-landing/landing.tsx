@@ -22,10 +22,10 @@ import "./landing-theme.css";
 import publicIndex from "@/data/misprofesores-uabc-index.json";
 
 const columns = [
-  { title: "Product", links: ["In progress", "In progress", "In progress"] },
-  { title: "Resources", links: ["In progress", "In progress", "In progress", "In progress", "In progress"] },
-  { title: "Company", links: ["In progress", "In progress", "In progress", "In progress"] },
-  { title: "Socials", links: ["Discord"] },
+  { title: "Producto", links: ["In progress"] },
+  { title: "Recursos", links: ["In progress"] },
+  { title: "Compañía", links: ["In progress"] },
+  { title: "Redes", links: ["Discord"] },
 ];
 
 const navItems = [
@@ -923,27 +923,27 @@ export default function Home() {
 
           <form className="phantom-newsletter">
             <input
-              aria-label="Email"
+              aria-label="Correo electrónico"
               className="phantom-email"
               data-cuelume-type=""
-              placeholder="Enter your email"
+              placeholder="Ingresa tu correo"
               suppressHydrationWarning
               type="email"
             />
             <div className="phantom-newsletter-row">
-              <p>Sign up for our newsletter.</p>
-              <button data-cuelume-hover="" data-cuelume-tap="" type="button">Sign up</button>
+              <p>Suscríbete a nuestro boletín.</p>
+              <button data-cuelume-hover="" data-cuelume-tap="" type="button">Suscribirme</button>
             </div>
           </form>
 
-          <nav className="phantom-columns" aria-label="Footer">
+          <nav className="phantom-columns" aria-label="Pie de página">
             {columns.map((column) => (
               <div className="phantom-column" key={column.title}>
                 <h2>{column.title}</h2>
                 <ul>
                   {column.links.map((link, index) => (
                     <li key={`${column.title}-${index}`}>
-                      {column.title === "Socials" ? (
+                      {column.title === "Redes" ? (
                         <a data-cuelume-hover="" data-cuelume-navigate="" href="https://discord.gg/uabc" rel="noopener noreferrer" target="_blank">
                           <SiDiscord aria-hidden="true" className="phantom-social-mark" />
                           {link}
@@ -958,16 +958,16 @@ export default function Home() {
 
           <a className="phantom-status" data-cuelume-hover="" href="#" id="status">
             <span />
-            Operational
+            Operativo
           </a>
         </div>
 
         <div className="phantom-legal">
-          <p>{"\u00A9 Mirage 2026"}</p>
+          <p>{"\u00A9 UABC.app 2026"}</p>
           <div>
-            <a href="#" id="terms">Terms</a>
-            <a href="#">Privacy</a>
-            <button type="button">Cookie Preferences</button>
+            <a href="#" id="terms">Términos</a>
+            <a href="#">Privacidad</a>
+            <button type="button">Preferencias de cookies</button>
           </div>
         </div>
       </section>
