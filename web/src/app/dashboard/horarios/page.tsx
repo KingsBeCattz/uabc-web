@@ -7,7 +7,7 @@ import { campuses, faculties } from "@/lib/faculty-catalog";
 import { careerName } from "@/lib/career-names";
 import { JourneyProgress } from "@/components/journey-progress";
 import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, GripVertical, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { AnimatePresence, motion, MotionConfig, Reorder, useDragControls } from "motion/react";
 import { play } from "cuelume";
 import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
@@ -107,6 +107,34 @@ function teacherPreferencesForSelection(selected: string[], choices: TeacherChoi
   }));
 }
 
+function TeacherSortableRow({ teacher, index, choices, onChoice, onMove, onInfo }: {
+  teacher: { name: string; groupCount: number };
+  index: number;
+  choices: Record<string, TeacherChoice>;
+  onChoice: (name: string, choice: TeacherChoice) => void;
+  onMove: (name: string, direction: -1 | 1) => void;
+  onInfo: (name: string) => void;
+}) {
+  const controls = useDragControls();
+  const [dragging, setDragging] = useState(false);
+  const publicProfile = publicTeacherByName.get(normalizedTeacherName(teacher.name));
+  return <Reorder.Item value={teacher.name} dragListener={false} dragControls={controls} onDragStart={() => setDragging(true)} onDragEnd={() => setDragging(false)}
+    className={`teacher-list-item${choices[teacher.name] === "veto" ? " is-vetoed" : ""}${dragging ? " is-dragging" : ""}`}
+    style={{ zIndex: dragging ? 2 : 0 }} whileDrag={{ scale: 1.015, boxShadow: "0 12px 28px rgba(22, 61, 40, 0.14)" }}>
+    <button type="button" className="teacher-drag-handle" onPointerDown={(event) => controls.start(event)} onKeyDown={(event) => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); onMove(teacher.name, event.key === "ArrowUp" ? -1 : 1); } }} aria-label={`Ordenar a ${displayTeacherName(teacher.name)}. Usa las flechas arriba y abajo`} title="Arrastra para cambiar prioridad"><GripVertical size={17} aria-hidden="true" /></button>
+    <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
+    <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{publicProfile?.rating_count ? `${publicProfile.rating_count} valoraciones` : `${teacher.groupCount} ${teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}`}</Description></div>
+    <span className="teacher-stars" aria-label={publicProfile?.rating_count ? `${(publicProfile.rating_10 / 2).toFixed(1)} de 5 estrellas` : "Sin calificación"}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={publicProfile && star < Math.round(publicProfile.rating_10 / 2) ? "currentColor" : "none"} aria-hidden="true" />)}</span>
+    <div className="teacher-control-row">
+      <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" isIconOnly className="teacher-info-button" data-cuelume-open="" aria-label={`Ver información de ${displayTeacherName(teacher.name)}`} onPress={() => onInfo(teacher.name)}><Info size={16} /></Button>} /><Tooltip.Content>Ver información</Tooltip.Content></Tooltip>
+      <Toolbar aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
+        <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
+        <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
+      </ButtonGroup></Toolbar>
+    </div>
+  </Reorder.Item>;
+}
+
 function TeacherPickerModal({ course, choices, order, onChoice, onReorder, state }: {
   course: Course | null;
   choices: Record<string, TeacherChoice>;
@@ -121,13 +149,11 @@ function TeacherPickerModal({ course, choices, order, onChoice, onReorder, state
     return (left < 0 ? availableTeachers.length : left) - (right < 0 ? availableTeachers.length : right);
   });
   const [activeTeacherName, setActiveTeacherName] = useState<string | null>(null);
-  const draggedTeacher = useRef<string | null>(null);
-  function moveTeacher(from: string, to: string) {
+  function moveTeacher(from: string, direction: -1 | 1) {
     const names = teachers.map((teacher) => teacher.name);
-    const source = names.indexOf(from), target = names.indexOf(to);
-    if (source < 0 || target < 0 || source === target) return;
-    names.splice(source, 1);
-    names.splice(target, 0, from);
+    const source = names.indexOf(from), target = source + direction;
+    if (source < 0 || target < 0 || target >= names.length) return;
+    [names[source], names[target]] = [names[target], names[source]];
     onReorder(names);
   }
   useEffect(() => setActiveTeacherName(null), [course?.clave]);
@@ -140,18 +166,9 @@ function TeacherPickerModal({ course, choices, order, onChoice, onReorder, state
       <Modal.CloseTrigger data-cuelume-close="" />
       <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading><Typography type="body-xs" color="muted">Arrastra para ordenar. El primero tiene mayor prioridad al generar el horario.</Typography></Modal.Header>
       <Modal.Body className="teacher-modal-body">
-        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><div className="teacher-list" aria-label={`Profesores de ${course?.materia}`}>
-          {teachers.map((teacher, index) => { const publicProfile = publicTeacherByName.get(normalizedTeacherName(teacher.name)); return <div key={teacher.name} className={`teacher-list-item${choices[teacher.name] === "veto" ? " is-vetoed" : ""}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (draggedTeacher.current) moveTeacher(draggedTeacher.current, teacher.name); draggedTeacher.current = null; }}>
-            <button type="button" className="teacher-drag-handle" draggable onDragStart={(event) => { draggedTeacher.current = teacher.name; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", teacher.name); }} onDragEnd={() => { draggedTeacher.current = null; }} onKeyDown={(event) => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); const target = teachers[index + (event.key === "ArrowUp" ? -1 : 1)]; if (target) moveTeacher(teacher.name, target.name); } }} aria-label={`Ordenar a ${displayTeacherName(teacher.name)}. Usa las flechas arriba y abajo`} title="Arrastra para cambiar prioridad"><GripVertical size={17} aria-hidden="true" /></button>
-            <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
-            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{publicProfile?.rating_count ? `${publicProfile.rating_count} valoraciones` : `${teacher.groupCount} ${teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}`}</Description></div>
-            <span className="teacher-stars" aria-label={publicProfile?.rating_count ? `${(publicProfile.rating_10 / 2).toFixed(1)} de 5 estrellas` : "Sin calificación"}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={publicProfile && star < Math.round(publicProfile.rating_10 / 2) ? "currentColor" : "none"} aria-hidden="true" />)}</span>
-          <div className="teacher-control-row">
-          <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" isIconOnly className="teacher-info-button" data-cuelume-open="" aria-label={`Ver información de ${displayTeacherName(teacher.name)}`} onPress={() => setActiveTeacherName(teacher.name)}><Info size={16} /></Button>} /><Tooltip.Content>Ver información</Tooltip.Content></Tooltip>
-          <Toolbar aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
-          <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
-          <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
-        </ButtonGroup></Toolbar></div></div>; })}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta no publica docentes para esta materia.</Typography>}
+        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><Reorder.Group axis="y" values={teachers.map((teacher) => teacher.name)} onReorder={onReorder} className="teacher-list" aria-label={`Profesores de ${course?.materia}`}>
+          {teachers.map((teacher, index) => <TeacherSortableRow key={teacher.name} teacher={teacher} index={index} choices={choices} onChoice={onChoice} onMove={moveTeacher} onInfo={setActiveTeacherName} />)}
+        </Reorder.Group></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta no publica docentes para esta materia.</Typography>}
         <AnimatePresence initial={false} mode="wait">{activeTeacher && <motion.div key={activeTeacher.name} className="teacher-profile-details" aria-live="polite" initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><div className="teacher-profile-header"><div><Typography type="body-sm" weight="semibold">{displayTeacherName(activeTeacher.name)}</Typography><Typography type="body-xs" color="muted"><GraduationCap size={14} aria-hidden="true" />{activeTeacher.groupCount} {activeTeacher.groupCount === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography></div><Button size="sm" variant="ghost" isIconOnly data-cuelume-close="" aria-label="Cerrar información" onPress={() => setActiveTeacherName(null)}><X size={16} /></Button></div><div className="teacher-profile-chips">{teacherGroups.map(([groupKey, group]) => <Chip key={groupKey} size="sm" variant="soft">Grupo {group}</Chip>)}</div></motion.div>}</AnimatePresence>
       </Modal.Body>
       <Modal.Footer className={`teacher-modal-footer${activeTeacher ? " has-profile" : ""}`}>
@@ -268,8 +285,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const selectedSchool = faculties.find(f => f.items.some(item => item.key && item.key === career));
   const currentCampus = selectedSchool?.campus ?? campus;
   const currentFaculty = selectedSchool?.faculty ?? faculty;
-  const schools = faculties.filter(f => f.campus === currentCampus);
-  const degrees = schools.find(f => f.faculty === currentFaculty)?.items ?? [];
+  const degrees = faculties.find(f => f.campus === currentCampus && f.faculty === currentFaculty)?.items ?? [];
   const [query, setQuery] = useState("");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
@@ -769,11 +785,6 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     </AlertDialog>
     <AnimatePresence mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}>
-      <aside className="career-coverage" aria-label="Disponibilidad de horarios 2027-1">
-        <div className="career-coverage-heading"><Typography type="body-sm" weight="semibold">Horarios 2027-1</Typography><Typography type="body-xs" color="muted">Oferta disponible por campus</Typography></div>
-        <div className="career-coverage-list">{campusCoverage.map(({ name, available, total }) => <button type="button" key={name} className={`career-coverage-row coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}${currentCampus === name ? " is-current" : ""}`} onClick={() => { setCampus(name); setFaculty(""); changeCareer(""); }}><span>{name}</span><span>{available}/{total} facultades</span></button>)}</div>
-        {currentCampus && <div className="career-faculty-coverage"><Typography type="body-xs" weight="semibold">Carreras por facultad</Typography><div className="career-coverage-list">{facultyCoverage.map(({ name, available, total }) => <button type="button" key={name} className={`career-coverage-row coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}${currentFaculty === name ? " is-current" : ""}`} onClick={() => { setCampus(currentCampus); setFaculty(name); changeCareer(""); }}><span>{name}</span><span>{available}/{total}</span></button>)}</div></div>}
-      </aside>
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <div className="grid gap-4">
@@ -782,7 +793,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
             <Label>Campus</Label>
             <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
             <Select.Popover><ListBox>
-              {campuses.map(name => <ListBox.Item key={name} id={name}>{name}</ListBox.Item>)}
+              {campusCoverage.map(({ name, available, total }) => <ListBox.Item key={name} id={name} textValue={name} className="career-coverage-option"><span>{name}</span><span className={`career-coverage-count coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}`}>{available}/{total}</span></ListBox.Item>)}
             </ListBox></Select.Popover>
           </Select>
           <Select className="career-picker" placeholder="Selecciona tu unidad académica" value={currentFaculty || null}
@@ -790,7 +801,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
             <Label>Unidad académica</Label>
             <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
             <Select.Popover><ListBox>
-              {schools.map(({ faculty }) => <ListBox.Item key={faculty} id={faculty}>{faculty}</ListBox.Item>)}
+              {facultyCoverage.map(({ name, available, total }) => <ListBox.Item key={name} id={name} textValue={name} className="career-coverage-option"><span>{name}</span><span className={`career-coverage-count coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}`}>{available}/{total}</span></ListBox.Item>)}
             </ListBox></Select.Popover>
           </Select>
           <Select className="career-picker" placeholder="Selecciona una carrera" value={career || null}
