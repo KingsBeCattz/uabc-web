@@ -724,7 +724,7 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                     <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, ${teacher.rating_10.toFixed(1)} de 10`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${teacher.id}`} key={`${campus}-${teacher.id}`} textValue={teacher.name}>
                       <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
                       <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
-                      <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.rating_count} valoraciones</Description></span>
+                      <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.rating_count} {teacher.rating_count === 1 ? "Valoración" : "Valoraciones"}</Description></span>
                       <span className="phantom-ranking-stars" aria-label={`${(teacher.rating_10 / 2).toFixed(1)} de 5 estrellas`}>
                         {Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={star < Math.round(teacher.rating_10 / 2) ? "currentColor" : "none"} />)}
                       </span>

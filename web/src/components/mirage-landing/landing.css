@@ -2998,7 +2998,7 @@
 .phantom-ranking-identity [data-slot="label"], .phantom-ranking-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 .phantom-ranking-identity [data-slot="label"] { color: #f3f3f3; font-size: 14px; font-weight: 500; }
 .phantom-ranking-identity [data-slot="description"] { color: #aaa; font-size: 12px; }
-.phantom-ranking-stars { display: flex; justify-content: flex-end; gap: 2px; color: #bcbcbc; }
+.phantom-ranking-stars { display: flex; justify-content: flex-end; gap: 2px; color: #f0c65c; }
 .phantom-ranking-position,
 .phantom-ranking-identity [data-slot="label"],
 .phantom-ranking-identity [data-slot="description"],
@@ -3009,7 +3009,7 @@
 .phantom-pricing-section[data-theme="light"] .phantom-ranking-position[data-medal="bronze"] { color: #a35329; }
 .phantom-pricing-section[data-theme="light"] .phantom-ranking-identity [data-slot="label"] { color: var(--mirage-ink); }
 .phantom-pricing-section[data-theme="light"] .phantom-ranking-identity [data-slot="description"] { color: #686868; }
-.phantom-pricing-section[data-theme="light"] .phantom-ranking-stars { color: #717171; }
+.phantom-pricing-section[data-theme="light"] .phantom-ranking-stars { color: #946300; }
 .phantom-pill-header .phantom-discord-button {
   transition: border-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.72s cubic-bezier(0.22, 1, 0.36, 1);
