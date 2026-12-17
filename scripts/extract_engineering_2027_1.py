@@ -19,6 +19,8 @@ DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado")
 # File, degree, center of subject key column, title bounds and weekly hour
 # columns, expressed as percentages of the page width.
 SOURCES = {
+    23: ('https://citecuvp.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-IMEC-2027-1.pdf',
+         'Ingeniería Mecánica', 13, 15, 35, [92]),
     1: ('https://fiad.ens.uabc.mx/perch/resources/horarios-civil-2027-1.pdf',
         'Ingeniería Civil', 3, 6, 26, [31, 34, 37]),
     2: ('https://fiad.ens.uabc.mx/perch/resources/horarios-2027-1-electronica.pdf',
