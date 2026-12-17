@@ -1,7 +1,7 @@
 const avatarPhotos = [
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-  "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
+  "/assets/avatar-rio.jpg",
+  "/assets/avatar-kai.jpg",
+  "/assets/avatar-noa.jpg",
 ];
 
 export function defaultAvatarFor(name: string) {
