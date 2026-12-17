@@ -12,6 +12,7 @@ import {
   bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
 import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
+import publicProfessorIndex from "@/data/misprofesores-uabc-index.json";
 
 type Stage = "career" | "setup" | "results";
 type SetupStep = "courses" | "filters";
@@ -89,12 +90,10 @@ function courseTone(key: string) {
   return [...key].reduce((value, character) => value * 31 + character.charCodeAt(0), 0) % 6;
 }
 
-function teacherEmailPlaceholder(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  const givenName = parts.length > 2 ? parts[2] : parts[0];
-  const surname = parts.length > 2 ? parts[0] : parts.at(-1) ?? "";
-  return `${givenName.slice(0, 1)}${surname}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z]/g, "").toLowerCase() + "@uabc.edu.mx";
+function normalizedTeacherName(name: string) {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
+const publicTeacherByName = new Map(publicProfessorIndex.map((entry) => [normalizedTeacherName(entry.catalog_key), entry]));
 
 function displayTeacherName(name: string): string {
   return name.toLocaleLowerCase("es").replace(/(^|\s)\S/g, (match) => match.toLocaleUpperCase("es"));
@@ -135,11 +134,11 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
       <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
       <Modal.Body className="teacher-modal-body">
         {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list">
-          {teachers.map((teacher, index) => <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item" data-cuelume-toggle="" onAction={() => onChoice(teacher.name, choices[teacher.name] === "veto" ? "allow" : "veto")} aria-label={`${displayTeacherName(teacher.name)}, ${choices[teacher.name] === "veto" ? "vetado" : "permitido"}. Pulsa para ${choices[teacher.name] === "veto" ? "permitirlo" : "vetarlo"}`}>
+          {teachers.map((teacher, index) => { const publicProfile = publicTeacherByName.get(normalizedTeacherName(teacher.name)); return <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item" data-cuelume-toggle="" onAction={() => onChoice(teacher.name, choices[teacher.name] === "veto" ? "allow" : "veto")} aria-label={`${displayTeacherName(teacher.name)}, ${choices[teacher.name] === "veto" ? "vetado" : "permitido"}. Pulsa para ${choices[teacher.name] === "veto" ? "permitirlo" : "vetarlo"}`}>
             <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
-            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{teacherEmailPlaceholder(teacher.name)}</Description></div>
-            <span className="teacher-stars" aria-label="Calificación pendiente, escala de 0 a 5 estrellas">{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} aria-hidden="true" />)}</span>
-          </ListBox.Item>)}
+            <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{publicProfile?.rating_count ? `${publicProfile.rating_count} valoraciones` : `${teacher.groupCount} ${teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}`}</Description></div>
+            <span className="teacher-stars" aria-label={publicProfile?.rating_count ? `${(publicProfile.rating_10 / 2).toFixed(1)} de 5 estrellas` : "Sin calificación"}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={publicProfile && star < Math.round(publicProfile.rating_10 / 2) ? "currentColor" : "none"} aria-hidden="true" />)}</span>
+          </ListBox.Item>; })}
         </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <div className="teacher-control-row" key={teacher.name}>
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" isIconOnly className="teacher-info-button" data-cuelume-open="" aria-label={`Ver información de ${displayTeacherName(teacher.name)}`} onPress={() => setActiveTeacherName(teacher.name)}><Info size={16} /></Button>} /><Tooltip.Content>Ver información</Tooltip.Content></Tooltip>
           <Toolbar aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
@@ -149,7 +148,7 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
         <AnimatePresence initial={false} mode="wait">{activeTeacher && <motion.div key={activeTeacher.name} className="teacher-profile-details" aria-live="polite" initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><div className="teacher-profile-header"><div><Typography type="body-sm" weight="semibold">{displayTeacherName(activeTeacher.name)}</Typography><Typography type="body-xs" color="muted"><GraduationCap size={14} aria-hidden="true" />{activeTeacher.groupCount} {activeTeacher.groupCount === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography></div><Button size="sm" variant="ghost" isIconOnly data-cuelume-close="" aria-label="Cerrar información" onPress={() => setActiveTeacherName(null)}><X size={16} /></Button></div><div className="teacher-profile-chips">{teacherGroups.map(([groupKey, group]) => <Chip key={groupKey} size="sm" variant="soft">Grupo {group}</Chip>)}</div></motion.div>}</AnimatePresence>
       </Modal.Body>
       <Modal.Footer className={`teacher-modal-footer${activeTeacher ? " has-profile" : ""}`}>
-        <AnimatePresence initial={false} mode="popLayout">{activeTeacher && <motion.div key="teacher-tags" className="teacher-profile-chips teacher-footer-chips" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><Chip size="sm" variant="soft"><NotebookPen size={13} aria-hidden="true" />Tareas sencillas</Chip><Chip size="sm" variant="soft"><CalendarCheck2 size={13} aria-hidden="true" />Asistencia obligatoria</Chip><Chip size="sm" variant="soft"><Lightbulb size={13} aria-hidden="true" />Explica con ejemplos</Chip></motion.div>}</AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">{activeTeacher && <motion.div key="teacher-tags" className="teacher-profile-chips teacher-footer-chips" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}>{(publicTeacherByName.get(normalizedTeacherName(activeTeacher.name))?.tags ?? []).slice(0, 4).map((tag) => <Chip key={tag.name} size="sm" variant="soft">{tag.name}</Chip>)}</motion.div>}</AnimatePresence>
         <motion.div layout="position" transition={{ duration: 0.35, ease: easeOut }}><Button variant="primary" data-cuelume-close="" onPress={() => state.close()}>Listo</Button></motion.div>
       </Modal.Footer>
     </Modal.Dialog></Modal.Container></Modal.Backdrop>
@@ -318,8 +317,19 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         setCareer(data.plan.career);
         setSelected([...new Set(bundles.map((bundle) => bundle.clave))]);
         setEditingPlanId(id);
-        setSetupStep("courses");
-        setStage("setup");
+        const days = new Set(bundles.flatMap((bundle) => bundle.sessions.map((session) => session.dia)));
+        const restoredPlan: Plan = {
+          id: `saved-${id}`,
+          bundles,
+          score: 0,
+          gapMinutes: 0,
+          campusMinutes: 0,
+          daysUsed: days.size,
+        };
+        setResult({ plans: [restoredPlan], explored: 0, capped: false, engine: "Google OR-Tools CP-SAT" });
+        setActiveIndex(0);
+        setSavedPlanId(null);
+        setStage("results");
       }).catch(() => {});
     return () => controller.abort();
   }, []);

@@ -4,11 +4,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { Bell, CalendarDays, Camera, Download, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { Bell, CalendarDays, Camera, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { academicOptions } from "@/lib/academic-offer";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
+import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 
 export type DashboardAccount = {
   id: string; email: string; name: string; firstName: string; lastName: string;
@@ -145,25 +146,14 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
 }
 
 export function SavedSchedulesSection({ initialPlans, onCreateSchedule }: { initialPlans: SavedPlanRow[]; onCreateSchedule: () => void }) {
+  const router = useRouter();
   const [plans, setPlans] = useState(initialPlans);
   const [showImportNotice, setShowImportNotice] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [renaming, setRenaming] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const deleteDialog = useOverlayState();
-  const [name, setName] = useState("");
   useEffect(() => { setPlans(initialPlans); }, [initialPlans]);
-
-  async function rename(id: string) {
-    setBusy(id); setError("");
-    try {
-      const response = await fetch(`/api/plans/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
-      if (!response.ok) throw new Error(await responseMessage(response, "No pudimos renombrar el horario."));
-      setPlans((current) => current.map((plan) => plan.id === id ? { ...plan, name: name.trim() } : plan)); setRenaming(null);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos renombrar el horario."); }
-    finally { setBusy(null); }
-  }
   async function remove(id: string) {
     setBusy(id); setError("");
     try {
@@ -173,13 +163,10 @@ export function SavedSchedulesSection({ initialPlans, onCreateSchedule }: { init
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos eliminar el horario."); }
     finally { setBusy(null); }
   }
-  return <div className="dashboard-section-stack">{plans.length > 0 && <div className="dashboard-schedules-heading"><Typography type="body-sm" color="muted">{plans.length} {plans.length === 1 ? "horario guardado" : "horarios guardados"}</Typography><Button variant="primary" onPress={onCreateSchedule}><Plus size={16} />Crear horario</Button></div>}
+  return <div className="dashboard-section-stack">{plans.length > 0 && <div className="dashboard-schedules-heading"><span /><Button variant="primary" onPress={onCreateSchedule}><Plus size={16} />Crear horario</Button></div>}
     {error && <p role="alert" className="dashboard-form-message">{error}</p>}
-    {plans.length ? plans.map((plan) => { let bundles: Bundle[] = []; try { bundles = JSON.parse(plan.data) as Bundle[]; } catch {} return <Card key={plan.id} className="dashboard-info-card dashboard-schedule-card"><div className="dashboard-schedule-head"><div><Typography type="h3">{plan.name}</Typography><Typography type="body-sm" color="muted">Oferta {plan.period} · {bundles.length} {bundles.length === 1 ? "materia" : "materias"}</Typography></div><CalendarDays size={22} /></div>
-      {renaming === plan.id ? <form className="dashboard-rename" onSubmit={(event) => { event.preventDefault(); void rename(plan.id); }}><input aria-label="Nombre del horario" value={name} onChange={(event) => setName(event.target.value)} minLength={3} maxLength={80} required /><Button type="submit" size="sm" variant="primary" isDisabled={busy === plan.id}>Guardar</Button><Button size="sm" variant="outline" onPress={() => setRenaming(null)}>Cancelar</Button></form> : null}
-      <div className="dashboard-schedule-courses">{bundles.map((bundle) => <span key={bundle.id}>{bundle.materia} · Grupo {bundle.grupoPagina}</span>)}</div>
-      <details className="dashboard-schedule-detail"><summary>Ver clases y horarios</summary><div className="dashboard-schedule-sessions">{bundles.flatMap((bundle) => bundle.sessions.map((session, index) => <div key={`${bundle.id}-${index}`}><strong>{session.dia}</strong><span>{session.inicio}–{session.fin}</span><span>{bundle.materia}</span><small>Grupo {bundle.grupoPagina}</small></div>))}</div></details>
-      <div className="dashboard-schedule-actions"><Button size="sm" variant="outline" onPress={() => { setName(plan.name); setRenaming(plan.id); }}><Pencil size={15} />Nombre</Button><Link className="dashboard-schedule-link" href={`/dashboard/horarios?edit=${encodeURIComponent(plan.id)}`}><Pencil size={15} />Editar grupos</Link><a className="dashboard-schedule-link" href={`/api/plans/${encodeURIComponent(plan.id)}`}><Download size={15} />CSV</a><Button size="sm" variant="outline" className="dashboard-delete-plan" isDisabled={busy === plan.id} onPress={() => { setPendingDelete(plan.id); deleteDialog.open(); }}><Trash2 size={15} />Eliminar</Button></div>
+    {plans.length ? plans.map((plan, index) => { let bundles: Bundle[] = []; try { bundles = JSON.parse(plan.data) as Bundle[]; } catch {} return <Card key={plan.id} className="dashboard-info-card dashboard-schedule-card"><div className="dashboard-schedule-head"><Typography type="h3">Calendario {plans.length - index}</Typography><div className="dashboard-schedule-actions"><Button size="sm" variant="outline" className="dashboard-schedule-action" onPress={() => router.push(`/dashboard/horarios?edit=${encodeURIComponent(plan.id)}`)}><Pencil size={15} />Editar</Button><Button size="sm" variant="outline" className="dashboard-schedule-action dashboard-delete-plan" isDisabled={busy === plan.id} onPress={() => { setPendingDelete(plan.id); deleteDialog.open(); }}><Trash2 size={15} />Eliminar</Button></div></div>
+      <SavedScheduleCalendar bundles={bundles} />
     </Card>; }) : <EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><FolderOpen size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Aún no tienes horarios</Typography><Typography type="body-sm" color="muted">Crea tu primer horario para organizar tus materias.</Typography><div className="dashboard-schedules-empty-actions"><Button variant="primary" onPress={onCreateSchedule}>Crear horario</Button><Button variant="outline" onPress={() => setShowImportNotice(true)}>Importar</Button></div>{showImportNotice && <Alert status="warning" className="dashboard-schedules-import-alert"><Alert.Indicator /><Alert.Content><Alert.Description>Importar horarios todavía no está disponible.</Alert.Description></Alert.Content></Alert>}</EmptyState>}
     <AlertDialog isOpen={deleteDialog.isOpen} onOpenChange={deleteDialog.setOpen}><AlertDialog.Backdrop><AlertDialog.Container size="sm"><AlertDialog.Dialog><AlertDialog.Header><AlertDialog.Icon status="warning" /><AlertDialog.Heading>¿Eliminar horario?</AlertDialog.Heading></AlertDialog.Header><AlertDialog.Body>El horario guardado se eliminará de tu cuenta.</AlertDialog.Body><AlertDialog.Footer><Button variant="outline" onPress={() => { deleteDialog.close(); setPendingDelete(null); }}>Cancelar</Button><Button variant="primary" isDisabled={!pendingDelete || Boolean(busy)} onPress={() => { if (pendingDelete) void remove(pendingDelete); }}>Eliminar</Button></AlertDialog.Footer></AlertDialog.Dialog></AlertDialog.Container></AlertDialog.Backdrop></AlertDialog>
   </div>;

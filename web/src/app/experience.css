@@ -381,9 +381,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-notification-card > button { flex: none; }
 .dashboard-schedules-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 @media (prefers-reduced-motion: reduce) { .dashboard-transition-layer { transition: none; } }
-.dashboard-schedule-card { display: grid; gap: 20px; }
-.dashboard-schedule-head { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
-.dashboard-schedule-head > div { display: grid; gap: 4px; }
+.dashboard-schedule-card { display: grid; gap: 16px; min-width: 0; }
+.dashboard-schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .dashboard-schedule-head svg { color: #00723f; }
 .dashboard-schedule-courses { display: flex; flex-wrap: wrap; gap: 8px; }
 .dashboard-schedule-courses span { padding: 6px 10px; border: 1px solid #dce4dd; border-radius: 20px; color: #48554c; font-size: 12px; }
@@ -392,10 +391,29 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-schedule-sessions > div { display: grid; grid-template-columns: 100px 100px minmax(0,1fr) 88px; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #e3e8e4; font-size: 12px; }
 .dashboard-schedule-sessions > div:last-child { border-bottom: 0; }
 .dashboard-schedule-sessions small { color: #68746a; text-align: right; }
-.dashboard-schedule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.dashboard-schedule-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid #dce4dd; border-radius: 16px; color: #202420; font-size: 13px; }
-.dashboard-schedule-link:hover { border-color: #00723f; color: #00723f; }
-.dashboard-delete-plan { margin-left: auto; color: #a82720; }
+.dashboard-schedule-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.dashboard-schedule-action { border-radius: 999px; }
+.dashboard-delete-plan { color: #a82720; }
+.saved-calendar { --saved-hour: 46px; --saved-hour-column: 64px; min-width: 0; overflow: hidden; border: 1px solid #e3e8e4; border-radius: 14px; background: #fff; }
+.saved-calendar-header { display: grid; grid-template-columns: var(--saved-hour-column) repeat(5, minmax(0, 1fr)); min-width: 620px; height: 42px; border-bottom: 1px solid #e3e8e4; background: #f8f9fa; }
+.saved-calendar-header > span { display: grid; place-items: center; min-width: 0; border-right: 1px solid #e9edef; color: #45536a; font-size: 11px; font-weight: 600; }
+.saved-calendar-header > span:last-child { border-right: 0; }
+.saved-calendar-scroll { max-height: 420px; overflow: auto; overscroll-behavior: contain; scrollbar-color: #d6dbdf transparent; }
+.saved-calendar-body { display: grid; grid-template-columns: var(--saved-hour-column) repeat(5, minmax(0, 1fr)); min-width: 620px; }
+.saved-calendar-hours,.saved-calendar-day { position: relative; min-width: 0; background-image: linear-gradient(to bottom, #e9edef 1px, transparent 1px); background-size: 100% var(--saved-hour); }
+.saved-calendar-hours { border-right: 1px solid #e9edef; }
+.saved-calendar-hours > span { position: absolute; right: 7px; color: #8a98ac; font-size: 10px; white-space: nowrap; transform: translateY(4px); }
+.saved-calendar-day { border-right: 1px solid #e9edef; }
+.saved-calendar-day:last-child { border-right: 0; }
+.saved-calendar-event { position: absolute; z-index: 1; left: 4px; right: 4px; display: flex; flex-direction: column; justify-content: center; gap: 1px; overflow: hidden; padding: 3px 7px; border: 1px solid var(--saved-event-border); border-left: 3px solid var(--saved-event-ink); border-radius: 8px; background: var(--saved-event-bg); color: var(--saved-event-ink); }
+.saved-calendar-event > * { display: block; width: 100%; overflow: hidden; color: inherit; font-size: 10px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.saved-calendar-event.tone-0 { --saved-event-bg: #e9f5ef; --saved-event-border: #b5dfc8; --saved-event-ink: #205e3e; }
+.saved-calendar-event.tone-1 { --saved-event-bg: #eaf4f4; --saved-event-border: #b6dede; --saved-event-ink: #216263; }
+.saved-calendar-event.tone-2 { --saved-event-bg: #f7eef4; --saved-event-border: #e5c5d5; --saved-event-ink: #81445f; }
+.saved-calendar-event.tone-3 { --saved-event-bg: #f1effa; --saved-event-border: #d6cdee; --saved-event-ink: #655188; }
+.saved-calendar-event.tone-4 { --saved-event-bg: #fff3e9; --saved-event-border: #f0d1b5; --saved-event-ink: #885123; }
+.saved-calendar-event.tone-5 { --saved-event-bg: #edf2fa; --saved-event-border: #c8d7ef; --saved-event-ink: #31577e; }
+@media (max-width: 700px) { .saved-calendar { overflow-x: auto; } .saved-calendar-scroll { overflow-x: visible; } .dashboard-schedule-head { flex-wrap: wrap; } }
 .dashboard-rename { display: flex; align-items: center; gap: 8px; }
 .dashboard-rename input { max-width: 360px; }
 .support-card { max-width: 680px; }
