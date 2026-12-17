@@ -3,6 +3,10 @@ __pycache__/
 *.pyc
 *.md
 .agents/
+!/AGENTS.md
+!.agents/
+.agents/*
+!.agents/AGENTS.md
 scripts/build_curriculum_semesters.py
 scripts/build_curriculum_stages.py
 scripts/extract_2024_2.py
