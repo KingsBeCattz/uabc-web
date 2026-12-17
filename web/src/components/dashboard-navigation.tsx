@@ -179,6 +179,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     const nextIndex = destinations.findIndex((destination) => destination.id === id);
     setSectionChange({ source: "navbar", direction: nextIndex >= lastNavIndex.current ? 1 : -1 });
     lastNavIndex.current = nextIndex;
+    setNavVisible(true);
+    window.scrollTo(0, 0);
     setActive(id);
   };
 
@@ -201,6 +203,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
     if (id === active) return;
     setSectionChange({ source: "sidebar", direction: 1 });
+    setNavVisible(true);
+    window.scrollTo(0, 0);
     setActive(id);
   };
 
