@@ -47,7 +47,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .save-schedule-footer > span { color: #69746d; font-size: 12px; }
 .save-schedule-footer > div { display: flex; gap: 8px; margin-left: auto; }
 .feed-schedule-card .feed-card-main { min-width: 0; width: 100%; }
-.feed-schedule-card .saved-calendar { margin-top: 16px; max-height: 370px; }
+.feed-schedule-card .saved-calendar { width: calc(100% + 52px); max-height: 370px; margin: 16px 0 0 -52px; }
 .dashboard-message-dock { position: fixed; z-index: 50; right: 24px; bottom: 24px; display: grid; justify-items: end; pointer-events: none; }
 .dashboard-message-dock > * { pointer-events: auto; }
 .dashboard-message-launcher { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border: 1px solid #dce5df; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgba(20,35,26,.1); color: #1f2922; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 160ms ease,transform 160ms ease,box-shadow 160ms ease; }

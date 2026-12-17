@@ -127,7 +127,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     } finally { setSendingComment(false); }
   }
 
-  return <article className="feed-card" ref={cardRef} id={`post-${post.id}`}>
+  return <article className={post.schedule_data ? "feed-card feed-schedule-card" : "feed-card"} ref={cardRef} id={`post-${post.id}`}>
     <FeedAvatar name={post.author} avatarId={post.avatar_id} />
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span className="feed-card-handle">@{post.handle}</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
