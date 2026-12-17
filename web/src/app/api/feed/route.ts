@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   }
 
   const id = randomUUID();
-  db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
-  const post = feedPostFor(id, account.id);
+  await db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
+  const post = await feedPostFor(id, account.id);
   return NextResponse.json({ post }, { status: 201 });
 }

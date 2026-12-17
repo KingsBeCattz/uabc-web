@@ -1,3 +1,4 @@
+import { storeMedia } from "@/lib/platform";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
   const username = new URL(request.url).searchParams.get("username")?.trim().toLowerCase() ?? "";
   if (!usernamePattern.test(username)) return NextResponse.json({ available: false });
-  const match = db().prepare("SELECT id FROM users WHERE username = ?").get(username) as { id: string } | undefined;
+  const match = await db().prepare("SELECT id FROM users WHERE username = ?").get(username) as { id: string } | undefined;
   return NextResponse.json({ available: !match || match.id === account.id });
 }
 
@@ -72,9 +73,9 @@ export async function POST(request: Request) {
   if (avatarBuffer && avatar instanceof File && !matchesImageBytes(avatarBuffer, avatar.type)) return NextResponse.json({ error: "El avatar no es una imagen válida.", field: "avatar" }, { status: 400 });
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida.", field: "banner" }, { status: 400 });
   try {
-    db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
+    await db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
       .run(username, firstName, lastName, `${firstName} ${lastName}`, campus, faculty, career, color.toLowerCase(), bio, birthDate || null,
-        avatarBuffer, avatar instanceof File ? avatar.type : null, bannerBuffer, banner instanceof File ? banner.type : null, account.id);
+        await storeMedia(avatarBuffer), avatar instanceof File ? avatar.type : null, await storeMedia(bannerBuffer), banner instanceof File ? banner.type : null, account.id);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado.", field: "username" }, { status: 409 });
     throw error;
@@ -110,12 +111,12 @@ export async function PATCH(request: Request) {
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida." }, { status: 400 });
   const visible = (key: string) => form.get(key) === "true" ? 1 : 0;
   try {
-    db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, birth_date = ?,
+    await db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, birth_date = ?,
       show_campus = ?, show_faculty = ?, show_career = ?, avatar_data = COALESCE(?, avatar_data), avatar_mime = COALESCE(?, avatar_mime),
       banner_data = COALESCE(?, banner_data), banner_mime = COALESCE(?, banner_mime) WHERE id = ?`)
       .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career, birthDate || null,
-        visible("showCampus"), visible("showFaculty"), visible("showCareer"), avatarBuffer, avatar instanceof File ? avatar.type : null,
-        bannerBuffer, banner instanceof File ? banner.type : null, account.id);
+        visible("showCampus"), visible("showFaculty"), visible("showCareer"), await storeMedia(avatarBuffer), avatar instanceof File ? avatar.type : null,
+        await storeMedia(bannerBuffer), banner instanceof File ? banner.type : null, account.id);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado." }, { status: 409 });
     throw error;

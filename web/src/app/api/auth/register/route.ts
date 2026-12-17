@@ -14,13 +14,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Escribe un correo válido y una contraseña de al menos 8 caracteres." }, { status: 400 });
   }
   const token = (await cookies()).get(verifiedEmailCookie)?.value;
-  if (!token || !consumeVerifiedEmail(email, token)) {
+  if (!token || !await consumeVerifiedEmail(email, token)) {
     return NextResponse.json({ error: "Verifica tu correo antes de registrarte." }, { status: 403 });
   }
   try {
-    const account = registerAccount("", email, password);
+    const account = await registerAccount("", email, password);
     const response = NextResponse.json({ account: { id: account.id, name: account.name } });
-    response.cookies.set(sessionCookie, newSession(account.id), sessionOptions);
+    response.cookies.set(sessionCookie, await newSession(account.id), sessionOptions);
     response.cookies.set(verifiedEmailCookie, "", { path: "/api/auth/register", maxAge: 0 });
     return response;
   } catch (error) {

@@ -4,7 +4,7 @@ import { createWorkersResponseStoreServiceBindingConfig } from "@vinext/cloudfla
 const responseStore = await createWorkersResponseStoreServiceBindingConfig({
   worker: {
     name: "uabc-app-response-store",
-    compatibilityDate: "2026-12-17",
+    compatibilityDate: "2026-12-16",
   },
   bucket: "uabc-app-response-store-cache-bodies",
 });
@@ -16,6 +16,8 @@ export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
     name: "uabc-app",
+    domains: ["uabc.app", "www.uabc.app"],
+    compatibilityFlags: ["nodejs_compat"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     observability: {
@@ -31,6 +33,8 @@ export default defineConfig({
       ...responseStore.applicationWorker.env,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      OTP_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 3, period: 60 } }),
+      EMAIL: bindings.sendEmail({}),
       DB: bindings.d1({ name: "uabc-app", id: "221b53b8-f13f-4923-bc2c-971bf7f5b47a" }),
       MEDIA: bindings.r2({ name: "uabc-app-media" }),
     },

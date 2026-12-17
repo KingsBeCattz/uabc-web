@@ -30,7 +30,7 @@ describe("notificaciones personales", () => {
     comment.run("irrelevant", "unrelated", "other", "Hola");
     comment.run("own-comment", "followed", "me", "Estoy de acuerdo");
 
-    expect(personalNotificationsFor("me").map((item) => item.id).sort()).toEqual([
+    expect((await personalNotificationsFor("me")).map((item) => item.id).sort()).toEqual([
       "mine:other:like", "on-followed", "on-mine",
     ].sort());
   });

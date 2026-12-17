@@ -10,8 +10,8 @@ export async function GET(_request: Request, context: Context) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión para ver comentarios." }, { status: 401 });
   const { id } = await context.params;
-  if (!db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
-  const comments = db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+  if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
+  const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
     COALESCE(users.username, users.name) AS author, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
     WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 100`)
@@ -23,7 +23,7 @@ export async function POST(request: Request, context: Context) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión para comentar." }, { status: 401 });
   const { id } = await context.params;
-  const post = db().prepare("SELECT users.allow_post_comments FROM feed_posts JOIN users ON users.id = feed_posts.user_id WHERE feed_posts.id = ?").get(id) as { allow_post_comments: number } | undefined;
+  const post = await db().prepare("SELECT users.allow_post_comments FROM feed_posts JOIN users ON users.id = feed_posts.user_id WHERE feed_posts.id = ?").get(id) as { allow_post_comments: number } | undefined;
   if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   if (!post.allow_post_comments) return NextResponse.json({ error: "Esta publicación no acepta comentarios." }, { status: 403 });
   let input: unknown;
@@ -32,8 +32,8 @@ export async function POST(request: Request, context: Context) {
   const body = input && typeof input === "object" && "body" in input && typeof input.body === "string" ? input.body.trim() : "";
   if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
   const commentId = randomUUID();
-  db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
-  const comment = db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+  await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
+  const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
     COALESCE(users.username, users.name) AS author, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
   return NextResponse.json({ comment }, { status: 201 });

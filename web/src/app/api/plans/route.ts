@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function GET() {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
-  return NextResponse.json({ plans: plansForUser(account.id) }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ plans: await plansForUser(account.id) }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const option = Number.isInteger(body.option) && Number(body.option) > 0 ? Number(body.option) : 1;
   const name = `${careerName(career)} · Opción ${option}`;
-  db().prepare("INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)")
+  await db().prepare("INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)")
     .run(id, account.id, name, career, catalogMeta.period, JSON.stringify(bundles));
   return NextResponse.json({ id, name }, { status: 201 });
 }

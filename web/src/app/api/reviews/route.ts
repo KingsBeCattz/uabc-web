@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!validTeacher || !Number.isInteger(rating) || Number(rating) < 1 || Number(rating) > 5 || text.length < 20 || text.length > 1000 || tags.length > 4 || new Set(tags).size !== tags.length || tags.some((tag) => typeof tag !== "string" || !reviewTags.includes(tag as typeof reviewTags[number]))) {
     return NextResponse.json({ error: "Elige un profesor, una calificación y escribe entre 20 y 1000 caracteres." }, { status: 400 });
   }
-  db().prepare(`INSERT INTO reviews (id, teacher_key, user_id, rating, body, tags) VALUES (?, ?, ?, ?, ?, ?)
+  await db().prepare(`INSERT INTO reviews (id, teacher_key, user_id, rating, body, tags) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT (teacher_key, user_id) DO UPDATE SET rating = excluded.rating, body = excluded.body, tags = excluded.tags, created_at = CURRENT_TIMESTAMP`)
     .run(randomUUID(), teacher, account.id, rating, text, JSON.stringify(tags));
   return NextResponse.json({ ok: true });

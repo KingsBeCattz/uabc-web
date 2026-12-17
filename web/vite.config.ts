@@ -9,6 +9,12 @@ import { patchCssModules } from "vite-css-modules";
 import path from "node:path";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@/lib/platform": path.resolve(import.meta.dirname, "workers/platform.ts"),
+      "@/lib/solver": path.resolve(import.meta.dirname, "workers/solver.ts"),
+    },
+  },
   plugins: [
     patchCssModules({ exportMode: "default" }),
     vinext({

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db, marketplaceItems } from "@/lib/db";
+import { batch, storeMedia } from "@/lib/platform";
+import { marketplaceItems } from "@/lib/db";
 import { academicOptions } from "@/lib/academic-offer";
 
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ function imageIsValid(buffer: Buffer, mime: string) {
 
 export async function GET() {
   if (!await currentAccount()) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
-  return NextResponse.json({ items: marketplaceItems() }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ items: await marketplaceItems() }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -44,11 +45,14 @@ export async function POST(request: Request) {
   const photos = await Promise.all(files.map(async (file) => ({ mime: (file as File).type, data: Buffer.from(await (file as File).arrayBuffer()) })));
   if (photos.some((photo) => !imageIsValid(photo.data, photo.mime))) return NextResponse.json({ error: "Una foto no es una imagen válida." }, { status: 400 });
   const id = randomUUID();
-  db().transaction(() => {
-    db().prepare("INSERT INTO marketplace_items (id, user_id, title, description, category, price, campus, whatsapp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .run(id, account.id, title, description, category, price, campus, whatsapp);
-    const insertPhoto = db().prepare("INSERT INTO marketplace_photos (item_id, position, mime, data) VALUES (?, ?, ?, ?)");
-    photos.forEach((photo, position) => insertPhoto.run(id, position, photo.mime, photo.data));
-  })();
-  return NextResponse.json({ item: marketplaceItems().find((item) => item.id === id) }, { status: 201 });
+  const rows: [string, ...unknown[]][] = [
+    ["INSERT INTO marketplace_items (id, user_id, title, description, category, price, campus, whatsapp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      id, account.id, title, description, category, price, campus, whatsapp],
+  ];
+  for (const [position, photo] of photos.entries()) {
+    rows.push(["INSERT INTO marketplace_photos (item_id, position, mime, data) VALUES (?, ?, ?, ?)",
+      id, position, photo.mime, await storeMedia(photo.data)]);
+  }
+  await batch(rows);
+  return NextResponse.json({ item: (await marketplaceItems()).find((item) => item.id === id) }, { status: 201 });
 }

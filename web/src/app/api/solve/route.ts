@@ -1,6 +1,4 @@
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import path from "node:path";
+import { runSolver, engine } from "@/lib/solver";
 import { currentAccount } from "@/lib/auth";
 import { bundleTeacherNames, careers, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
 
@@ -47,29 +45,6 @@ function validBody(value: unknown): value is RequestBody {
     && ["conservar", "desde-cero"].includes(body.mode!);
 }
 
-function runPython(payload: unknown): Promise<string> {
-  const root = path.resolve(process.cwd(), "..");
-  const venv = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
-  const python = process.env.PYTHON_BIN || (existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
-  return new Promise((resolve, reject) => {
-    const child = spawn(python, [path.join(root, "scripts/solve_ortools.py")], { cwd: root, windowsHide: true });
-    let output = "";
-    let errors = "";
-    const timer = setTimeout(() => child.kill(), 20_000);
-    child.stdout.setEncoding("utf8");
-    child.stderr.setEncoding("utf8");
-    child.stdout.on("data", (chunk: string) => { output += chunk; if (output.length > 2_000_000) child.kill(); });
-    child.stderr.on("data", (chunk: string) => { errors += chunk; });
-    child.on("error", (error) => { clearTimeout(timer); reject(error); });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      if (code === 0) resolve(output);
-      else reject(new Error(errors || `Python exited with code ${code}`));
-    });
-    child.stdin.end(JSON.stringify(payload));
-  });
-}
-
 export async function POST(request: Request) {
   if (!await currentAccount()) return Response.json({ error: "Inicia sesión para crear tu horario." }, { status: 401 });
   let body: unknown;
@@ -98,13 +73,13 @@ export async function POST(request: Request) {
     preferences, lostControls, confirmed, previous, mode, teacherPreferences,
   };
   try {
-    const raw = JSON.parse(await runPython(payload)) as {
+    const raw = JSON.parse(await runSolver(payload)) as {
       plans: { bundleIds: string[]; score: number; gapMinutes: number; campusMinutes: number; daysUsed: number; deviation?: Deviation }[];
       explored: number; capped: boolean; explanation?: string; relaxed?: boolean;
       suggestions?: { removeKeys: string[]; removeNames: string[] }[];
     };
     const result: SolveResult = {
-      engine: "Google OR-Tools CP-SAT", explored: raw.explored, capped: raw.capped,
+      engine, explored: raw.explored, capped: raw.capped,
       explanation: raw.explanation, suggestions: raw.suggestions, relaxed: raw.relaxed,
       plans: raw.plans.map((plan, index) => ({
         id: `plan-${index + 1}`, score: plan.score, gapMinutes: plan.gapMinutes,
@@ -114,7 +89,7 @@ export async function POST(request: Request) {
     };
     return Response.json(result);
   } catch (error) {
-    console.error("OR-Tools failed", error);
-    return Response.json({ error: "No se pudo ejecutar OR-Tools. Revisa el entorno Python y requirements.txt." }, { status: 500 });
+    console.error("Schedule solver failed", error);
+    return Response.json({ error: "No se pudo calcular el horario. Intenta de nuevo." }, { status: 500 });
   }
 }
