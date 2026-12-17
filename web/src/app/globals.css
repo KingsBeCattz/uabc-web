@@ -57,12 +57,15 @@ body { margin: 0; background: #fff; color: #202020; }
 @media (prefers-reduced-motion: reduce) { .dashboard-message-window { transition: none; } }
 .dashboard-message-window .direct-messages { display: flex; flex-direction: column; gap: 0; width: 100%; height: 100%; min-height: 0; padding: 0; overflow: hidden; border: 1px solid #dce5df; border-radius: 16px; background: #fff; box-shadow: 0 12px 40px rgba(20,35,26,.14); }
 .dashboard-message-window[data-expanded="false"] .direct-messages-list,.dashboard-message-window[data-expanded="false"] .direct-messages-chat { display: none; }
-.direct-messages-collapsed { display: inline-flex; flex: none; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: 62px; padding: 0 16px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #202420; font: inherit; font-size: 14px; cursor: pointer; }
-.direct-messages-collapsed strong { font-weight: 650; }
-.direct-messages-collapsed:hover { background: #f7faf8; }
-.direct-messages-collapsed:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
 .direct-messages-header { display: flex; flex: none; align-items: center; gap: 10px; height: 62px; min-height: 62px; padding: 8px 16px; border-bottom: 1px solid #e3e8e4; }
-.direct-messages-header .direct-messages-title { flex: 1; font-size: 15px; font-weight: 650; }
+.direct-messages-header:has(.direct-messages-toggle) { padding: 0; }
+.dashboard-message-window[data-open="false"] .direct-messages-header { border-bottom-color: transparent; }
+.direct-messages-toggle { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 0 16px; border: 0; background: transparent; color: #202420; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.direct-messages-toggle strong { flex: 1; font-weight: 650; }
+.direct-messages-toggle:hover { background: #f7faf8; }
+.direct-messages-toggle:focus-visible { outline: 2px solid #00723f; outline-offset: -3px; }
+.direct-messages-chevron { flex: none; transition: transform 240ms ease; }
+.direct-messages-toggle[aria-expanded="false"] .direct-messages-chevron { transform: rotate(180deg); }
 .direct-message-avatar { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; }
 .direct-message-avatar.is-large { width: 48px; height: 48px; }
 .direct-message-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }

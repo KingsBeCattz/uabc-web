@@ -111,14 +111,14 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
   const activeNow = activity === "Activo ahora";
 
   return <Card className="direct-messages" aria-label="Mensajes">
-    {visible ? <header className="direct-messages-header">
-      {peer ? <>
+    <header className="direct-messages-header">
+      {peer && visible ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
         <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />
         <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
-      </> : <strong className="direct-messages-title">Mensajes</strong>}
-      <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
-    </header> : <button type="button" className="direct-messages-collapsed" aria-label="Abrir mensajes" aria-expanded={false} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} /><strong>Mensajes</strong></button>}
+        <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
+      </> : <button type="button" className="direct-messages-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} aria-hidden="true" /><strong>Mensajes</strong><ChevronDown size={19} className="direct-messages-chevron" aria-hidden="true" /></button>}
+    </header>
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
