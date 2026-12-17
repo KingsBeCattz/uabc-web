@@ -28,8 +28,8 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, peer, onPeerChange, open, visible, onToggle }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; visible: boolean; onToggle: () => void;
+export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
+  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; onToggle: () => void;
 }) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -112,11 +112,11 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
 
   return <Card className="direct-messages" aria-label="Mensajes">
     <header className="direct-messages-header">
-      {peer && visible ? <>
+      {peer ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
         <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />
         <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
-        <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
+        <Button variant="ghost" size="sm" isIconOnly className="direct-messages-chat-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onPress={onToggle}><ChevronDown size={19} /></Button>
       </> : <button type="button" className="direct-messages-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} aria-hidden="true" /><strong>Mensajes</strong><ChevronDown size={19} className="direct-messages-chevron" aria-hidden="true" /></button>}
     </header>
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>

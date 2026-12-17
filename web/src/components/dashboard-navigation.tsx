@@ -233,7 +233,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     </div>
     <div className="dashboard-message-dock">
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
-        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} visible={messagePanelVisible} onToggle={toggleMessages} />
+        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} onToggle={toggleMessages} />
       </div>
     </div>
   </div>;
