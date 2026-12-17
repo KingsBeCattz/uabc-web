@@ -25,7 +25,7 @@ function timeAgo(value: string, now: number): string {
 }
 
 function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarId: string | null; large?: boolean }) {
-  return <Avatar size={large ? "md" : "sm"} className="direct-message-avatar"><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
+  return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
 export function DirectMessages({ userId, peer, onPeerChange, open, visible, onToggle }: {
@@ -114,7 +114,7 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
     {visible ? <header className="direct-messages-header">
       {peer ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
-        <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} large />
+        <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />
         <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
       </> : <strong className="direct-messages-title">Mensajes</strong>}
       <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
