@@ -66,8 +66,26 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
+  const [lastSeenNotification, setLastSeenNotification] = useState("");
+  const [notificationSeenReady, setNotificationSeenReady] = useState(false);
   useEffect(() => { setPosts(initialPosts); }, [initialPosts]);
   useEffect(() => { setPersonalNotifications(notifications); }, [notifications]);
+  useEffect(() => {
+    setLastSeenNotification(window.localStorage.getItem(`uabc-notifications-seen:${account.id}`) ?? "");
+    setNotificationSeenReady(true);
+  }, [account.id]);
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      void fetch("/api/notifications", { cache: "no-store" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); })
+        .catch(() => {});
+    };
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
+  }, []);
   const [accountOpen, setAccountOpen] = useState(false);
   const [leavingForPlanner, setLeavingForPlanner] = useState(false);
   const plannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -76,6 +94,15 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
   const section = sectionLayouts[active];
+  const unreadNotifications = notificationSeenReady ? personalNotifications.filter((item) => item.created_at > lastSeenNotification).length : 0;
+  useEffect(() => {
+    if (active !== "notificaciones" || !notificationSeenReady || !personalNotifications.length) return;
+    const newest = personalNotifications[0].created_at;
+    if (newest > lastSeenNotification) {
+      window.localStorage.setItem(`uabc-notifications-seen:${account.id}`, newest);
+      setLastSeenNotification(newest);
+    }
+  }, [active, account.id, lastSeenNotification, notificationSeenReady, personalNotifications]);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("section") === "horarios") setActive("horarios");
   }, []);
@@ -112,7 +139,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
 
   const selectSidebar = (id: SidebarSection) => {
     setAccountOpen(false);
-    if (id === "notificaciones") void fetch("/api/notifications").then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
+    if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
     if (id === active) return;
     setSectionChange({ source: "sidebar", direction: 1 });
     setActive(id);
@@ -161,7 +188,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
-          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} onClick={() => selectSidebar(id)}><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{label}</button>)}
+          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span>{label}</button>)}
         </nav>
       </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>

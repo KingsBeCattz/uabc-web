@@ -258,6 +258,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-sidebar { position: fixed; z-index: 10; top: 50%; left: 24px; width: 240px; transform: translateY(-50%); }
 .dashboard-sidebar-links { display: flex; flex-direction: column; gap: 4px; }
 .dashboard-sidebar-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #58675c; font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: color 160ms ease,background-color 160ms ease; }
+.dashboard-sidebar-icon { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; }
+.dashboard-notification-badge { position: absolute; top: -9px; right: -15px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border: 2px solid #fff; border-radius: 999px; background: #d92d36; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .dashboard-sidebar-item:hover,.dashboard-sidebar-item[aria-current="page"] { background: #f4f8f5; color: #00723f; }
 .dashboard-sidebar-item:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
 .dashboard-content { width: min(900px,calc(100% - 48px)); min-width: 0; margin: 48px auto 0; }
@@ -379,6 +381,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-notification-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: none; }
 .dashboard-notification-card > div { display: grid; flex: 1; min-width: 0; gap: 4px; }
 .dashboard-notification-card > button { flex: none; }
+.dashboard-content:has(.dashboard-notifications) h1,.dashboard-notifications { width: min(680px,100%); margin-inline: auto; }
 .dashboard-schedules-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 @media (prefers-reduced-motion: reduce) { .dashboard-transition-layer { transition: none; } }
 .dashboard-schedule-card { display: grid; gap: 16px; min-width: 0; }
