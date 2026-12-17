@@ -49,12 +49,12 @@ export type SolveResult = {
   explanation?: string;
   suggestions?: { removeKeys: string[]; removeNames: string[] }[];
   relaxed?: boolean;
-  engine: "Google OR-Tools CP-SAT";
+  engine: "Google OR-Tools CP-SAT" | "UABC Workers";
 };
 
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
 export const maxSelectedCourses = 7;
-export const careers = (rawCatalog.carreras as string[]).filter((career) => career !== commonCareer && career !== "NIVELACION" && !career.startsWith("MAESTRIA"));
+export const careers = (rawCatalog.carreras as string[]).filter((career) => !career.startsWith("TRONCO COMUN") && career !== "NIVELACION" && !career.startsWith("MAESTRIA"));
 export const catalogMeta = {
   period: rawCatalog.periodo,
   source: rawCatalog.fuente,
@@ -142,9 +142,12 @@ const catalogByCareer = new Map<string, Course[]>();
 export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
+  const core = rawCatalog.carrerasEnsenada.includes(career)
+    ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
+    : commonCareer;
   const groups = new Map<string, Offering[]>();
   for (const offering of allOfferings) {
-    if (offering.carrera !== career && offering.carrera !== commonCareer) continue;
+    if (offering.carrera !== career && offering.carrera !== core) continue;
     const key = `${offering.carrera}:${offering.plan}:${offering.grupoPagina}:${offering.clave}`;
     groups.set(key, [...(groups.get(key) ?? []), offering]);
   }

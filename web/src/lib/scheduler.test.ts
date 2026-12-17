@@ -3,8 +3,16 @@ import { careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCour
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
-  it("incluye tronco común y 13 carreras del PDF", () => {
-    expect(careers).toHaveLength(13);
+  it("incluye tronco común y 18 carreras de ambos campus", () => {
+    expect(careers).toHaveLength(18);
+    for (const career of careers) {
+      const options = coursesForCareer(career).flatMap(course => course.bundles);
+      expect(options.some(b => b.carrera === career)).toBe(true);
+      if (career === "BIOLOGO" || career === "FISICO") {
+        expect(options.every(b => b.carrera === career || b.carrera.endsWith(
+          career === "BIOLOGO" ? "CIENCIAS NATURALES" : "CIENCIAS EXACTAS"))).toBe(true);
+      }
+    }
     const catalog = coursesForCareer("INGENIERO EN COMPUTACION");
     expect(catalog.length).toBeGreaterThan(20);
     expect(catalog.some((course) => course.bundles.some((option) => option.carrera.includes("TRONCO COMUN")))).toBe(true);

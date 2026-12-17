@@ -1,4 +1,4 @@
-"""Extract all FIM programs from the official 2027-1 timetable."""
+"""Extract Mexicali engineering and Ensenada science programs from the official 2027-1 timetable."""
 import urllib.request
 import json
 import re
@@ -68,8 +68,14 @@ def sorted_line(words: list[tuple]) -> str:
     return " ".join(w[4] for w in sorted(words, key=lambda item: (round(item[1] / 6), item[0])))
 
 
-def extract() -> dict:
-    document = pymupdf.open(stream=urllib.request.urlopen(SOURCE, timeout=60).read(), filetype="pdf")
+SCIENCE = [
+    f"https://ciencias.ens.uabc.mx/documentos/horarios/2027/Horarios_{name}_2027-1.pdf"
+    for name in ("TCCE", "TCCN", "Biologia", "Fisica", "Ciencias_Computacionales", "Matematicas_Aplicadas", "Ciencia_de_Datos")
+]
+
+
+def extract(source: str) -> dict:
+    document = pymupdf.open(stream=urllib.request.urlopen(source, timeout=60).read(), filetype="pdf")
     offerings = []
     skipped = Counter()
     omitted_rows = []
@@ -77,8 +83,8 @@ def extract() -> dict:
 
     for page_index, page in enumerate(document):
         page_text = page.get_text()
-        match = re.search(r"FACULTAD DE INGENIERIA MXLI\n([^\n]+)", page_text)
-        if not match:
+        match = re.search(r"(?:FACULTAD DE INGENIERIA MXLI|FACULTAD DE CIENCIAS)\n([^\n]+)", page_text)
+        if "Periodo: 2027-1" not in page_text or not match:
             continue
         career = match.group(1).strip()
         pages_by_career[career] += 1
@@ -167,13 +173,29 @@ def extract() -> dict:
     }
     if sum(pages_by_career.values()) != len(document) or not merged:
         raise ValueError("Incomplete timetable")
+    return result
+
+
+def build():
+    result = extract(SOURCE)
+    result["fuentes"] = [SOURCE, *SCIENCE]
+    result["carrerasEnsenada"] = []
+    for url in SCIENCE:
+        extra = extract(url)
+        if extra["filasOmitidas"]:
+            raise ValueError((url, extra["filasOmitidas"]))
+        result["ofertas"].extend(extra["ofertas"])
+        result["filasExtraidas"] += extra["filasExtraidas"]
+        result["carrerasEnsenada"].extend(extra["carreras"])
+        result["paginasPorCarrera"].update(extra["paginasPorCarrera"])
+    result["carreras"].extend(result["carrerasEnsenada"])
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return result
 
 
 if __name__ == "__main__":
-    data = extract()
+    data = build()
     print(f"Extracted {len(data['ofertas'])} rows across {len(data['carreras'])} careers")
     print(data["paginasPorCarrera"])
     print("Skipped:", data["filasOmitidas"])

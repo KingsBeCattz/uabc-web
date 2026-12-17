@@ -7,7 +7,7 @@ import "@/components/mirage-landing/landing.css";
 
 export const metadata: Metadata = {
   title: "Ruta · Profesores y horarios UABC",
-  description: "Consulta profesores y reseñas de estudiantes, y construye horarios sin choques con la oferta 2027-1 de Ingeniería Mexicali.",
+  description: "Consulta profesores y reseñas de estudiantes, y construye horarios sin choques con la oferta 2027-1 de Ingeniería Mexicali y Ciencias Ensenada.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
