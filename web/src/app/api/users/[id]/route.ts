@@ -12,7 +12,7 @@ export async function GET(_request: Request, context: Context) {
   const { id } = await context.params;
   const profile = await db().prepare(`SELECT id,
     COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name,
-    username AS handle,
+    username AS handle, bio,
     CASE WHEN avatar_data IS NOT NULL THEN 1 ELSE 0 END AS has_avatar,
     CASE WHEN banner_data IS NOT NULL THEN 1 ELSE 0 END AS has_banner,
     CASE WHEN show_campus = 1 THEN campus END AS campus,
