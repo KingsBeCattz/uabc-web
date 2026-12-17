@@ -12,7 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@/lib/platform": path.resolve(import.meta.dirname, "workers/platform.ts"),
-      "@/lib/solver": path.resolve(import.meta.dirname, "workers/solver.ts"),
+      "@/lib/solver": path.resolve(import.meta.dirname, "workers/remote-solver.ts"),
     },
   },
   plugins: [

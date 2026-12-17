@@ -33,6 +33,7 @@ export default defineConfig({
       ...responseStore.applicationWorker.env,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      OPTIMIZER: bindings.worker({ worker: "uabc-optimizer" }),
       OTP_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 3, period: 60 } }),
       EMAIL: bindings.sendEmail({}),
       DB: bindings.d1({ name: "uabc-app", id: "221b53b8-f13f-4923-bc2c-971bf7f5b47a" }),

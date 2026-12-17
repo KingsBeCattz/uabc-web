@@ -74,12 +74,13 @@ export async function POST(request: Request) {
   };
   try {
     const raw = JSON.parse(await runSolver(payload)) as {
+      engine?: SolveResult["engine"];
       plans: { bundleIds: string[]; score: number; gapMinutes: number; campusMinutes: number; daysUsed: number; deviation?: Deviation }[];
       explored: number; capped: boolean; explanation?: string; relaxed?: boolean;
       suggestions?: { removeKeys: string[]; removeNames: string[] }[];
     };
     const result: SolveResult = {
-      engine, explored: raw.explored, capped: raw.capped,
+      engine: raw.engine ?? engine, explored: raw.explored, capped: raw.capped,
       explanation: raw.explanation, suggestions: raw.suggestions, relaxed: raw.relaxed,
       plans: raw.plans.map((plan, index) => ({
         id: `plan-${index + 1}`, score: plan.score, gapMinutes: plan.gapMinutes,

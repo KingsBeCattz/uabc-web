@@ -2,7 +2,7 @@ import { overlaps, toMinutes, type Preferences, type Session } from "../src/lib/
 
 export const engine = "UABC Workers";
 type Option = { id: string; clave: string; controls: string[]; sessions: Session[]; teachers: string[] };
-type RequestData = {
+export type RequestData = {
   courses: { clave: string; materia: string; bundles: Option[] }[];
   preferences: Preferences;
   lostControls: string[];
