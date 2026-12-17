@@ -25,19 +25,21 @@ function matchesMime(data: Buffer, mime: string): boolean {
   return data[0] === 0x50 && data[1] === 0x4b && [0x03, 0x05, 0x07].includes(data[2]);
 }
 
-export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[] }> {
+export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("multipart/form-data")) {
     const input = await request.json().catch(() => null);
-    return { body: typeof input?.body === "string" ? input.body.trim() : "", media: [] };
+    return { body: typeof input?.body === "string" ? input.body.trim() : "", media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null };
   }
   const form = await request.formData().catch(() => null);
   if (!form) throw new MediaError("No pudimos leer los archivos.");
   return readFormSubmission(form, maxBody);
 }
 
-export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[] }> {
+export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
   const body = String(form.get("body") ?? "").trim();
+  const parentValue = form.get("parent_id");
+  const parentId = typeof parentValue === "string" && parentValue ? parentValue : null;
   const entries = form.getAll("media");
   if (entries.length > 3) throw new MediaError("Puedes adjuntar hasta tres archivos.");
   const media: PreparedMedia[] = [];
@@ -51,7 +53,7 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
     media.push({ filename: entry.name.replace(/[\\/\r\n]/g, "_").slice(0, 120) || "archivo", mime: entry.type, data });
   }
   if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
-  return { body: body || (media.length ? media.some(item => imageTypes.has(item.mime)) ? "Compartió una foto" : "Compartió un archivo" : ""), media };
+  return { body: body || (media.length ? media.some(item => imageTypes.has(item.mime)) ? "Compartió una foto" : "Compartió un archivo" : ""), media, parentId };
 }
 
 export async function saveMedia(ownerType: MediaOwner, ownerId: string, media: PreparedMedia[]) {

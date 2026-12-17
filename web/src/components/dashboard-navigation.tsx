@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { DirectMessages } from "@/components/direct-messages";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CommunityFeed, type FeedPost } from "@/components/community-feed";
+import { CommunityFeed, type FeedFocus, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
 import { FoodSection, SupportSection } from "@/components/dashboard-sections";
 import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
@@ -66,6 +66,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const messageCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
+  const [feedFocus, setFeedFocus] = useState<FeedFocus | null>(null);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
@@ -159,6 +160,20 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     setActive(id);
   };
 
+  const openNotification = async (postId: string, commentId: string | null) => {
+    selectNav("feed");
+    if (!posts.some(post => post.id === postId)) {
+      try {
+        const response = await fetch(`/api/feed/${encodeURIComponent(postId)}`, { cache: "no-store" });
+        if (response.ok) {
+          const { post } = await response.json() as { post: FeedPost };
+          setPosts(current => current.some(item => item.id === post.id) ? current : [post, ...current]);
+        }
+      } catch { /* The feed still opens if the post is unavailable. */ }
+    }
+    setFeedFocus({ postId, commentId, token: Date.now() });
+  };
+
   const selectSidebar = (id: SidebarSection) => {
     setAccountOpen(false);
     if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
@@ -218,14 +233,14 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
+        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} focus={feedFocus} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
-        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={() => selectNav("feed")} /> :
+        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} /> :
         active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>

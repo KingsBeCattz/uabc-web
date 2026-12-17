@@ -100,6 +100,7 @@ export function db() {
       id TEXT PRIMARY KEY,
       post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE,
       body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
@@ -162,6 +163,9 @@ export function db() {
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username) WHERE username IS NOT NULL");
   const feedColumns = new Set((database.prepare("PRAGMA table_info(feed_posts)").all() as { name: string }[]).map(column => column.name));
   if (!feedColumns.has("schedule_id")) database.exec("ALTER TABLE feed_posts ADD COLUMN schedule_id TEXT");
+  const commentColumns = new Set((database.prepare("PRAGMA table_info(feed_comments)").all() as { name: string }[]).map(column => column.name));
+  if (!commentColumns.has("parent_id")) database.exec("ALTER TABLE feed_comments ADD COLUMN parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE");
+  database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
   database.exec("INSERT OR IGNORE INTO feed_posts (id, user_id, body, created_at, schedule_id) SELECT 'schedule-' || id, user_id, 'Guardó un horario de ' || career, created_at, id FROM saved_plans");
   connection = database;

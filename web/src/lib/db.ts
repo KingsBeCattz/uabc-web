@@ -4,7 +4,7 @@ export type Account = { id: string; name: string; email: string; created_at: str
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { handle: string | null; avatar_id: string | null; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
-export type PersonalNotification = { id: string; kind: "like" | "comment"; actor: string; detail: string; post_id: string; created_at: string };
+export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply"; actor: string; detail: string; post_id: string; comment_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
 
@@ -70,17 +70,21 @@ export async function personalNotificationsFor(userId: string): Promise<Personal
   return await db().prepare(`
     SELECT feed_likes.post_id || ':' || feed_likes.user_id || ':like' AS id, 'like' AS kind,
       COALESCE(actor.username, actor.name) AS actor, substr(feed_posts.body, 1, 110) AS detail,
-      feed_posts.id AS post_id, feed_likes.created_at AS created_at
+      feed_posts.id AS post_id, NULL AS comment_id, feed_likes.created_at AS created_at
     FROM feed_likes JOIN feed_posts ON feed_posts.id = feed_likes.post_id
       JOIN users AS actor ON actor.id = feed_likes.user_id
     WHERE feed_posts.user_id = ? AND feed_likes.user_id != ? AND feed_likes.created_at IS NOT NULL
     UNION ALL
-    SELECT feed_comments.id, 'comment' AS kind, COALESCE(actor.username, actor.name) AS actor,
-      substr(feed_comments.body, 1, 110) AS detail, feed_posts.id AS post_id, feed_comments.created_at
+    SELECT feed_comments.id, CASE WHEN parent.user_id = ? THEN 'reply' ELSE 'comment' END AS kind,
+      COALESCE(actor.username, actor.name) AS actor,
+      substr(feed_comments.body, 1, 110) AS detail, feed_posts.id AS post_id,
+      feed_comments.id AS comment_id, feed_comments.created_at
     FROM feed_comments JOIN feed_posts ON feed_posts.id = feed_comments.post_id
       JOIN users AS actor ON actor.id = feed_comments.user_id
+      LEFT JOIN feed_comments AS parent ON parent.id = feed_comments.parent_id
     WHERE feed_comments.user_id != ? AND (feed_posts.user_id = ? OR EXISTS (
-      SELECT 1 FROM feed_likes AS mine WHERE mine.post_id = feed_posts.id AND mine.user_id = ?))
+      SELECT 1 FROM feed_likes AS mine WHERE mine.post_id = feed_posts.id AND mine.user_id = ?) OR EXISTS (
+      SELECT 1 FROM feed_comments AS parent WHERE parent.id = feed_comments.parent_id AND parent.user_id = ?))
     ORDER BY created_at DESC LIMIT 40
-  `).all(userId, userId, userId, userId, userId) as PersonalNotification[];
+  `).all(userId, userId, userId, userId, userId, userId, userId) as PersonalNotification[];
 }

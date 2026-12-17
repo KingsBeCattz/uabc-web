@@ -12,11 +12,11 @@ export async function GET(_request: Request, context: Context) {
   if (!account) return NextResponse.json({ error: "Inicia sesión para ver comentarios." }, { status: 401 });
   const { id } = await context.params;
   if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
-  const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+  const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
-    WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 100`)
+    WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 500`)
     .all(account.id, id);
   return NextResponse.json({ comments });
 }
@@ -31,12 +31,16 @@ export async function POST(request: Request, context: Context) {
   let submission;
   try { submission = await readSubmission(request, 500); }
   catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer el comentario." }, { status: 400 }); }
-  const { body, media } = submission;
+  const { body, media, parentId } = submission;
   if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
+  if (parentId) {
+    if (parentId.length > 100 || !await db().prepare("SELECT 1 FROM feed_comments WHERE id = ? AND post_id = ?").get(parentId, id))
+      return NextResponse.json({ error: "El comentario al que respondes ya no está disponible." }, { status: 400 });
+  }
   const commentId = randomUUID();
-  await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
+  await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(commentId, id, account.id, parentId, body);
   await saveMedia("comment", commentId, media);
-  const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+  const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);

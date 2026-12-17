@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MediaError, readSubmission, saveMedia } from "./media";
-import { db, feedPostFor } from "./db";
+import { db, feedPostFor, personalNotificationsFor } from "./db";
 
 function requestWith(file: File) {
   const form = new FormData();
@@ -32,5 +32,25 @@ describe("adjuntos", () => {
     await saveMedia("post", "p1", media);
     const post = await feedPostFor("p1", "u1");
     expect(JSON.parse(post?.media_json ?? "[]")).toMatchObject([{ filename: "foto.jpg", mime: "image/jpeg" }]);
+  });
+
+  it("guarda la relación entre respuestas y permite abrir su notificación", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    db().prepare("INSERT OR IGNORE INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)")
+      .run("original-author", "Ana", "original@example.test", "hash", "salt");
+    db().prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)")
+      .run("reply-author", "Luis", "luis@example.test", "hash", "salt");
+    db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)")
+      .run("reply-post", "original-author", "Publicación para respuestas");
+    db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)")
+      .run("original-comment", "reply-post", "original-author", "Comentario original");
+    const form = new FormData();
+    form.set("body", "Una respuesta");
+    form.set("parent_id", "original-comment");
+    const submission = await readSubmission(new Request("http://localhost/api/feed/reply-post/comments", { method: "POST", body: form }), 500);
+    db().prepare("INSERT INTO feed_comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)")
+      .run("reply-comment", "reply-post", "reply-author", submission.parentId, submission.body);
+    const notification = (await personalNotificationsFor("original-author")).find(item => item.id === "reply-comment");
+    expect(notification).toMatchObject({ kind: "reply", post_id: "reply-post", comment_id: "reply-comment" });
   });
 });
