@@ -1,13 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FileText, ImagePlus, Paperclip, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
 import { Button } from "@heroui/react";
 import type { MediaItem } from "@/lib/media";
 
 const fileAccept = ".pdf,.txt,.docx,.xlsx,.pptx,.zip";
+const emojis = ["😀", "😂", "🥹", "😍", "😎", "🤔", "😭", "😤", "🥳", "🤩", "😅", "😊", "💚", "❤️", "🔥", "✨", "👍", "👏", "🙌", "🙏", "👀", "💀", "🎉", "🤝", "📚", "☕", "🌮", "🎓", "🐱", "🐶", "🌈", "⭐"];
 
-export function MediaFilesPicker({ files, onChange, compact = false }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean }) {
+function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node) && !menu.current?.contains(event.target as Node)) setOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    const closeOnScroll = () => setOpen(false);
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("scroll", closeOnScroll, true);
+    return () => { document.removeEventListener("pointerdown", closeOnOutside); document.removeEventListener("keydown", closeOnEscape); window.removeEventListener("scroll", closeOnScroll, true); };
+  }, [open]);
+  return <div className="media-emoji-picker" ref={root}>
+    <button type="button" className="media-picker-button" aria-label="Elegir emoji" aria-expanded={open} aria-haspopup="dialog" title="Emoji" onClick={() => { if (!open && root.current) { const rect = root.current.getBoundingClientRect(); setPosition({ top: rect.top >= 172 ? rect.top - 164 : rect.bottom + 8, left: Math.max(8, Math.min(rect.left, window.innerWidth - 288)) }); } setOpen(value => !value); }}><Smile size={19} aria-hidden="true" /></button>
+    {open && createPortal(<div className="media-emoji-grid" role="dialog" aria-label="Elegir emoji" ref={menu} style={position}>{emojis.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => { onSelect(emoji); setOpen(false); }}>{emoji}</button>)}</div>, document.body)}
+  </div>;
+}
+
+export function MediaFilesPicker({ files, onChange, compact = false, inline = false, onEmojiSelect }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; onEmojiSelect?: (emoji: string) => void }) {
   const [previews, setPreviews] = useState<string[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -23,10 +46,11 @@ export function MediaFilesPicker({ files, onChange, compact = false }: { files: 
     setError("");
     onChange(next);
   };
-  return <div className={`media-picker${compact ? " is-compact" : ""}`}>
+  return <div className={`media-picker${compact ? " is-compact" : ""}${inline ? " is-inline" : ""}`}>
     <div className="media-picker-actions">
-      <label className="media-picker-button"><ImagePlus size={17} /><span>Foto</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
-      <label className="media-picker-button"><Paperclip size={17} /><span>Archivo</span><input type="file" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
+      <label className="media-picker-button" title="Adjuntar foto"><ImagePlus size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar foto" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
+      <label className="media-picker-button" title="Adjuntar archivo"><Paperclip size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar archivo" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
+      {onEmojiSelect && <EmojiPicker onSelect={onEmojiSelect} />}
     </div>
     {files.length > 0 && <div className="media-picker-previews">{files.map((file, index) => <div className="media-picker-preview" key={`${file.name}-${index}`}>
       {previews[index] ? <img src={previews[index]} alt="" /> : <FileText size={20} />}
