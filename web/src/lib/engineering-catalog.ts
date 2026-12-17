@@ -14,5 +14,3 @@ export const gridPrograms = grids.map(({ campus, name, url, rows }) => {
   });
   return { key, name, site, url, offerings, core: `Tronco común de Ingeniería · ${site}` };
 });
-
-export const gridByKey = new Map(gridPrograms.map(program => [program.key, program]));

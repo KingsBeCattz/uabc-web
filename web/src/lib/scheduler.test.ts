@@ -1,17 +1,34 @@
-import { pendingEngineering } from "./pending-engineering";
+import { faculties } from "./faculty-catalog";
+import registry from "../data/uabc-academic-offer.json";
 import { describe, expect, it } from "vitest";
-import { campusPrograms, catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
+import { catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
+  it("mantiene juntas las sesiones de un control publicado en varias filas", () => {
+    const course = coursesForCareer("Inteligencia de Negocios · Ensenada").find(c => c.clave === "39037");
+    const groups = course?.bundles.filter(b => b.controls.includes("556")) ?? [];
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      expect(group.sessions).toEqual(expect.arrayContaining([
+        { dia: "lunes", inicio: "07:00", fin: "09:00" },
+        { dia: "martes", inicio: "08:00", fin: "09:00" },
+      ]));
+    }
+  });
+
   it("ofrece todos los programas del ciclo, incluidos los troncos comunes", () => {
     expect(catalogMeta.period).toBe("2027-1");
-    expect(campusPrograms.map(group => [group.campus, group.names.length])).toEqual([
-      ["Mexicali", 14], ["Ensenada", 8], ["Tijuana \u00b7 Valle de las Palmas", 8],
-    ]);
-    const visible = campusPrograms.flatMap(group => group.names);
-    expect(pendingEngineering.flatMap(group => group.names)).toHaveLength(14);
-    expect(new Set(visible).size).toBe(30);
+    const visible = faculties.flatMap(f => f.items.map(i => i.key).filter(Boolean));
+    expect(faculties).toHaveLength(42);
+    expect(faculties.flatMap(f => f.items.filter(i => !i.key))).toHaveLength(105);
+    expect(new Set(visible).size).toBe(programs.length);
+    expect(visible).toHaveLength(programs.length);
+    for (const option of registry.options) {
+      const school = faculties.find(f => f.campus === option.campus && f.faculty === option.faculty);
+      const normalize = (s: string) => s.replace(/^Licenciatura en /, "").toLowerCase();
+      expect(school?.items.filter(i => normalize(i.name) === normalize(option.career))).toHaveLength(1);
+    }
     for (const name of visible) {
       expect(programs).toContain(name);
       const bundles = coursesForCareer(name).flatMap(course => course.bundles);
@@ -28,7 +45,7 @@ describe("catálogo 2027-1", () => {
   });
 
   it("incluye tronco común y carreras de los tres campus", () => {
-    expect(careers).toHaveLength(32);
+    expect(careers).toHaveLength(48);
     for (const career of careers) {
       const options = coursesForCareer(career).flatMap(course => course.bundles);
       expect(options.some(b => b.carrera === career)).toBe(true);

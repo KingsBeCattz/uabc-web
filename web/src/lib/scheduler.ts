@@ -1,4 +1,4 @@
-import { gridByKey, gridPrograms } from "./engineering-catalog";
+import { importedByKey, importedPrograms, legacyPrograms } from "./faculty-catalog";
 import rawCatalog from "../data/oferta-2027-1.json";
 
 export type Day = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
@@ -56,24 +56,17 @@ export type SolveResult = {
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
 export const maxSelectedCourses = 7;
 // Keep older selections addressable when reopening a saved schedule.
-const legacyPrograms = rawCatalog.carreras.filter(name => name !== "NIVELACION" && !name.startsWith("MAESTRIA"));
-export const programs = [...legacyPrograms, ...gridByKey.keys()];
+export const programs = [...legacyPrograms, ...importedByKey.keys()];
 export const careers = programs.filter(name => !name.toUpperCase().startsWith("TRONCO"));
-const programsAt = (site: string) => gridPrograms.filter(p => p.site === site).map(p => p.key);
-export const campusPrograms = [
-  { campus: "Mexicali", names: legacyPrograms.filter(name => !rawCatalog.carrerasEnsenada.includes(name)) },
-  { campus: "Ensenada", names: programsAt("Ensenada") },
-  { campus: "Tijuana \u00b7 Valle de las Palmas", names: programsAt("Valle de las Palmas") },
-];
 export const catalogMeta = {
   period: rawCatalog.periodo,
   source: rawCatalog.fuente,
   date: rawCatalog.fechaDocumento,
   rawRows: rawCatalog.filasExtraidas,
-  offerings: rawCatalog.ofertas.length,
+  offerings: rawCatalog.ofertas.length + importedPrograms.reduce((count, p) => count + p.offerings.length, 0),
 };
 export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
-const allOfferings = [...rawCatalog.ofertas as Offering[], ...gridPrograms.flatMap(p => p.offerings)];
+const allOfferings = [...rawCatalog.ofertas as Offering[], ...importedPrograms.flatMap(p => p.offerings)];
 
 function groupIdentity(bundle: Bundle): string {
   return `${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`;
@@ -153,7 +146,7 @@ export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
   if (!programs.includes(career)) return [];
-  const core = gridByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
+  const core = importedByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
     ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
     : commonCareer);
   const groups = new Map<string, Offering[]>();
