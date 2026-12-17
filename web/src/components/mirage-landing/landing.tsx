@@ -726,7 +726,10 @@ function RankingSection({ isLight }: { isLight: boolean }) {
                       <Avatar size="sm"><Avatar.Image src={rankingTeacherPhotos[index % rankingTeacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
                       <span className="phantom-ranking-identity"><Label>{teacher.name}</Label><Description>{teacher.rating_count} {teacher.rating_count === 1 ? "Valoración" : "Valoraciones"}</Description></span>
                       <span className="phantom-ranking-stars" aria-label={`${(teacher.rating_10 / 2).toFixed(1)} de 5 estrellas`}>
-                        {Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={star < Math.round(teacher.rating_10 / 2) ? "currentColor" : "none"} />)}
+                        {Array.from({ length: 5 }, (_, star) => {
+                          const filled = star < Math.round(teacher.rating_10 / 2);
+                          return <Star className={filled ? "phantom-ranking-star-filled" : undefined} fill={filled ? "currentColor" : "none"} key={star} size={14} strokeWidth={1.6} />;
+                        })}
                       </span>
                     </ListBox.Item>
                   ))}
