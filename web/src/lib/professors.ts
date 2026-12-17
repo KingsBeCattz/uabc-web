@@ -1,4 +1,4 @@
-import rawCatalog from "@/data/oferta-2024-2.json";
+import rawCatalog from "@/data/oferta-2027-1.json";
 import { type Offering } from "@/lib/scheduler";
 
 export type Professor = {

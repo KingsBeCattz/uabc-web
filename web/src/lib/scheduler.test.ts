@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
 
-describe("catálogo 2024-2", () => {
-  it("incluye tronco común y cinco carreras del PDF", () => {
-    expect(careers).toHaveLength(5);
+describe("catálogo 2027-1", () => {
+  it("incluye tronco común y 13 carreras del PDF", () => {
+    expect(careers).toHaveLength(13);
     const catalog = coursesForCareer("INGENIERO EN COMPUTACION");
     expect(catalog.length).toBeGreaterThan(20);
     expect(catalog.some((course) => course.bundles.some((option) => option.carrera.includes("TRONCO COMUN")))).toBe(true);

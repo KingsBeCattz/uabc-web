@@ -144,7 +144,7 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
           <Toolbar aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
-        </ButtonGroup></Toolbar></div>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta histórica no publica docentes para esta materia.</Typography>}
+        </ButtonGroup></Toolbar></div>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta no publica docentes para esta materia.</Typography>}
         <AnimatePresence initial={false} mode="wait">{activeTeacher && <motion.div key={activeTeacher.name} className="teacher-profile-details" aria-live="polite" initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><div className="teacher-profile-header"><div><Typography type="body-sm" weight="semibold">{displayTeacherName(activeTeacher.name)}</Typography><Typography type="body-xs" color="muted"><GraduationCap size={14} aria-hidden="true" />{activeTeacher.groupCount} {activeTeacher.groupCount === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography></div><Button size="sm" variant="ghost" isIconOnly data-cuelume-close="" aria-label="Cerrar información" onPress={() => setActiveTeacherName(null)}><X size={16} /></Button></div><div className="teacher-profile-chips">{teacherGroups.map(([groupKey, group]) => <Chip key={groupKey} size="sm" variant="soft">Grupo {group}</Chip>)}</div></motion.div>}</AnimatePresence>
       </Modal.Body>
       <Modal.Footer className={`teacher-modal-footer${activeTeacher ? " has-profile" : ""}`}>
@@ -608,7 +608,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `horario-uabc-2024-2-opcion-${option}.csv`;
+    link.download = `horario-uabc-2027-1-opcion-${option}.csv`;
     document.body.append(link);
     link.click();
     link.remove();

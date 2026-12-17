@@ -1,4 +1,4 @@
-import rawCatalog from "../data/oferta-2024-2.json";
+import rawCatalog from "../data/oferta-2027-1.json";
 
 export type Day = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
 export type Session = { dia: Day; inicio: string; fin: string };
@@ -54,7 +54,7 @@ export type SolveResult = {
 
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
 export const maxSelectedCourses = 7;
-export const careers = (rawCatalog.carreras as string[]).filter((career) => career !== commonCareer);
+export const careers = (rawCatalog.carreras as string[]).filter((career) => career !== commonCareer && career !== "NIVELACION" && !career.startsWith("MAESTRIA"));
 export const catalogMeta = {
   period: rawCatalog.periodo,
   source: rawCatalog.fuente,
