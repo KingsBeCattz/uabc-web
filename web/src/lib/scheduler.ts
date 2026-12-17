@@ -1,3 +1,4 @@
+import { gridByKey, gridPrograms } from "./engineering-catalog";
 import rawCatalog from "../data/oferta-2027-1.json";
 
 export type Day = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
@@ -54,11 +55,15 @@ export type SolveResult = {
 
 export const commonCareer = "TRONCO COMUN (AREA DE INGENIERIA)";
 export const maxSelectedCourses = 7;
-export const programs = rawCatalog.carreras.filter(name => name !== "NIVELACION" && !name.startsWith("MAESTRIA"));
-export const careers = programs.filter(name => !name.startsWith("TRONCO COMUN"));
+// Keep older selections addressable when reopening a saved schedule.
+const legacyPrograms = rawCatalog.carreras.filter(name => name !== "NIVELACION" && !name.startsWith("MAESTRIA"));
+export const programs = [...legacyPrograms, ...gridByKey.keys()];
+export const careers = programs.filter(name => !name.toUpperCase().startsWith("TRONCO"));
+const programsAt = (site: string) => gridPrograms.filter(p => p.site === site).map(p => p.key);
 export const campusPrograms = [
-  { campus: "Mexicali", names: programs.filter(name => !rawCatalog.carrerasEnsenada.includes(name)) },
-  { campus: "Ensenada", names: programs.filter(name => rawCatalog.carrerasEnsenada.includes(name)) },
+  { campus: "Mexicali", names: legacyPrograms.filter(name => !rawCatalog.carrerasEnsenada.includes(name)) },
+  { campus: "Ensenada", names: programsAt("Ensenada") },
+  { campus: "Tijuana \u00b7 Valle de las Palmas", names: programsAt("Valle de las Palmas") },
 ];
 export const catalogMeta = {
   period: rawCatalog.periodo,
@@ -68,7 +73,7 @@ export const catalogMeta = {
   offerings: rawCatalog.ofertas.length,
 };
 export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
-const allOfferings = rawCatalog.ofertas as Offering[];
+const allOfferings = [...rawCatalog.ofertas as Offering[], ...gridPrograms.flatMap(p => p.offerings)];
 
 function groupIdentity(bundle: Bundle): string {
   return `${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`;
@@ -148,9 +153,9 @@ export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
   if (!programs.includes(career)) return [];
-  const core = career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
+  const core = gridByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
     ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
-    : commonCareer;
+    : commonCareer);
   const groups = new Map<string, Offering[]>();
   for (const offering of allOfferings) {
     if (offering.carrera !== career && offering.carrera !== core) continue;

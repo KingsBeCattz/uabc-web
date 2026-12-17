@@ -1,3 +1,4 @@
+import { pendingEngineering } from "./pending-engineering";
 import { describe, expect, it } from "vitest";
 import { campusPrograms, catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
@@ -6,9 +7,18 @@ describe("catálogo 2027-1", () => {
   it("ofrece todos los programas del ciclo, incluidos los troncos comunes", () => {
     expect(catalogMeta.period).toBe("2027-1");
     expect(campusPrograms.map(group => [group.campus, group.names.length])).toEqual([
-      ["Mexicali", 14], ["Ensenada", 7],
+      ["Mexicali", 14], ["Ensenada", 8], ["Tijuana \u00b7 Valle de las Palmas", 8],
     ]);
-    expect(campusPrograms.flatMap(group => group.names).sort()).toEqual([...programs].sort());
+    const visible = campusPrograms.flatMap(group => group.names);
+    expect(pendingEngineering.flatMap(group => group.names)).toHaveLength(14);
+    expect(new Set(visible).size).toBe(30);
+    for (const name of visible) {
+      expect(programs).toContain(name);
+      const bundles = coursesForCareer(name).flatMap(course => course.bundles);
+      expect(bundles.some(group => group.carrera === name)).toBe(true);
+      const site = name.split(" \u00b7 ")[1];
+      if (site) expect(bundles.every(group => group.carrera.endsWith(site))).toBe(true);
+    }
     for (const core of programs.filter(name => name.startsWith("TRONCO COMUN"))) {
       const bundles = coursesForCareer(core).flatMap(course => course.bundles);
       expect(bundles.length).toBeGreaterThan(0);
@@ -17,8 +27,8 @@ describe("catálogo 2027-1", () => {
     expect(coursesForCareer("desconocida")).toEqual([]);
   });
 
-  it("incluye tronco común y 18 carreras de ambos campus", () => {
-    expect(careers).toHaveLength(18);
+  it("incluye tronco común y carreras de los tres campus", () => {
+    expect(careers).toHaveLength(32);
     for (const career of careers) {
       const options = coursesForCareer(career).flatMap(course => course.bundles);
       expect(options.some(b => b.carrera === career)).toBe(true);
