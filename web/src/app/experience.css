@@ -471,6 +471,11 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-composer-top { display: flex; align-items: flex-start; gap: 12px; }
 .feed-avatar { flex: none; width: 40px; height: 40px; border: 1px solid #e3e8e4; border-radius: 50%; overflow: hidden; }
 .feed-avatar [data-slot="avatar-fallback"] { display: grid; place-items: center; width: 100%; height: 100%; color: #69746c; }
+.feed-avatar-trigger,.feed-person-trigger { display: inline-flex; align-items: center; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.feed-avatar-trigger { align-self: start; border-radius: 50%; }
+.feed-person-trigger { gap: 4px; }
+.feed-person-trigger:hover strong { text-decoration: underline; text-underline-offset: 2px; }
+.feed-avatar-trigger:focus-visible,.feed-person-trigger:focus-visible { outline: 2px solid #00723f; outline-offset: 3px; }
 .feed-composer-field { flex: 1; min-width: 0; overflow: hidden; border: 1px solid #e3e8e4; border-radius: 12px; background: #fff; }
 .feed-composer-field:focus-within { border-color: #00723f; }
 .feed-composer-field textarea { display: block; width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; border: 0; outline: none; background: transparent; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; }
@@ -498,6 +503,22 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-card-author strong,.feed-activity strong { color: #202420; font-size: 14px; font-weight: 600; }
 .feed-card-author span,.feed-activity > div > span,.feed-activity time { color: #778078; font-size: 12px; }
 .feed-card-author .feed-card-handle { font-size: 14px; }
+.feed-profile-dialog { overflow: hidden; }
+.feed-profile-header { padding: 0; }
+.feed-profile-body { display: flex; flex-direction: column; padding: 0 0 24px; }
+.feed-profile-banner { height: 112px; background: #eff4f0; overflow: hidden; }
+.feed-profile-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.feed-profile-avatar { flex: none; width: 72px; height: 72px; margin: -36px 24px 0; border: 4px solid #fff; border-radius: 50%; overflow: hidden; background: #fff; }
+.feed-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.feed-profile-identity { display: flex; flex-direction: column; gap: 2px; margin: 12px 24px 0; }
+.feed-profile-identity strong { color: #202420; font-size: 20px; line-height: 1.25; font-weight: 600; }
+.feed-profile-identity span { color: #778078; font-size: 14px; }
+.feed-profile-details { display: grid; gap: 12px; margin: 24px 24px 0; }
+.feed-profile-details div { display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 12px; align-items: baseline; }
+.feed-profile-details dt { color: #778078; font-size: 13px; }
+.feed-profile-details dd { min-width: 0; margin: 0; color: #28332b; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.feed-profile-message { align-self: flex-start; gap: 8px; margin: 24px 24px 0; }
+.feed-profile-state { min-height: 120px; margin: 0; padding: 48px 24px 24px; color: #778078; font-size: 14px; }
 .feed-card-body { margin: 0 0 12px; color: #28332b; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-card-actions { display: flex; align-items: center; gap: 16px; }
 .feed-card-actions button,.feed-views { display: inline-flex; align-items: center; gap: 8px; min-width: 56px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: #68746a; font: inherit; font-size: 12px; cursor: pointer; transition: color 180ms ease,background-color 180ms ease,transform 180ms ease; }

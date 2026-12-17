@@ -244,7 +244,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} focus={feedFocus} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
+        {active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} focus={feedFocus} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :

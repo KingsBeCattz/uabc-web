@@ -13,7 +13,7 @@ export async function GET(_request: Request, context: Context) {
   if (!account) return NextResponse.json({ error: "Inicia sesión para ver comentarios." }, { status: 401 });
   const { id } = await context.params;
   if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
-  const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
+  const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
@@ -46,7 +46,7 @@ export async function POST(request: Request, context: Context) {
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
     throw error;
   }
-  const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
+  const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
