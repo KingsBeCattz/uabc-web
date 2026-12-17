@@ -13,6 +13,7 @@ import { DashboardProfessorRanking } from "@/components/dashboard-professor-rank
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
 import type { Professor } from "@/lib/professors";
 import { Avatar } from "@heroui/react";
+import packageInfo from "../../package.json";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -89,6 +90,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
   const [leavingForPlanner, setLeavingForPlanner] = useState(false);
   const plannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -127,6 +129,26 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         if (!controller.signal.aborted) setPosts(fresh);
       } }).catch(() => {});
     return () => controller.abort();
+  }, [active]);
+
+  useEffect(() => {
+    if (active !== "feed") { setNavVisible(true); return; }
+    let lastY = window.scrollY;
+    let direction = 0;
+    let distance = 0;
+    const onScroll = () => {
+      const nextY = window.scrollY;
+      const delta = nextY - lastY;
+      lastY = nextY;
+      if (nextY <= 72) { setNavVisible(true); distance = 0; return; }
+      const nextDirection = Math.sign(delta);
+      if (!nextDirection) return;
+      distance = nextDirection === direction ? distance + Math.abs(delta) : Math.abs(delta);
+      direction = nextDirection;
+      if (distance >= 18) { setNavVisible(nextDirection < 0); distance = 0; }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, [active]);
 
   useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current); }, []);
@@ -192,19 +214,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   }, [accountOpen]);
 
   return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
-    <header className="dashboard-header">
-      <div className="dashboard-account-menu" ref={accountMenuRef} data-open={accountOpen}>
-        <button type="button" className="dashboard-account-trigger" aria-expanded={accountOpen} aria-controls="dashboard-account-options" onClick={() => setAccountOpen((value) => !value)} data-cuelume-open="">
-          <Avatar size="sm" className="dashboard-account-avatar" aria-hidden="true">{hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}<Avatar.Fallback><UserRound size={17} /></Avatar.Fallback></Avatar>
-          <span className="dashboard-account-name">{username}</span><ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-        <div className="dashboard-account-expand" id="dashboard-account-options" inert={!accountOpen}>
-          <div className="dashboard-account-options">
-            <button type="button" className="dashboard-account-item" onClick={() => selectSidebar("soporte")}><LifeBuoy size={18} strokeWidth={1.8} aria-hidden="true" />Soporte</button>
-            <form action="/api/auth/logout" method="post" className="dashboard-account-logout"><button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button></form>
-          </div>
-        </div>
-      </div>
+    <header className="dashboard-header" data-feed={active === "feed"} data-visible={navVisible}>
+      <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
@@ -245,6 +256,21 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>
+    </div>
+    <div className="dashboard-account-dock">
+      <div className="dashboard-account-menu" ref={accountMenuRef} data-open={accountOpen}>
+        <button type="button" className="dashboard-account-trigger" aria-expanded={accountOpen} aria-controls="dashboard-account-options" onClick={() => setAccountOpen((value) => !value)} data-cuelume-open="">
+          <Avatar size="sm" className="dashboard-account-avatar" aria-hidden="true">{hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}<Avatar.Fallback><UserRound size={17} /></Avatar.Fallback></Avatar>
+          <span className="dashboard-account-name">{username}</span><ChevronDown className="dashboard-account-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+        <div className="dashboard-account-expand" id="dashboard-account-options" inert={!accountOpen}>
+          <div className="dashboard-account-options">
+            <button type="button" className="dashboard-account-item" onClick={() => selectSidebar("soporte")}><LifeBuoy size={18} strokeWidth={1.8} aria-hidden="true" />Soporte</button>
+            <form action="/api/auth/logout" method="post" className="dashboard-account-logout"><button type="submit" className="dashboard-account-item dashboard-account-item-danger" data-cuelume-close=""><LogOut size={18} strokeWidth={1.8} aria-hidden="true" />Cerrar sesión</button></form>
+          </div>
+        </div>
+      </div>
+      <span className="dashboard-version" aria-label={`Versión ${packageInfo.version}`}>v{packageInfo.version}</span>
     </div>
     <div className="dashboard-message-dock">
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
