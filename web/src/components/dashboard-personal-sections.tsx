@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { Bell, CalendarDays, Camera, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, Camera, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
@@ -112,11 +112,11 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
 
 export function NotificationsSection({ notifications, onFeed }: { notifications: PersonalNotification[]; onFeed: () => void }) {
   return <div className="dashboard-section-stack dashboard-notifications">
-    {notifications.length ? notifications.map((item) => <Card key={item.id} className="dashboard-notification-card">
-      <span className="dashboard-activity-icon">{item.kind === "like" ? <Heart size={18} /> : <MessageCircle size={18} />}</span>
-      <div><Typography type="body-sm" weight="semibold">{item.actor} {item.kind === "like" ? "le dio me gusta a tu publicación" : "comentó una publicación relacionada contigo"}</Typography><Typography type="body-sm" color="muted">{item.detail}</Typography></div>
-      <Button size="sm" variant="outline" onPress={() => { onFeed(); window.setTimeout(() => document.getElementById(`post-${item.post_id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 360); }}>Ver</Button>
-    </Card>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
+    {notifications.length ? notifications.map((item) => <article key={item.id} className="dashboard-notification-card">
+      <span className="dashboard-notification-icon" aria-hidden="true">{item.kind === "like" ? <Heart size={20} strokeWidth={1.8} /> : <MessageCircle size={20} strokeWidth={1.8} />}</span>
+      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : "comentó una publicación relacionada contigo"}</p><p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p></div>
+      <Button className="dashboard-notification-action" size="sm" variant="ghost" onPress={() => { onFeed(); window.setTimeout(() => document.getElementById(`post-${item.post_id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 360); }}>Ver <ArrowUpRight size={16} aria-hidden="true" /></Button>
+    </article>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
   </div>;
 }
 
