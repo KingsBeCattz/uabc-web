@@ -696,15 +696,25 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
     <Modal isOpen={saveChoices !== null} onOpenChange={open => { if (!open && !saving) setSaveChoices(null); }}>
-      <Modal.Backdrop><Modal.Container><Modal.Dialog>
-        <Modal.Header><Modal.Heading>Guardar horario</Modal.Heading></Modal.Header>
-        <Modal.Body>{result?.plans.map((plan,index) => (!editingPlanId || index === activeIndex) && <label key={plan.id} className="flex items-center gap-3 py-2">
+      <Modal.Backdrop><Modal.Container><Modal.Dialog className="save-schedule-dialog">
+        <Modal.Header><div className="save-schedule-heading">
+          <span className="save-schedule-icon"><CalendarCheck2 size={22} aria-hidden="true" /></span>
+          <div><Modal.Heading>Guarda tus horarios</Modal.Heading>
+            <p>Elige las opciones que quieres conservar en tu cuenta.</p></div>
+        </div></Modal.Header>
+        <Modal.Body><div className="save-schedule-options">{result?.plans.map((plan,index) => (!editingPlanId || index === activeIndex) && <label key={plan.id} className="save-schedule-option">
           <input type="checkbox" disabled={saving} checked={saveChoices?.includes(index) ?? false}
             onChange={event => { const checked = event.currentTarget.checked; setSaveChoices(current => checked ? [...(current ?? []), index] : (current ?? []).filter(x => x !== index)); }} />
-          Opción {index + 1}
-        </label>)}</Modal.Body>
-        <Modal.Footer><Button variant="outline" isDisabled={saving} onPress={() => setSaveChoices(null)}>Cancelar</Button>
-          <Button variant="primary" isDisabled={saving || !saveChoices?.length} onPress={() => void saveChoicesToAccount()}>{saving ? "Guardando…" : "Guardar"}</Button></Modal.Footer>
+          <span className="save-schedule-option-content">
+            <strong>Opción {index + 1}</strong>
+            <span>{plan.bundles.length} {plan.bundles.length === 1 ? "materia" : "materias"} · {plan.daysUsed} {plan.daysUsed === 1 ? "día" : "días"} de clases</span>
+            <span className="save-schedule-subjects">{plan.bundles.slice(0, 3).map(bundle => bundle.materia).join(" · ")}{plan.bundles.length > 3 ? ` · +${plan.bundles.length - 3}` : ""}</span>
+          </span>
+          <span className="save-schedule-check"><Check size={15} aria-hidden="true" /></span>
+        </label>)}</div></Modal.Body>
+        <Modal.Footer className="save-schedule-footer"><span>{saveChoices?.length ?? 0} {(saveChoices?.length ?? 0) === 1 ? "opción seleccionada" : "opciones seleccionadas"}</span>
+          <div><Button variant="outline" isDisabled={saving} onPress={() => setSaveChoices(null)}>Cancelar</Button>
+          <Button variant="primary" isDisabled={saving || !saveChoices?.length} onPress={() => void saveChoicesToAccount()}>{saving ? "Guardando…" : "Guardar en mi cuenta"} <ArrowRight size={16} aria-hidden="true" /></Button></div></Modal.Footer>
       </Modal.Dialog></Modal.Container></Modal.Backdrop>
     </Modal>
     <Link href="/dashboard" className="planner-dashboard-link" data-cuelume-navigate=""><ArrowLeft size={15} aria-hidden="true" /> Mi espacio</Link>
