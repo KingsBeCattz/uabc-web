@@ -45,6 +45,7 @@ export async function DELETE(_request: Request, context: Context) {
   const { id } = await context.params;
   const result = await db().prepare("DELETE FROM saved_plans WHERE id = ? AND user_id = ?").run(id, account.id);
   if (!result.changes) return Response.json({ error: "Horario no encontrado." }, { status: 404 });
+  await db().prepare("DELETE FROM feed_posts WHERE schedule_id = ? AND user_id = ?").run(id, account.id);
   return Response.json({ ok: true });
 }
 
@@ -63,5 +64,6 @@ export async function PUT(request: Request, context: Context) {
   if (bundles.some((bundle) => !bundle) || new Set(bundles.map((bundle) => bundle?.clave)).size !== bundles.length) return Response.json({ error: "Hay grupos fuera de la oferta." }, { status: 400 });
   await db().prepare("UPDATE saved_plans SET career = ?, period = ?, data = ? WHERE id = ? AND user_id = ?")
     .run(career, catalogMeta.period, JSON.stringify(bundles), id, account.id);
+  await db().prepare("UPDATE feed_posts SET body = ? WHERE schedule_id = ? AND user_id = ?").run(`Guardó un horario de ${career}`, id, account.id);
   return Response.json({ id });
 }

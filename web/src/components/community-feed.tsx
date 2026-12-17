@@ -29,19 +29,6 @@ function timeAgo(value: string) {
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(date);
 }
 
-function SchedulePost({ post }: { post: FeedPost }) {
-  let bundles: Bundle[] = [];
-  try { bundles = JSON.parse(post.schedule_data ?? "[]") as Bundle[]; } catch { /* An older schedule may have invalid data. */ }
-  return <article className="feed-card feed-schedule-card" key={post.id}>
-    <FeedAvatar name={post.author} avatarId={post.avatar_id} />
-    <div className="feed-card-main">
-      <header className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span>@{post.handle}</span>}<span>· {timeAgo(post.created_at)}</span></header>
-      <p>{post.body}</p>
-      {bundles.length > 0 && <SavedScheduleCalendar bundles={bundles} />}
-    </div>
-  </article>;
-}
-
 function PostCard({ post, username, hasAvatar, onUpdate }: {
   post: FeedPost; username: string; hasAvatar: boolean;
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
@@ -145,6 +132,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span>@{post.handle}</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body">{post.body}</p>
+    {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
       {Boolean(post.allow_post_likes) && <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>}
       <Button variant="ghost" size="sm" className="feed-action" aria-label={"Comentarios: " + post.comments} aria-expanded={commentOpen} onPress={() => void toggleComments()} data-cuelume-open={!commentOpen ? "" : undefined} data-cuelume-close={commentOpen ? "" : undefined}><MessageCircle size={18} /><span>{post.comments}</span></Button>
@@ -190,5 +178,5 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate 
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => post.schedule ? <SchedulePost key={post.id} post={post} /> : <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
 }

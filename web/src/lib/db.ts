@@ -8,23 +8,19 @@ export type PersonalNotification = { id: string; kind: "like" | "comment"; actor
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
 
-const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at,
+const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
+  CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
   COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
   users.allow_post_likes, users.allow_post_comments,
   feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
   (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
   (SELECT COUNT(*) FROM feed_comments WHERE post_id = feed_posts.id) AS comments,
   EXISTS(SELECT 1 FROM feed_likes WHERE post_id = feed_posts.id AND user_id = ?) AS liked
-  FROM feed_posts JOIN users ON users.id = feed_posts.user_id`;
+  FROM feed_posts JOIN users ON users.id = feed_posts.user_id
+  LEFT JOIN saved_plans ON saved_plans.id = feed_posts.schedule_id`;
 
 export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
-  const [posts, schedules] = await Promise.all([
-    db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId),
-    db().prepare(`SELECT 'schedule-' || saved_plans.id AS id, saved_plans.created_at, saved_plans.data AS schedule_data, COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS schedule,
-      'Guardó un horario de ' || saved_plans.career AS body FROM saved_plans JOIN users ON users.id = saved_plans.user_id
-      ORDER BY saved_plans.created_at DESC, saved_plans.rowid DESC LIMIT 30`).all(),
-  ]);
-  return ([...posts, ...schedules] as FeedPostRow[]).sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,30);
+  return await db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
 }
 
 export async function feedPostFor(postId: string, userId: string): Promise<FeedPostRow | undefined> {

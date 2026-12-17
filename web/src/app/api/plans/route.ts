@@ -1,3 +1,4 @@
+import { batch } from "@/lib/platform";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
@@ -31,7 +32,11 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const option = Number.isInteger(body.option) && Number(body.option) > 0 ? Number(body.option) : 1;
   const name = `${careerName(career)} · Opción ${option}`;
-  await db().prepare("INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(id, account.id, name, career, catalogMeta.period, JSON.stringify(bundles));
+  await batch([
+    ["INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)",
+      id, account.id, name, career, catalogMeta.period, JSON.stringify(bundles)],
+    ["INSERT INTO feed_posts (id, user_id, body, schedule_id) VALUES (?, ?, ?, ?)",
+      `schedule-${id}`, account.id, `Guard? un horario de ${careerName(career)}`, id],
+  ]);
   return NextResponse.json({ id, name }, { status: 201 });
 }

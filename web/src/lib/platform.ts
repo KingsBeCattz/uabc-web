@@ -67,6 +67,7 @@ export function db() {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+      schedule_id TEXT,
       author_label TEXT,
       base_views INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -147,6 +148,10 @@ export function db() {
     if (!userColumns.has(column)) database.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
   }
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username) WHERE username IS NOT NULL");
+  const feedColumns = new Set((database.prepare("PRAGMA table_info(feed_posts)").all() as { name: string }[]).map(column => column.name));
+  if (!feedColumns.has("schedule_id")) database.exec("ALTER TABLE feed_posts ADD COLUMN schedule_id TEXT");
+  database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
+  database.exec("INSERT OR IGNORE INTO feed_posts (id, user_id, body, created_at, schedule_id) SELECT 'schedule-' || id, user_id, 'Guardó un horario de ' || career, created_at, id FROM saved_plans");
   connection = database;
   return database;
 }
