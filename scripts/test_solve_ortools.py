@@ -94,6 +94,16 @@ class SolverTests(unittest.TestCase):
         result = optimize(self.request(courses, teacherPreferences={"M1": {"preferred": ["Docente B"], "vetoed": []}}))
         self.assertEqual(result["plans"][0]["bundleIds"], ["preferred"])
 
+    def test_teacher_order_changes_first_plan(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [
+            option("a", "M1", "lunes", "08:00", "09:00", ["Docente A"]),
+            option("b", "M1", "lunes", "08:00", "09:00", ["Docente B"]),
+        ]}]
+        first = optimize(self.request(courses, teacherPreferences={"M1": {"preferred": ["Docente A", "Docente B"], "vetoed": []}}))
+        second = optimize(self.request(courses, teacherPreferences={"M1": {"preferred": ["Docente B", "Docente A"], "vetoed": []}}))
+        self.assertEqual(first["plans"][0]["bundleIds"], ["a"])
+        self.assertEqual(second["plans"][0]["bundleIds"], ["b"])
+
     def test_vetoed_teacher_stays_excluded_when_time_filters_relax(self):
         courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [
             option("vetoed", "M1", "lunes", "08:00", "09:00", ["Docente A"]),

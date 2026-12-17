@@ -57,8 +57,11 @@ def teacher_allowed(option: dict, teacher_preferences: dict) -> bool:
 
 
 def teacher_penalty(option: dict, teacher_preferences: dict) -> int:
-    preferred = set(teacher_preferences.get("preferred", []))
-    return 45 if preferred and not preferred.intersection(option.get("teachers", [])) else 0
+    preferred = teacher_preferences.get("preferred", [])
+    if not preferred:
+        return 0
+    ranks = [preferred.index(name) for name in option.get("teachers", []) if name in preferred]
+    return 15 * min(ranks) if ranks else 45 * len(preferred)
 
 
 def plan_metrics(options: list[dict], previous: dict[str, str], mode: str, teacher_preferences: dict | None = None) -> dict:

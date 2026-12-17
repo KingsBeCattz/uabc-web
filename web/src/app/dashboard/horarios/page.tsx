@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
-import { campuses, faculties, importedByKey } from "@/lib/faculty-catalog";
+import { campuses, faculties } from "@/lib/faculty-catalog";
 import { careerName } from "@/lib/career-names";
 import { JourneyProgress } from "@/components/journey-progress";
-import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarCheck2, Check, GraduationCap, GripVertical, Info, Lightbulb, NotebookPen, Plus, Star, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { play } from "cuelume";
 import {
@@ -96,24 +96,40 @@ const teacherPhotos = [
   "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
 ];
 
-function teacherPreferencesForSelection(selected: string[], choices: TeacherChoices) {
+function teacherPreferencesForSelection(selected: string[], choices: TeacherChoices, order: Record<string, string[]>, courses: Course[]) {
   return Object.fromEntries(selected.map((key) => {
     const entries = Object.entries(choices[key] ?? {});
+    const course = courses.find((item) => item.clave === key);
     return [key, {
-      preferred: [],
+      preferred: (order[key] ?? (course ? teachersForCourse(course).map((teacher) => teacher.name) : [])).filter((name) => choices[key]?.[name] !== "veto"),
       vetoed: entries.filter(([, choice]) => choice === "veto").map(([name]) => name),
     }];
   }));
 }
 
-function TeacherPickerModal({ course, choices, onChoice, state }: {
+function TeacherPickerModal({ course, choices, order, onChoice, onReorder, state }: {
   course: Course | null;
   choices: Record<string, TeacherChoice>;
+  order: string[];
   onChoice: (name: string, choice: TeacherChoice) => void;
+  onReorder: (names: string[]) => void;
   state: ReturnType<typeof useOverlayState>;
 }) {
-  const teachers = course ? teachersForCourse(course) : [];
+  const availableTeachers = course ? teachersForCourse(course) : [];
+  const teachers = [...availableTeachers].sort((a, b) => {
+    const left = order.indexOf(a.name), right = order.indexOf(b.name);
+    return (left < 0 ? availableTeachers.length : left) - (right < 0 ? availableTeachers.length : right);
+  });
   const [activeTeacherName, setActiveTeacherName] = useState<string | null>(null);
+  const draggedTeacher = useRef<string | null>(null);
+  function moveTeacher(from: string, to: string) {
+    const names = teachers.map((teacher) => teacher.name);
+    const source = names.indexOf(from), target = names.indexOf(to);
+    if (source < 0 || target < 0 || source === target) return;
+    names.splice(source, 1);
+    names.splice(target, 0, from);
+    onReorder(names);
+  }
   useEffect(() => setActiveTeacherName(null), [course?.clave]);
   const activeTeacher = teachers.find((teacher) => teacher.name === activeTeacherName);
   const teacherGroups = activeTeacher && course ? [...new Map(course.bundles
@@ -122,20 +138,20 @@ function TeacherPickerModal({ course, choices, onChoice, state }: {
   return <Modal state={state}>
     <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
       <Modal.CloseTrigger data-cuelume-close="" />
-      <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading></Modal.Header>
+      <Modal.Header><Modal.Heading>Profesores de {course?.materia ?? "la materia"}</Modal.Heading><Typography type="body-xs" color="muted">Arrastra para ordenar. El primero tiene mayor prioridad al generar el horario.</Typography></Modal.Header>
       <Modal.Body className="teacher-modal-body">
-        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><ListBox aria-label={`Profesores de ${course?.materia}`} className="teacher-list">
-          {teachers.map((teacher, index) => { const publicProfile = publicTeacherByName.get(normalizedTeacherName(teacher.name)); return <ListBox.Item id={teacher.name} textValue={teacher.name} key={teacher.name} className="teacher-list-item" data-cuelume-toggle="" onAction={() => onChoice(teacher.name, choices[teacher.name] === "veto" ? "allow" : "veto")} aria-label={`${displayTeacherName(teacher.name)}, ${choices[teacher.name] === "veto" ? "vetado" : "permitido"}. Pulsa para ${choices[teacher.name] === "veto" ? "permitirlo" : "vetarlo"}`}>
+        {teachers.length ? <ScrollShadow className="teacher-scroll" size={24}><div className="teacher-list-layout"><div className="teacher-list" aria-label={`Profesores de ${course?.materia}`}>
+          {teachers.map((teacher, index) => { const publicProfile = publicTeacherByName.get(normalizedTeacherName(teacher.name)); return <div key={teacher.name} className={`teacher-list-item${choices[teacher.name] === "veto" ? " is-vetoed" : ""}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (draggedTeacher.current) moveTeacher(draggedTeacher.current, teacher.name); draggedTeacher.current = null; }}>
+            <button type="button" className="teacher-drag-handle" draggable onDragStart={(event) => { draggedTeacher.current = teacher.name; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", teacher.name); }} onDragEnd={() => { draggedTeacher.current = null; }} onKeyDown={(event) => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); const target = teachers[index + (event.key === "ArrowUp" ? -1 : 1)]; if (target) moveTeacher(teacher.name, target.name); } }} aria-label={`Ordenar a ${displayTeacherName(teacher.name)}. Usa las flechas arriba y abajo`} title="Arrastra para cambiar prioridad"><GripVertical size={17} aria-hidden="true" /></button>
             <Avatar size="sm"><Avatar.Image src={teacherPhotos[index % teacherPhotos.length]} alt="" /><Avatar.Fallback /></Avatar>
             <div className="teacher-identity"><Label>{displayTeacherName(teacher.name)}</Label><Description>{publicProfile?.rating_count ? `${publicProfile.rating_count} valoraciones` : `${teacher.groupCount} ${teacher.groupCount === 1 ? "grupo ofertado" : "grupos ofertados"}`}</Description></div>
             <span className="teacher-stars" aria-label={publicProfile?.rating_count ? `${(publicProfile.rating_10 / 2).toFixed(1)} de 5 estrellas` : "Sin calificación"}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={14} strokeWidth={1.6} fill={publicProfile && star < Math.round(publicProfile.rating_10 / 2) ? "currentColor" : "none"} aria-hidden="true" />)}</span>
-          </ListBox.Item>; })}
-        </ListBox><div className="teacher-control-rail">{teachers.map((teacher) => <div className="teacher-control-row" key={teacher.name}>
+          <div className="teacher-control-row">
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" isIconOnly className="teacher-info-button" data-cuelume-open="" aria-label={`Ver información de ${displayTeacherName(teacher.name)}`} onPress={() => setActiveTeacherName(teacher.name)}><Info size={16} /></Button>} /><Tooltip.Content>Ver información</Tooltip.Content></Tooltip>
           <Toolbar aria-label={`Permitir o vetar a ${displayTeacherName(teacher.name)}`} className="teacher-toolbar"><ButtonGroup size="sm" variant="ghost">
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] !== "veto" ? "teacher-allowed" : ""} aria-label={`Permitir a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] !== "veto"} onPress={() => onChoice(teacher.name, "allow")}><Check size={16} /></Button>} /><Tooltip.Content>Permitir profesor</Tooltip.Content></Tooltip>
           <Tooltip delay={200}><Tooltip.Trigger render={(props) => <Button {...(props as React.ComponentPropsWithRef<typeof Button>)} size="sm" variant="ghost" data-cuelume-toggle="" className={choices[teacher.name] === "veto" ? "teacher-vetoed" : ""} aria-label={`Vetar a ${displayTeacherName(teacher.name)}`} aria-pressed={choices[teacher.name] === "veto"} onPress={() => onChoice(teacher.name, "veto")}><X size={16} /></Button>} /><Tooltip.Content>Vetar profesor</Tooltip.Content></Tooltip>
-        </ButtonGroup></Toolbar></div>)}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta no publica docentes para esta materia.</Typography>}
+        </ButtonGroup></Toolbar></div></div>; })}</div></div></ScrollShadow> : <Typography type="body-sm" color="muted">La oferta no publica docentes para esta materia.</Typography>}
         <AnimatePresence initial={false} mode="wait">{activeTeacher && <motion.div key={activeTeacher.name} className="teacher-profile-details" aria-live="polite" initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: -4 }} transition={{ duration: 0.3, ease: easeOut }}><div className="teacher-profile-header"><div><Typography type="body-sm" weight="semibold">{displayTeacherName(activeTeacher.name)}</Typography><Typography type="body-xs" color="muted"><GraduationCap size={14} aria-hidden="true" />{activeTeacher.groupCount} {activeTeacher.groupCount === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography></div><Button size="sm" variant="ghost" isIconOnly data-cuelume-close="" aria-label="Cerrar información" onPress={() => setActiveTeacherName(null)}><X size={16} /></Button></div><div className="teacher-profile-chips">{teacherGroups.map(([groupKey, group]) => <Chip key={groupKey} size="sm" variant="soft">Grupo {group}</Chip>)}</div></motion.div>}</AnimatePresence>
       </Modal.Body>
       <Modal.Footer className={`teacher-modal-footer${activeTeacher ? " has-profile" : ""}`}>
@@ -259,6 +275,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [courseMenuPosition, setCourseMenuPosition] = useState<{ key: string; offset: number; crossOffset: number } | null>(null);
   const [teacherChoices, setTeacherChoices] = useState<TeacherChoices>({});
+  const [teacherOrder, setTeacherOrder] = useState<Record<string, string[]>>({});
   const [teacherCourseKey, setTeacherCourseKey] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
   const [draftPreferences, setDraftPreferences] = useState<Preferences>(initialPreferences);
@@ -301,7 +318,15 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
   const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
   const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
-  const grid = importedByKey.get(career);
+  const campusCoverage = useMemo(() => campuses.map((name) => {
+    const units = faculties.filter((unit) => unit.campus === name);
+    return { name, available: units.filter((unit) => unit.items.some((item) => item.key && coursesForCareer(item.key).length)).length, total: units.length };
+  }), []);
+  const facultyCoverage = useMemo(() => faculties.filter((unit) => unit.campus === currentCampus).map((unit) => ({
+    name: unit.faculty,
+    available: unit.items.filter((item) => item.key && coursesForCareer(item.key).length).length,
+    total: unit.items.length,
+  })), [currentCampus]);
   const curriculumSource = curriculumSourceForCareer(career);
   const activePlan = result?.plans[activeIndex] ?? null;
   const journeyStep = stage === "career" ? 0 : stage === "setup" ? (setupStep === "courses" ? 1 : 2) : activePlan?.id === savedPlanId ? 4 : 3;
@@ -392,6 +417,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     setSetupTransition("idle");
     setSelected([]);
     setTeacherChoices({});
+    setTeacherOrder({});
     setTeacherCourseKey(null);
     setQuery("");
     setSemesterFilter("all");
@@ -433,6 +459,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       delete next[key];
       return next;
     });
+    setTeacherOrder((current) => { const next = { ...current }; delete next[key]; return next; });
     resetPlan();
   }
 
@@ -444,6 +471,12 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       else nextForCourse[name] = "veto";
       return { ...current, [teacherCourseKey]: nextForCourse };
     });
+    resetPlan();
+  }
+
+  function reorderTeachers(names: string[]) {
+    if (!teacherCourseKey) return;
+    setTeacherOrder((current) => ({ ...current, [teacherCourseKey]: names }));
     resetPlan();
   }
 
@@ -500,7 +533,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ career, selected: nextSelected, preferences: nextPreferences,
           lostControls: options?.lostControls ?? lostControls, confirmed: {}, previous: {}, mode: "desde-cero",
-          teacherPreferences: teacherPreferencesForSelection(nextSelected, teacherChoices) }),
+          teacherPreferences: teacherPreferencesForSelection(nextSelected, teacherChoices, teacherOrder, courses) }),
       });
       const [response] = await Promise.all([responsePromise, new Promise<void>((resolve) => setTimeout(resolve, minimumLoadingMs))]);
       const data = await response.json();
@@ -736,6 +769,11 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     </AlertDialog>
     <AnimatePresence mode="wait">
     {stage === "career" && <motion.section key="career" className="career-screen" aria-labelledby="career-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: easeOut }}>
+      <aside className="career-coverage" aria-label="Disponibilidad de horarios 2027-1">
+        <div className="career-coverage-heading"><Typography type="body-sm" weight="semibold">Horarios 2027-1</Typography><Typography type="body-xs" color="muted">Oferta disponible por campus</Typography></div>
+        <div className="career-coverage-list">{campusCoverage.map(({ name, available, total }) => <button type="button" key={name} className={`career-coverage-row coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}${currentCampus === name ? " is-current" : ""}`} onClick={() => { setCampus(name); setFaculty(""); changeCareer(""); }}><span>{name}</span><span>{available}/{total} facultades</span></button>)}</div>
+        {currentCampus && <div className="career-faculty-coverage"><Typography type="body-xs" weight="semibold">Carreras por facultad</Typography><div className="career-coverage-list">{facultyCoverage.map(({ name, available, total }) => <button type="button" key={name} className={`career-coverage-row coverage-${available === 0 ? "none" : available === total ? "all" : "partial"}${currentFaculty === name ? " is-current" : ""}`} onClick={() => { setCampus(currentCampus); setFaculty(name); changeCareer(""); }}><span>{name}</span><span>{available}/{total}</span></button>)}</div></div>}
+      </aside>
       <div className="career-content">
         <Typography type="h1" id="career-title">Elige tu carrera</Typography>
         <div className="grid gap-4">
@@ -822,7 +860,6 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
           <Typography type="h3" id="catalog-title">Materias de {careerName(career)}</Typography>
           <Chip size="sm" variant="soft">{selected.length}/{maxSelectedCourses} elegidas</Chip>
         </div>
-        {grid && <Typography type="body-sm" color="muted">Oferta parcial de lunes a viernes.</Typography>}
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" data-cuelume-type="" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
           {semesters.length > 0 && <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" data-cuelume-skip="" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => { play("select", { theme: "bubble", emphasis: "subtle" }); setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all")); }}>
@@ -832,7 +869,6 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
               {hasUnconfirmedSemester && <Tag id="unknown">Sin semestre</Tag>}
             </TagGroup.List>
           </TagGroup>}
-          {grid?.urls.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer"><Typography type="body-xs" color="muted">Horario oficial{grid.urls.length > 1 ? ` ${index + 1}` : ""} ↗</Typography></a>)}
           {curriculumSource && <a href={curriculumSource.url} target="_blank" rel="noreferrer" data-cuelume-navigate=""><Typography type="body-xs" color="muted">Ver plan oficial ↗</Typography></a>}
         </div>
         <AnimatePresence initial={false}>
@@ -878,7 +914,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         </AnimatePresence>
       </div>}
 
-      <TeacherPickerModal course={teacherCourse} choices={teacherCourseKey ? teacherChoices[teacherCourseKey] ?? {} : {}} onChoice={setTeacherChoice} state={teacherModal} />
+      <TeacherPickerModal course={teacherCourse} choices={teacherCourseKey ? teacherChoices[teacherCourseKey] ?? {} : {}} order={teacherCourseKey ? teacherOrder[teacherCourseKey] ?? [] : []} onChoice={setTeacherChoice} onReorder={reorderTeachers} state={teacherModal} />
 
       {stage === "results" && <section className="results-layout" aria-label="Resultados del horario">
         {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible) || downloadNoticeId !== null) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>

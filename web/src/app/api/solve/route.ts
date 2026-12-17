@@ -30,6 +30,7 @@ function validBody(value: unknown): value is RequestBody {
     if (entries.length > maxSelectedCourses || entries.some(([key, choice]) =>
       !body.selected?.includes(key) || !choice || !Array.isArray(choice.preferred) || !Array.isArray(choice.vetoed)
       || choice.preferred.length > 50 || choice.vetoed.length > 50
+      || new Set(choice.preferred).size !== choice.preferred.length
       || [...choice.preferred, ...choice.vetoed].some((name) => typeof name !== "string" || name.length > 120))) return false;
   }
   return typeof body.career === "string" && programs.includes(body.career)

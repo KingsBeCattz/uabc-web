@@ -28,7 +28,10 @@ export async function runSolver(input: RequestData) {
     let occupied = 0, penalty = 0;
     for (const b of chosen) {
       const preferred = teacherPreferences[b.clave]?.preferred;
-      if (preferred?.length && !b.teachers.some(t => preferred.includes(t))) penalty += 45;
+      if (preferred?.length) {
+        const ranks = b.teachers.map(t => preferred.indexOf(t)).filter(rank => rank >= 0);
+        penalty += ranks.length ? 15 * Math.min(...ranks) : 45 * preferred.length;
+      }
       if (mode === "conservar" && previous[b.clave] && previous[b.clave] !== b.id) penalty += 45;
       for (const s of b.sessions) {
         const start = toMinutes(s.inicio), end = toMinutes(s.fin);

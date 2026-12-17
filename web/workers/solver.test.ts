@@ -25,3 +25,16 @@ it("rejects conflicts, vetoed teachers and lost controls and respects pinned gro
   request.preferences.requireFreeBlock = true;
   expect(JSON.parse(await runSolver(request)).plans).toEqual([]);
 });
+
+it("uses teacher order to rank equal schedules", async () => {
+  const bundle = (id: string, teacher: string) => ({ id, clave: "a", teachers: [teacher], controls: [id], sessions: [{ dia: "lunes" as const, inicio: "09:00", fin: "10:00" }] });
+  const request = {
+    courses: [{ clave: "a", materia: "A", bundles: [bundle("a1", "A"), bundle("a2", "B")] }],
+    preferences: { start: "08:00", end: "12:00", blockedDay: "ninguno" as const, freeStart: "10:00", freeEnd: "11:00", requireFreeBlock: false },
+    mode: "desde-cero", confirmed: {}, previous: {}, lostControls: [],
+    teacherPreferences: { a: { preferred: ["B", "A"], vetoed: [] as string[] } },
+  };
+  expect(JSON.parse(await runSolver(request)).plans[0].bundleIds).toEqual(["a2"]);
+  request.teacherPreferences.a.preferred = ["A", "B"];
+  expect(JSON.parse(await runSolver(request)).plans[0].bundleIds).toEqual(["a1"]);
+});

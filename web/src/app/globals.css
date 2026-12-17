@@ -20,12 +20,25 @@ body { margin: 0; background: #fff; color: #202020; }
 .app-version { position: fixed; z-index: 20; bottom: max(16px,env(safe-area-inset-bottom)); left: max(16px,env(safe-area-inset-left)); padding: 5px 8px; border: 1px solid #e3e8e4; border-radius: 8px; background: rgba(255,255,255,.94); color: #68746a; font-size: 11px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
 .app-shell { position: relative; min-height: 100dvh; }
 
-.career-screen { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.career-screen { position: relative; min-height: 100dvh; display: grid; grid-template-columns: minmax(240px,320px) minmax(0,500px); align-items: center; justify-content: center; gap: 56px; padding: 96px 32px 48px; }
 .app-shell > .journey-progress { position: absolute; z-index: 2; top: var(--space-6); left: 50%; transform: translateX(-50%); width: min(480px, calc(100% - 48px)); }
 .career-content { width: min(500px, 100%); padding: var(--space-8); }
 .career-content h1 { margin: 0 0 28px; }
 .career-picker { width: 100%; }
 .career-next { width: 100%; margin-top: var(--space-6); justify-content: space-between; }
+.career-coverage { width: 100%; max-height: min(580px,calc(100dvh - 150px)); overflow: auto; padding: 20px; border: 1px solid #e2e9e4; border-radius: 18px; background: #fff; }
+.career-coverage-heading { display: grid; gap: 4px; margin-bottom: 16px; }
+.career-coverage-heading p,.career-faculty-coverage p { margin: 0; }
+.career-coverage-list { display: grid; gap: 8px; }
+.career-coverage-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #252a27; font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background .18s,border-color .18s; }
+.career-coverage-row:hover,.career-coverage-row.is-current { border-color: #d5dfd8; background: #f8faf8; }
+.career-coverage-row span:first-child { min-width: 0; }
+.career-coverage-row span:last-child { flex: none; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.coverage-none span:last-child { background: #fde8e8; color: #a12e35; }
+.coverage-partial span:last-child { background: #fff1d8; color: #825910; }
+.coverage-all span:last-child { background: #dff3e6; color: #16633b; }
+.career-faculty-coverage { display: grid; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e9eeea; }
+.career-faculty-coverage .career-coverage-row { align-items: flex-start; }
 
 .save-schedule-dialog { width: min(540px, calc(100vw - 32px)); max-width: none; }
 .save-schedule-heading { display: flex; align-items: center; gap: 16px; padding: 4px 0 8px; }
@@ -364,11 +377,17 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-modal-dialog { width: min(720px,calc(100vw - 32px)); max-width: none; max-height: min(640px,calc(100dvh - 32px)); }
 .teacher-modal-body { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
 .teacher-scroll { width: 100%; min-height: 0; max-height: min(460px,calc(100dvh - 160px)); flex: 1; }
-.teacher-list-layout { display: grid; grid-template-columns: minmax(0,440px) 124px; justify-content: center; gap: 8px; padding-inline: 8px; }
-.teacher-list-item { height: 64px; min-height: 64px; }
-.teacher-identity { display: flex; min-width: 0; width: 256px; max-width: 256px; flex: 0 1 256px; flex-direction: column; }
+.teacher-list-layout { padding-inline: 8px; }
+.teacher-list { display: grid; gap: 4px; }
+.teacher-list-item { display: flex; height: 64px; min-height: 64px; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 10px; transition: background .18s,opacity .18s; }
+.teacher-list-item:hover { background: #f7faf8; }
+.teacher-list-item.is-vetoed { opacity: .52; }
+.teacher-drag-handle { display: grid; width: 28px; height: 36px; flex: none; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #87928b; cursor: grab; }
+.teacher-drag-handle:active { cursor: grabbing; }
+.teacher-drag-handle:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
+.teacher-identity { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; }
 .teacher-identity [data-slot="label"],.teacher-identity [data-slot="description"] { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
-.teacher-stars { display: flex; flex: none; gap: 2px; margin-inline-start: 24px; color: #a1a1a1; }
+.teacher-stars { display: flex; flex: none; gap: 2px; color: #a1a1a1; }
 .teacher-profile-details { display: flex; flex: none; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px 8px 0; overflow: hidden; border-top: 1px solid #e5e5e5; }
 .teacher-profile-details p { margin: 0; }
 .teacher-profile-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -379,8 +398,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .teacher-modal-footer.has-profile { justify-content: space-between; }
 .teacher-footer-chips { flex: 1; min-width: 0; }
 .teacher-control-rail { padding-block: 4px; }
-.teacher-control-row { display: flex; height: 64px; align-items: center; justify-content: center; gap: 4px; padding-inline: 8px; }
-.teacher-control-row + .teacher-control-row { margin-top: 4px; }
+.teacher-control-row { display: flex; flex: none; align-items: center; justify-content: center; gap: 4px; }
 .teacher-info-button { color: #737373; }
 .teacher-toolbar .button-group { width: 72px; }
 .teacher-toolbar .button { min-width: 36px; padding-inline: 0; background: transparent; color: #737373; }
@@ -436,6 +454,11 @@ body { margin: 0; background: #fff; color: #202020; }
   .plan-panel .calendar-frame { height: 550px; }
 }
 @media (max-width: 700px) {
+  .career-screen { grid-template-columns: minmax(0,1fr); align-content: start; gap: 16px; padding: 92px 16px 40px; }
+  .career-content { grid-row: 1; padding: 16px; }
+  .career-coverage { max-height: 260px; }
+  .teacher-list-item { gap: 6px; }
+  .teacher-stars { display: none; }
   .results-notices { right: var(--space-4); bottom: 80px; }
   .teacher-stars svg { width: 12px; height: 12px; }
   .app-shell > .journey-progress { top: var(--space-4); }
