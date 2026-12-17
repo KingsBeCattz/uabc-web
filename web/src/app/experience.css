@@ -524,7 +524,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-comment-list { display: grid; gap: 8px; margin: 20px 0; }
 .feed-comment { display: flex; align-items: flex-start; gap: 10px; min-width: 0; margin-left: calc(var(--reply-depth, 0) * 24px); padding: 8px; border-radius: 12px; scroll-margin-top: 96px; transition: background-color 180ms ease; }
 .feed-comment[data-reply="true"] { border-left: 2px solid #e3e8e4; }
-.feed-comment[data-highlighted="true"] { background: #e7f5eb; }
+.feed-comment[data-highlighted="true"] { background: #dbf2e3; box-shadow: inset 0 0 0 1px #b9dfc7; }
 .feed-comment .feed-avatar { width: 32px; height: 32px; }
 .feed-comment-content { min-width: 0; }
 .feed-comment-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }

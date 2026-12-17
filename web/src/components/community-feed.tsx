@@ -118,6 +118,8 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate }: {
     let cancelled = false;
     let scrollTimer: number | undefined;
     let highlightTimer: number | undefined;
+    let scrollFallback: number | undefined;
+    let scrollEnd: (() => void) | undefined;
     const reveal = async () => {
       if (focus.commentId) {
         setCommentOpen(true);
@@ -138,13 +140,27 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate }: {
         const comment = focus.commentId ? document.getElementById(`comment-${focus.commentId}`) : null;
         (comment ?? cardRef.current)?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "center" });
         if (comment && focus.commentId) {
-          setHighlightedCommentId(focus.commentId);
-          highlightTimer = window.setTimeout(() => setHighlightedCommentId(null), 650);
+          setHighlightedCommentId(null);
+          let shown = false;
+          const showHighlight = () => {
+            if (cancelled || shown) return;
+            shown = true;
+            if (scrollFallback) window.clearTimeout(scrollFallback);
+            if (scrollEnd) document.removeEventListener("scrollend", scrollEnd);
+            setHighlightedCommentId(focus.commentId);
+            highlightTimer = window.setTimeout(() => setHighlightedCommentId(null), 600);
+          };
+          if (reducedMotion) showHighlight();
+          else {
+            scrollEnd = showHighlight;
+            document.addEventListener("scrollend", scrollEnd);
+            scrollFallback = window.setTimeout(showHighlight, 900);
+          }
         }
       }, focus.commentId ? 380 : 80);
     };
     void reveal();
-    return () => { cancelled = true; if (scrollTimer) window.clearTimeout(scrollTimer); if (highlightTimer) window.clearTimeout(highlightTimer); };
+    return () => { cancelled = true; if (scrollTimer) window.clearTimeout(scrollTimer); if (scrollFallback) window.clearTimeout(scrollFallback); if (highlightTimer) window.clearTimeout(highlightTimer); if (scrollEnd) document.removeEventListener("scrollend", scrollEnd); };
   }, [focus?.token, post.id]);
 
   async function sendComment(event: FormEvent<HTMLFormElement>) {
