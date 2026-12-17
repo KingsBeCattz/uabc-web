@@ -176,7 +176,7 @@ function FilterFields({ preferences, onChange, onCampusHours, idPrefix }: {
         <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
         <Select.Popover data-cuelume-skip=""><ListBox><ListBox.Item id="ninguno" textValue="Ninguno">Ninguno</ListBox.Item>{days.map((day) => <ListBox.Item key={day} id={day} textValue={dayLabels[day]}>{dayLabels[day]}</ListBox.Item>)}</ListBox></Select.Popover>
       </Select>
-      <div className="free-block-setting"><div><Typography type="body-sm" weight="semibold">Bloque libre diario</Typography><Typography type="body-xs" color="muted">Reserva una franja sin clases cada día.</Typography></div><Switch size="sm" data-cuelume-skip="" aria-label="Bloque libre diario" isSelected={preferences.requireFreeBlock} onChange={(value) => { play("toggle", { theme: "bubble", emphasis: "subtle" }); onChange("requireFreeBlock", value); }}><Switch.Control><Switch.Thumb /></Switch.Control></Switch></div>
+      <div className="free-block-setting"><div><Typography type="body-sm" weight="semibold">Bloque libre diario</Typography><Typography type="body-xs" color="muted">Reserva una franja sin clases cada día.</Typography></div><Switch size="sm" data-cuelume-skip="" aria-label="Bloque libre diario" isSelected={preferences.requireFreeBlock} onChange={(value) => { play("toggle", { theme: "bubble", emphasis: "subtle" }); onChange("requireFreeBlock", value); }}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
       {preferences.requireFreeBlock && <div className="free-times"><div className="time-field"><Label htmlFor={`${idPrefix}-free-start`}>Desde</Label><Input id={`${idPrefix}-free-start`} type="time" value={preferences.freeStart} onChange={(event) => { play("select", { theme: "bubble", emphasis: "subtle" }); onChange("freeStart", event.target.value); }} /></div><div className="time-field"><Label htmlFor={`${idPrefix}-free-end`}>Hasta</Label><Input id={`${idPrefix}-free-end`} type="time" value={preferences.freeEnd} onChange={(event) => { play("select", { theme: "bubble", emphasis: "subtle" }); onChange("freeEnd", event.target.value); }} /></div></div>}
     </div>
   </div>;
@@ -586,6 +586,24 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     }
   }
 
+  const [saveChoices, setSaveChoices] = useState<number[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savingLock = useRef(false);
+  async function saveChoicesToAccount() {
+    if (!result || !saveChoices?.length || savingLock.current) return;
+    savingLock.current = true;
+    setSaving(true);
+    for (const index of saveChoices) {
+      if (!await savePlan(result.plans[index], index + 1)) {
+        savingLock.current = false;
+        setSaving(false);
+        return;
+      }
+      setSaveChoices(previous => previous?.filter(value => value !== index) ?? []);
+    }
+    window.location.assign("/dashboard?section=horarios");
+  }
+
   async function savePlan(plan: Plan, option: number) {
     try {
       const response = await fetch(editingPlanId ? `/api/plans/${encodeURIComponent(editingPlanId)}` : "/api/plans", { method: editingPlanId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ career, bundleIds: plan.bundles.map((bundle) => bundle.id), option }) });
@@ -598,25 +616,9 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       play("error", { theme: "bubble" });
       return;
     }
-    const cell = (value: string) => `"${value.replaceAll('"', '""')}"`;
-    const rows = [
-      ["Materia", "Clave", "Grupo", "Controles", "Día", "Inicio", "Fin"],
-      ...plan.bundles.flatMap((bundle) => bundle.sessions.map((session) => [
-        bundle.materia, bundle.clave, bundle.grupoPagina, bundle.controls.join(" + "), dayLabels[session.dia], session.inicio, session.fin,
-      ])),
-    ];
-    const content = `\uFEFF${rows.map((row) => row.map(cell).join(",")).join("\r\n")}`;
-    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `horario-uabc-2027-1-opcion-${option}.csv`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    play("success", { theme: "bubble", emphasis: "subtle" });
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setSavedPlanId(plan.id);
     setDownloadNoticeId(++downloadNoticeSequence.current);
+    return true;
   }
 
   function openFilterDrawer() {
@@ -680,7 +682,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     } else if (index === 3 && stage === "results") {
       setSavedPlanId(null);
     } else if (index === 4 && stage === "results" && activePlan) {
-      savePlan(activePlan, activeIndex + 1);
+      setSaveChoices([activeIndex]);
     }
   }
 
@@ -693,6 +695,18 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   ];
 
   return <MotionConfig reducedMotion="user"><main className={`app-shell stage-${stage} ${stage === "setup" && setupStep === "courses" ? "catalog-stage-active" : ""}`}>
+    <Modal isOpen={saveChoices !== null} onOpenChange={open => { if (!open && !saving) setSaveChoices(null); }}>
+      <Modal.Backdrop><Modal.Container><Modal.Dialog>
+        <Modal.Header><Modal.Heading>Guardar horario</Modal.Heading></Modal.Header>
+        <Modal.Body>{result?.plans.map((plan,index) => (!editingPlanId || index === activeIndex) && <label key={plan.id} className="flex items-center gap-3 py-2">
+          <input type="checkbox" disabled={saving} checked={saveChoices?.includes(index) ?? false}
+            onChange={event => { const checked = event.currentTarget.checked; setSaveChoices(current => checked ? [...(current ?? []), index] : (current ?? []).filter(x => x !== index)); }} />
+          Opción {index + 1}
+        </label>)}</Modal.Body>
+        <Modal.Footer><Button variant="outline" isDisabled={saving} onPress={() => setSaveChoices(null)}>Cancelar</Button>
+          <Button variant="primary" isDisabled={saving || !saveChoices?.length} onPress={() => void saveChoicesToAccount()}>{saving ? "Guardando…" : "Guardar"}</Button></Modal.Footer>
+      </Modal.Dialog></Modal.Container></Modal.Backdrop>
+    </Modal>
     <Link href="/dashboard" className="planner-dashboard-link" data-cuelume-navigate=""><ArrowLeft size={15} aria-hidden="true" /> Mi espacio</Link>
     <Toast.Provider className="app-toast-region" />
     <JourneyProgress steps={journeySteps} step={journeyStep} available={availableJourneySteps} onNavigate={navigateJourney} />
@@ -765,7 +779,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
           <Button variant="outline" size="sm" className="workspace-back-button" data-cuelume-close="" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" data-cuelume-tap="" onPress={() => runHeaderAction(() => savePlan(activePlan, activeIndex + 1))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+          <Button variant="primary" size="sm" data-cuelume-tap="" onPress={() => runHeaderAction(() => setSaveChoices([activeIndex]))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
 
@@ -860,7 +874,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         {!loading && ((notice && noticeVisible) || (result?.relaxed && activePlan?.deviation && relaxedNoticeVisible) || downloadNoticeId !== null) && <div className="results-notices" style={{ "--announcement-duration": `${announcementDurationMs}ms` } as React.CSSProperties}>
           {notice && noticeVisible && <Alert key={notice} status="warning" className="result-announcement"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
           {result?.relaxed && activePlan?.deviation && relaxedNoticeVisible && <Alert key={activePlan.id} status="warning" className="result-announcement relaxed-banner"><Alert.Indicator /><Alert.Content><div className="relaxed-banner-body"><Alert.Title>Fuera de tus filtros</Alert.Title><Button size="sm" variant="outline" className="filter-change-button relaxed-banner-action" data-cuelume-open="" onPress={openFilterDrawer}>Cambiar filtros</Button></div></Alert.Content></Alert>}
-          {downloadNoticeId !== null && <Alert key={downloadNoticeId} status="success" className="result-announcement download-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Horario guardado y descargado</Alert.Title></Alert.Content></Alert>}
+          {downloadNoticeId !== null && <Alert key={downloadNoticeId} status="success" className="result-announcement download-banner"><Alert.Indicator /><Alert.Content><Alert.Title>Horario guardado</Alert.Title></Alert.Content></Alert>}
         </div>}
         {!loading && result && !result.plans.length && <Card className="no-results"><Typography type="h3">Estas materias no caben juntas</Typography><Typography type="body-sm" color="muted">{result.explanation}</Typography>{result.suggestions?.length ? <div className="suggestions">{result.suggestions.map((suggestion) => <Button variant="outline" key={suggestion.removeKeys.join("-")} onPress={() => applySuggestion(suggestion.removeKeys)}>Quitar {suggestion.removeNames.join(" y ")} <span aria-hidden="true">→</span></Button>)}</div> : <Button variant="outline" onPress={() => { setSetupStep("courses"); setStage("setup"); }}>Editar selección</Button>}</Card>}
         {!loading && activePlan && <>

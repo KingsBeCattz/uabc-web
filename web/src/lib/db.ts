@@ -3,13 +3,13 @@ export { db };
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
-export type FeedPostRow = { id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
+export type FeedPostRow = { handle: string | null; avatar_id: string | null; schedule?: number; id: string; body: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment"; actor: string; detail: string; post_id: string; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
 
 const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at,
-  COALESCE(feed_posts.author_label, users.username, users.name) AS author,
+  COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
   users.allow_post_likes, users.allow_post_comments,
   feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
   (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
@@ -18,7 +18,13 @@ const feedSelect = `SELECT feed_posts.id, feed_posts.body, feed_posts.created_at
   FROM feed_posts JOIN users ON users.id = feed_posts.user_id`;
 
 export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
-  return await db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
+  const [posts, schedules] = await Promise.all([
+    db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId),
+    db().prepare(`SELECT 'schedule-' || saved_plans.id AS id, saved_plans.created_at, COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS schedule,
+      'Guardó un horario de ' || saved_plans.career AS body FROM saved_plans JOIN users ON users.id = saved_plans.user_id
+      ORDER BY saved_plans.created_at DESC, saved_plans.rowid DESC LIMIT 30`).all(),
+  ]);
+  return ([...posts, ...schedules] as FeedPostRow[]).sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,30);
 }
 
 export async function feedPostFor(postId: string, userId: string): Promise<FeedPostRow | undefined> {

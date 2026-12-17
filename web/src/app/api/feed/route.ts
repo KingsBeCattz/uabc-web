@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db, feedPostFor } from "@/lib/db";
+import { db, feedPostsFor, feedPostFor } from "@/lib/db";
 
 export const runtime = "nodejs";
+
+export async function GET() {
+  const account = await currentAccount();
+  if (!account) return new Response(null, { status: 401 });
+  return NextResponse.json(await feedPostsFor(account.id), { headers: { "Cache-Control": "private, no-store" } });
+}
 
 export async function POST(request: Request) {
   const account = await currentAccount();

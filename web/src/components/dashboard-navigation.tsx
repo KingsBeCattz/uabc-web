@@ -72,6 +72,20 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const reducedMotion = useReducedMotion();
   const activeNavIndex = destinations.findIndex(({ id }) => id === active);
   const section = sectionLayouts[active];
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("section") === "horarios") setActive("horarios");
+  }, []);
+  useEffect(() => { document.title = section.title + " · UABC.app"; }, [section.title]);
+  useEffect(() => {
+    if (active !== "feed") return;
+    const controller = new AbortController();
+    fetch("/api/feed", { cache: "no-store", signal: controller.signal })
+      .then(async response => { if (response.ok && !controller.signal.aborted) {
+        const fresh = await response.json();
+        if (!controller.signal.aborted) setPosts(fresh);
+      } }).catch(() => {});
+    return () => controller.abort();
+  }, [active]);
 
   useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); }, []);
 

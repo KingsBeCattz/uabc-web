@@ -12,7 +12,7 @@ export async function GET(_request: Request, context: Context) {
   const { id } = await context.params;
   if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
-    COALESCE(users.username, users.name) AS author, users.id = ? AS mine
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
     WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 100`)
     .all(account.id, id);
@@ -34,7 +34,7 @@ export async function POST(request: Request, context: Context) {
   const commentId = randomUUID();
   await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
-    COALESCE(users.username, users.name) AS author, 1 AS mine
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
   return NextResponse.json({ comment }, { status: 201 });
 }
