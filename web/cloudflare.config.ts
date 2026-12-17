@@ -35,6 +35,7 @@ export default defineConfig({
       IMAGES: bindings.images(),
       OPTIMIZER: bindings.worker({ worker: "uabc-optimizer" }),
       OTP_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 3, period: 60 } }),
+      LOGIN_LIMIT: bindings.rateLimit({ namespace: "1002", simple: { limit: 20, period: 60 } }),
       EMAIL: bindings.sendEmail({}),
       DB: bindings.d1({ name: "uabc-app", id: "221b53b8-f13f-4923-bc2c-971bf7f5b47a" }),
       MEDIA: bindings.r2({ name: "uabc-app-media" }),

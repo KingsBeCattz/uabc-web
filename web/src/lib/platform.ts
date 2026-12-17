@@ -75,6 +75,10 @@ export function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS media_attachments_owner ON media_attachments(owner_type, owner_id, position);
+    CREATE TABLE IF NOT EXISTS media_usage (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      used_bytes INTEGER NOT NULL DEFAULT 0 CHECK (used_bytes >= 0)
+    );
     CREATE TABLE IF NOT EXISTS feed_posts (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -128,6 +132,7 @@ export function db() {
       position INTEGER NOT NULL,
       mime TEXT NOT NULL,
       data BLOB NOT NULL,
+      size INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (item_id, position)
     );
     CREATE TABLE IF NOT EXISTS support_tickets (
@@ -141,6 +146,8 @@ export function db() {
     CREATE INDEX IF NOT EXISTS support_tickets_user ON support_tickets(user_id, created_at DESC);
   `);
   const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
+  if (!(database.pragma("table_info(marketplace_photos)") as { name: string }[]).some(column => column.name === "size"))
+    database.exec("ALTER TABLE marketplace_photos ADD COLUMN size INTEGER NOT NULL DEFAULT 0");
   if (!postColumns.has("author_label")) database.exec("ALTER TABLE feed_posts ADD COLUMN author_label TEXT");
   if (!postColumns.has("base_views")) database.exec("ALTER TABLE feed_posts ADD COLUMN base_views INTEGER NOT NULL DEFAULT 0");
   if (!(database.pragma("table_info(feed_likes)") as { name: string }[]).some((column) => column.name === "created_at")) database.exec("ALTER TABLE feed_likes ADD COLUMN created_at TEXT");
@@ -180,6 +187,7 @@ export function batch(rows: [string, ...unknown[]][]) {
 }
 
 export async function storeMedia(data: Buffer | null) { return data; }
+export async function deleteMedia(_data: Buffer | string | null) {}
 export async function readMedia(data: Buffer) { return new Uint8Array(data); }
 export async function deliverCode(email: string, code: string) {
   if (process.env.NODE_ENV !== "development") throw new Error("Email service unavailable");
@@ -187,3 +195,4 @@ export async function deliverCode(email: string, code: string) {
 }
 
 export async function canSendCode(_request: Request, _email: string) { return true; }
+export async function canAttemptLogin(_request: Request, _email: string) { return true; }

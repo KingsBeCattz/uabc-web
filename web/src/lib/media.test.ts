@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MediaError, readSubmission, saveMedia } from "./media";
+import { MediaError, readSubmission, reserveMediaBytes, releaseMediaBytes, saveMedia } from "./media";
 import { db, feedPostFor, personalNotificationsFor } from "./db";
 
 function requestWith(file: File) {
@@ -9,6 +9,15 @@ function requestWith(file: File) {
 }
 
 describe("adjuntos", () => {
+  it("enforces an atomic per-account storage budget", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    db().prepare("INSERT OR IGNORE INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)")
+      .run("quota-user", "Ana", "quota@example.test", "hash", "salt");
+    await reserveMediaBytes("quota-user", 99_999_999);
+    await expect(reserveMediaBytes("quota-user", 2)).rejects.toBeInstanceOf(MediaError);
+    await releaseMediaBytes("quota-user", 1);
+    await reserveMediaBytes("quota-user", 2);
+  });
   it("permite una foto sin texto", async () => {
     const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], "foto.jpg", { type: "image/jpeg" });
     const result = await readSubmission(requestWith(file), 1000);
@@ -29,7 +38,7 @@ describe("adjuntos", () => {
     db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run("p1", "u1", "Mira esto");
     const photo = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], "foto.jpg", { type: "image/jpeg" });
     const { media } = await readSubmission(requestWith(photo), 1000);
-    await saveMedia("post", "p1", media);
+    await saveMedia("post", "p1", "u1", media);
     const post = await feedPostFor("p1", "u1");
     expect(JSON.parse(post?.media_json ?? "[]")).toMatchObject([{ filename: "foto.jpg", mime: "image/jpeg" }]);
   });

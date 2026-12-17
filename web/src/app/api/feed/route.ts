@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, feedPostsFor, feedPostFor } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
+import { RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   let submission;
   try { submission = await readSubmission(request, 1000); }
-  catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer la publicación." }, { status: 400 }); }
+  catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer la publicación." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media } = submission;
   if (body.length < 1 || body.length > 1000) {
     return NextResponse.json({ error: "Escribe una publicación de hasta 1000 caracteres." }, { status: 400 });
@@ -26,7 +27,12 @@ export async function POST(request: Request) {
 
   const id = randomUUID();
   await db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
-  await saveMedia("post", id, media);
+  try { await saveMedia("post", id, account.id, media); }
+  catch (error) {
+    await db().prepare("DELETE FROM feed_posts WHERE id = ? AND user_id = ?").run(id, account.id);
+    if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
+    throw error;
+  }
   const post = await feedPostFor(id, account.id);
   return NextResponse.json({ post }, { status: 201 });
 }

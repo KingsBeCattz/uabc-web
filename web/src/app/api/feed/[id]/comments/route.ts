@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
+import { RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -30,7 +31,7 @@ export async function POST(request: Request, context: Context) {
   if (!post.allow_post_comments) return NextResponse.json({ error: "Esta publicación no acepta comentarios." }, { status: 403 });
   let submission;
   try { submission = await readSubmission(request, 500); }
-  catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer el comentario." }, { status: 400 }); }
+  catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer el comentario." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, parentId } = submission;
   if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
   if (parentId) {
@@ -39,7 +40,12 @@ export async function POST(request: Request, context: Context) {
   }
   const commentId = randomUUID();
   await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(commentId, id, account.id, parentId, body);
-  await saveMedia("comment", commentId, media);
+  try { await saveMedia("comment", commentId, account.id, media); }
+  catch (error) {
+    await db().prepare("DELETE FROM feed_comments WHERE id = ? AND user_id = ?").run(commentId, account.id);
+    if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
+    throw error;
+  }
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine

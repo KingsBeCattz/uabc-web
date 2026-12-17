@@ -1,4 +1,5 @@
-import { storeMedia } from "@/lib/platform";
+import { deleteMedia, storeMedia } from "@/lib/platform";
+import { readBoundedFormData, RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -29,6 +30,33 @@ function matchesImageBytes(data: Buffer, mime: string) {
   return mime === "image/webp" && data.toString("ascii", 0, 4) === "RIFF" && data.toString("ascii", 8, 12) === "WEBP";
 }
 
+async function writeProfileImages(accountId: string, avatar: Buffer | null, banner: Buffer | null,
+  write: (avatarData: Buffer | null, bannerData: Buffer | null) => unknown, clearMissing = false) {
+  const old = await db().prepare("SELECT avatar_data, banner_data FROM users WHERE id = ?").get(accountId) as
+    { avatar_data: Buffer | string | null; banner_data: Buffer | string | null } | undefined;
+  let avatarData: Buffer | null = null;
+  let bannerData: Buffer | null = null;
+  try {
+    avatarData = await storeMedia(avatar);
+    bannerData = await storeMedia(banner);
+    await write(avatarData, bannerData);
+  } catch (error) {
+    await deleteMedia(avatarData);
+    await deleteMedia(bannerData);
+    throw error;
+  }
+  if (avatar || clearMissing) await deleteMedia(old?.avatar_data ?? null);
+  if (banner || clearMissing) await deleteMedia(old?.banner_data ?? null);
+}
+
+async function profileForm(request: Request) {
+  try { return await readBoundedFormData(request, 7_000_000); }
+  catch (error) {
+    if (error instanceof RequestBodyTooLargeError) throw error;
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
@@ -41,7 +69,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
-  const form = await request.formData().catch(() => null);
+  let form: FormData | null;
+  try { form = await profileForm(request); }
+  catch (error) { return NextResponse.json({ error: (error as Error).message }, { status: 413 }); }
   if (!form) return NextResponse.json({ error: "No pudimos leer tu perfil." }, { status: 400 });
 
   const username = cleanName(form.get("username")).toLowerCase();
@@ -73,9 +103,10 @@ export async function POST(request: Request) {
   if (avatarBuffer && avatar instanceof File && !matchesImageBytes(avatarBuffer, avatar.type)) return NextResponse.json({ error: "El avatar no es una imagen válida.", field: "avatar" }, { status: 400 });
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida.", field: "banner" }, { status: 400 });
   try {
-    await db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
-      .run(username, firstName, lastName, `${firstName} ${lastName}`, campus, faculty, career, color.toLowerCase(), bio, birthDate || null,
-        await storeMedia(avatarBuffer), avatar instanceof File ? avatar.type : null, await storeMedia(bannerBuffer), banner instanceof File ? banner.type : null, account.id);
+    await writeProfileImages(account.id, avatarBuffer, bannerBuffer, (avatarData, bannerData) =>
+      db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, bio = ?, birth_date = ?, avatar_data = ?, avatar_mime = ?, banner_data = ?, banner_mime = ? WHERE id = ?`)
+        .run(username, firstName, lastName, `${firstName} ${lastName}`, campus, faculty, career, color.toLowerCase(), bio, birthDate || null,
+          avatarData, avatar instanceof File ? avatar.type : null, bannerData, banner instanceof File ? banner.type : null, account.id), true);
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado.", field: "username" }, { status: 409 });
     throw error;
@@ -86,7 +117,9 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
-  const form = await request.formData().catch(() => null);
+  let form: FormData | null;
+  try { form = await profileForm(request); }
+  catch (error) { return NextResponse.json({ error: (error as Error).message }, { status: 413 }); }
   if (!form) return NextResponse.json({ error: "No pudimos leer tu perfil." }, { status: 400 });
   const username = cleanName(form.get("username")).toLowerCase();
   const firstName = cleanName(form.get("firstName"));
@@ -111,12 +144,13 @@ export async function PATCH(request: Request) {
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida." }, { status: 400 });
   const visible = (key: string) => form.get(key) === "true" ? 1 : 0;
   try {
-    await db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, birth_date = ?,
-      show_campus = ?, show_faculty = ?, show_career = ?, avatar_data = COALESCE(?, avatar_data), avatar_mime = COALESCE(?, avatar_mime),
-      banner_data = COALESCE(?, banner_data), banner_mime = COALESCE(?, banner_mime) WHERE id = ?`)
-      .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career, birthDate || null,
-        visible("showCampus"), visible("showFaculty"), visible("showCareer"), await storeMedia(avatarBuffer), avatar instanceof File ? avatar.type : null,
-        await storeMedia(bannerBuffer), banner instanceof File ? banner.type : null, account.id);
+    await writeProfileImages(account.id, avatarBuffer, bannerBuffer, (avatarData, bannerData) =>
+      db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, birth_date = ?,
+        show_campus = ?, show_faculty = ?, show_career = ?, avatar_data = COALESCE(?, avatar_data), avatar_mime = COALESCE(?, avatar_mime),
+        banner_data = COALESCE(?, banner_data), banner_mime = COALESCE(?, banner_mime) WHERE id = ?`)
+        .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career, birthDate || null,
+          visible("showCampus"), visible("showFaculty"), visible("showCareer"), avatarData, avatar instanceof File ? avatar.type : null,
+          bannerData, banner instanceof File ? banner.type : null, account.id));
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE")) return NextResponse.json({ error: "Ese nombre de usuario ya está ocupado." }, { status: 409 });
     throw error;

@@ -71,9 +71,10 @@ No exclusions have been stated by the owner.
 - reached by: P2, P3
 - input: multipart bytes, filenames, claimed MIME types, media IDs
 - invariants:
-  - I7 Accepted attachment count, per-file size and MIME types are checked after form parsing. Enforced: `web/src/lib/media.ts` `readFormSubmission`.
+  - I7 A streaming byte ceiling is enforced before multipart parsing; accepted attachment count, per-file size and MIME types are checked afterward. Enforced: `web/src/lib/bounded-body.ts` `readBoundedFormData`; `web/src/lib/media.ts` `readFormSubmission`.
   - I8 Message attachments are returned only to sender or recipient. Enforced: `web/src/app/api/media/[id]/route.ts` `GET`.
   - I9 Served media sets `nosniff`; non-image attachments use download disposition. Enforced: `web/src/app/api/media/[id]/route.ts` `GET`.
+  - I15 New attachment and marketplace uploads reserve space against an atomic per-account quota. Enforced: `web/src/lib/media.ts` `reserveMediaBytes`; `web/src/app/api/marketplace/route.ts` `POST`.
 - sinks: R2 writes and reads, D1 metadata, browser downloads
 
 ### S4 Marketplace

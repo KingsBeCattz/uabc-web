@@ -23,6 +23,10 @@ export async function storeMedia(data: Uint8Array | null) {
   return key;
 }
 
+export async function deleteMedia(key: Uint8Array | string | null) {
+  if (typeof key === "string") await env.MEDIA.delete(key);
+}
+
 export async function readMedia(key: string) {
   const object = await env.MEDIA.get(key);
   if (!object) throw new Error("Media unavailable");
@@ -43,4 +47,10 @@ export async function canSendCode(request: Request, email: string) {
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
   const { success } = await env.OTP_LIMIT.limit({ key: "ip:" + ip });
   return success && (await env.OTP_LIMIT.limit({ key: "email:" + email })).success;
+}
+
+export async function canAttemptLogin(request: Request, email: string) {
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const { success } = await env.LOGIN_LIMIT.limit({ key: "ip:" + ip });
+  return success && (await env.LOGIN_LIMIT.limit({ key: "email:" + email })).success;
 }

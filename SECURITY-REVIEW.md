@@ -33,3 +33,14 @@ Source paths checked include `web/src/app/api/auth/**`, `web/src/app/api/feed/**
 ## Branch review verdict
 
 The new media-upload path introduces F1. The reviewed changes did not reveal a source-level bypass of message attachment ownership: `GET /api/media/[id]` checks sender or recipient for message media. Post and comment media follow the feed's authenticated-viewer visibility model. F2's profile replacement path predates the diff; the new attachment path adds another way to leave orphan objects. The threat model in `THREAT-MODEL.md` is a draft pending owner review.
+
+## Remediation and verification — 2026-12-17
+
+- **F1 addressed:** `web/src/lib/bounded-body.ts` limits streamed request bytes before multipart or JSON parsing. Feed, comments and messages cap multipart bodies at 31 MB; profile and marketplace cap at 7 MB; login and registration JSON cap at 4 KB. The application returns 413 when these ceilings are crossed.
+- **F2 addressed for new writes:** R2 objects are deleted when a profile image is replaced or a new attachment/listing write fails. Attachment and marketplace uploads reserve bytes against an atomic 100 MB per-account quota in D1. Existing orphan R2 keys are not automatically identified or deleted.
+- **OTP concurrency addressed:** The attempt count is incremented with one conditional `UPDATE ... RETURNING`, and successful verification can set its token once.
+- **Login throttling added:** A separate Cloudflare rate-limit binding checks both IP and normalized email at 20 attempts per minute. Cloudflare's per-location rate limit is approximate; no saturation test was run against production.
+- **Development admin hardened:** `/api/auth/dev-admin` requires development mode, a local URL, a matching `Origin`, and explicit `RUTA_ENABLE_DEV_ADMIN=1` opt-in. The production route returned 403.
+- **Local checks:** 21 Vitest tests passed; TypeScript typecheck (after regenerating Next route types), Vinext build and Cloudflare deployment dry run passed. New tests cover bounded multipart parsing, quota rejection and ten competing OTP guesses.
+- **Production checks:** After deploying Worker version `c0cb7050-1548-428b-862a-b9a5bbc0868e`, ten small requests to `https://uabc.app` checked the homepage (200), anonymous profile/messages/media/schedule/support access (401), development admin (403), invalid login (401), oversized login JSON (413), and invalid OTP (400). No production upload stress test or authenticated production mutation was run.
+- **D1 migration:** `0007_media_usage.sql` was applied directly and recorded in `d1_migrations` because the remote history already had older migration filenames missing from its record. The production schema now contains `media_usage` and `marketplace_photos.size`; the older history mismatch remains for a separate reconciliation.

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
-import { storeMedia } from "@/lib/platform";
+import { deleteMedia, storeMedia } from "@/lib/platform";
+import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export type MediaOwner = "post" | "comment" | "message";
 export type MediaItem = { id: string; filename: string; mime: string; size: number };
@@ -28,10 +29,13 @@ function matchesMime(data: Buffer, mime: string): boolean {
 export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("multipart/form-data")) {
-    const input = await request.json().catch(() => null);
+    const input = await readBoundedJson(request, 4_096).catch(error => {
+      if (error instanceof RequestBodyTooLargeError) throw error;
+      return null;
+    });
     return { body: typeof input?.body === "string" ? input.body.trim() : "", media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null };
   }
-  const form = await request.formData().catch(() => null);
+  const form = await readBoundedFormData(request, 31_000_000);
   if (!form) throw new MediaError("No pudimos leer los archivos.");
   return readFormSubmission(form, maxBody);
 }
@@ -56,10 +60,39 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
   return { body: body || (media.length ? media.some(item => imageTypes.has(item.mime)) ? "Compartió una foto" : "Compartió un archivo" : ""), media, parentId };
 }
 
-export async function saveMedia(ownerType: MediaOwner, ownerId: string, media: PreparedMedia[]) {
-  for (const [position, item] of media.entries()) {
-    const data = await storeMedia(item.data);
-    await db().prepare("INSERT INTO media_attachments (id, owner_type, owner_id, position, filename, mime, size, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .run(randomUUID(), ownerType, ownerId, position, item.filename, item.mime, item.data.length, data);
+const mediaQuota = 100_000_000;
+
+export async function reserveMediaBytes(userId: string, bytes: number) {
+  if (bytes < 0 || bytes > mediaQuota) throw new MediaError("No tienes espacio para más archivos.");
+  const result = await db().prepare(`INSERT INTO media_usage (user_id, used_bytes) VALUES (?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET used_bytes = used_bytes + excluded.used_bytes
+    WHERE used_bytes + excluded.used_bytes <= ?`).run(userId, bytes, mediaQuota);
+  if (result.changes !== 1) throw new MediaError("No tienes espacio para más archivos.");
+}
+
+export async function releaseMediaBytes(userId: string, bytes: number) {
+  await db().prepare("UPDATE media_usage SET used_bytes = MAX(0, used_bytes - ?) WHERE user_id = ?").run(bytes, userId);
+}
+
+export async function saveMedia(ownerType: MediaOwner, ownerId: string, userId: string, media: PreparedMedia[]) {
+  if (!media.length) return;
+  const bytes = media.reduce((total, item) => total + item.data.length, 0);
+  await reserveMediaBytes(userId, bytes);
+  const saved: { id: string; data: Buffer | string | null }[] = [];
+  try {
+    for (const [position, item] of media.entries()) {
+      const id = randomUUID();
+      const data = await storeMedia(item.data);
+      saved.push({ id, data });
+      await db().prepare("INSERT INTO media_attachments (id, owner_type, owner_id, position, filename, mime, size, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .run(id, ownerType, ownerId, position, item.filename, item.mime, item.data.length, data);
+    }
+  } catch (error) {
+    for (const item of saved) {
+      await db().prepare("DELETE FROM media_attachments WHERE id = ?").run(item.id);
+      await deleteMedia(item.data);
+    }
+    await releaseMediaBytes(userId, bytes);
+    throw error;
   }
 }

@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { batch, storeMedia } from "@/lib/platform";
+import { batch, deleteMedia, storeMedia } from "@/lib/platform";
+import { MediaError, releaseMediaBytes, reserveMediaBytes } from "@/lib/media";
+import { readBoundedFormData, RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { marketplaceItems } from "@/lib/db";
 import { academicOptions } from "@/lib/academic-offer";
 
@@ -22,7 +24,9 @@ export async function GET() {
 export async function POST(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión para publicar." }, { status: 401 });
-  const form = await request.formData().catch(() => null);
+  let form: FormData | null = null;
+  try { form = await readBoundedFormData(request, 7_000_000); }
+  catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "No pudimos leer la publicación." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   if (!form) return NextResponse.json({ error: "No pudimos leer la publicación." }, { status: 400 });
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const title = read("title");
@@ -48,10 +52,22 @@ export async function POST(request: Request) {
     ["INSERT INTO marketplace_items (id, user_id, title, description, category, price, campus, whatsapp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       id, account.id, title, description, category, price, campus, whatsapp],
   ];
-  for (const [position, photo] of photos.entries()) {
-    rows.push(["INSERT INTO marketplace_photos (item_id, position, mime, data) VALUES (?, ?, ?, ?)",
-      id, position, photo.mime, await storeMedia(photo.data)]);
+  const bytes = photos.reduce((total, photo) => total + photo.data.length, 0);
+  try { await reserveMediaBytes(account.id, bytes); }
+  catch (error) { return NextResponse.json({ error: error instanceof MediaError ? error.message : "No pudimos guardar las fotos." }, { status: 413 }); }
+  const stored: (Buffer | string | null)[] = [];
+  try {
+    for (const [position, photo] of photos.entries()) {
+      const data = await storeMedia(photo.data);
+      stored.push(data);
+      rows.push(["INSERT INTO marketplace_photos (item_id, position, mime, data, size) VALUES (?, ?, ?, ?, ?)",
+        id, position, photo.mime, data, photo.data.length]);
+    }
+    await batch(rows);
+  } catch (error) {
+    for (const data of stored) await deleteMedia(data);
+    await releaseMediaBytes(account.id, bytes);
+    throw error;
   }
-  await batch(rows);
   return NextResponse.json({ item: (await marketplaceItems()).find((item) => item.id === id) }, { status: 201 });
 }

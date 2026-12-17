@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { MediaError, readFormSubmission, saveMedia } from "@/lib/media";
+import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 
@@ -39,14 +40,18 @@ export async function POST(request: Request) {
   let itemId: string | null = null;
   let media: Awaited<ReturnType<typeof readFormSubmission>>["media"] = [];
   if ((request.headers.get("content-type") ?? "").includes("multipart/form-data")) {
-    const form = await request.formData().catch(() => null);
+    let form: FormData | null = null;
+    try { form = await readBoundedFormData(request, 31_000_000); }
+    catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "No pudimos leer el mensaje." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
     if (!form) return NextResponse.json({ error: "No pudimos leer el mensaje." }, { status: 400 });
     recipient = String(form.get("recipient") ?? "");
     itemId = typeof form.get("itemId") === "string" ? String(form.get("itemId")) : null;
     try { ({ body, media } = await readFormSubmission(form, 2000)); }
     catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer el mensaje." }, { status: 400 }); }
   } else {
-    const input = await request.json().catch(() => null);
+    let input: { recipient?: unknown; body?: unknown; itemId?: unknown } | null;
+    try { input = await readBoundedJson(request, 4_096); }
+    catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "No pudimos leer el mensaje." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
     recipient = typeof input?.recipient === "string" ? input.recipient : "";
     body = typeof input?.body === "string" ? input.body.trim() : "";
     itemId = typeof input?.itemId === "string" ? input.itemId : null;
@@ -60,6 +65,11 @@ export async function POST(request: Request) {
   const id = randomUUID();
   await db().prepare("INSERT INTO direct_messages (id, sender_id, recipient_id, body, item_id) VALUES (?, ?, ?, ?, ?)")
     .run(id, account.id, recipient, body, itemId);
-  await saveMedia("message", id, media);
+  try { await saveMedia("message", id, account.id, media); }
+  catch (error) {
+    await db().prepare("DELETE FROM direct_messages WHERE id = ? AND sender_id = ?").run(id, account.id);
+    if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
+    throw error;
+  }
   return NextResponse.json({ id }, { status: 201 });
 }

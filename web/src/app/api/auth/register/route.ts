@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { newSession, registerAccount, sessionCookie, sessionOptions } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { consumeVerifiedEmail, verifiedEmailCookie } from "@/lib/registration";
+import { readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   let body: { email?: unknown; password?: unknown };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Datos inválidos." }, { status: 400 }); }
+  try { body = await readBoundedJson(request, 4_096); }
+  catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "Datos inválidos." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200 || password.length < 8 || password.length > 200) {

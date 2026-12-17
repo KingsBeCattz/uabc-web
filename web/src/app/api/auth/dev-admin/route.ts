@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const url = new URL(request.url);
   const origin = request.headers.get("origin");
   const localHost = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
-  if (process.env.NODE_ENV !== "development" || !localHost || (origin && origin !== url.origin)) {
+  if (process.env.NODE_ENV !== "development" || process.env.RUTA_ENABLE_DEV_ADMIN !== "1" || !localHost || origin !== url.origin) {
     return NextResponse.json({ error: "Acceso local no disponible." }, { status: 403 });
   }
   const account = await localAdminAccount();

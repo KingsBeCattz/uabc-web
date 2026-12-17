@@ -23,17 +23,17 @@ export async function issueRegistrationCode(email: string) {
 
 export async function verifyRegistrationCode(email: string, code: string) {
   const database = db();
-  const row = await database.prepare("SELECT code_hash, expires_at, attempts FROM registration_codes WHERE email = ?")
-    .get(email) as { code_hash: string; expires_at: number; attempts: number } | undefined;
-  if (!row || row.expires_at < Date.now() || row.attempts >= 5) return null;
-  await database.prepare("UPDATE registration_codes SET attempts = attempts + 1 WHERE email = ?").run(email);
+  const row = await database.prepare(`UPDATE registration_codes SET attempts = attempts + 1
+    WHERE email = ? AND expires_at > ? AND attempts < 5 AND verified_token_hash IS NULL
+    RETURNING code_hash`).get(email, Date.now()) as { code_hash: string } | undefined;
+  if (!row) return null;
   const actual = Buffer.from(hash(code), "hex");
   const expected = Buffer.from(row.code_hash, "hex");
   if (!timingSafeEqual(actual, expected)) return null;
   const token = randomBytes(32).toString("base64url");
-  await database.prepare("UPDATE registration_codes SET verified_token_hash = ?, verified_at = ? WHERE email = ?")
+  const result = await database.prepare("UPDATE registration_codes SET verified_token_hash = ?, verified_at = ? WHERE email = ? AND verified_token_hash IS NULL")
     .run(hash(token), Date.now(), email);
-  return token;
+  return result.changes === 1 ? token : null;
 }
 
 export async function consumeVerifiedEmail(email: string, token: string) {
