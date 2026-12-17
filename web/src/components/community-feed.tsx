@@ -8,10 +8,11 @@ import { BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from
 import type { FeedPostRow } from "@/lib/db";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
+import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import type { Bundle } from "@/lib/scheduler";
 
 export type FeedPost = FeedPostRow;
-type FeedComment = { id: string; body: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; mine: number };
+type FeedComment = { id: string; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; mine: number };
 type Destination = "profesores" | "marketplace" | "comida";
 
 function FeedAvatar({ name, avatarId, own = false, hasAvatar = false }: { name: string; avatarId?: string | null; own?: boolean; hasAvatar?: boolean }) {
@@ -39,6 +40,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
   const [commentOpen, setCommentOpen] = useState(false);
   const [comments, setComments] = useState<FeedComment[]>([]);
   const [commentText, setCommentText] = useState("");
+  const [commentFiles, setCommentFiles] = useState<File[]>([]);
   const [loadingComments, setLoadingComments] = useState(false);
   const [sendingComment, setSendingComment] = useState(false);
   const [commentError, setCommentError] = useState("");
@@ -109,17 +111,19 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
   async function sendComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = commentText.trim();
-    if (!body || sendingComment) return;
+    if ((!body && !commentFiles.length) || sendingComment) return;
     setSendingComment(true);
     setCommentError("");
     try {
-      const response = await fetch("/api/feed/" + encodeURIComponent(post.id) + "/comments", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }),
-      });
+      const form = new FormData();
+      form.set("body", body);
+      commentFiles.forEach(file => form.append("media", file));
+      const response = await fetch("/api/feed/" + encodeURIComponent(post.id) + "/comments", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "No pudimos publicar el comentario.");
       setComments((current) => [...current, result.comment]);
       setCommentText("");
+      setCommentFiles([]);
       onUpdate(post.id, { comments: post.comments + 1 });
       play("success", { theme: "bubble", emphasis: "subtle" });
     } catch (cause) {
@@ -133,6 +137,7 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span className="feed-card-handle">@{post.handle}</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body">{post.body}</p>
+    <MediaGallery json={post.media_json} />
     {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
       {Boolean(post.allow_post_likes) && <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>}
@@ -142,8 +147,8 @@ function PostCard({ post, username, hasAvatar, onUpdate }: {
     {reportMessage && <p className="feed-report-message" data-status={reportStatus} role="status">{reportMessage}</p>}
     <AnimatePresence initial={false}>
       {commentOpen && <motion.div className="feed-comments" initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-        {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{comments.map((comment) => <div className="feed-comment" key={comment.id}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /><div><strong>{comment.author}</strong>{comment.handle && <span>@{comment.handle}</span>}<span>{timeAgo(comment.created_at)}</span><p>{comment.body}</p></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
-        {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={!commentText.trim() || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></Button></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
+        {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{comments.map((comment) => <div className="feed-comment" key={comment.id}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /><div><strong>{comment.author}</strong>{comment.handle && <span>@{comment.handle}</span>}<span>{timeAgo(comment.created_at)}</span><p>{comment.body}</p><MediaGallery json={comment.media_json} /></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
+        {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}><div className="feed-comment-compose"><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input id={"comment-" + post.id} value={commentText} maxLength={500} placeholder="Escribe un comentario" onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={(!commentText.trim() && !commentFiles.length) || sendingComment} aria-label="Enviar comentario" data-cuelume-tap=""><Send size={16} /></Button></div><MediaFilesPicker files={commentFiles} onChange={setCommentFiles} compact /></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
         {commentError && <p className="feed-error" role="alert">{commentError}</p>}
       </motion.div>}
     </AnimatePresence>
@@ -158,20 +163,25 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate 
   onNavigate: (destination: Destination) => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function publish() {
     const body = draft.trim();
-    if (!body || busy) return;
+    if ((!body && !files.length) || busy) return;
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/feed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) });
+      const form = new FormData();
+      form.set("body", body);
+      files.forEach(file => form.append("media", file));
+      const response = await fetch("/api/feed", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "No pudimos publicar.");
       onCreated(result.post as FeedPost);
       setDraft("");
+      setFiles([]);
       play("success", { theme: "bubble", emphasis: "subtle" });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No pudimos publicar.");
@@ -179,5 +189,5 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate 
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div><MediaFilesPicker files={files} onChange={setFiles} />{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
 }

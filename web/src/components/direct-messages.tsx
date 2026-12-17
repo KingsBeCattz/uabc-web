@@ -4,9 +4,10 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Card } from "@heroui/react";
 import { ArrowLeft, ChevronDown, MessageCircle, Send, UserRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; body: string; created_at: string };
-type Message = { id: string; sender_id: string; body: string; created_at: string };
+type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string };
 type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
 
 function dateOf(value: string): Date {
@@ -34,6 +35,7 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
   const [messages, setMessages] = useState<Message[]>([]);
   const [peerUser, setPeerUser] = useState<Peer | null>(null);
   const [draft, setDraft] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -82,15 +84,17 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!peer || !draft.trim() || sending) return;
+    if (!peer || (!draft.trim() && !files.length) || sending) return;
     setSending(true); setError("");
     try {
-      const response = await fetch("/api/messages", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipient: peer, body: draft }),
-      });
+      const form = new FormData();
+      form.set("recipient", peer);
+      form.set("body", draft);
+      files.forEach(file => form.append("media", file));
+      const response = await fetch("/api/messages", { method: "POST", body: form });
       if (!response.ok) throw new Error((await response.json()).error ?? "No pudimos enviar el mensaje.");
       setDraft("");
+      setFiles([]);
       const [updated, recent] = await Promise.all([
         fetch(`/api/messages?peer=${encodeURIComponent(peer)}`, { cache: "no-store" }),
         fetch("/api/messages", { cache: "no-store" }),
@@ -118,10 +122,10 @@ export function DirectMessages({ userId, peer, onPeerChange, open, visible, onTo
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
-        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time></div>
+        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time></div>
       </Fragment>)}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
-      <form onSubmit={event => void send(event)}><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={!draft.trim() || sending}><Send size={17} /></Button></form>
+      <form onSubmit={event => void send(event)}><div className="direct-messages-compose-row"><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={(!draft.trim() && !files.length) || sending}><Send size={17} /></Button></div><MediaFilesPicker files={files} onChange={setFiles} compact /></form>
     </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
       {threads.length ? threads.map(thread => <button key={thread.id} type="button" onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
         <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />

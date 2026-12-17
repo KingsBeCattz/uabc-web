@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, mediaJsonSelect } from "@/lib/db";
+import { MediaError, readSubmission, saveMedia } from "@/lib/media";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -12,6 +13,7 @@ export async function GET(_request: Request, context: Context) {
   const { id } = await context.params;
   if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+    ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
     WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 100`)
@@ -26,14 +28,16 @@ export async function POST(request: Request, context: Context) {
   const post = await db().prepare("SELECT users.allow_post_comments FROM feed_posts JOIN users ON users.id = feed_posts.user_id WHERE feed_posts.id = ?").get(id) as { allow_post_comments: number } | undefined;
   if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   if (!post.allow_post_comments) return NextResponse.json({ error: "Esta publicación no acepta comentarios." }, { status: 403 });
-  let input: unknown;
-  try { input = await request.json(); }
-  catch { return NextResponse.json({ error: "No pudimos leer el comentario." }, { status: 400 }); }
-  const body = input && typeof input === "object" && "body" in input && typeof input.body === "string" ? input.body.trim() : "";
+  let submission;
+  try { submission = await readSubmission(request, 500); }
+  catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer el comentario." }, { status: 400 }); }
+  const { body, media } = submission;
   if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
   const commentId = randomUUID();
   await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run(commentId, id, account.id, body);
+  await saveMedia("comment", commentId, media);
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.body, feed_comments.created_at,
+    ${mediaJsonSelect("comment", "feed_comments.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
   return NextResponse.json({ comment }, { status: 201 });

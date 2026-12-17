@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, mediaJsonSelect } from "@/lib/db";
+import { MediaError, readFormSubmission, saveMedia } from "@/lib/media";
 
 export const runtime = "nodejs";
 
@@ -12,13 +13,15 @@ export async function GET(request: Request) {
   if (peer) {
     const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
-    const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at FROM direct_messages
+    const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at,
+      ${mediaJsonSelect("message", "direct_messages.id")} FROM direct_messages
       WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
       ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
     return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
   }
   const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.last_active_at, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
-    messages.body, messages.sender_id, messages.created_at FROM users JOIN direct_messages AS messages
+    messages.body, messages.sender_id, messages.created_at,
+    ${mediaJsonSelect("message", "messages.id")} FROM users JOIN direct_messages AS messages
     ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
     WHERE (messages.sender_id = ? OR messages.recipient_id = ?)
     AND messages.rowid = (SELECT MAX(latest.rowid) FROM direct_messages AS latest
@@ -31,10 +34,23 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
-  const input = await request.json().catch(() => null);
-  const recipient = typeof input?.recipient === "string" ? input.recipient : "";
-  const body = typeof input?.body === "string" ? input.body.trim() : "";
-  const itemId = typeof input?.itemId === "string" ? input.itemId : null;
+  let recipient = "";
+  let body = "";
+  let itemId: string | null = null;
+  let media: Awaited<ReturnType<typeof readFormSubmission>>["media"] = [];
+  if ((request.headers.get("content-type") ?? "").includes("multipart/form-data")) {
+    const form = await request.formData().catch(() => null);
+    if (!form) return NextResponse.json({ error: "No pudimos leer el mensaje." }, { status: 400 });
+    recipient = String(form.get("recipient") ?? "");
+    itemId = typeof form.get("itemId") === "string" ? String(form.get("itemId")) : null;
+    try { ({ body, media } = await readFormSubmission(form, 2000)); }
+    catch (cause) { return NextResponse.json({ error: cause instanceof MediaError ? cause.message : "No pudimos leer el mensaje." }, { status: 400 }); }
+  } else {
+    const input = await request.json().catch(() => null);
+    recipient = typeof input?.recipient === "string" ? input.recipient : "";
+    body = typeof input?.body === "string" ? input.body.trim() : "";
+    itemId = typeof input?.itemId === "string" ? input.itemId : null;
+  }
   if (!recipient || recipient === account.id || !body || body.length > 2000)
     return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
   if (!await db().prepare("SELECT id FROM users WHERE id = ?").get(recipient))
@@ -44,5 +60,6 @@ export async function POST(request: Request) {
   const id = randomUUID();
   await db().prepare("INSERT INTO direct_messages (id, sender_id, recipient_id, body, item_id) VALUES (?, ?, ?, ?, ?)")
     .run(id, account.id, recipient, body, itemId);
+  await saveMedia("message", id, media);
   return NextResponse.json({ id }, { status: 201 });
 }

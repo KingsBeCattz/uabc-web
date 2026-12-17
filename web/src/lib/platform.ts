@@ -63,6 +63,18 @@ export function db() {
     );
     CREATE INDEX IF NOT EXISTS direct_messages_sender ON direct_messages(sender_id, recipient_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS direct_messages_recipient ON direct_messages(recipient_id, sender_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS media_attachments (
+      id TEXT PRIMARY KEY,
+      owner_type TEXT NOT NULL CHECK (owner_type IN ('post', 'comment', 'message')),
+      owner_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      filename TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      data BLOB NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS media_attachments_owner ON media_attachments(owner_type, owner_id, position);
     CREATE TABLE IF NOT EXISTS feed_posts (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
