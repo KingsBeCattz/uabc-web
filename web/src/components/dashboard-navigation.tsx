@@ -62,6 +62,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [messagePanelVisible, setMessagePanelVisible] = useState(false);
+  const messageCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
@@ -126,7 +128,19 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     return () => controller.abort();
   }, [active]);
 
-  useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); }, []);
+  useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current); }, []);
+
+  const openMessages = () => {
+    if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current);
+    setMessagePanelVisible(true);
+    setMessagesOpen(true);
+  };
+
+  const toggleMessages = () => {
+    if (!messagesOpen) { openMessages(); return; }
+    setMessagesOpen(false);
+    messageCollapseTimer.current = setTimeout(() => setMessagePanelVisible(false), reducedMotion ? 0 : 420);
+  };
 
   const createSchedule = () => {
     if (plannerTimer.current || leavingForPlanner) return;
@@ -206,7 +220,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         <h1 id="dashboard-section-title">{section.title}</h1>
         {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
-          onMessage={seller => { setMessagePeer(seller); setMessagesOpen(true); }} /> :
+          onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
@@ -218,8 +232,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     </AnimatePresence>
     </div>
     <div className="dashboard-message-dock">
-      <div className="dashboard-message-window" data-open={messagesOpen}>
-        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} onToggle={() => setMessagesOpen((value) => !value)} />
+      <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
+        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} visible={messagePanelVisible} onToggle={toggleMessages} />
       </div>
     </div>
   </div>;

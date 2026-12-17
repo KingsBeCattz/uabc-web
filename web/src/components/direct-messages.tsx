@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Card } from "@heroui/react";
-import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, MessageCircle, Send, UserRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; body: string; created_at: string };
@@ -27,8 +27,8 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className="direct-message-avatar"><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; onToggle: () => void;
+export function DirectMessages({ userId, peer, onPeerChange, open, visible, onToggle }: {
+  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; visible: boolean; onToggle: () => void;
 }) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -107,14 +107,14 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
   const activeNow = activity === "Activo ahora";
 
   return <Card className="direct-messages" aria-label="Mensajes">
-    {open ? <header className="direct-messages-header">
+    {visible ? <header className="direct-messages-header">
       {peer ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
         <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} large />
         <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
       </> : <strong className="direct-messages-title">Mensajes</strong>}
-      <Button variant="ghost" size="sm" isIconOnly aria-label="Minimizar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
-    </header> : <button type="button" className="direct-messages-collapsed" aria-label="Abrir mensajes" aria-expanded={false} onClick={onToggle}><MessageCircle size={20} strokeWidth={1.8} /><strong>Mensajes</strong><ChevronUp size={19} strokeWidth={1.8} /></button>}
+      <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar mensajes" onPress={onToggle}><ChevronDown size={19} /></Button>
+    </header> : <button type="button" className="direct-messages-collapsed" aria-label="Abrir mensajes" aria-expanded={false} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} /><strong>Mensajes</strong></button>}
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
@@ -125,7 +125,7 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
     </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
       {threads.length ? threads.map(thread => <button key={thread.id} type="button" onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
         <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />
-        <span className="direct-messages-row-main"><span><strong>{thread.name}</strong><time dateTime={thread.created_at}>{timeAgo(thread.created_at, now)}</time></span><small><b>{thread.sender_id === userId ? "Tú" : thread.name}:</b> {thread.body}</small></span>
+        <span className="direct-messages-row-main"><strong>{thread.name}</strong><small><b>{thread.sender_id === userId ? "Tú" : thread.name}:</b><span className="direct-messages-preview">{thread.body}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
       </button>) : <div className="direct-messages-empty"><MessageCircle size={24} strokeWidth={1.6} /><strong>Aún no tienes conversaciones</strong><span>Cuando escribas a alguien, su chat aparecerá aquí.</span></div>}
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
     </section>}
