@@ -7,6 +7,8 @@ import { play } from "cuelume";
 import { BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
+import type { Bundle } from "@/lib/scheduler";
 
 export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; body: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; mine: number };
@@ -25,6 +27,19 @@ function timeAgo(value: string) {
   if (minutes < 1440) return Math.floor(minutes / 60) + " h";
   if (minutes < 10080) return Math.floor(minutes / 1440) + " d";
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(date);
+}
+
+function SchedulePost({ post }: { post: FeedPost }) {
+  let bundles: Bundle[] = [];
+  try { bundles = JSON.parse(post.schedule_data ?? "[]") as Bundle[]; } catch { /* An older schedule may have invalid data. */ }
+  return <article className="feed-card feed-schedule-card" key={post.id}>
+    <FeedAvatar name={post.author} avatarId={post.avatar_id} />
+    <div className="feed-card-main">
+      <header className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span>@{post.handle}</span>}<span>· {timeAgo(post.created_at)}</span></header>
+      <p>{post.body}</p>
+      {bundles.length > 0 && <SavedScheduleCalendar bundles={bundles} />}
+    </div>
+  </article>;
 }
 
 function PostCard({ post, username, hasAvatar, onUpdate }: {
@@ -175,5 +190,5 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate 
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => post.schedule ? <article className="feed-card" key={post.id}><FeedAvatar name={post.author} avatarId={post.avatar_id} /><div><header className="feed-card-author"><strong>{post.author}</strong>{post.handle && <span>@{post.handle}</span>}<span>· {timeAgo(post.created_at)}</span></header><p>{post.body}</p></div></article> : <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!draft.trim() || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => post.schedule ? <SchedulePost key={post.id} post={post} /> : <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
 }

@@ -38,7 +38,6 @@ export async function POST(request: Request) {
   if (!["Libros y apuntes", "Tecnología", "Ropa", "Otros"].includes(category)) return NextResponse.json({ error: "Elige una categoría." }, { status: 400 });
   if (!Number.isSafeInteger(price) || price < 0 || price > 1_000_000) return NextResponse.json({ error: "Escribe un precio válido en pesos." }, { status: 400 });
   if (!academicOptions.some((option) => option.campus === campus)) return NextResponse.json({ error: "Elige un campus válido." }, { status: 400 });
-  if (!/^52\d{10}$/.test(whatsapp)) return NextResponse.json({ error: "Escribe un WhatsApp mexicano de 10 dígitos." }, { status: 400 });
   if (files.length < 1 || files.length > 3 || files.some((file) => !(file instanceof File) || file.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
     return NextResponse.json({ error: "Agrega de una a tres fotos JPG, PNG o WebP de hasta 2 MB cada una." }, { status: 400 });
   }

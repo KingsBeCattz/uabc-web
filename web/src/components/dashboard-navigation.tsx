@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, MessageCircle, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { DirectMessages } from "@/components/direct-messages";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedPost } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
@@ -27,10 +28,11 @@ const destinations = [
 ] as const;
 
 type Destination = (typeof destinations)[number]["id"];
-type SidebarSection = "horarios" | "notificaciones" | "ajustes" | "perfil" | "soporte";
+type SidebarSection = "horarios" | "mensajes" | "notificaciones" | "ajustes" | "perfil" | "soporte";
 
 const sidebarSections = [
   { id: "horarios", label: "Horarios", icon: CalendarDays },
+  { id: "mensajes", label: "Mensajes", icon: MessageCircle },
   { id: "notificaciones", label: "Notificaciones", icon: Bell },
   { id: "ajustes", label: "Ajustes", icon: Settings2 },
   { id: "perfil", label: "Perfil", icon: UserRound },
@@ -45,6 +47,7 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },
   horarios: { title: "Horarios", panels: ["Guardados", "Agregar", "Editar", "Eliminar"] },
+  mensajes: { title: "Mensajes", panels: ["Conversaciones", "Chat", "Enviar", "Recibir"] },
   soporte: { title: "Soporte", panels: ["Tus tickets", "Nuevo ticket", "Estado", "Ayuda"] },
 };
 
@@ -59,6 +62,7 @@ const sectionVariants = {
 export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; account: DashboardAccount }) {
   const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
+  const [messagePeer, setMessagePeer] = useState<string | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
@@ -166,7 +170,9 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
         {active === "feed" ? <CommunityFeed username={username} hasAvatar={hasAvatar} posts={posts} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} /> :
-        active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus} /> :
+        active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
+          onMessage={seller => { setMessagePeer(seller); selectSidebar("mensajes"); }} /> :
+        active === "mensajes" ? <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
         active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :

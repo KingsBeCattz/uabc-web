@@ -1,0 +1,48 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { currentAccount } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request) {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  const peer = new URL(request.url).searchParams.get("peer");
+  if (peer) {
+    const user = await db().prepare("SELECT id, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
+    if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+    const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at FROM direct_messages
+      WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
+      ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
+    return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+  const threads = await db().prepare(`SELECT users.id, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
+    messages.body, messages.created_at FROM users JOIN direct_messages AS messages
+    ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
+    WHERE (messages.sender_id = ? OR messages.recipient_id = ?)
+    AND messages.rowid = (SELECT MAX(latest.rowid) FROM direct_messages AS latest
+      WHERE (latest.sender_id = ? AND latest.recipient_id = users.id)
+         OR (latest.recipient_id = ? AND latest.sender_id = users.id))
+    ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 50`).all(account.id, account.id, account.id, account.id, account.id);
+  return NextResponse.json({ threads }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
+export async function POST(request: Request) {
+  const account = await currentAccount();
+  if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  const input = await request.json().catch(() => null);
+  const recipient = typeof input?.recipient === "string" ? input.recipient : "";
+  const body = typeof input?.body === "string" ? input.body.trim() : "";
+  const itemId = typeof input?.itemId === "string" ? input.itemId : null;
+  if (!recipient || recipient === account.id || !body || body.length > 2000)
+    return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
+  if (!await db().prepare("SELECT id FROM users WHERE id = ?").get(recipient))
+    return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+  if (itemId && !await db().prepare("SELECT id FROM marketplace_items WHERE id = ? AND user_id = ?").get(itemId, recipient))
+    return NextResponse.json({ error: "Artículo no encontrado." }, { status: 404 });
+  const id = randomUUID();
+  await db().prepare("INSERT INTO direct_messages (id, sender_id, recipient_id, body, item_id) VALUES (?, ?, ?, ?, ?)")
+    .run(id, account.id, recipient, body, itemId);
+  return NextResponse.json({ id }, { status: 201 });
+}

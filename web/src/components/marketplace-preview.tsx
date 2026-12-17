@@ -11,7 +11,7 @@ import type { MarketplaceItemRow } from "@/lib/db";
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 const categories = ["Libros y apuntes", "Tecnología", "Ropa", "Otros"] as const;
 
-export function MarketplacePreview({ initialItems, userId, userCampus }: { initialItems: MarketplaceItemRow[]; userId: string; userCampus: string | null }) {
+export function MarketplacePreview({ initialItems, userId, userCampus, onMessage }: { initialItems: MarketplaceItemRow[]; userId: string; userCampus: string | null; onMessage: (sellerId: string) => void }) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [view, setView] = useState<"all" | "mine">("all");
@@ -78,7 +78,7 @@ export function MarketplacePreview({ initialItems, userId, userCampus }: { initi
         <div className="marketplace-product-details"><div><Typography type="h3">{product.title}</Typography><span>{product.category} · {product.seller}</span></div><strong>{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(product.price)}</strong></div>
         {product.description && <p className="marketplace-product-description">{product.description}</p>}
         <div className="marketplace-product-bottom"><span><MapPin size={14} strokeWidth={1.8} aria-hidden="true" /> Campus {product.campus}</span>
-          <a href={`https://wa.me/${product.whatsapp}?text=${encodeURIComponent(`Hola, vi tu publicación de ${product.title} en UABC.app. ¿Sigue disponible?`)}`} target="_blank" rel="noopener noreferrer" className="marketplace-contact" data-cuelume-navigate="">Contactar <ArrowUpRight size={15} aria-hidden="true" /></a>
+          {product.user_id !== userId && <Button variant="outline" size="sm" onPress={() => onMessage(product.user_id)}>Enviar mensaje <ArrowUpRight size={15} aria-hidden="true" /></Button>}
         </div>
       </Card>)}
     </div> : <Card className="marketplace-empty"><Typography type="h3">Todavía no tienes publicaciones</Typography><Typography type="body-sm" color="muted">Publica un artículo para que otros estudiantes puedan encontrarlo.</Typography><Button variant="outline" onPress={() => composer.open()}>Publicar artículo</Button></Card>}</motion.div></AnimatePresence>

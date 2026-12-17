@@ -30,7 +30,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .save-schedule-heading { display: flex; align-items: center; gap: 16px; padding: 4px 0 8px; }
 .save-schedule-heading h2 { margin: 0; }
 .save-schedule-heading p { margin: 5px 0 0; color: #69746d; font-size: 13px; line-height: 1.4; }
-.save-schedule-icon { display: grid; flex: none; width: 46px; height: 46px; place-items: center; border: 1px solid #cce2d4; border-radius: 14px; color: #00723f; background: #f3faf6; }
+.save-schedule-icon { display: grid; flex: none; width: 30px; height: 46px; place-items: center; color: #00723f; }
 .save-schedule-options { display: grid; gap: 10px; max-height: min(48dvh, 370px); overflow: auto; padding: 2px; }
 .save-schedule-option { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 15px; border: 1px solid #dfe6e1; border-radius: 15px; cursor: pointer; transition: border-color .18s, background-color .18s, transform .18s; }
 .save-schedule-option:hover { border-color: #85b69a; transform: translateY(-1px); }
@@ -43,9 +43,30 @@ body { margin: 0; background: #fff; color: #202020; }
 .save-schedule-option-content .save-schedule-subjects { overflow: hidden; color: #869089; text-overflow: ellipsis; white-space: nowrap; }
 .save-schedule-check { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border: 1px solid #bfcac2; border-radius: 50%; color: transparent; transition: background-color .18s, border-color .18s, color .18s; }
 .save-schedule-option:has(input:checked) .save-schedule-check { border-color: #00723f; color: white; background: #00723f; }
-.save-schedule-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid #e8ece9; }
+.save-schedule-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .save-schedule-footer > span { color: #69746d; font-size: 12px; }
 .save-schedule-footer > div { display: flex; gap: 8px; margin-left: auto; }
+.feed-schedule-card .feed-card-main { min-width: 0; width: 100%; }
+.feed-schedule-card .saved-calendar { margin-top: 16px; max-height: 370px; }
+.direct-messages { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 520px; overflow: hidden; }
+.direct-messages-list { border-right: 1px solid #e3e8e4; padding: 18px 12px; }
+.direct-messages-list h2 { margin: 0 8px 18px; font-size: 16px; font-weight: 650; }
+.direct-messages-list > p { padding: 8px; color: #758178; font-size: 13px; }
+.direct-messages-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 12px; text-align: left; }
+.direct-messages-list button:hover,.direct-messages-list button.is-active { background: #f1f7f3; }
+.direct-messages-list img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.direct-messages-list button span { display: grid; min-width: 0; }
+.direct-messages-list small { overflow: hidden; color: #78837b; text-overflow: ellipsis; white-space: nowrap; }
+.direct-messages-chat { display: flex; flex-direction: column; min-width: 0; }
+.direct-messages-chat header { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid #e3e8e4; }
+.direct-messages-thread { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-y: auto; padding: 20px; }
+.direct-messages-thread p { align-self: flex-start; max-width: 80%; margin: 0; padding: 10px 14px; border-radius: 14px; background: #f1f4f2; overflow-wrap: anywhere; }
+.direct-messages-thread p.is-mine { align-self: flex-end; color: white; background: #00723f; }
+.direct-messages-chat form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e3e8e4; }
+.direct-messages-chat form input { flex: 1; min-width: 0; padding: 9px 13px; border: 1px solid #dce5df; border-radius: 18px; outline-color: #00723f; }
+.direct-messages-empty { display: grid; flex: 1; place-items: center; color: #78837b; }
+.direct-messages-error { margin: 0 16px; color: #c83e32; font-size: 13px; }
+@media (max-width: 640px) { .direct-messages { grid-template-columns: 1fr; } .direct-messages-list { border-right: 0; border-bottom: 1px solid #e3e8e4; } .direct-messages-chat { min-height: 420px; } }
 @media (max-width: 520px) { .save-schedule-footer > div { width: 100%; } .save-schedule-footer button { flex: 1; } }
 
 .workspace-stage { width: 100%; height: 100%; min-height: 100dvh; }
