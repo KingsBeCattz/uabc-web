@@ -29,13 +29,13 @@ const columns = [
   { title: "Redes", links: ["Discord"] },
 ];
 
-const navItems = [
-  { label: "Features", href: "#feature-cards", menu: [{ label: "Get started", href: "#feature-cards" }, { label: "Security", href: "#feature-cards" }, { label: "Selfhost", href: "#feature-cards" }] },
-  { label: "Ranking", href: "#ranking", menu: [{ label: "Tijuana", href: "#ranking" }, { label: "Mexicali", href: "#ranking" }, { label: "Ensenada", href: "#ranking" }] },
-  { label: "Blog", href: "#blog" },
-  { label: "Terms", href: "#terms", menu: [{ label: "Notice", href: "#terms" }, { label: "Agreement", href: "#terms" }] },
-  { label: "Status", href: "#status", menu: [{ label: "Uptime", href: "#status" }, { label: "Sharding", href: "#status" }] },
-  { label: "Support", href: "#support" },
+const navItems: { label: string; href: string; external?: boolean; menu?: { label: string; href: string }[] }[] = [
+  { label: "Funciones", href: "/#feature-cards" },
+  { label: "Ranking", href: "/#ranking" },
+  { label: "Blog", href: "/blog" },
+  { label: "Términos", href: "/terms" },
+  { label: "Estado", href: "/status" },
+  { label: "Soporte", href: "https://discord.gg/uabc", external: true },
 ];
 
 const heroMessages = [
@@ -156,7 +156,7 @@ const rankingTeachersByCampus = Object.fromEntries(rankingCampuses.map((campus) 
   .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
   .slice(0, 7)])) as Record<(typeof rankingCampuses)[number], typeof publicIndex>;
 
-function MirageNav({ forceDark = false, onGreen = false, onLoginClick }: { forceDark?: boolean; onGreen?: boolean; onLoginClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+export function MirageNav({ forceDark = false, onGreen = false, onLoginClick = () => {} }: { forceDark?: boolean; onGreen?: boolean; onLoginClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const navRef = useRef<HTMLElement | null>(null);
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -218,7 +218,7 @@ function MirageNav({ forceDark = false, onGreen = false, onLoginClick }: { force
       data-green={onGreen ? "true" : "false"}
     >
       <div className="phantom-header-bar">
-        <a aria-label="UABC.app, inicio" className="phantom-brand" data-cuelume-hover="" data-cuelume-navigate="" href="#">
+        <a aria-label="UABC.app, inicio" className="phantom-brand" data-cuelume-hover="" data-cuelume-navigate="" href="/">
           <img alt="" height="778" src="/uabc-app-logo-white.png" width="2020" />
         </a>
 
@@ -245,6 +245,8 @@ function MirageNav({ forceDark = false, onGreen = false, onLoginClick }: { force
                   data-cuelume-open={item.menu ? "" : undefined}
                   data-cuelume-navigate={item.menu ? undefined : ""}
                   href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
                   onClick={(event) => {
                     if (item.menu) {
                       event.preventDefault();
@@ -955,7 +957,7 @@ export default function Home() {
             ))}
           </nav>
 
-          <a className="phantom-status" data-cuelume-hover="" href="#" id="status">
+          <a className="phantom-status" data-cuelume-hover="" href="/status">
             <span />
             Operativo
           </a>
@@ -964,9 +966,9 @@ export default function Home() {
         <div className="phantom-legal">
           <p>{"\u00A9 UABC.app 2026"}</p>
           <div>
-            <a href="#" id="terms">Términos</a>
-            <a href="#">Privacidad</a>
-            <button type="button">Preferencias de cookies</button>
+            <a href="/terms">Términos</a>
+            <a href="/privacy">Privacidad</a>
+            <a href="/privacy#cookies">Cookies</a>
           </div>
         </div>
       </section>

@@ -2935,6 +2935,73 @@
   filter: brightness(0);
 }
 
+/* Interior pages retain the landing navigation and its restrained outline language. */
+.phantom-information-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: #fff;
+}
+
+.phantom-information-content {
+  width: min(960px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 176px 0 96px;
+}
+
+.phantom-information-intro { margin-bottom: 52px; }
+.phantom-information-eyebrow { color: #00723f; font-size: 13px; font-weight: 700; }
+.phantom-information-intro h1 { margin: 16px 0; font-size: clamp(42px, 6vw, 72px); font-weight: 650; letter-spacing: -0.055em; line-height: 1.04; }
+.phantom-information-intro p { max-width: 640px; margin: 0; color: #646e68; font-size: 18px; line-height: 1.55; }
+
+.phantom-information-feature,
+.phantom-status-panel { border: 1px solid #dfe6e1; border-radius: 20px; background: #fff; padding: 32px; }
+.phantom-information-feature-top,
+.phantom-status-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.phantom-information-feature-top { color: #69776e; font-size: 13px; }
+.phantom-information-feature h2 { max-width: 680px; margin: 44px 0 16px; font-size: clamp(30px, 4vw, 48px); font-weight: 630; letter-spacing: -0.04em; line-height: 1.1; }
+.phantom-information-feature p { max-width: 690px; margin: 0 0 32px; color: #4d5a52; font-size: 16px; line-height: 1.7; }
+.phantom-information-feature a { color: #00723f; font-size: 14px; font-weight: 700; text-decoration: none; }
+.phantom-information-feature a:hover,
+.phantom-information-note a:hover,
+.phantom-information-document a:hover,
+.phantom-information-footer a:hover { text-decoration: underline; }
+.phantom-information-feature a span { margin-left: 6px; }
+.phantom-information-note { margin-top: 24px; color: #69776e; font-size: 14px; line-height: 1.6; }
+.phantom-information-note a,
+.phantom-information-document a { color: #00723f; text-decoration: none; }
+
+.phantom-information-document { border-top: 1px solid #dfe6e1; }
+.phantom-information-document section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; border-bottom: 1px solid #dfe6e1; padding: 30px 0; scroll-margin-top: 136px; }
+.phantom-information-document h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.phantom-information-document p { max-width: 620px; margin: 0; color: #4d5a52; font-size: 15px; line-height: 1.7; }
+
+.phantom-status-panel-heading { padding-bottom: 20px; border-bottom: 1px solid #dfe6e1; }
+.phantom-status-panel-heading h2 { margin: 0; font-size: 20px; }
+.phantom-status-panel-heading > span { color: #69776e; font-size: 13px; }
+.phantom-status-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 0; border-bottom: 1px solid #edf0ed; font-size: 15px; }
+.phantom-status-row strong { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+.phantom-status-row strong[data-state="ok"] { color: #00723f; }
+.phantom-status-row strong[data-state="error"] { color: #b43b2c; }
+.phantom-status-row strong[data-state="pending"] { color: #69776e; }
+.phantom-status-row i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+.phantom-status-timestamp { margin: 20px 0 0; color: #69776e; font-size: 12px; }
+
+.phantom-information-footer { display: flex; flex-wrap: wrap; gap: 16px 28px; width: min(960px, calc(100% - 48px)); margin: auto auto 0; border-top: 1px solid #dfe6e1; padding: 24px 0 32px; }
+.phantom-information-footer a { color: #58665d; font-size: 13px; text-decoration: none; }
+
+@media (max-width: 900px) {
+  .phantom-information-content { padding-top: 182px; }
+}
+@media (max-width: 600px) {
+  .phantom-information-content { width: calc(100% - 32px); padding-top: 152px; padding-bottom: 72px; }
+  .phantom-information-intro { margin-bottom: 36px; }
+  .phantom-information-intro p { font-size: 16px; }
+  .phantom-information-feature, .phantom-status-panel { padding: 24px; }
+  .phantom-information-document section { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
+  .phantom-information-footer { width: calc(100% - 32px); }
+}
+
 .phantom-feature-card[data-art="placeholder"] .phantom-feature-placeholder {
   position: absolute;
   inset: auto 32px 32px;
