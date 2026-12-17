@@ -30,12 +30,12 @@ const columns = [
 ];
 
 const navItems: { label: string; href: string; external?: boolean; menu?: { label: string; href: string }[] }[] = [
-  { label: "Funciones", href: "/#feature-cards" },
-  { label: "Ranking", href: "/#ranking" },
+  { label: "Features", href: "/#feature-cards", menu: [{ label: "Get started", href: "/#feature-cards" }, { label: "Security", href: "/#feature-cards" }, { label: "Selfhost", href: "/#feature-cards" }] },
+  { label: "Ranking", href: "/#ranking", menu: [{ label: "Tijuana", href: "/#ranking" }, { label: "Mexicali", href: "/#ranking" }, { label: "Ensenada", href: "/#ranking" }] },
   { label: "Blog", href: "/blog" },
-  { label: "Términos", href: "/terms" },
-  { label: "Estado", href: "/status" },
-  { label: "Soporte", href: "https://discord.gg/uabc", external: true },
+  { label: "Terms", href: "/terms", menu: [{ label: "Notice", href: "/terms/notice" }, { label: "Agreement", href: "/terms/agreement" }] },
+  { label: "Status", href: "/status", menu: [{ label: "Uptime", href: "/status/uptime" }, { label: "Sharding", href: "/status/sharding" }] },
+  { label: "Support", href: "https://discord.gg/uabc", external: true },
 ];
 
 const heroMessages = [
