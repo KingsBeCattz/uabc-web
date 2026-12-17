@@ -30,14 +30,23 @@ function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
   </div>;
 }
 
-export function MediaFilesPicker({ files, onChange, compact = false, inline = false, onEmojiSelect }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; onEmojiSelect?: (emoji: string) => void }) {
+export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
   const [previews, setPreviews] = useState<string[]>([]);
-  const [error, setError] = useState("");
   useEffect(() => {
     const urls = files.map(file => file.type.startsWith("image/") ? URL.createObjectURL(file) : "");
     setPreviews(urls);
     return () => urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
   }, [files]);
+  if (!files.length) return null;
+  return <div className="media-picker-previews">{files.map((file, index) => <div className="media-picker-preview" data-image={Boolean(previews[index])} key={`${file.name}-${index}`}>
+    {previews[index] ? <img src={previews[index]} alt={file.name} /> : <FileText size={20} aria-hidden="true" />}
+    <span title={file.name}>{file.name}</span>
+    <Button variant="ghost" size="sm" isIconOnly aria-label={`Quitar ${file.name}`} onPress={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}><X size={14} /></Button>
+  </div>)}</div>;
+}
+
+export function MediaFilesPicker({ files, onChange, compact = false, inline = false, showPreviews = true, onEmojiSelect }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; showPreviews?: boolean; onEmojiSelect?: (emoji: string) => void }) {
+  const [error, setError] = useState("");
   const add = (selected: FileList | null) => {
     if (!selected) return;
     const next = [...files, ...Array.from(selected)];
@@ -52,11 +61,7 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
       <label className="media-picker-button" title="Adjuntar archivo"><Paperclip size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar archivo" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       {onEmojiSelect && <EmojiPicker onSelect={onEmojiSelect} />}
     </div>
-    {files.length > 0 && <div className="media-picker-previews">{files.map((file, index) => <div className="media-picker-preview" key={`${file.name}-${index}`}>
-      {previews[index] ? <img src={previews[index]} alt="" /> : <FileText size={20} />}
-      <span title={file.name}>{file.name}</span>
-      <Button variant="ghost" size="sm" isIconOnly aria-label={`Quitar ${file.name}`} onPress={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}><X size={14} /></Button>
-    </div>)}</div>}
+    {showPreviews && <MediaFilesPreviews files={files} onChange={onChange} />}
     {error && <p className="media-picker-error" role="alert">{error}</p>}
   </div>;
 }

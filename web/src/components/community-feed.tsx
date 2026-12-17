@@ -8,7 +8,7 @@ import { BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound } from
 import type { FeedPostRow } from "@/lib/db";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
-import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
+import { MediaFilesPicker, MediaFilesPreviews, MediaGallery } from "@/components/media-attachments";
 import type { Bundle } from "@/lib/scheduler";
 
 export type FeedPost = FeedPostRow;
@@ -189,5 +189,5 @@ export function CommunityFeed({ username, hasAvatar, posts, onCreated, onUpdate 
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><label className="feed-composer-field"><span className="sr-only">¿Qué quieres compartir?</span><textarea value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></label></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><textarea id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /><MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} onUpdate={onUpdate} />)}</div></div>;
 }

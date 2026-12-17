@@ -458,14 +458,20 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-composer-top { display: flex; align-items: flex-start; gap: 12px; }
 .feed-avatar { flex: none; width: 40px; height: 40px; border: 1px solid #e3e8e4; border-radius: 50%; overflow: hidden; }
 .feed-avatar [data-slot="avatar-fallback"] { display: grid; place-items: center; width: 100%; height: 100%; color: #69746c; }
-.feed-composer-field { flex: 1; min-width: 0; }
-.feed-composer-field textarea { display: block; width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; border: 1px solid #e3e8e4; border-radius: 12px; outline: none; background: #fff; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; }
-.feed-composer-field textarea:focus { border-color: #00723f; }
+.feed-composer-field { flex: 1; min-width: 0; overflow: hidden; border: 1px solid #e3e8e4; border-radius: 12px; background: #fff; }
+.feed-composer-field:focus-within { border-color: #00723f; }
+.feed-composer-field textarea { display: block; width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; border: 0; outline: none; background: transparent; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; }
 .feed-composer-field textarea::placeholder { color: #7a827b; }
+.feed-composer-field .media-picker-previews { padding: 0 12px 12px; }
+.feed-composer-field .media-picker-preview { position: relative; display: flex; flex-direction: column; justify-content: center; width: 112px; height: 112px; padding: 8px; overflow: hidden; border-radius: 10px; }
+.feed-composer-field .media-picker-preview[data-image="true"] { padding: 0; }
+.feed-composer-field .media-picker-preview img { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.feed-composer-field .media-picker-preview[data-image="true"] span { display: none; }
+.feed-composer-field .media-picker-preview > button { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,.92); }
 .feed-composer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0 52px; color: #7a827b; font-size: 12px; }
 .feed-composer-bottom .media-picker { display: contents; }
 .feed-composer-bottom .media-picker-actions { margin-right: auto; }
-.feed-composer-bottom .media-picker-previews,.feed-composer-bottom .media-picker-error { order: 1; width: 100%; }
+.feed-composer-bottom .media-picker-error { order: 1; width: 100%; }
 .feed-composer-bottom > button { min-height: 36px; gap: 8px; }
 .feed-error { margin: 8px 0 0 52px; color: #b42318; font-size: 13px; }
 .feed-list { display: grid; gap: 16px; }
