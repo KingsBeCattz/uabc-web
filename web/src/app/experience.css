@@ -509,11 +509,20 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 @media (max-width: 700px) { .marketplace-products,.dashboard-section-columns { grid-template-columns: 1fr; gap: 16px; } .marketplace-collage { height: 220px; } .marketplace-preview-heading { align-items: start; } }
 @media (max-width: 480px) { .marketplace-preview-heading { flex-direction: column; } .marketplace-form-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .marketplace-collage-photo img { transition: none; } .marketplace-product:hover .marketplace-collage-photo img { transform: none; } }
-.feed-column { display: grid; grid-template-areas: "composer" "updates" "posts"; gap: 16px; width: min(680px,100%); margin-inline: auto; }
+.feed-column { display: grid; grid-template-areas: "composer" "sidebar" "posts"; gap: 16px; width: min(680px,100%); margin-inline: auto; }
 .feed-column > .feed-composer { grid-area: composer; }
 .feed-column > .feed-list { grid-area: posts; }
-.feed-updates { grid-area: updates; align-self: start; min-width: 0; height: fit-content; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
-.feed-updates h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
+.feed-sidebar { grid-area: sidebar; display: grid; align-self: start; gap: 16px; min-width: 0; }
+.feed-periods,.feed-updates { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
+.feed-periods h2,.feed-updates h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
+.feed-periods ol { position: relative; display: grid; gap: 20px; margin: 20px 0 0; padding: 0 0 0 24px; list-style: none; }
+.feed-periods ol::before { position: absolute; top: 8px; bottom: 8px; left: 4px; width: 1px; background: #d9e0da; content: ""; }
+.feed-periods li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; color: #69746c; font-size: 13px; line-height: 20px; }
+.feed-periods li::before { position: absolute; top: 6px; left: -24px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #b5c0b8; content: ""; }
+.feed-periods li[data-state="current"]::before { background: #00723f; }
+.feed-periods li[data-state="current"] { color: #202420; }
+.feed-periods strong { color: #202420; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.feed-periods li[data-state="current"] strong { color: #00723f; }
 .feed-updates ol { position: relative; display: grid; gap: 16px; margin: 16px 0 0; padding: 0 0 0 24px; list-style: none; }
 .feed-updates ol::before { position: absolute; top: 5px; bottom: 7px; left: 4px; width: 1px; background: #d9e0da; content: ""; }
 .feed-updates li { position: relative; min-width: 0; }
@@ -522,9 +531,9 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-updates time { display: block; color: #69746c; font-size: 12px; line-height: 16px; }
 .feed-updates p { margin: 4px 0 0; color: #202420; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 @media (min-width: 1350px) {
-  .dashboard-content:has(.feed-updates) { width: 984px; margin-left: max(280px,calc((100% - 704px)/2)); margin-right: 0; }
-  .dashboard-content:has(.feed-updates) h1 { width: 680px; margin-inline: 0; }
-  .feed-column:has(.feed-updates) { grid-template-columns: minmax(0,680px) minmax(0,280px); grid-template-areas: "composer updates" "posts updates"; column-gap: 24px; row-gap: 16px; width: 100%; }
+  .dashboard-content:has(.feed-sidebar) { width: 984px; margin-left: max(280px,calc((100% - 704px)/2)); margin-right: 0; }
+  .dashboard-content:has(.feed-sidebar) h1 { width: 680px; margin-inline: 0; }
+  .feed-column:has(.feed-sidebar) { grid-template-columns: minmax(0,680px) minmax(0,280px); grid-template-areas: "composer sidebar" "posts sidebar"; column-gap: 24px; row-gap: 16px; width: 100%; }
 }
 .feed-composer,.feed-card,.feed-activity { border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
 .feed-composer { padding: 20px; }
