@@ -328,20 +328,6 @@ function handleBounceEnd(event: React.AnimationEvent<HTMLElement>) {
   }
 }
 
-function handleCardVideoEnter(event: PointerEvent<HTMLElement>) {
-  handleDirectionalBounce(event);
-  const video = event.currentTarget.querySelector("video");
-  if (video) void video.play().catch(() => {});
-}
-
-function handleCardVideoLeave(event: PointerEvent<HTMLElement>) {
-  const video = event.currentTarget.querySelector("video");
-  if (video) {
-    video.pause();
-    video.currentTime = 0;
-  }
-}
-
 function TradingCardsSection({
   cardsWindowRef,
   cardsSectionRef,
@@ -592,8 +578,7 @@ function TradingCardsSection({
                     data-art="video"
                     data-cuelume-hover=""
                     onAnimationEnd={handleBounceEnd}
-                    onPointerEnter={handleCardVideoEnter}
-                    onPointerLeave={handleCardVideoLeave}
+                    onPointerEnter={handleDirectionalBounce}
                     style={
                       {
                         "--card-hover-x": "0px",
@@ -608,6 +593,7 @@ function TradingCardsSection({
                     <div className="phantom-feature-video-frame">
                       <video
                         aria-hidden="true"
+                        autoPlay
                         className="phantom-feature-video"
                         disablePictureInPicture
                         loop
