@@ -5,7 +5,7 @@ export function MarketingPage({
   section,
   title,
   intro,
-  showEyebrow = true,
+  showEyebrow = false,
   children,
 }: {
   section: string;

@@ -23,10 +23,25 @@ import publicIndex from "@/data/misprofesores-uabc-index.json";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 
 const columns = [
-  { title: "Producto", links: ["In progress"] },
-  { title: "Recursos", links: ["In progress"] },
-  { title: "Compañía", links: ["In progress"] },
-  { title: "Redes", links: ["Discord"] },
+  { title: "Producto", links: [
+    { label: "Generador", href: "/#feature-generador" },
+    { label: "Recalcula", href: "/#feature-recalcula" },
+    { label: "Prioridad", href: "/#feature-prioridad" },
+    { label: "Reseñas", href: "/#feature-resenas" },
+    { label: "Comunidad", href: "/#feature-comunidad" },
+    { label: "Marketplace", href: "/#feature-marketplace" },
+  ] },
+  { title: "Recursos", links: [
+    { label: "Terms", href: "/terms" },
+    { label: "Notice", href: "/terms/notice" },
+    { label: "Agreement", href: "/terms/agreement" },
+  ] },
+  { title: "Compañía", links: [
+    { label: "Status", href: "/status" },
+    { label: "Uptime", href: "/status/uptime" },
+    { label: "Sharding", href: "/status/sharding" },
+  ] },
+  { title: "Redes", links: [{ label: "Discord", href: "https://discord.gg/uabc" }] },
 ];
 
 const navItems: { label: string; href: string; external?: boolean; menu?: { label: string; href: string }[] }[] = [
@@ -973,14 +988,12 @@ export default function Home() {
               <div className="phantom-column" key={column.title}>
                 <h2>{column.title}</h2>
                 <ul>
-                  {column.links.map((link, index) => (
-                    <li key={`${column.title}-${index}`}>
-                      {column.title === "Redes" ? (
-                        <a data-cuelume-hover="" data-cuelume-navigate="" href="https://discord.gg/uabc" rel="noopener noreferrer" target="_blank">
-                          <SiDiscord aria-hidden="true" className="phantom-social-mark" />
-                          {link}
-                        </a>
-                      ) : <span className="phantom-column-placeholder">{link}</span>}
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <a data-cuelume-hover="" data-cuelume-navigate="" href={link.href} rel={column.title === "Redes" ? "noopener noreferrer" : undefined} target={column.title === "Redes" ? "_blank" : undefined}>
+                        {column.title === "Redes" && <SiDiscord aria-hidden="true" className="phantom-social-mark" />}
+                        {link.label}
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -988,7 +1001,7 @@ export default function Home() {
             ))}
           </nav>
 
-          <a className="phantom-status" data-cuelume-hover="" href="/status">
+          <a className="phantom-status" data-cuelume-hover="" href="/status/uptime">
             <span />
             Operativo
           </a>

@@ -17,9 +17,9 @@ export function ShardStatus() {
   }, []);
   const connected = Boolean(status?.shard && Date.now() - new Date(status.shard.last_seen).getTime() < 150_000);
   const shards = [
-    { number: "00", name: "Cima", detail: connected ? `${status?.shard?.guild_count ?? 0} servidores conectados` : "Sin señal reciente del bot", active: connected },
-    { number: "01", name: "Cima · segundo bot", detail: "Reservado para una segunda conexión", active: false },
-    { number: "02", name: "Asistente", detail: "Shard previsto para una futura integración de IA", active: false },
+    { number: "00", name: "Discord", detail: connected ? `${status?.shard?.guild_count ?? 0} servidores conectados` : "Sin señal reciente del bot de Sparked Hosting", active: connected },
+    { number: "01", name: "Discord · segundo bot", detail: "Reservado para una segunda conexión", active: false },
+    { number: "02", name: "Cima AI", detail: "Shard previsto para una futura integración de IA", active: false },
   ];
   return (
     <div className="phantom-shards">

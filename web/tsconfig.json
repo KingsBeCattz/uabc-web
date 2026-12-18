@@ -39,6 +39,6 @@
     ".next-materias/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules", ".cloudflare", "workers", "optimizer"
+    "node_modules", ".cloudflare", "workers", "optimizer", "status-monitor"
   ]
 }

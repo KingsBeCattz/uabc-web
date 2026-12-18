@@ -3000,22 +3000,28 @@
 .phantom-uptime-overview[data-state="error"] .phantom-uptime-overview-icon { background: #bf4a39; }
 .phantom-uptime-overview h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
 .phantom-uptime-overview p { margin: 0; color: #627069; font-size: 13px; line-height: 1.5; }
-.phantom-uptime-overview-count { margin-left: auto; color: #526058; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .phantom-uptime-list { overflow: hidden; border: 1px solid #dfe6e1; border-radius: 18px; background: white; }
-.phantom-uptime-heading, .phantom-uptime-row { display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
+.phantom-uptime-heading { display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
 .phantom-uptime-heading { border-bottom: 1px solid #dfe6e1; }
 .phantom-uptime-heading h2 { margin: 0; font-size: 16px; }
 .phantom-uptime-heading span { margin-left: auto; color: #69776e; font-size: 12px; }
-.phantom-uptime-row + .phantom-uptime-row { border-top: 1px solid #edf0ed; }
+.phantom-uptime-service { padding: 20px 24px; }
+.phantom-uptime-service + .phantom-uptime-service { border-top: 1px solid #edf0ed; }
+.phantom-uptime-service-top { display: flex; align-items: center; gap: 12px; }
 .phantom-uptime-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #9aa59e; }
 .phantom-uptime-dot[data-state="ok"] { background: #087744; }
 .phantom-uptime-dot[data-state="error"] { background: #bf4a39; }
-.phantom-uptime-row .phantom-uptime-component { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.phantom-uptime-service .phantom-uptime-component { display: grid; flex: 1; min-width: 0; gap: 4px; }
 .phantom-uptime-component strong { font-size: 14px; font-weight: 600; }
 .phantom-uptime-component span { color: #69776e; font-size: 12px; }
 .phantom-uptime-rate { display: grid; min-width: 72px; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; }
 .phantom-uptime-rate strong { color: #17221b; font-size: 17px; font-weight: 600; }
 .phantom-uptime-rate span { color: #69776e; font-size: 11px; }
+.phantom-uptime-bars { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 3px; margin-top: 16px; }
+.phantom-uptime-bars span { min-width: 0; height: 16px; border-radius: 2px; background: #e7ece9; }
+.phantom-uptime-bars span[data-state="ok"] { background: #2ab78d; }
+.phantom-uptime-bars span[data-state="partial"] { background: #e8b442; }
+.phantom-uptime-bars span[data-state="error"] { background: #db7363; }
 .phantom-uptime-offline { min-width: 72px; color: #69776e; font-size: 13px; text-align: right; }
 .phantom-uptime-footnote { margin: 0; color: #69776e; font-size: 12px; line-height: 1.6; }
 .phantom-shards { border-top: 1px solid #dfe6e1; }
@@ -3051,8 +3057,8 @@
   .phantom-information-feature, .phantom-status-panel { padding: 24px; }
   .phantom-information-document section { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
   .phantom-information-footer { width: calc(100% - 32px); }
-  .phantom-uptime-heading, .phantom-uptime-row { padding-inline: 16px; }
-  .phantom-uptime-state { max-width: 126px; text-align: right; }
+  .phantom-uptime-heading, .phantom-uptime-service { padding-inline: 16px; }
+  .phantom-uptime-bars { gap: 2px; }
   .phantom-infrastructure-list { grid-template-columns: 1fr; }
   .phantom-shards-heading, .phantom-shard-row { grid-template-columns: 40px minmax(0, 1fr) 72px; gap: 8px; }
   .phantom-shard-number { font-size: 18px; }
