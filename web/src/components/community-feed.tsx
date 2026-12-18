@@ -18,12 +18,28 @@ export type FeedFocus = { postId: string; commentId: string | null; token: numbe
 type Destination = "profesores" | "marketplace" | "comida";
 export type RecentChange = { hash: string; title: string; committedAt: string };
 
+function changeAge(value: string, now: number) {
+  const seconds = Math.max(1, Math.floor((now - new Date(value).getTime()) / 1000));
+  if (!Number.isFinite(seconds)) return "hace un momento";
+  if (seconds < 60) return `hace ${seconds}s`;
+  if (seconds < 3600) return `hace ${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `hace ${Math.floor(seconds / 3600)}h`;
+  if (seconds < 604800) return `hace ${Math.floor(seconds / 86400)}d`;
+  return `hace ${Math.floor(seconds / 604800)}sem`;
+}
+
 function RecentUpdates({ changes }: { changes: RecentChange[] }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   if (!changes.length) return null;
   return <aside className="feed-updates" aria-label="Actualizaciones recientes">
     <h2>Actualizaciones</h2>
     <ol>{changes.slice(0, 4).map((change) => <li key={change.hash}>
-      <time dateTime={change.committedAt}>{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "America/Tijuana" }).format(new Date(change.committedAt))}</time>
+      <time dateTime={change.committedAt}>{now === null ? "hace un momento" : changeAge(change.committedAt, now)}</time>
       <p>{change.title.charAt(0).toLocaleUpperCase("es-MX") + change.title.slice(1)}</p>
     </li>)}</ol>
   </aside>;
