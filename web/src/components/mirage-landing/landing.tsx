@@ -328,6 +328,20 @@ function handleBounceEnd(event: React.AnimationEvent<HTMLElement>) {
   }
 }
 
+function handleCardVideoEnter(event: PointerEvent<HTMLElement>) {
+  handleDirectionalBounce(event);
+  const video = event.currentTarget.querySelector("video");
+  if (video) void video.play().catch(() => {});
+}
+
+function handleCardVideoLeave(event: PointerEvent<HTMLElement>) {
+  const video = event.currentTarget.querySelector("video");
+  if (video) {
+    video.pause();
+    video.currentTime = 0;
+  }
+}
+
 function TradingCardsSection({
   cardsWindowRef,
   cardsSectionRef,
@@ -575,10 +589,11 @@ function TradingCardsSection({
                 >
                   <Card
                     className={`phantom-feature-card ${cardStyles.card}`}
-                    data-art={index === 0 ? "video" : "placeholder"}
+                    data-art="video"
                     data-cuelume-hover=""
                     onAnimationEnd={handleBounceEnd}
-                    onPointerEnter={handleDirectionalBounce}
+                    onPointerEnter={handleCardVideoEnter}
+                    onPointerLeave={handleCardVideoLeave}
                     style={
                       {
                         "--card-hover-x": "0px",
@@ -587,31 +602,22 @@ function TradingCardsSection({
                     }
                   >
                     <div className={cardStyles.copy}>
-                      <Chip size="sm" variant="soft">Próximamente</Chip>
                       <Typography type="h3">{card.title}</Typography>
                       <Typography type="body-sm">{card.description}</Typography>
                     </div>
-                    {index === 0 ? (
-                      <div className="phantom-feature-video-frame">
-                        <video
-                          aria-hidden="true"
-                          autoPlay
-                          className="phantom-feature-video"
-                          disablePictureInPicture
-                          loop
-                          muted
-                          playsInline
-                          poster="/landing-generador-poster.jpg"
-                          preload="metadata"
-                          src="/landing-generador.mp4"
-                        />
-                      </div>
-                    ) : (
-                      <div aria-hidden="true" className="phantom-feature-placeholder">
-                        <LuGraduationCap />
-                        <span>UABC.app</span>
-                      </div>
-                    )}
+                    <div className="phantom-feature-video-frame">
+                      <video
+                        aria-hidden="true"
+                        className="phantom-feature-video"
+                        disablePictureInPicture
+                        loop
+                        muted
+                        playsInline
+                        poster="/landing-generador-poster.jpg"
+                        preload="metadata"
+                        src="/landing-generador.mp4"
+                      />
+                    </div>
                   </Card>
                 </div>
               );
