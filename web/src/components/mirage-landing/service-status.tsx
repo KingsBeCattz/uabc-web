@@ -50,7 +50,8 @@ export function ServiceStatus() {
   const lastSlot = Math.floor(new Date(health?.checkedAt ?? 0).getTime() / SLOT_MS);
   const discordOnline = Boolean(health?.shard && Date.now() - new Date(health.shard.last_seen).getTime() < 150_000);
   const liveIssues = (health?.database === "error" ? 1 : 0) + (health?.media === "error" ? 1 : 0) +
-    (samples.get("images")?.latest_ok === 0 ? 1 : 0) + (samples.get("optimizer")?.latest_ok === 0 ? 1 : 0);
+    (samples.get("images")?.latest_ok === 0 ? 1 : 0) + (samples.get("optimizer")?.latest_ok === 0 ? 1 : 0) +
+    (health && !discordOnline ? 1 : 0);
 
   return (
     <section className="phantom-uptime" aria-live="polite">
