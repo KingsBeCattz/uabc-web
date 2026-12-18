@@ -49,6 +49,10 @@ body { margin: 0; background: #fff; color: #202020; }
 .save-schedule-option-content .save-schedule-subjects { overflow: hidden; color: #869089; text-overflow: ellipsis; white-space: nowrap; }
 .save-schedule-check { display: grid; flex: none; width: 26px; height: 26px; place-items: center; border: 1px solid #bfcac2; border-radius: 50%; color: transparent; transition: background-color .18s, border-color .18s, color .18s; }
 .save-schedule-option:has(input:checked) .save-schedule-check { border-color: #00723f; color: white; background: #00723f; }
+.save-schedule-sharing { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 4px 4px; }
+.save-schedule-sharing > div { display: grid; gap: 4px; min-width: 0; }
+.save-schedule-sharing strong { font-size: 14px; font-weight: 600; }
+.save-schedule-sharing span { color: #69746d; font-size: 12px; line-height: 1.4; }
 .save-schedule-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .save-schedule-footer > span { color: #69746d; font-size: 12px; }
 .save-schedule-footer > div { display: flex; gap: 8px; margin-left: auto; }

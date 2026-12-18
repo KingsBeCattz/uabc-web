@@ -359,6 +359,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         setCareer(data.plan.career);
         setSelected([...new Set(bundles.map((bundle) => bundle.clave))]);
         setEditingPlanId(id);
+        setEditingPlanShared(Boolean(data.plan.shared));
         const days = new Set(bundles.flatMap((bundle) => bundle.sessions.map((session) => session.dia)));
         const restoredPlan: Plan = {
           id: `saved-${id}`,
@@ -636,14 +637,20 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   }
 
   const [saveChoices, setSaveChoices] = useState<number[] | null>(null);
+  const [shareToFeed, setShareToFeed] = useState(false);
+  const [editingPlanShared, setEditingPlanShared] = useState(false);
   const [saving, setSaving] = useState(false);
   const savingLock = useRef(false);
+  function openSaveDialog(index: number) {
+    setShareToFeed(editingPlanShared);
+    setSaveChoices([index]);
+  }
   async function saveChoicesToAccount() {
     if (!result || !saveChoices?.length || savingLock.current) return;
     savingLock.current = true;
     setSaving(true);
     for (const index of saveChoices) {
-      if (!await savePlan(result.plans[index], index + 1)) {
+      if (!await savePlan(result.plans[index], index + 1, shareToFeed)) {
         savingLock.current = false;
         setSaving(false);
         return;
@@ -653,9 +660,9 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     window.location.assign("/dashboard?section=horarios");
   }
 
-  async function savePlan(plan: Plan, option: number) {
+  async function savePlan(plan: Plan, option: number, share: boolean) {
     try {
-      const response = await fetch(editingPlanId ? `/api/plans/${encodeURIComponent(editingPlanId)}` : "/api/plans", { method: editingPlanId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ career, bundleIds: plan.bundles.map((bundle) => bundle.id), option }) });
+      const response = await fetch(editingPlanId ? `/api/plans/${encodeURIComponent(editingPlanId)}` : "/api/plans", { method: editingPlanId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ career, bundleIds: plan.bundles.map((bundle) => bundle.id), option, shareToFeed: share }) });
       if (!response.ok) {
         if (response.status === 401) { window.location.assign("/login?next=/dashboard/horarios"); return; }
         throw new Error("No se pudo guardar el horario.");
@@ -731,7 +738,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
     } else if (index === 3 && stage === "results") {
       setSavedPlanId(null);
     } else if (index === 4 && stage === "results" && activePlan) {
-      setSaveChoices([activeIndex]);
+      openSaveDialog(activeIndex);
     }
   }
 
@@ -760,7 +767,11 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
             <span className="save-schedule-subjects">{plan.bundles.slice(0, 3).map(bundle => bundle.materia).join(" · ")}{plan.bundles.length > 3 ? ` · +${plan.bundles.length - 3}` : ""}</span>
           </span>
           <span className="save-schedule-check"><Check size={15} aria-hidden="true" /></span>
-        </label>)}</div></Modal.Body>
+        </label>)}</div>
+          <div className="save-schedule-sharing"><div><strong>Compartir en el feed</strong><span>Otros estudiantes podrán ver los horarios que guardes.</span></div>
+            <Switch size="sm" aria-label="Compartir en el feed" isSelected={shareToFeed} isDisabled={saving} onChange={setShareToFeed}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch>
+          </div>
+        </Modal.Body>
         <Modal.Footer className="save-schedule-footer"><span>{saveChoices?.length ?? 0} {(saveChoices?.length ?? 0) === 1 ? "opción seleccionada" : "opciones seleccionadas"}</span>
           <div><Button variant="outline" isDisabled={saving} onPress={() => setSaveChoices(null)}>Cancelar</Button>
           <Button variant="primary" isDisabled={saving || !saveChoices?.length} onPress={() => void saveChoicesToAccount()}>{saving ? "Guardando…" : "Guardar en mi cuenta"} <ArrowRight size={16} aria-hidden="true" /></Button></div></Modal.Footer>
@@ -838,7 +849,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         </div>}
         {stage === "results" && activePlan && <div className={`workspace-actions${headerActionsExiting ? " is-exiting" : ""}`}>
           <Button variant="outline" size="sm" className="workspace-back-button" data-cuelume-close="" onPress={() => requestBackNavigation(1)}><ArrowLeft size={16} aria-hidden="true" /> Volver</Button>
-          <Button variant="primary" size="sm" data-cuelume-tap="" onPress={() => runHeaderAction(() => setSaveChoices([activeIndex]))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
+          <Button variant="primary" size="sm" data-cuelume-tap="" onPress={() => runHeaderAction(() => openSaveDialog(activeIndex))}>Guardar horario <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>}
       </div>
 

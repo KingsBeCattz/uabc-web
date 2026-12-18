@@ -174,7 +174,6 @@ export function db() {
   if (!commentColumns.has("parent_id")) database.exec("ALTER TABLE feed_comments ADD COLUMN parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE");
   database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
-  database.exec("INSERT OR IGNORE INTO feed_posts (id, user_id, body, created_at, schedule_id) SELECT 'schedule-' || id, user_id, 'Guardó un horario de ' || career, created_at, id FROM saved_plans");
   connection = database;
   return database;
 }

@@ -17,10 +17,12 @@ export async function GET() {
 export async function POST(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión para guardar tu horario." }, { status: 401 });
-  let body: { career?: unknown; bundleIds?: unknown; option?: unknown };
+  let body: { career?: unknown; bundleIds?: unknown; option?: unknown; shareToFeed?: unknown };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Datos inválidos." }, { status: 400 }); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
   const career = typeof body.career === "string" ? body.career : "";
   const bundleIds = Array.isArray(body.bundleIds) ? body.bundleIds : [];
+  if (body.shareToFeed !== undefined && typeof body.shareToFeed !== "boolean") return NextResponse.json({ error: "Opción de publicación inválida." }, { status: 400 });
   if (!programs.includes(career) || bundleIds.length < 1 || bundleIds.length > 7 || bundleIds.some((id) => typeof id !== "string") || new Set(bundleIds).size !== bundleIds.length) {
     return NextResponse.json({ error: "Horario inválido." }, { status: 400 });
   }
@@ -32,11 +34,12 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const option = Number.isInteger(body.option) && Number(body.option) > 0 ? Number(body.option) : 1;
   const name = `${careerName(career)} · Opción ${option}`;
-  await batch([
+  const rows: [string, ...unknown[]][] = [
     ["INSERT INTO saved_plans (id, user_id, name, career, period, data) VALUES (?, ?, ?, ?, ?, ?)",
       id, account.id, name, career, catalogMeta.period, JSON.stringify(bundles)],
-    ["INSERT INTO feed_posts (id, user_id, body, schedule_id) VALUES (?, ?, ?, ?)",
-      `schedule-${id}`, account.id, `Guardó un horario de ${careerName(career)}`, id],
-  ]);
+  ];
+  if (body.shareToFeed === true) rows.push(["INSERT INTO feed_posts (id, user_id, body, schedule_id) VALUES (?, ?, ?, ?)",
+    `schedule-${id}`, account.id, `Guardó un horario de ${careerName(career)}`, id]);
+  await batch(rows);
   return NextResponse.json({ id, name }, { status: 201 });
 }
