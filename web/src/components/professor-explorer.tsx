@@ -8,7 +8,8 @@ import { Avatar, Button, Card, Chip, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReviewRow } from "@/lib/db";
-import { canonicalProfessorKey, type Professor } from "@/lib/professors";
+import type { Professor } from "@/lib/professors";
+import { canonicalPublicProfessorKey } from "@/lib/public-professors";
 import { canonicalReviewTag, parseReviewTags, reviewTags } from "@/lib/review-tags";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { defaultAvatarFor } from "@/lib/default-avatar";
@@ -60,12 +61,15 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   }, [selectedProfessorKey]);
   const reviewsByTeacher = useMemo(() => {
     const grouped = new Map<string, ReviewRow[]>();
+    const localKeys = new Map(professors.map((professor) => [normalizedName(professor.key), professor.key]));
     for (const review of reviews) {
-      const key = canonicalProfessorKey(review.teacher_key);
+      const key = review.teacher_key.startsWith("misprofesores:")
+        ? canonicalPublicProfessorKey(review.teacher_key)
+        : localKeys.get(normalizedName(review.teacher_key)) ?? review.teacher_key;
       grouped.set(key, [...(grouped.get(key) ?? []), review]);
     }
     return grouped;
-  }, [reviews]);
+  }, [reviews, professors]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es-MX");
     return professors.filter((professor) => !normalized || `${professor.name} ${professor.courses.join(" ")} ${professor.careers.join(" ")}`.toLocaleLowerCase("es-MX").includes(normalized));

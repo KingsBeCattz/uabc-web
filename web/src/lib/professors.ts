@@ -2,6 +2,7 @@ import { careerName } from "./career-names";
 export { careerName };
 import rawCatalog from "@/data/oferta-2027-1.json";
 import { type Offering } from "@/lib/scheduler";
+import { importedPrograms } from "@/lib/faculty-catalog";
 import { teacherIdentity } from "@/lib/teacher-names";
 import { canonicalPublicProfessorKey } from "@/lib/public-professors";
 
@@ -11,33 +12,40 @@ export type Professor = {
   careers: string[];
   courses: string[];
   groups: number;
+  locations?: { campus: string; faculty: string }[];
 };
 
 function properName(value: string) {
   return value.toLocaleLowerCase("es-MX").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-MX"));
 }
 
-const grouped = new Map<string, { key: string; careers: Set<string>; courses: Set<string>; groups: Set<string> }>();
+const grouped = new Map<string, { key: string; careers: Set<string>; courses: Set<string>; groups: Set<string>; locations: Set<string> }>();
 const originalKeys = new Set<string>();
-for (const offering of rawCatalog.ofertas as Offering[]) {
+const sourcedOfferings = [
+  ...(rawCatalog.ofertas as Offering[]).map((offering) => ({ offering, campus: rawCatalog.carrerasEnsenada.includes(offering.carrera) ? "Ensenada" : "Mexicali", faculty: rawCatalog.carrerasEnsenada.includes(offering.carrera) ? "Facultad de Ciencias" : "Facultad de Ingeniería", career: careerName(offering.carrera) })),
+  ...importedPrograms.flatMap((program) => program.offerings.map((offering) => ({ offering, campus: program.campus, faculty: program.faculty, career: program.name }))),
+];
+for (const { offering, campus, faculty, career } of sourcedOfferings) {
   const key = offering.docente.trim().replace(/\s+/g, " ");
   if (!key || /^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)$/i.test(key)) continue;
   originalKeys.add(key);
   const identity = teacherIdentity(key);
-  const entry = grouped.get(identity) ?? { key, careers: new Set(), courses: new Set(), groups: new Set() };
+  const entry = grouped.get(identity) ?? { key, careers: new Set(), courses: new Set(), groups: new Set(), locations: new Set() };
   if (/[áéíóúñ]/i.test(key) && !/[áéíóúñ]/i.test(entry.key)) entry.key = key;
-  entry.careers.add(offering.carrera);
+  entry.careers.add(career);
   entry.courses.add(offering.materia);
   entry.groups.add(`${offering.carrera}:${offering.plan}:${offering.grupoPagina}:${offering.clave}`);
+  entry.locations.add(JSON.stringify({ campus, faculty }));
   grouped.set(identity, entry);
 }
 
 export const professors: Professor[] = [...grouped.values()].map((data) => ({
   key: data.key,
   name: properName(data.key),
-  careers: [...data.careers].map(careerName).sort((a, b) => a.localeCompare(b, "es")),
+  careers: [...data.careers].sort((a, b) => a.localeCompare(b, "es")),
   courses: [...data.courses].sort((a, b) => a.localeCompare(b, "es")),
   groups: data.groups.size,
+  locations: [...data.locations].map((location) => JSON.parse(location) as { campus: string; faculty: string }),
 })).sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 export const professorKeys = originalKeys;
