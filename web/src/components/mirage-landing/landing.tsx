@@ -144,8 +144,8 @@ const tradingCards = [
   { title: "Generador", description: "Elige materias y crea horarios sin choques." },
   { title: "Recalcula", description: "Si se llena el grupo que querías, recalcula tu horario." },
   { title: "Prioridad", description: "Ordena a tus profesores por preferencia." },
-  { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
   { title: "Reseñas", description: "Comparte tu experiencia después de cursar." },
+  { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
   { title: "Cambios", description: "Recalcula cuando pierdas un grupo." },
   { title: "Campus", description: "Descubre más allá de tus clases." },
 ] as const;
@@ -599,9 +599,9 @@ function TradingCardsSection({
                         loop
                         muted
                         playsInline
-                        poster={index === 4 ? "/landing-resenas-poster.jpg" : index === 2 ? "/landing-prioridad-poster.jpg" : index === 1 ? "/landing-recalcula-v3-poster.jpg" : "/landing-generador-v2-poster.jpg"}
+                        poster={index === 3 ? "/landing-resenas-poster.jpg" : index === 2 ? "/landing-prioridad-poster.jpg" : index === 1 ? "/landing-recalcula-v3-poster.jpg" : "/landing-generador-v2-poster.jpg"}
                         preload="metadata"
-                        src={index === 4 ? "/landing-resenas.mp4" : index === 2 ? "/landing-prioridad.mp4" : index === 1 ? "/landing-recalcula-v3.mp4" : "/landing-generador-v2.mp4"}
+                        src={index === 3 ? "/landing-resenas.mp4" : index === 2 ? "/landing-prioridad.mp4" : index === 1 ? "/landing-recalcula-v3.mp4" : "/landing-generador-v2.mp4"}
                       />
                     </div>
                   </Card>
