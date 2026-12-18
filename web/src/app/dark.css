@@ -1,0 +1,83 @@
+/* The landing keeps its own scroll-driven palette. This theme belongs to the signed-in app. */
+html[data-app-theme="dark"] {
+  color-scheme: dark;
+  --app-dark-bg: #111613;
+  --app-dark-card: #1b231e;
+  --app-dark-raised: #253029;
+  --app-dark-line: #35443a;
+  --app-dark-text: #edf3ee;
+  --app-dark-muted: #a7b8ab;
+  --app-dark-green: #80d5a5;
+  --accent: #68c993;
+  --accent-foreground: #102016;
+  --uabc-green: #68c993;
+}
+
+html[data-app-theme="dark"] body,
+html[data-app-theme="dark"] .dashboard-page,
+html[data-app-theme="dark"] .app-shell { background: var(--app-dark-bg); color: var(--app-dark-text); }
+
+html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand,.dashboard-account-menu,.dashboard-version,.dashboard-ranking-card,.dashboard-ranking-suggestions,.dashboard-ranking-filters,.marketplace-product,.marketplace-empty,.feed-composer,.feed-card,.feed-activity,.feed-profile-popover,.dashboard-notification-card,.dashboard-profile-card,.dashboard-info-card,.support-ticket,.saved-calendar,.direct-messages,.dashboard-message-window .direct-messages,.media-emoji-grid,.setup-bento,.setup-bento-motion,.catalog-view,.course-tile,.calendar-frame,.result-calendar-header,.teacher-list-item,.save-schedule-dialog) {
+  background-color: var(--app-dark-card);
+  border-color: var(--app-dark-line);
+  color: var(--app-dark-text);
+}
+html[data-app-theme="dark"] .dashboard-brand img { filter: brightness(0) invert(1); }
+html[data-app-theme="dark"] :is(.dashboard-content h1,.dashboard-ranking-name,.dashboard-preview-list strong,.marketplace-product-details strong,.feed-profile-identity strong,.feed-card-body,.feed-activity-head p,.feed-comment strong,.feed-comment p,.dashboard-notification-content strong,.dashboard-notification-content p,.dashboard-account-trigger,.dashboard-info-card h3,.direct-messages-toggle,.direct-messages-row-main strong,.direct-messages-empty strong,.journey-checkpoint.is-current .journey-name,.calendar-day-head p,.filter-section-title,.save-schedule-option-content strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.dashboard-sidebar-item,.dashboard-nav-item,.dashboard-bento h2,.dashboard-preview-list span,.marketplace-view-tabs button,.marketplace-product-description,.marketplace-product-bottom > span:first-child,.dashboard-info-card dt,.dashboard-activity-list small,.dashboard-empty-state,.dashboard-profile-fields label,.feed-card-handle,.feed-card-time,.feed-card-actions,.feed-activity-head p span,.feed-activity-detail > span,.feed-comment-meta span,.dashboard-notification-detail,.direct-messages-heading small,.direct-messages-row-main small,.direct-messages-bubble time,.direct-messages-date,.direct-messages-empty,.media-picker-button,.journey-name,.panel-step,.calendar-hours p,.calendar-day-short,.save-schedule-option-content > span,.save-schedule-sharing span,.save-schedule-footer > span) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.dashboard-sidebar-item:hover,.dashboard-sidebar-item[aria-current="page"],.dashboard-ranking-row:hover,.dashboard-ranking-row[data-hovered],.dashboard-ranking-suggestions button:hover,.feed-card-actions button:hover,.media-picker-button:hover,.teacher-list-item:hover,.direct-messages-list button:hover,.direct-messages-list button:focus-visible,.direct-messages-toggle:hover) { background: var(--app-dark-raised); color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.dashboard-nav-item:hover,.dashboard-nav-item[aria-pressed="true"],.dashboard-ranking-movement[data-direction="up"],.marketplace-view-tabs button[aria-selected="true"],.marketplace-contact,.dashboard-text-link,.dashboard-notification-icon,.dashboard-notification-card .dashboard-notification-action,.feed-more:hover,.feed-comment-reply:hover,.workspace-back-button:hover) { color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.dashboard-nav-indicator::after,.journey-progress .progress-bar__fill) { background: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.dashboard-account-options,.dashboard-account-logout,.dashboard-profile-banner,.dashboard-info-card dl > div,.dashboard-activity-list > div,.dashboard-schedule-sessions > div,.dashboard-preview-list p,.dashboard-preview-card,.direct-messages-header,.direct-messages-chat form,.catalog-toolbar,.catalog-selection,.panel-actions,.filter-section,.result-calendar-header,.teacher-profile-details) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .dashboard-toggle-list > div { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .dashboard-toggle-list small { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.feed-card-author strong,.feed-activity strong,.feed-card-author span,.feed-activity time,.feed-activity > div > span) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed-activity > div > span,.feed-card-actions button,.feed-views,.feed-comment-reply) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-card-actions button[aria-pressed="true"] { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-comment[data-reply="true"] { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #234532; box-shadow: inset 0 0 0 1px #3b7752; }
+
+html[data-app-theme="dark"] :is(.dashboard-profile-banner,.feed-profile-banner,.marketplace-collage-photo,.dashboard-schedules-empty,.dashboard-schedules-empty-icon,.marketplace-tab-active,.dashboard-profile-avatar,.dashboard-account-avatar) { background-color: var(--app-dark-raised); }
+html[data-app-theme="dark"] .dashboard-profile-identity { background: var(--app-dark-card); }
+html[data-app-theme="dark"] :is(.dashboard-profile-avatar,.feed-profile-avatar) { border-color: var(--app-dark-card); }
+html[data-app-theme="dark"] .marketplace-tab-active { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.dashboard-profile-fields input,.dashboard-profile-fields select,.dashboard-profile-fields textarea,.dashboard-rename input,.feed-composer-field,.feed-comment-compose input,.direct-messages-compose-row input,.dashboard-ranking-search,.marketplace-form input,.marketplace-form textarea,.support-form input,.support-form textarea,.workspace-back-button,.filter-change-button) {
+  background-color: var(--app-dark-bg);
+  border-color: var(--app-dark-line);
+  color: var(--app-dark-text);
+}
+html[data-app-theme="dark"] :is(input,textarea)::placeholder { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-composer-field textarea { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.feed-profile-identity span,.feed-profile-details dt,.feed-profile-state,.feed-profile-bio,.feed-profile-details dd,.feed-activity-detail,.feed-comment-state,.dashboard-notification-content .dashboard-notification-detail,.dashboard-ranking-card-header span,.dashboard-ranking-stars small) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.feed-profile-message,.dashboard-profile-upload input[type="file"]::file-selector-button,.media-picker-preview,.media-gallery-files a,.save-schedule-option,.save-schedule-check) { background-color: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .dashboard-schedules-empty { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .dashboard-schedules-empty-icon { color: var(--app-dark-green); }
+
+html[data-app-theme="dark"] :is(.direct-messages-bubble p,.media-picker-preview,.media-gallery-files a,.media-emoji-grid button:hover,.media-emoji-grid button:focus-visible,.dashboard-ranking-search input,.dashboard-ranking-suggestions button) { background-color: var(--app-dark-raised); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .direct-messages-bubble.is-mine p { background: #137047; color: #fff; }
+html[data-app-theme="dark"] :is(.media-picker-previews,.media-picker-error) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .direct-messages-compose-row :is(.media-picker-previews,.media-picker-error) { background: var(--app-dark-card); }
+
+html[data-app-theme="dark"] :is(.journey-progress .progress-bar__track,.journey-dot) { background: var(--app-dark-raised); border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.planner-dashboard-link,.journey-progress [data-slot="label"],.journey-checkpoint.is-current .journey-name) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .planner-dashboard-link:hover { color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.career-content,.workspace-page,.catalog-view,.setup-bento,.step-content,.preview-panel,.plan-panel) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.catalog-top,.catalog-toolbar,.catalog-selection,.panel-actions,.filter-section,.result-calendar-header,.calendar-panel-heading) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .course-tile.is-selected { background: #1c3929; border-color: #4b9369; }
+html[data-app-theme="dark"] .course-tile.is-selected .course-choice { color: #b3e5c4; }
+html[data-app-theme="dark"] :is(.calendar-corner,.calendar-day-head,.saved-calendar-header) { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .saved-calendar-header > span { border-color: var(--app-dark-line); color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.saved-calendar-hours,.saved-calendar-day) { border-color: var(--app-dark-line); background-image: linear-gradient(to bottom,var(--app-dark-line) 1px,transparent 1px); }
+html[data-app-theme="dark"] .saved-calendar-hours > span { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.calendar-day,.calendar-day-head,.saved-calendar-body,.saved-calendar-cell,.saved-calendar-hour,.feed-schedule-day,.feed-schedule-cell,.feed-schedule-hour) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.calendar-hours p,.saved-calendar-hour,.feed-schedule-hour) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.calendar-limit-line p,.filter-change-button:hover,.workspace-back-button:hover) { background: var(--app-dark-card); }
+html[data-app-theme="dark"] :is(.teacher-list-item.is-dragging,.teacher-list-item:hover) { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { background: #1c3929; border-color: #4b9369; }
+html[data-app-theme="dark"] .save-schedule-option:has(input:checked) .save-schedule-check { background: #3ea76c; border-color: #3ea76c; color: #102016; }
+html[data-app-theme="dark"] .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-app-theme="dark"] .dashboard-page,
+  html[data-app-theme="dark"] .app-shell { transition: background-color 180ms ease,color 180ms ease; }
+}

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { AudioFeedback } from "@/components/audio-feedback";
+import { AppTheme } from "@/components/app-theme";
 import "./globals.css";
 import "./experience.css";
+import "./dark.css";
 import "@/components/mirage-landing/landing.css";
 
 export const metadata: Metadata = {
@@ -12,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body className={GeistSans.className}><AudioFeedback>{children}</AudioFeedback></body></html>;
+  return <html lang="es" suppressHydrationWarning><body className={GeistSans.className}><AppTheme /><AudioFeedback>{children}</AudioFeedback></body></html>;
 }

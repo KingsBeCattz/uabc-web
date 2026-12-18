@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, MessageCircle, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
@@ -125,8 +126,10 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
   const router = useRouter();
   const [likes, setLikes] = useState(account.allowPostLikes);
   const [comments, setComments] = useState(account.allowPostComments);
+  const [darkMode, setDarkMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => { setDarkMode(getAppTheme() === "dark"); }, []);
   async function update(nextLikes: boolean, nextComments: boolean) {
     if (busy) return;
     setBusy(true); setError("");
@@ -137,7 +140,9 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos guardar la preferencia."); }
     finally { setBusy(false); }
   }
-  return <div className="dashboard-section-stack"><Card className="dashboard-info-card"><Typography type="h3">Interacciones</Typography>
+  return <div className="dashboard-section-stack"><Card className="dashboard-info-card"><Typography type="h3">Apariencia</Typography>
+    <div className="dashboard-toggle-list"><div><span><strong><Moon size={16} aria-hidden="true" /> Modo oscuro</strong><small>Usa colores oscuros en la app y el generador de horarios.</small></span><Switch aria-label="Modo oscuro" isSelected={darkMode} onChange={(value) => { setDarkMode(value); setAppTheme(value ? "dark" : "light"); }}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
+  </Card><Card className="dashboard-info-card"><Typography type="h3">Interacciones</Typography>
     <div className="dashboard-toggle-list"><div><span><strong>Permitir me gusta</strong><small>Otras personas pueden reaccionar a tus publicaciones.</small></span><Switch aria-label="Permitir me gusta" isSelected={likes} isDisabled={busy} onChange={(value) => void update(value, comments)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
     <div><span><strong>Permitir comentarios</strong><small>Otras personas pueden responder a tus publicaciones.</small></span><Switch aria-label="Permitir comentarios" isSelected={comments} isDisabled={busy} onChange={(value) => void update(likes, value)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
     {error && <p role="alert" className="dashboard-form-message">{error}</p>}</Card>
