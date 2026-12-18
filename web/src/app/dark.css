@@ -36,6 +36,14 @@ html[data-app-theme="dark"] .journey-progress .progress-bar__fill { background: 
 html[data-app-theme="dark"] :is(.dashboard-account-options,.dashboard-account-logout,.dashboard-profile-banner,.dashboard-info-card dl > div,.dashboard-activity-list > div,.dashboard-schedule-sessions > div,.dashboard-preview-list p,.dashboard-preview-card,.direct-messages-header,.direct-messages-chat form,.catalog-toolbar,.catalog-selection,.panel-actions,.filter-section,.result-calendar-header,.teacher-profile-details) { border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .dashboard-toggle-list > div { border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .dashboard-toggle-list small { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .review-form { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.review-form-intro h4,.review-form-label) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.review-form-intro p,.review-form-label small,.review-rating-row > span,.review-form-hint,.review-form-bottom span) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .review-form textarea { background: var(--app-dark-bg); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .review-form textarea:focus { border-color: var(--app-dark-green); box-shadow: 0 0 0 2px #385744; }
+html[data-app-theme="dark"] .rating-picker button:hover { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .rating-picker button:has(svg[fill="currentColor"]) { color: #e1ac52; }
+html[data-app-theme="dark"] .review-tag-choice[aria-pressed="true"] [data-slot="chip"] { background: #303d34; color: var(--app-dark-green); box-shadow: inset 0 0 0 1px #5b9470; }
 html[data-app-theme="dark"] :is(.feed-card-author strong,.feed-activity strong,.feed-card-author span,.feed-activity time,.feed-activity > div > span) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed-activity > div > span,.feed-card-actions button,.feed-views,.feed-comment-reply) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.direct-messages-heading strong,.direct-messages-list button) { color: var(--app-dark-text); }
