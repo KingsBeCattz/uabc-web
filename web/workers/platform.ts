@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { verificationEmail } from "../src/lib/verification-email";
 
 function prepare(sql: string) {
   const statement = env.DB.prepare(sql);
@@ -36,11 +37,11 @@ export async function readMedia(key: string) {
 export async function checkMediaStore() { await env.MEDIA.list({ limit: 1 }); }
 
 export async function deliverCode(email: string, code: string) {
+  const message = verificationEmail(code);
   await env.EMAIL.send({
-    from: "registro@mail.uabc.app",
+    from: { email: "registro@mail.uabc.app", name: "UABC.app" },
     to: email,
-    subject: "Verifica tu cuenta de UABC.app",
-    text: `Tu código de registro es ${code}. Caduca en 10 minutos. Si no lo solicitaste, ignora este correo.`,
+    ...message,
   });
   return { ok: true };
 }
