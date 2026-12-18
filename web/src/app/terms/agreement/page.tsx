@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AgreementPage() {
   return (
-    <MarketingPage section="Terms / Agreement" title="Acuerdo de uso" intro="Reglas claras para publicar, conversar y usar las herramientas de la comunidad." showEyebrow={false}>
+    <MarketingPage section="Terms / Agreement" title="Acuerdo de uso" intro="Reglas claras para publicar, conversar y usar las herramientas de la comunidad.">
       <div className="phantom-information-document">
         <section><h2>Tu participación</h2><p>Publica desde tu propia cuenta y comparte contenido que tengas derecho a usar. Las conversaciones, reseñas y mensajes deben respetar a las personas: evita la suplantación, el acoso, las amenazas y la divulgación de datos privados de terceros.</p></section>
         <section><h2>Reseñas y profesores</h2><p>Cuenta experiencias propias con información concreta. Puedes expresar una opinión crítica, pero evita atribuir hechos que no puedas sostener o publicar datos personales de docentes y estudiantes.</p></section>
