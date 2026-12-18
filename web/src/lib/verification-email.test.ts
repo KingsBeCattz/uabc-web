@@ -10,8 +10,10 @@ describe("verification email", () => {
     expect(email.html).toContain("10 minutos");
     expect(email.html).toContain('lang="es"');
     expect(email.subject).toBe("Confirma tu correo en UABC.app");
-    expect(email.html).toContain("background:#ffffff");
-    expect(email.html).not.toMatch(/<img\b/i);
+    expect(email.html).toContain('src="https://uabc.app/uabc-app-logo-white.png"');
+    expect(email.html).toContain('alt="UABC.app"');
+    expect(email.html).toContain("Tu código de verificación");
+    expect(email.text).toContain("Si no intentaste crear una cuenta");
   });
 
   it("rejects a code that could alter the markup", () => {
