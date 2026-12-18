@@ -80,6 +80,23 @@ html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { backgroun
 html[data-app-theme="dark"] .save-schedule-option:has(input:checked) .save-schedule-check { background: #3ea76c; border-color: #3ea76c; color: #102016; }
 html[data-app-theme="dark"] .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; }
 
+/* Keep calendar colors readable against the charcoal app palette. */
+html[data-app-theme="dark"] .tone-0 { --subject-bg: #2b3930; --subject-border: #506d58; --subject-ink: #c0e6c9; }
+html[data-app-theme="dark"] .tone-1 { --subject-bg: #343b2c; --subject-border: #68734b; --subject-ink: #dce8b8; }
+html[data-app-theme="dark"] .tone-2 { --subject-bg: #3f352d; --subject-border: #86694d; --subject-ink: #f0d3b1; }
+html[data-app-theme="dark"] .tone-3 { --subject-bg: #34303f; --subject-border: #706486; --subject-ink: #ddd2f0; }
+html[data-app-theme="dark"] .tone-4 { --subject-bg: #3b3038; --subject-border: #805b6d; --subject-ink: #eccbd9; }
+html[data-app-theme="dark"] .tone-5 { --subject-bg: #2a383a; --subject-border: #53767a; --subject-ink: #c0e3e4; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-0 { --saved-event-bg: #2b3930; --saved-event-border: #506d58; --saved-event-ink: #c0e6c9; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-1 { --saved-event-bg: #2a383a; --saved-event-border: #53767a; --saved-event-ink: #c0e3e4; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-2 { --saved-event-bg: #3b3038; --saved-event-border: #805b6d; --saved-event-ink: #eccbd9; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-3 { --saved-event-bg: #34303f; --saved-event-border: #706486; --saved-event-ink: #ddd2f0; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-4 { --saved-event-bg: #3f352d; --saved-event-border: #86694d; --saved-event-ink: #f0d3b1; }
+html[data-app-theme="dark"] .saved-calendar-event.tone-5 { --saved-event-bg: #2d3643; --saved-event-border: #526c87; --saved-event-ink: #c9dcf0; }
+html[data-app-theme="dark"] :is(.dashboard-schedule-head svg,.dashboard-schedule-detail summary,.dashboard-activity-icon,.save-schedule-icon,.dashboard-account-avatar) { color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.dashboard-delete-plan,.dashboard-schedule-head .dashboard-delete-plan svg,.dashboard-account-item-danger,.dashboard-form-message,.remove-course-item,.media-picker-error) { color: #ff928b; }
+html[data-app-theme="dark"] .dashboard-settings-logout { color: #ff928b !important; }
+
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,
   html[data-app-theme="dark"] .app-shell { transition: background-color 180ms ease,color 180ms ease; }
