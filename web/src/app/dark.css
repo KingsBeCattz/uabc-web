@@ -139,10 +139,17 @@ html[data-app-theme="dark"] :is(.dashboard-schedule-head svg,.dashboard-schedule
 html[data-app-theme="dark"] :is(.dashboard-delete-plan,.dashboard-schedule-head .dashboard-delete-plan svg,.dashboard-account-item-danger,.dashboard-form-message,.remove-course-item,.media-picker-error) { color: #ff928b; }
 html[data-app-theme="dark"] .dashboard-settings-logout { color: #ff928b !important; }
 html[data-app-theme="dark"] .dashboard-ranking-facet-label { color: var(--app-dark-muted); }
-html[data-app-theme="dark"] .dashboard-ranking-chips button { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .dashboard-ranking-chips button:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
-html[data-app-theme="dark"] .dashboard-ranking-chips button[aria-pressed="true"] { background: #254734; border-color: var(--app-dark-green); color: #d8f2e2; }
+html[data-app-theme="dark"] .dashboard-ranking-facet-row[data-phase="0"] { --chip-bg: #254031; --chip-border: #47785a; --chip-text: #bce6cb; --chip-hover: #30503d; }
+html[data-app-theme="dark"] .dashboard-ranking-facet-row[data-phase="1"] { --chip-bg: #283949; --chip-border: #4b718f; --chip-text: #c6ddf0; --chip-hover: #30465b; }
+html[data-app-theme="dark"] .dashboard-ranking-facet-row[data-phase="2"] { --chip-bg: #443723; --chip-border: #80613a; --chip-text: #f0d6ac; --chip-hover: #55442a; }
+html[data-app-theme="dark"] .dashboard-ranking-chips button { background: var(--chip-bg); border-color: var(--chip-border); color: var(--chip-text); }
+html[data-app-theme="dark"] .dashboard-ranking-chips button:hover { background: var(--chip-hover); border-color: var(--chip-text); }
 html[data-app-theme="dark"] .dashboard-ranking-chips button:focus-visible { outline-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-ranking-path { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .dashboard-ranking-path strong { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .dashboard-ranking-path [data-current="true"] { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-ranking-navigation button { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .dashboard-ranking-navigation button:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { ArrowDown, ArrowUp, Search, Star } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, RotateCcw, Search, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
@@ -49,6 +49,8 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [selectedKey, setSelectedKey] = useState("");
+  const chipRail = useRef<HTMLDivElement>(null);
+  const [chipFade, setChipFade] = useState({ left: false, right: false });
   const [previousPositions, setPreviousPositions] = useState<Record<string, number>>({});
   const professorByKey = useMemo(() => new Map(professors.map((professor) => [professor.key, professor])), [professors]);
   const localByName = useMemo(() => new Map(professors.map((professor) => [normalizedName(professor.key), professor])), [professors]);
@@ -101,6 +103,39 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
     : !faculty ? facultyBoards.slice(0, 3) : !subject ? subjectBoards.slice(0, 3) : subjectBoards.filter((board) => board.key === subject);
   const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
+  const phase = !campus ? 0 : !faculty ? 1 : !subject ? 2 : 3;
+  const phaseLabel = ["Campus", "Facultad", "Materia"][phase];
+  const phaseOptions = phase === 0 ? campuses.map((name) => ({ key: name, title: name })) : phase === 1 ? facultyBoards : phase === 2 ? subjectBoards : [];
+
+  useEffect(() => {
+    const rail = chipRail.current;
+    if (!rail) return;
+    rail.scrollLeft = 0;
+    const measure = () => setChipFade({ left: rail.scrollLeft > 2, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2 });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [phase, phaseOptions.length]);
+
+  function choosePhaseOption(key: string) {
+    if (phase === 0) { setCampus(key); setFaculty(""); setSubject(""); }
+    if (phase === 1) { setFaculty(key); setSubject(""); }
+    if (phase === 2) setSubject(key);
+    setSelectedKey("");
+  }
+
+  function goBack() {
+    if (phase === 3) setSubject("");
+    else if (phase === 2) setFaculty("");
+    else if (phase === 1) setCampus("");
+    setSelectedKey("");
+  }
+
+  function resetRanking() {
+    setCampus(""); setFaculty(""); setSubject(""); setSelectedKey("");
+  }
 
   function selectProfessor(professor: Professor) {
     setSelectedKey(professor.key);
@@ -109,17 +144,27 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
   }
 
   return <div className="dashboard-ranking">
-    <div className="dashboard-ranking-heading"><Typography type="h2">{heading}</Typography></div>
+    <div className="dashboard-ranking-heading"><Typography type="h2">{heading}</Typography>{phase > 0 && <div className="dashboard-ranking-navigation">
+      <button type="button" onClick={goBack}><ArrowLeft size={15} /> Volver</button>
+      <button type="button" onClick={resetRanking}><RotateCcw size={15} /> Reiniciar</button>
+    </div>}</div>
     <div className="dashboard-ranking-facets" aria-label="Explorar ranking">
-      <div className="dashboard-ranking-facet-row"><span className="dashboard-ranking-facet-label">Campus</span><div className="dashboard-ranking-chips">
-        {campuses.map((name) => <button type="button" key={name} aria-pressed={campus === name} onClick={() => { setCampus(campus === name ? "" : name); setFaculty(""); setSubject(""); setSelectedKey(""); }}>{name}</button>)}
-      </div></div>
-      {campus && <div className="dashboard-ranking-facet-row"><span className="dashboard-ranking-facet-label">Facultad</span><div className="dashboard-ranking-chips">
-        {facultyBoards.map((board) => <button type="button" key={board.key} title={board.title} aria-pressed={faculty === board.key} onClick={() => { setFaculty(faculty === board.key ? "" : board.key); setSubject(""); setSelectedKey(""); }}>{board.title}</button>)}
-      </div></div>}
-      {faculty && <div className="dashboard-ranking-facet-row"><span className="dashboard-ranking-facet-label">Materia</span><div className="dashboard-ranking-chips">
-        {subjectBoards.map((board) => <button type="button" key={board.key} title={board.title} aria-pressed={subject === board.key} onClick={() => { setSubject(subject === board.key ? "" : board.key); setSelectedKey(""); }}>{board.title}</button>)}
-      </div></div>}
+      <div className="dashboard-ranking-path" aria-label="Selección actual">
+        <span data-current={phase === 0}>Campus{campus && <strong>{campus}</strong>}</span><span aria-hidden="true">/</span>
+        <span data-current={phase === 1}>Facultad{faculty && <strong>{faculty}</strong>}</span><span aria-hidden="true">/</span>
+        <span data-current={phase >= 2}>Materia{subject && <strong>{subjectBoards.find((board) => board.key === subject)?.title}</strong>}</span>
+      </div>
+      {phase < 3 && <div key={phase} className="dashboard-ranking-facet-row" data-phase={phase}>
+        <span className="dashboard-ranking-facet-label">{phaseLabel}</span>
+        <div className="dashboard-ranking-chip-viewport" data-fade-left={chipFade.left} data-fade-right={chipFade.right}>
+          <div ref={chipRail} className="dashboard-ranking-chips" onScroll={() => {
+            const rail = chipRail.current;
+            if (rail) setChipFade({ left: rail.scrollLeft > 2, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2 });
+          }}>
+            {phaseOptions.map((option) => <button type="button" key={option.key} title={option.title} onClick={() => choosePhaseOption(option.key)}>{option.title}</button>)}
+          </div>
+        </div>
+      </div>}
     </div>
     <AnimatePresence mode="wait" initial={false}><motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
       {boards.map(({ key, title, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={key}>
