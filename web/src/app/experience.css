@@ -383,7 +383,9 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-toggle-list > div { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 12px 0; border-top: 1px solid #e3e8e4; font-size: 14px; }
 .dashboard-toggle-list > div > span { display: grid; gap: 4px; }
 .dashboard-toggle-list small { color: #68746a; font-size: 12px; }
-.dashboard-toggle-list strong { font-weight: 600; }
+.dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.dashboard-toggle-list strong svg { flex: none; }
+.dashboard-settings-account dt { display: inline-flex; align-items: center; gap: 8px; }
 .dashboard-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 .dashboard-form-message { margin: 0; color: #a82720; font-size: 13px; }
 .dashboard-notification-card { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: start; gap: 16px; min-width: 0; padding: 20px 22px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }

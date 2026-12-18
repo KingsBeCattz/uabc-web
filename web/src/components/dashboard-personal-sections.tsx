@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
@@ -143,10 +143,10 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
   return <div className="dashboard-section-stack"><Card className="dashboard-info-card"><Typography type="h3">Apariencia</Typography>
     <div className="dashboard-toggle-list"><div><span><strong><Moon size={16} aria-hidden="true" /> Modo oscuro</strong><small>Usa colores oscuros en la app y el generador de horarios.</small></span><Switch aria-label="Modo oscuro" isSelected={darkMode} onChange={(value) => { setDarkMode(value); setAppTheme(value ? "dark" : "light"); }}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
   </Card><Card className="dashboard-info-card"><Typography type="h3">Interacciones</Typography>
-    <div className="dashboard-toggle-list"><div><span><strong>Permitir me gusta</strong><small>Otras personas pueden reaccionar a tus publicaciones.</small></span><Switch aria-label="Permitir me gusta" isSelected={likes} isDisabled={busy} onChange={(value) => void update(value, comments)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
-    <div><span><strong>Permitir comentarios</strong><small>Otras personas pueden responder a tus publicaciones.</small></span><Switch aria-label="Permitir comentarios" isSelected={comments} isDisabled={busy} onChange={(value) => void update(likes, value)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
+    <div className="dashboard-toggle-list"><div><span><strong><Heart size={16} aria-hidden="true" />Permitir me gusta</strong><small>Otras personas pueden reaccionar a tus publicaciones.</small></span><Switch aria-label="Permitir me gusta" isSelected={likes} isDisabled={busy} onChange={(value) => void update(value, comments)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
+    <div><span><strong><MessageCircle size={16} aria-hidden="true" />Permitir comentarios</strong><small>Otras personas pueden responder a tus publicaciones.</small></span><Switch aria-label="Permitir comentarios" isSelected={comments} isDisabled={busy} onChange={(value) => void update(likes, value)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
     {error && <p role="alert" className="dashboard-form-message">{error}</p>}</Card>
-    <Card className="dashboard-info-card"><Typography type="h3">Cuenta</Typography><dl><div><dt>Correo</dt><dd>{account.email}</dd></div></dl><Button variant="outline" onPress={onProfile}>Editar perfil</Button></Card>
+    <Card className="dashboard-info-card dashboard-settings-account"><Typography type="h3">Cuenta</Typography><dl><div><dt><Mail size={16} aria-hidden="true" />Correo</dt><dd>{account.email}</dd></div></dl><Button variant="outline" onPress={onProfile}><Pencil size={16} aria-hidden="true" />Editar perfil</Button></Card>
   </div>;
 }
 

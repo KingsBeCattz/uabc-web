@@ -84,7 +84,6 @@ html[data-app-theme="dark"] :is(.calendar-limit-line p,.filter-change-button:hov
 html[data-app-theme="dark"] :is(.teacher-list-item.is-dragging,.teacher-list-item:hover) { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { background: #303732; border-color: #5b9470; }
 html[data-app-theme="dark"] .save-schedule-option:has(input:checked) .save-schedule-check { background: #3ea76c; border-color: #3ea76c; color: #102016; }
-html[data-app-theme="dark"] .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; }
 
 /* Planner controls and progress markers use the same contrast as the dark app. */
 html[data-app-theme="dark"] .career-picker .select__trigger { background-color: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
