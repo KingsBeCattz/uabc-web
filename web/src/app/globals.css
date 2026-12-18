@@ -28,6 +28,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .career-coverage-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .career-coverage-option > span:first-child { min-width: 0; flex: 1; }
 .career-coverage-count { display: inline-flex; min-width: 38px; flex: none; align-items: center; justify-content: center; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.career-picker .select__value .career-coverage-count { margin-inline-start: 8px; vertical-align: middle; }
 .career-coverage-count.coverage-none { background: #fde8e8; color: #a12e35; }
 .career-coverage-count.coverage-partial { background: #fff1d8; color: #825910; }
 .career-coverage-count.coverage-all { background: #dff3e6; color: #16633b; }
