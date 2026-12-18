@@ -24,7 +24,7 @@ function RecentUpdates({ changes }: { changes: RecentChange[] }) {
     <h2>Actualizaciones</h2>
     <ol>{changes.slice(0, 4).map((change) => <li key={change.hash}>
       <time dateTime={change.committedAt}>{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "America/Tijuana" }).format(new Date(change.committedAt))}</time>
-      <p>{change.title}</p>
+      <p>{change.title.charAt(0).toLocaleUpperCase("es-MX") + change.title.slice(1)}</p>
     </li>)}</ol>
   </aside>;
 }

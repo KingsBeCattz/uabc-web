@@ -512,7 +512,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-column { display: grid; grid-template-areas: "composer" "updates" "posts"; gap: 16px; width: min(680px,100%); margin-inline: auto; }
 .feed-column > .feed-composer { grid-area: composer; }
 .feed-column > .feed-list { grid-area: posts; }
-.feed-updates { grid-area: updates; min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
+.feed-updates { grid-area: updates; align-self: start; min-width: 0; height: fit-content; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
 .feed-updates h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
 .feed-updates ol { position: relative; display: grid; gap: 16px; margin: 16px 0 0; padding: 0 0 0 24px; list-style: none; }
 .feed-updates ol::before { position: absolute; top: 5px; bottom: 7px; left: 4px; width: 1px; background: #d9e0da; content: ""; }
