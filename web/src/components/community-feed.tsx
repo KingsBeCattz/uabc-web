@@ -11,6 +11,7 @@ import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import type { Bundle } from "@/lib/scheduler";
+import { activitiesAround } from "@/lib/school-calendar";
 
 export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; mine: number };
@@ -19,23 +20,21 @@ type Destination = "profesores" | "marketplace" | "comida";
 export type RecentChange = { hash: string; title: string; committedAt: string };
 
 function PeriodsCard() {
-  const current = new Date();
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Tijuana", year: "numeric", month: "numeric" }).formatToParts(current);
-  const year = Number(parts.find((part) => part.type === "year")?.value);
-  const month = Number(parts.find((part) => part.type === "month")?.value);
-  const periodIndex = year * 2 + (month >= 7 ? 1 : 0);
-  const period = (offset: number) => {
-    const index = periodIndex + offset;
-    return `${Math.floor(index / 2)}-${index % 2 + 1}`;
-  };
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const today = ["year", "month", "day"].map((type) => parts.find((part) => part.type === type)?.value).join("-");
+  const { next, current, previous } = activitiesAround(today);
 
   return <section className="feed-periods" aria-label="Periodos escolares">
     <h2>Periodos</h2>
-    <ol>
-      <li data-state="next"><span>Siguiente</span><strong>{period(1)}</strong></li>
-      <li data-state="current"><span>Actual</span><strong>{period(0)}</strong></li>
-      <li data-state="past"><span>Anterior</span><strong>{period(-1)}</strong></li>
-    </ol>
+    <div className="feed-periods-timeline">
+      <svg className="feed-periods-path" viewBox="0 0 48 240" fill="none" aria-hidden="true"><path d="M24 40 C24 75 8 75 8 120 S24 165 24 200" /></svg>
+      <ol>
+        <li data-state="next"><span>Próximo</span><strong>{next?.title ?? "Por confirmar"}</strong><small>{next?.dates ?? ""}</small></li>
+        <li data-state="current"><span>Ahora</span><strong>{current?.title ?? "Sin actividad marcada"}</strong><small>{current?.dates ?? "Hoy"}</small></li>
+        <li data-state="past"><span>Anterior</span><strong>{previous?.title ?? "Sin registro"}</strong><small>{previous?.dates ?? ""}</small></li>
+      </ol>
+    </div>
+    <a className="feed-periods-source" href="https://www.uabc.mx/wp-content/uploads/2026/08/Calendario_de_Actividades_2026-2_2027-1.pdf" target="_blank" rel="noopener noreferrer">Calendario oficial ↗</a>
   </section>;
 }
 
