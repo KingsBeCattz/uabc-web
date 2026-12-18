@@ -40,6 +40,31 @@ export function matchesPdfCourse(sourceName: string, pdfName: string) {
   return true;
 }
 
+export function rankingSubjectLabels(
+  current: { key: string; name: string }[],
+  historical: string[],
+  official: { key: string; name: string }[] = current,
+) {
+  const labels = new Map(current.map((subject) => [subject.key, subject.name]));
+  const officialNames = new Map(official.map((subject) => [subject.key, subject.name]));
+  const bucketKey = (value: string) => {
+    const words = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+    return `${words[0]?.slice(0, 4) ?? ""}:${words.length}`;
+  };
+  const buckets = new Map<string, string[]>();
+  for (const name of labels.values()) buckets.set(bucketKey(name), [...(buckets.get(bucketKey(name)) ?? []), name]);
+  for (const course of historical) {
+    if (course.length < 6 || /[�]/.test(course)) continue;
+    const key = pdfCourseKey(course);
+    const bucket = bucketKey(course);
+    if (!key || labels.has(key) || buckets.get(bucket)?.some((name) => matchesPdfCourse(course, name))) continue;
+    const name = officialNames.get(key) ?? course;
+    labels.set(key, name);
+    buckets.set(bucket, [...(buckets.get(bucket) ?? []), name]);
+  }
+  return [...labels].map(([key, name]) => ({ key, name }));
+}
+
 const aliases: Record<string, Record<string, string>> = {
   Tijuana: {
     fcqi: "Facultad de Ciencias Químicas e Ingeniería",

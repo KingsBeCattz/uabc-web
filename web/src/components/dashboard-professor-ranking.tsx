@@ -11,7 +11,7 @@ import type { Professor, RankingSubject } from "@/lib/professors";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
-import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, ratingScore } from "@/lib/ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -42,7 +42,7 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
     const matchedLocal = localEntries.filter(includesLocal);
     const locallyRatedKeys = new Set(matchedLocal.filter((entry) => entry.rating !== null).map((entry) => normalizedName(entry.professor.key)));
     const all: BoardEntry[] = [
-      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(normalizedName(entry.catalog_key))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating, count: entry.rating_count })),
+      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(normalizedName(entry.catalog_key))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count })),
       ...matchedLocal.filter((entry) => entry.rating !== null || !publicKeys.has(normalizedName(entry.professor.key))),
     ];
     all.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
@@ -101,7 +101,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...professors.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)))]
     .filter((professor) => matches(`${professor.name} ${professor.courses.join(" ")}`, query.trim())).slice(0, 8) : [], [professors, query]);
   const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
-  const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus) && entry.rating_count > 0), [campus]);
+  const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus)), [campus]);
   const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(
     entry.departments, campus, localByName.get(normalizedName(entry.catalog_key))?.locations,
   )])), [campusProfiles, campus, localByName]);
@@ -122,7 +122,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const facultyBoards = useMemo(() => makeBoards(campusProfiles, campusLocalEntries, [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))].map((name) => ({
     key: name, title: name, includes: (entry: typeof publicProfessors[number]) => campusProfileFaculties.get(entry.key)?.includes(name) ?? false,
     includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === name) ?? false,
-  })), 100), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
+  })), 100, 7, true), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
   const facultyProfiles = useMemo(() => campusProfiles.filter((entry) => campusProfileFaculties.get(entry.key)?.includes(faculty)), [campusProfiles, campusProfileFaculties, faculty]);
   const facultyLocalEntries = useMemo(() => campusLocalEntries.filter((entry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty)), [campusLocalEntries, campus, faculty]);
   const facultyProfileCourses = useMemo(() => new Map(facultyProfiles.map((entry) => {
@@ -135,10 +135,11 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const subjectBoards = useMemo(() => {
     if (!faculty) return [];
     const pdfSubjects = rankingSubjects.filter((item) => item.campus === campus && item.faculty === faculty);
-    const subjectsByKey = new Map(pdfSubjects.map((item) => [item.key, item]));
+    const labels = rankingSubjectLabels(pdfSubjects, facultyProfiles.flatMap((entry) => entry.courses), rankingSubjects);
+    const subjectsByKey = new Map(labels.map((item) => [item.key, item]));
     const profilesBySubject = new Map<string, Map<string, typeof publicProfessors[number]>>();
     const localBySubject = new Map<string, Map<string, BoardEntry>>();
-    const resolvedCourses = new Map<string, typeof pdfSubjects[number] | undefined>();
+    const resolvedCourses = new Map<string, typeof labels[number] | undefined>();
     const resolveSubject = (course: string) => {
       if (resolvedCourses.has(course)) return resolvedCourses.get(course);
       const exact = subjectsByKey.get(pdfCourseKey(course));
@@ -163,7 +164,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
         localBySubject.set(key, local);
       }
     }
-    return pdfSubjects.map(({ key, name: title }) => makeBoards(
+    return [...subjectsByKey.values()].map(({ key, name: title }) => makeBoards(
       [...(profilesBySubject.get(key)?.values() ?? [])],
       [...(localBySubject.get(key)?.values() ?? [])],
       [{ key, title, includes: () => true, includesLocal: () => true }],
@@ -307,7 +308,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
           </ListBox> : <p className="dashboard-ranking-empty">Aún no hay valoraciones.</p>}
         </ScrollShadow>
       </Card>)}
-      {!boards.length && <p className="dashboard-ranking-empty">Aún no hay valoraciones para esta selección.</p>}
+      {!boards.length && <p className="dashboard-ranking-empty">{phase >= 2 ? "Aún no hay materias registradas para esta facultad." : "Aún no hay valoraciones para esta selección."}</p>}
     </motion.div></AnimatePresence>
     <div className="dashboard-ranking-search-area">
       <Typography type="h3">Buscar profesor</Typography>

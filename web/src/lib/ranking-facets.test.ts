@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, ratingScore } from "./ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingSubjects } from "./professors";
 
@@ -49,5 +49,19 @@ describe("ranking facets", () => {
       location.courses.some((course) => pdfCourseKey(course) === differential?.key),
     ));
     expect(assigned.length).toBeGreaterThanOrEqual(15);
+  });
+
+  it("keeps official PDF titles and adds subjects from historical profiles where no current schedule exists", () => {
+    const official = [{ key: "calculodiferencial", name: "Cálculo Diferencial" }];
+    expect(rankingSubjectLabels(official, ["Calculo diferencial", "Mercadotecnia", "Mercadotecniaa"], official)).toEqual([
+      official[0], { key: "mercadotecnia", name: "Mercadotecnia" },
+    ]);
+    const fcaProfiles = publicProfessorIndex.filter((profile) =>
+      profile.campuses.includes("Mexicali") && facultyNamesForProfile(profile.departments, "Mexicali").includes("Facultad de Ciencias Administrativas"),
+    );
+    const fcaCurrent = rankingSubjects.filter((subject) => subject.campus === "Mexicali" && subject.faculty === "Facultad de Ciencias Administrativas");
+    expect(fcaCurrent).toHaveLength(0);
+    expect(fcaProfiles.filter((profile) => profile.rating_count > 0).length).toBeGreaterThan(100);
+    expect(rankingSubjectLabels(fcaCurrent, fcaProfiles.flatMap((profile) => profile.subjects.map((subject) => subject.name)), rankingSubjects).length).toBeGreaterThan(100);
   });
 });
