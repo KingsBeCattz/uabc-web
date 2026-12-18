@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
-import { professors, rankingSubjects } from "./professors";
+import { professors, rankingProfessors, rankingSubjects } from "./professors";
+import { importedPrograms } from "./faculty-catalog";
+import recentSchedules from "@/data/recent-2027-1.json";
+import rankingHistory from "@/data/ranking-history.json";
 
 describe("ranking facets", () => {
   it("resolves source abbreviations within the selected campus", () => {
@@ -63,5 +66,15 @@ describe("ranking facets", () => {
     expect(fcaCurrent).toHaveLength(0);
     expect(fcaProfiles.filter((profile) => profile.rating_count > 0).length).toBeGreaterThan(100);
     expect(rankingSubjectLabels(fcaCurrent, fcaProfiles.flatMap((profile) => profile.subjects.map((subject) => subject.name)), rankingSubjects).length).toBeGreaterThan(100);
+  });
+
+  it("imports newly published 2027-1 schedules and keeps older teachers in the ranking only", () => {
+    const fcqi = importedPrograms.find((program) => program.campus === "Tijuana" && program.name === "Ingeniería Industrial" && program.faculty.includes("Químicas"));
+    expect(fcqi?.offerings.length).toBeGreaterThan(100);
+    expect(importedPrograms.some((program) => program.campus === "Mexicali" && program.name === "Licenciatura en Cirujano Dentista")).toBe(true);
+    expect(recentSchedules.every((program) => program.rows.every((row) => row.materia.length > 0 && !row.materia.includes("�")))).toBe(true);
+    expect(rankingHistory.every((row) => row.period.startsWith("2025-") || row.period.startsWith("2026-"))).toBe(true);
+    expect(rankingProfessors.length).toBeGreaterThan(professors.length);
+    expect(rankingProfessors.some((professor) => professor.key === "BELTRAN PRADO PAOLA XIMENA" && professor.locations?.some((location) => location.campus === "Ensenada"))).toBe(true);
   });
 });

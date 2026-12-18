@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.25.0-beta",
+  "version": "0.26.0-beta",
   "private": true,
   "scripts": {
     "dev": "next dev",

@@ -1,6 +1,7 @@
 import { careerName } from "./career-names";
 export { careerName };
 import rawCatalog from "@/data/oferta-2027-1.json";
+import historicalCatalog from "@/data/ranking-history.json";
 import { type Offering } from "@/lib/scheduler";
 import { importedPrograms } from "@/lib/faculty-catalog";
 import { teacherIdentity } from "@/lib/teacher-names";
@@ -38,6 +39,13 @@ for (const { offering, campus, faculty } of sourcedOfferings) {
   const labelScore = (label: string) => Number(/[áéíóúñ]/i.test(label)) * 2 + Number(/[a-z]/.test(label) && /[A-Z]/.test(label));
   if (!previous || labelScore(name) > labelScore(previous.name)) pdfSubjects.set(id, { campus, faculty, key, name });
 }
+for (const row of historicalCatalog) {
+  const name = pdfCourseName(row.subject);
+  const key = pdfCourseKey(name);
+  if (!key) continue;
+  const id = `${row.campus}:${row.faculty}:${key}`;
+  if (!pdfSubjects.has(id)) pdfSubjects.set(id, { campus: row.campus, faculty: row.faculty, key, name });
+}
 export const rankingSubjects = [...pdfSubjects.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 for (const { offering, campus, faculty, career } of sourcedOfferings) {
@@ -68,6 +76,26 @@ export const professors: Professor[] = [...grouped.values()].map((data) => ({
     courses: [...courses].sort((a, b) => a.localeCompare(b, "es")),
   })),
 })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+// Historical rows are available in the ranking, never in the schedule creator.
+const rankingByIdentity = new Map(professors.map((professor) => [teacherIdentity(professor.key), {
+  ...professor, courses: [...professor.courses], locations: professor.locations?.map((location) => ({ ...location, courses: [...location.courses] })) ?? [],
+}]));
+for (const row of historicalCatalog) {
+  const identity = teacherIdentity(row.teacher);
+  const professor = rankingByIdentity.get(identity) ?? {
+    key: row.teacher, name: properName(row.teacher), careers: [], courses: [], groups: 0, locations: [],
+  };
+  if (!professor.courses.some((course) => pdfCourseKey(course) === pdfCourseKey(row.subject))) professor.courses.push(row.subject);
+  const location = professor.locations.find((item) => item.campus === row.campus && item.faculty === row.faculty);
+  if (location) {
+    if (!location.courses.some((course) => pdfCourseKey(course) === pdfCourseKey(row.subject))) location.courses.push(row.subject);
+  } else {
+    professor.locations.push({ campus: row.campus, faculty: row.faculty, courses: [row.subject] });
+  }
+  rankingByIdentity.set(identity, professor);
+}
+export const rankingProfessors: Professor[] = [...rankingByIdentity.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 export const professorKeys = originalKeys;
 const canonicalKeys = new Map([...grouped].map(([identity, professor]) => [identity, professor.key]));

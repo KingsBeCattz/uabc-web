@@ -1,0 +1,415 @@
+[
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-TCI-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 376,
+    "imported": 376
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-TCQ-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 58,
+    "imported": 58
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-IC-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 79,
+    "imported": 79
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-ISTE-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 149,
+    "imported": 149
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-IE-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 98,
+    "imported": 98
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-II-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 280,
+    "imported": 280
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-IQ-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 112,
+    "imported": 112
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-QI-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 136,
+    "imported": 136
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-QFB-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 49,
+    "imported": 49
+  },
+  {
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/12/Horarios-LQFB-2027-1.pdf",
+    "period": "2027-1",
+    "rows": 242,
+    "imported": 242
+  },
+  {
+    "url": "https://odontologia.mxl.uabc.mx/odo3/wp-content/uploads/2026/12/Horarios.pdf",
+    "period": "2027-1",
+    "rows": 347,
+    "imported": 347
+  },
+  {
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2026/12/ADMINISTACION-2.pdf",
+    "period": "2027-1",
+    "rows": 242,
+    "imported": 242
+  },
+  {
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2026/12/CONTADURIA.pdf",
+    "period": "2027-1",
+    "rows": 205,
+    "imported": 205
+  },
+  {
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2026/12/CIENCIAS-DE-LA-COMUNICACION.pdf",
+    "period": "2027-1",
+    "rows": 88,
+    "imported": 88
+  },
+  {
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2026/12/DERECHO.pdf",
+    "period": "2027-1",
+    "rows": 444,
+    "imported": 444
+  },
+  {
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2026/12/TC-CONTABLE-ADMTVA.pdf",
+    "period": "2027-1",
+    "rows": 169,
+    "imported": 169
+  },
+  {
+    "url": "https://fpie.mxl.uabc.mx/wp-content/uploads/2026/12/Horarios_licenciatura_2027-1_FPIE.pdf",
+    "period": "2027-1",
+    "imported": 580
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/TCCE_2026-2.pdf",
+    "rows": 45,
+    "imported": 45
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/TCCN_2026-2.pdf",
+    "rows": 55,
+    "imported": 55
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/Biologia_2026-2.pdf",
+    "rows": 154,
+    "imported": 143
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/Fisica_2026-2.pdf",
+    "rows": 70,
+    "imported": 66
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/Ciencias_Computacionales_2026-2.pdf",
+    "rows": 78,
+    "imported": 78
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/Matematicas_Aplicadas_2026-2.pdf",
+    "rows": 62,
+    "imported": 62
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/2/Ciencia_de_Datos_2026-2.pdf",
+    "rows": 70,
+    "imported": 67
+  },
+  {
+    "campus": "Mexicali",
+    "faculty": "Facultad de Ingeniería",
+    "period": "2026-2",
+    "url": "https://ingenieria.mxl.uabc.mx/fim/wp-content/uploads/2026/06/Horarios-2026-2.pdf",
+    "rows": 2982,
+    "imported": 2938
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Ciencias Químicas e Ingeniería",
+    "period": "2026-2",
+    "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/09/7_Ingeniero_Industrial_2026-2.pdf",
+    "rows": 260,
+    "imported": 259
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Contaduría y Administración",
+    "period": "2026-2",
+    "url": "https://fca.tij.uabc.mx/documents/content/wyVxQczmTUSc4sgintLjdAo78e",
+    "rows": 156,
+    "imported": 148
+  },
+  {
+    "campus": "Mexicali",
+    "faculty": "Facultad de Pedagogía e Innovación Educativa",
+    "period": "2026-2",
+    "url": "https://fpie.mxl.uabc.mx/wp-content/uploads/2026/06/FPIE_Horarios-2026-2.pdf",
+    "rows": 566,
+    "imported": 566
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/TCCE.pdf",
+    "rows": 43,
+    "imported": 40
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/TCCN.pdf",
+    "rows": 64,
+    "imported": 57
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/Biologia.pdf",
+    "rows": 143,
+    "imported": 135
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/Fisica.pdf",
+    "rows": 73,
+    "imported": 71
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/CienciasComputacionales.pdf",
+    "rows": 84,
+    "imported": 78
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/MatematicasAplicadas.pdf",
+    "rows": 60,
+    "imported": 60
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2026-1",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2026/1/CienciadeDatos.pdf",
+    "rows": 62,
+    "imported": 59
+  },
+  {
+    "campus": "Mexicali",
+    "faculty": "Facultad de Ingeniería",
+    "period": "2025-2",
+    "url": "https://ingenieria.mxl.uabc.mx/fim/wp-content/uploads/2025/06/Horarios-2025-2.pdf",
+    "rows": 2958,
+    "imported": 2914
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/Biologia.pdf",
+    "rows": 132,
+    "imported": 132
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/Fisica.pdf",
+    "rows": 67,
+    "imported": 61
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/LCC.pdf",
+    "rows": 74,
+    "imported": 71
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/LMA.pdf",
+    "rows": 66,
+    "imported": 66
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/TCCE.pdf",
+    "rows": 60,
+    "imported": 60
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/TCCN.pdf",
+    "rows": 51,
+    "imported": 51
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias",
+    "period": "2025-2",
+    "url": "https://ciencias.ens.uabc.mx/documentos/horarios/2025/2/LCD.pdf",
+    "rows": 61,
+    "imported": 61
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/LAE-escolarizado-1-1.pdf",
+    "rows": 204,
+    "imported": 197
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Contaduria-1.pdf",
+    "rows": 193,
+    "imported": 193
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Comunicacion.pdf",
+    "rows": 92,
+    "imported": 88
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Educacion.pdf",
+    "rows": 141,
+    "imported": 141
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Inteligencia-de-Negocios-4-1.pdf",
+    "rows": 120,
+    "imported": 118
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Psicologia.pdf",
+    "rows": 317,
+    "imported": 293
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Derecho-escolarizado-2-1.pdf",
+    "rows": 456,
+    "imported": 417
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Sociologia.pdf",
+    "rows": 45,
+    "imported": 45
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/TCCAdministrativas.pdf",
+    "rows": 169,
+    "imported": 169
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/TCCS-Escolarizado.pdf",
+    "rows": 179,
+    "imported": 177
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/TCCS-Semiescolarizado.pdf",
+    "rows": 40,
+    "imported": 40
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Administracion-Semi.pdf",
+    "rows": 166,
+    "imported": 164
+  },
+  {
+    "campus": "Ensenada",
+    "faculty": "Facultad de Ciencias Administrativas y Sociales",
+    "period": "2025-2",
+    "url": "https://fcays.ens.uabc.mx/wp-content/uploads/2025/06/Derecho-Semi-4-1.pdf",
+    "rows": 91,
+    "imported": 83
+  }
+]

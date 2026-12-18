@@ -1,15 +1,27 @@
 import additional from "../data/additional-2027-1.json";
+import recent from "../data/recent-2027-1.json";
 import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { gridPrograms } from "./engineering-catalog";
 import { careerName } from "./career-names";
 import type { Offering } from "./scheduler";
 
-const extra = additional.map(({ campus, faculty, name, rows, urls }) => {
+const mergedExtra = new Map<string, { campus: string; faculty: string; name: string; rows: (typeof additional[number]["rows"][number])[]; urls: string[] }>();
+for (const program of [...additional, ...recent]) {
+  const id = `${program.campus}:${program.faculty}:${program.name}`;
+  const previous = mergedExtra.get(id);
+  if (previous) {
+    previous.rows.push(...program.rows);
+    previous.urls.push(...program.urls);
+  } else {
+    mergedExtra.set(id, { ...program, rows: [...program.rows], urls: [...program.urls] });
+  }
+}
+const extra = [...mergedExtra.values()].map(({ campus, faculty, name, rows, urls }) => {
   const key = `${name} · ${campus}`;
   const offerings = rows.map((row): Offering => ({
     ...row, carrera: key, plan: "", capacidad: null, salon: null,
-    id: `${key}-${row.grupoPagina}-${row.control}-${row.clave}`,
+    id: `${key}-${row.grupoPagina}-${row.control}-${row.clave}-${row.tipo}`,
     tipo: row.tipo as Offering["tipo"], sesiones: row.sesiones as Offering["sesiones"],
   }));
   return { campus, faculty, key, name, urls, offerings, core: key };
@@ -33,7 +45,7 @@ const choices = [...importedPrograms, ...legacyPrograms.map(key => {
     faculty: sciences ? "Facultad de Ciencias" : "Facultad de Ingeniería",
   };
 })];
-const normalize = (name: string) => name.replace(/^Licenciatura en /, "").toLowerCase();
+const normalize = (name: string) => name.replace(/^Licenciatura en /, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const campuses = [...new Set(registry.options.map(o => o.campus))];
 export const faculties = campuses.flatMap(campus => {
   const options = registry.options.filter(o => o.campus === campus);

@@ -55,12 +55,14 @@ def session(day, start, end):
     return dict(dia=DAYS[day], inicio=start, fin=end)
 
 
-def report(pdf):
+def report(pdf, period="2027-1"):
     # RPLAN005 uses a pair of vertically aligned times per weekday and
     # a subject key above its control number at the left of each row.
     for page in pdf:
         text = page.get_text()
-        if "2027-1" not in text or "RPLAN005" not in text:
+        if "RPLAN005" not in text:
+            continue
+        if f"Periodo: {period}" not in text:
             raise ValueError("Unexpected report or term")
         group = re.search(r"GRUPO:\s*(\d+)", text)
         if not group:
