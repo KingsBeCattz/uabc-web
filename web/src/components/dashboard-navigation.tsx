@@ -240,7 +240,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
-          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span>{label}</button>)}
+          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="dashboard-sidebar-label">{label}</span>{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</button>)}
         </nav>
       </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>
@@ -252,7 +252,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
-        active === "comida" ? <FoodSection posts={posts} onFeed={() => selectNav("feed")} /> :
+        active === "comida" ? <FoodSection /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} /> :

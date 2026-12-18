@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Avatar, Button, Card, Typography } from "@heroui/react";
-import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MapPin, MessageSquare, Store, UserRound, Utensils } from "lucide-react";
+import { Avatar, Button, Card, EmptyState, Typography } from "@heroui/react";
+import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MessageSquare, Store, UserRound, Utensils } from "lucide-react";
 import type { FeedPostRow, MarketplaceItemRow, ReviewRow, SupportTicketRow } from "@/lib/db";
 
 export type DashboardAccount = { id: string; email: string; name: string; campus: string | null; faculty: string | null; career: string | null; bio: string | null; savedPlans: number; role: string };
@@ -28,9 +28,8 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
   return <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Cuenta</Typography><dl><div><dt>Correo</dt><dd>{account.email}</dd></div><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div></dl><Button variant="outline" onPress={onProfile}><UserRound size={16} />Ver mi perfil</Button></Card><Card className="dashboard-info-card"><Typography type="h3">Sesión</Typography><Typography type="body-sm" color="muted">Tu sesión se conserva en este navegador.</Typography><form action="/api/auth/logout" method="post"><Button type="submit" variant="outline" className="dashboard-settings-logout" data-cuelume-close=""><LogOut size={16} />Cerrar sesión</Button></form></Card></div>;
 }
 
-export function FoodSection({ posts, onFeed }: { posts: FeedPostRow[]; onFeed: () => void }) {
-  const mentions = posts.filter((post) => /comer|comida|restaurante|caf[eé]|tacos|burrito|lonche/i.test(post.body)).slice(0, 8);
-  return <div className="dashboard-section-stack"><Card className="dashboard-info-card"><Typography type="h3">Recomendaciones de la comunidad</Typography><Typography type="body-sm" color="muted">Conversaciones sobre dónde comer cerca del campus.</Typography>{mentions.length ? <div className="dashboard-activity-list">{mentions.map((post) => <div key={post.id}><span className="dashboard-activity-icon"><Utensils size={18} /></span><p><strong>{post.author}</strong><small>{post.body}</small></p></div>)}</div> : <div className="dashboard-empty-state"><MapPin size={24} /><Typography type="body-sm" color="muted">Todavía no hay recomendaciones.</Typography></div>}<Button variant="outline" onPress={onFeed}>Compartir una recomendación</Button></Card></div>;
+export function FoodSection() {
+  return <div className="dashboard-section-stack"><EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><Utensils size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Próximamente</Typography><Typography type="body-sm" color="muted">Estamos preparando la sección de restaurantes.</Typography></EmptyState></div>;
 }
 
 export function SupportSection({ isAdmin }: { isAdmin: boolean }) {
