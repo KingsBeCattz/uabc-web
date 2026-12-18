@@ -599,9 +599,9 @@ function TradingCardsSection({
                         loop
                         muted
                         playsInline
-                        poster={index === 1 ? "/landing-recalcula-v1-poster.jpg" : "/landing-generador-v2-poster.jpg"}
+                        poster={index === 1 ? "/landing-recalcula-v2-poster.jpg" : "/landing-generador-v2-poster.jpg"}
                         preload="metadata"
-                        src={index === 1 ? "/landing-recalcula-v1.mp4" : "/landing-generador-v2.mp4"}
+                        src={index === 1 ? "/landing-recalcula-v2.mp4" : "/landing-generador-v2.mp4"}
                       />
                     </div>
                   </Card>
