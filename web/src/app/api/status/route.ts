@@ -10,7 +10,7 @@ export async function GET() {
     }),
     Promise.resolve().then(() => db().prepare(`SELECT component, COUNT(*) AS total, SUM(ok) AS successful,
       MAX(checked_at) AS last_checked, (SELECT ok FROM service_checks AS latest WHERE latest.component = service_checks.component ORDER BY checked_at DESC, id DESC LIMIT 1) AS latest_ok
-      FROM service_checks WHERE checked_at >= datetime('now', '-30 days') GROUP BY component`).all()),
+      FROM service_checks WHERE datetime(checked_at) >= datetime('now', '-30 days') GROUP BY component`).all()),
     Promise.resolve().then(() => db().prepare("SELECT last_seen, guild_count FROM cima_shard_heartbeat WHERE shard_id = 0").get()),
   ]);
   return Response.json({

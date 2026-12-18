@@ -49,16 +49,16 @@ export function ServiceStatus() {
     if (key === "images" || key === "optimizer") return samples.get(key)?.latest_ok === 1 ? "ok" : samples.has(key) ? "error" : "unknown";
     return health[key] === "ok" ? "ok" : "error";
   });
-  const verified = current.slice(0, 6);
-  const failures = verified.filter((state) => state === "error").length;
-  const status = failed ? "No se pudo consultar el estado" : failures ? `${failures} ${failures === 1 ? "componente presenta" : "componentes presentan"} incidencias` : "Estado de los servicios";
+  const online = current.filter((state) => state === "ok").length;
+  const unavailable = current.filter((state) => state === "error" || state === "offline").length;
+  const status = failed ? "No se pudo consultar el estado" : unavailable ? `${unavailable} ${unavailable === 1 ? "servicio sin respuesta" : "servicios sin respuesta"}` : "Estado de los servicios";
 
   return (
     <section className="phantom-uptime" aria-live="polite">
-      <div className="phantom-uptime-overview" data-state={failures ? "error" : "ok"}>
+      <div className="phantom-uptime-overview" data-state={unavailable ? "error" : "ok"}>
         <span className="phantom-uptime-overview-icon" aria-hidden="true" />
         <div><h2>{status}</h2><p>{health ? `Última lectura ${new Date(health.checkedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}` : "Esperando la primera lectura"}</p></div>
-        <span className="phantom-uptime-overview-count">{verified.filter((state) => state === "ok").length}/{verified.length} comprobados</span>
+        <span className="phantom-uptime-overview-count">{online}/{current.length} con respuesta</span>
       </div>
 
       <div className="phantom-uptime-list">
