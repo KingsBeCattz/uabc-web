@@ -112,6 +112,7 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
 
   return <Card className="direct-messages" aria-label="Mensajes">
     <header className="direct-messages-header">
+      <button type="button" className="direct-messages-mobile-toggle" aria-label="Abrir mensajes" onClick={onToggle}><MessageCircle size={21} strokeWidth={1.8} aria-hidden="true" /></button>
       {peer ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
         <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />

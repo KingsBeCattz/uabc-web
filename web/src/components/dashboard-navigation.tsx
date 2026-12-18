@@ -276,7 +276,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
       </div>
       <span className="dashboard-version" aria-label={`Versión ${packageInfo.version}`}>v{packageInfo.version}</span>
     </div>
-    <div className="dashboard-message-dock">
+    <div className="dashboard-message-dock" data-open={messagesOpen}>
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
         <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} onToggle={toggleMessages} />
       </div>
