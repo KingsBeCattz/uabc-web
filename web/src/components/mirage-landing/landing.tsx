@@ -601,7 +601,7 @@ function TradingCardsSection({
                       } as CSSProperties
                     }
                   >
-                    <div className={cardStyles.copy}>
+                    <div className={`${cardStyles.copy} phantom-feature-video-copy`}>
                       <Typography type="h3">{card.title}</Typography>
                       <Typography type="body-sm">{card.description}</Typography>
                     </div>
