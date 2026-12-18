@@ -29,7 +29,6 @@ const columns = [
     { label: "Prioridad", href: "/#feature-prioridad" },
     { label: "Reseñas", href: "/#feature-resenas" },
     { label: "Comunidad", href: "/#feature-comunidad" },
-    { label: "Marketplace", href: "/#feature-marketplace" },
   ] },
   { title: "Recursos", links: [
     { label: "Terms", href: "/terms" },
@@ -51,7 +50,6 @@ const navItems: { label: string; href: string; external?: boolean; menu?: { labe
     { label: "Prioridad", href: "/#feature-prioridad" },
     { label: "Reseñas", href: "/#feature-resenas" },
     { label: "Comunidad", href: "/#feature-comunidad" },
-    { label: "Marketplace", href: "/#feature-marketplace" },
   ] },
   { label: "Ranking", href: "/#ranking", menu: [{ label: "Tijuana", href: "/#ranking" }, { label: "Mexicali", href: "/#ranking" }, { label: "Ensenada", href: "/#ranking" }] },
   { label: "Blog", href: "/blog" },
@@ -168,7 +166,6 @@ const tradingCards = [
   { title: "Prioridad", description: "Ordena a tus profesores por preferencia." },
   { title: "Reseñas", description: "Comparte tu experiencia después de cursar." },
   { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
-  { title: "Marketplace", description: "Compra y vende dentro de tu campus." },
 ] as const;
 
 const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
@@ -626,9 +623,7 @@ function TradingCardsSection({
                       <Typography type="body-sm">{card.description}</Typography>
                     </div>
                     <div className="phantom-feature-video-frame">
-                      {card.title === "Marketplace" ? (
-                        <img alt="" className="phantom-feature-video" src="/assets/marketplace/books-2.jpg" />
-                      ) : <video
+                      <video
                         aria-hidden="true"
                         autoPlay
                         className="phantom-feature-video"
@@ -639,7 +634,7 @@ function TradingCardsSection({
                         poster={index === 3 ? "/landing-resenas-poster.jpg" : index === 2 ? "/landing-prioridad-poster.jpg" : index === 1 ? "/landing-recalcula-v3-poster.jpg" : "/landing-generador-v2-poster.jpg"}
                         preload="metadata"
                         src={index === 3 ? "/landing-resenas.mp4" : index === 2 ? "/landing-prioridad.mp4" : index === 1 ? "/landing-recalcula-v3.mp4" : "/landing-generador-v2.mp4"}
-                      />}
+                      />
                     </div>
                   </Card>
                 </div>
