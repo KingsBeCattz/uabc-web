@@ -25,7 +25,7 @@ const destinations = [
   { id: "feed", label: "Feed", icon: House },
   { id: "marketplace", label: "Marketplace", icon: Store },
   { id: "profesores", label: "Ranking", icon: RankingPodium },
-  { id: "comida", label: "Comida", icon: Utensils },
+  { id: "comida", label: "Restaurantes", icon: Utensils },
 ] as const;
 
 type Destination = (typeof destinations)[number]["id"];
@@ -42,7 +42,7 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
   feed: { title: "Feed", panels: ["Publicaciones", "Comunidad", "Novedades", "Actividad"] },
   marketplace: { title: "Marketplace", panels: ["Explorar", "Categorías", "Publicaciones", "Guardados"] },
   profesores: { title: "Ranking", panels: ["Ranking", "Por campus", "Reseñas", "Buscar profesor"] },
-  comida: { title: "Comida", panels: ["Lugares", "Cerca de ti", "Reseñas", "Favoritos"] },
+  comida: { title: "Restaurantes", panels: ["Lugares", "Cerca de ti", "Reseñas", "Favoritos"] },
   perfil: { title: "Perfil", panels: ["Portada", "Información", "Publicaciones", "Reseñas"] },
   notificaciones: { title: "Notificaciones", panels: ["Recientes", "Actividad", "Avisos", "Solicitudes"] },
   ajustes: { title: "Ajustes", panels: ["Cuenta", "Privacidad", "Notificaciones", "Preferencias"] },

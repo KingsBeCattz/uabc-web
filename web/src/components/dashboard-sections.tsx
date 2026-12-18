@@ -29,7 +29,7 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
 }
 
 export function FoodSection() {
-  return <div className="dashboard-section-stack"><EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><Utensils size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Próximamente</Typography><Typography type="body-sm" color="muted">Estamos preparando la sección de restaurantes.</Typography></EmptyState></div>;
+  return <div className="dashboard-section-stack"><EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><Utensils size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Próximamente</Typography><Typography type="body-sm" color="muted">Pronto podrás descubrir lugares para comer cerca de tu campus.</Typography></EmptyState></div>;
 }
 
 export function SupportSection({ isAdmin }: { isAdmin: boolean }) {
