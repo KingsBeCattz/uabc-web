@@ -17,7 +17,7 @@ html[data-app-theme="dark"] body,
 html[data-app-theme="dark"] .dashboard-page,
 html[data-app-theme="dark"] .app-shell { background: var(--app-dark-bg); color: var(--app-dark-text); }
 
-html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand,.dashboard-account-menu,.dashboard-version,.dashboard-ranking-card,.dashboard-ranking-suggestions,.marketplace-product,.marketplace-empty,.feed-composer,.feed-card,.feed-activity,.feed-profile-popover,.dashboard-notification-card,.dashboard-profile-card,.dashboard-info-card,.support-ticket,.saved-calendar,.direct-messages,.dashboard-message-window .direct-messages,.media-emoji-grid,.setup-bento,.setup-bento-motion,.catalog-view,.course-tile,.calendar-frame,.result-calendar-header,.teacher-list-item,.save-schedule-dialog) {
+html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand,.dashboard-account-menu,.dashboard-version,.dashboard-ranking-card,.dashboard-ranking-suggestions,.marketplace-product,.marketplace-empty,.feed-composer,.feed-card,.feed-activity,.feed-updates,.feed-profile-popover,.dashboard-notification-card,.dashboard-profile-card,.dashboard-info-card,.support-ticket,.saved-calendar,.direct-messages,.dashboard-message-window .direct-messages,.media-emoji-grid,.setup-bento,.setup-bento-motion,.catalog-view,.course-tile,.calendar-frame,.result-calendar-header,.teacher-list-item,.save-schedule-dialog) {
   background-color: var(--app-dark-card);
   border-color: var(--app-dark-line);
   color: var(--app-dark-text);
@@ -148,6 +148,11 @@ html[data-app-theme="dark"] .dashboard-ranking-path [data-slot="breadcrumbs-item
 html[data-app-theme="dark"] .dashboard-ranking-path [data-slot="breadcrumbs-item"]:last-child a { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .dashboard-ranking-navigation button { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-ranking-navigation button:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-updates h2,html[data-app-theme="dark"] .feed-updates p { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-updates time { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-updates ol::before { background: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-updates li::before { border-color: var(--app-dark-card); background: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-updates li:first-child::before { background: var(--app-dark-green); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,

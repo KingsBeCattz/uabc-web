@@ -12,6 +12,7 @@ scripts/build_curriculum_stages.py
 scripts/extract_2024_2.py
 scripts/requirements-curriculum.txt
 web/mvp-preview.png
+web/src/generated/recent-changes.json
 .env
 .env.*
 !.env.example

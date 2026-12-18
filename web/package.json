@@ -1,8 +1,15 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.26.1-beta",
+  "version": "0.27.0-beta",
   "private": true,
   "scripts": {
+    "predev": "node scripts/generate-changelog.mjs",
+    "predev:vinext": "node scripts/generate-changelog.mjs",
+    "prebuild": "node scripts/generate-changelog.mjs",
+    "prebuild:vinext": "node scripts/generate-changelog.mjs",
+    "predeploy:vinext": "node scripts/generate-changelog.mjs",
+    "pretypecheck": "node scripts/generate-changelog.mjs",
+    "pretest": "node scripts/generate-changelog.mjs",
     "dev": "next dev",
     "preview:materias": "node scripts/preview-materias.mjs",
     "build": "next build",
