@@ -33,6 +33,8 @@ export async function readMedia(key: string) {
   return object.body;
 }
 
+export async function checkMediaStore() { await env.MEDIA.list({ limit: 1 }); }
+
 export async function deliverCode(email: string, code: string) {
   await env.EMAIL.send({
     from: "registro@mail.uabc.app",

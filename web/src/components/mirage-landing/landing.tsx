@@ -30,7 +30,14 @@ const columns = [
 ];
 
 const navItems: { label: string; href: string; external?: boolean; menu?: { label: string; href: string }[] }[] = [
-  { label: "Features", href: "/#feature-cards", menu: [{ label: "Get started", href: "/#feature-cards" }, { label: "Security", href: "/#feature-cards" }, { label: "Selfhost", href: "/#feature-cards" }] },
+  { label: "Features", href: "/#feature-cards", menu: [
+    { label: "Generador", href: "/#feature-generador" },
+    { label: "Recalcula", href: "/#feature-recalcula" },
+    { label: "Prioridad", href: "/#feature-prioridad" },
+    { label: "Reseñas", href: "/#feature-resenas" },
+    { label: "Comunidad", href: "/#feature-comunidad" },
+    { label: "Marketplace", href: "/#feature-marketplace" },
+  ] },
   { label: "Ranking", href: "/#ranking", menu: [{ label: "Tijuana", href: "/#ranking" }, { label: "Mexicali", href: "/#ranking" }, { label: "Ensenada", href: "/#ranking" }] },
   { label: "Blog", href: "/blog" },
   { label: "Terms", href: "/terms", menu: [{ label: "Notice", href: "/terms/notice" }, { label: "Agreement", href: "/terms/agreement" }] },
@@ -146,8 +153,7 @@ const tradingCards = [
   { title: "Prioridad", description: "Ordena a tus profesores por preferencia." },
   { title: "Reseñas", description: "Comparte tu experiencia después de cursar." },
   { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
-  { title: "Cambios", description: "Recalcula cuando pierdas un grupo." },
-  { title: "Campus", description: "Descubre más allá de tus clases." },
+  { title: "Marketplace", description: "Compra y vende dentro de tu campus." },
 ] as const;
 
 const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
@@ -348,6 +354,20 @@ function TradingCardsSection({
   const [isDragging, setIsDragging] = useState(false);
   const [openProgress, setOpenProgress] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(1440);
+
+  useEffect(() => {
+    function selectLinkedCard() {
+      const index = tradingCards.findIndex((card) => `#feature-${card.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")}` === window.location.hash);
+      if (index < 0) return;
+      hasOpenedCards.current = true;
+      setOpenProgress(1);
+      setActiveIndex(index);
+      cardsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    selectLinkedCard();
+    window.addEventListener("hashchange", selectLinkedCard);
+    return () => window.removeEventListener("hashchange", selectLinkedCard);
+  }, [cardsSectionRef]);
 
   useEffect(() => {
     let frame = 0;
@@ -591,7 +611,9 @@ function TradingCardsSection({
                       <Typography type="body-sm">{card.description}</Typography>
                     </div>
                     <div className="phantom-feature-video-frame">
-                      <video
+                      {card.title === "Marketplace" ? (
+                        <img alt="" className="phantom-feature-video" src="/assets/marketplace/books-2.jpg" />
+                      ) : <video
                         aria-hidden="true"
                         autoPlay
                         className="phantom-feature-video"
@@ -602,7 +624,7 @@ function TradingCardsSection({
                         poster={index === 3 ? "/landing-resenas-poster.jpg" : index === 2 ? "/landing-prioridad-poster.jpg" : index === 1 ? "/landing-recalcula-v3-poster.jpg" : "/landing-generador-v2-poster.jpg"}
                         preload="metadata"
                         src={index === 3 ? "/landing-resenas.mp4" : index === 2 ? "/landing-prioridad.mp4" : index === 1 ? "/landing-recalcula-v3.mp4" : "/landing-generador-v2.mp4"}
-                      />
+                      />}
                     </div>
                   </Card>
                 </div>
