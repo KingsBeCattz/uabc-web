@@ -5,11 +5,13 @@ export function MarketingPage({
   section,
   title,
   intro,
+  showEyebrow = true,
   children,
 }: {
   section: string;
   title: string;
   intro: string;
+  showEyebrow?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -17,7 +19,7 @@ export function MarketingPage({
       <MirageNav />
       <div className="phantom-information-content">
         <div className="phantom-information-intro">
-          <span className="phantom-information-eyebrow">UABC.app / {section}</span>
+          {showEyebrow && <span className="phantom-information-eyebrow">UABC.app / {section}</span>}
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
