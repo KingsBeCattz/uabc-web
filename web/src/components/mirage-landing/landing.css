@@ -3035,6 +3035,13 @@
   box-shadow: 0 10px 28px rgba(17, 36, 24, 0.12);
 }
 
+.phantom-feature-card[data-art="video"] .phantom-feature-video-copy {
+  margin: -12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.97);
+}
+
 .phantom-feature-card[data-art="video"] .phantom-feature-video-copy h3 {
   font-size: 40px;
   font-weight: 700;
