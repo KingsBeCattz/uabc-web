@@ -1,16 +1,16 @@
 /* The landing keeps its own scroll-driven palette. This theme belongs to the signed-in app. */
 html[data-app-theme="dark"] {
   color-scheme: dark;
-  --app-dark-bg: #111613;
-  --app-dark-card: #1b231e;
-  --app-dark-raised: #253029;
-  --app-dark-line: #35443a;
-  --app-dark-text: #edf3ee;
-  --app-dark-muted: #a7b8ab;
-  --app-dark-green: #80d5a5;
-  --accent: #68c993;
-  --accent-foreground: #102016;
-  --uabc-green: #68c993;
+  --app-dark-bg: #181719;
+  --app-dark-card: #29262b;
+  --app-dark-raised: #353238;
+  --app-dark-line: #48444b;
+  --app-dark-text: #f1f0f1;
+  --app-dark-muted: #b4afb7;
+  --app-dark-green: #8ad4a7;
+  --accent: #70c995;
+  --accent-foreground: #172119;
+  --uabc-green: #70c995;
 }
 
 html[data-app-theme="dark"] body,
@@ -35,7 +35,7 @@ html[data-app-theme="dark"] :is(.feed-card-author strong,.feed-activity strong,.
 html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed-activity > div > span,.feed-card-actions button,.feed-views,.feed-comment-reply) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-card-actions button[aria-pressed="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment[data-reply="true"] { border-color: var(--app-dark-line); }
-html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #234532; box-shadow: inset 0 0 0 1px #3b7752; }
+html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #303b33; box-shadow: inset 0 0 0 1px #5b9470; }
 
 html[data-app-theme="dark"] :is(.dashboard-profile-banner,.feed-profile-banner,.marketplace-collage-photo,.dashboard-schedules-empty,.dashboard-schedules-empty-icon,.marketplace-tab-active,.dashboard-profile-avatar,.dashboard-account-avatar) { background-color: var(--app-dark-raised); }
 html[data-app-theme="dark"] .dashboard-profile-identity { background: var(--app-dark-card); }
@@ -63,7 +63,7 @@ html[data-app-theme="dark"] :is(.planner-dashboard-link,.journey-progress [data-
 html[data-app-theme="dark"] .planner-dashboard-link:hover { color: var(--app-dark-green); }
 html[data-app-theme="dark"] :is(.career-content,.workspace-page,.catalog-view,.setup-bento,.step-content,.preview-panel,.plan-panel) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.catalog-top,.catalog-toolbar,.catalog-selection,.panel-actions,.filter-section,.result-calendar-header,.calendar-panel-heading) { color: var(--app-dark-text); }
-html[data-app-theme="dark"] .course-tile.is-selected { background: #1c3929; border-color: #4b9369; }
+html[data-app-theme="dark"] .course-tile.is-selected { background: #303732; border-color: #5b9470; }
 html[data-app-theme="dark"] .course-tile.is-selected .course-choice { color: #b3e5c4; }
 html[data-app-theme="dark"] :is(.calendar-corner,.calendar-day-head,.saved-calendar-header) { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .saved-calendar-header > span { border-color: var(--app-dark-line); color: var(--app-dark-muted); }
@@ -73,7 +73,7 @@ html[data-app-theme="dark"] :is(.calendar-day,.calendar-day-head,.saved-calendar
 html[data-app-theme="dark"] :is(.calendar-hours p,.saved-calendar-hour,.feed-schedule-hour) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.calendar-limit-line p,.filter-change-button:hover,.workspace-back-button:hover) { background: var(--app-dark-card); }
 html[data-app-theme="dark"] :is(.teacher-list-item.is-dragging,.teacher-list-item:hover) { background: var(--app-dark-raised); }
-html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { background: #1c3929; border-color: #4b9369; }
+html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { background: #303732; border-color: #5b9470; }
 html[data-app-theme="dark"] .save-schedule-option:has(input:checked) .save-schedule-check { background: #3ea76c; border-color: #3ea76c; color: #102016; }
 html[data-app-theme="dark"] .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; }
 
