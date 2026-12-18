@@ -613,9 +613,9 @@ function TradingCardsSection({
                         loop
                         muted
                         playsInline
-                        poster="/landing-generador-poster.jpg"
+                        poster="/landing-generador-v2-poster.jpg"
                         preload="metadata"
-                        src="/landing-generador.mp4"
+                        src="/landing-generador-v2.mp4"
                       />
                     </div>
                   </Card>
