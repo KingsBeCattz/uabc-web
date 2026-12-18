@@ -13,7 +13,8 @@ import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   bundleTeacherNames, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
-import { courseSemesterForCareer, courseStageForCareer, courseStages, curriculumSourceForCareer } from "@/lib/curriculum";
+import { courseSemesterForCareer, curriculumSourceForCareer } from "@/lib/curriculum";
+import { teacherIdentity } from "@/lib/teacher-names";
 import publicProfessorIndex from "@/data/misprofesores-uabc-index.json";
 
 type Stage = "career" | "setup" | "results";
@@ -159,7 +160,7 @@ function TeacherPickerModal({ course, choices, order, onChoice, onReorder, state
   useEffect(() => setActiveTeacherName(null), [course?.clave]);
   const activeTeacher = teachers.find((teacher) => teacher.name === activeTeacherName);
   const teacherGroups = activeTeacher && course ? [...new Map(course.bundles
-    .filter((bundle) => bundleTeacherNames(bundle).includes(activeTeacher.name))
+    .filter((bundle) => bundleTeacherNames(bundle).some((name) => teacherIdentity(name) === teacherIdentity(activeTeacher.name)))
     .map((bundle) => [`${bundle.carrera}:${bundle.plan}:${bundle.grupoPagina}`, bundle.grupoPagina])).entries()] : [];
   return <Modal state={state}>
     <Modal.Backdrop><Modal.Container size="lg" scroll="inside"><Modal.Dialog className="teacher-modal-dialog">
@@ -332,7 +333,8 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const semesters = useMemo(() => [...new Set(courses.map(course => courseSemesterForCareer(career, course))
     .filter((semester): semester is number => semester !== null))].sort((a, b) => a - b), [career, courses]);
   const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
-  const groupedCourses = useMemo(() => courseStages.map((stage) => ({ ...stage, courses: filteredCourses.filter((course) => courseStageForCareer(career, course) === stage.id) })), [career, filteredCourses]);
+  const groupedCourses = useMemo(() => [...semesters.map((semester) => ({ id: String(semester), title: `${semester}.º semestre`, courses: filteredCourses.filter((course) => courseSemesterForCareer(career, course) === semester) })),
+    { id: "unknown", title: "Semestre por confirmar", courses: filteredCourses.filter((course) => courseSemesterForCareer(career, course) === null) }], [career, filteredCourses, semesters]);
   const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
   const campusCoverage = useMemo(() => campuses.map((name) => {
     const units = faculties.filter((unit) => unit.campus === name);
@@ -896,7 +898,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         <AnimatePresence initial={false}>
           {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" data-cuelume-close="" onClick={() => removeCourse(course.clave)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
         </AnimatePresence>
-        <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label="Materias agrupadas por etapa" tabIndex={0}>
+        <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label="Materias agrupadas por semestre" tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
             <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => {

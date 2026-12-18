@@ -1,6 +1,7 @@
 import { runSolver, engine } from "@/lib/solver";
 import { currentAccount } from "@/lib/auth";
 import { bundleTeacherNames, programs, coursesForCareer, maxSelectedCourses, teachersForCourse, type Deviation, type Preferences, type SolveResult } from "@/lib/scheduler";
+import { teacherIdentity } from "@/lib/teacher-names";
 
 export const runtime = "nodejs";
 
@@ -67,10 +68,14 @@ export async function POST(request: Request) {
   }
   const bundles = new Map(chosenCourses.flatMap((course) => course.bundles.map((bundle) => [bundle.id, bundle] as const)));
   const payload = {
-    courses: chosenCourses.map((course) => ({
-      clave: course.clave, materia: course.materia,
-      bundles: course.bundles.map((bundle) => ({ id: bundle.id, clave: bundle.clave, controls: bundle.controls, sessions: bundle.sessions, teachers: bundleTeacherNames(bundle) })),
-    })),
+    courses: chosenCourses.map((course) => {
+      const names = new Map(teachersForCourse(course).map((teacher) => [teacherIdentity(teacher.name), teacher.name]));
+      return {
+        clave: course.clave, materia: course.materia,
+        bundles: course.bundles.map((bundle) => ({ id: bundle.id, clave: bundle.clave, controls: bundle.controls, sessions: bundle.sessions,
+          teachers: bundleTeacherNames(bundle).map((name) => names.get(teacherIdentity(name)) ?? name) })),
+      };
+    }),
     preferences, lostControls, confirmed, previous, mode, teacherPreferences,
   };
   try {

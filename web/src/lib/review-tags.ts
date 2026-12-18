@@ -11,6 +11,14 @@ export const reviewTags = [
   "Clases largas",
 ] as const;
 
+export function canonicalReviewTag(value: string) {
+  const normalized = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX").trim();
+  if (normalized === "los examenes son dificiles") return "Exámenes difíciles";
+  if (normalized === "las clases son largas") return "Clases largas";
+  if (normalized === "deja trabajos largos") return "Muchas tareas";
+  return value.trim();
+}
+
 export function parseReviewTags(value: string | null | undefined): string[] {
   if (!value) return [];
   try {

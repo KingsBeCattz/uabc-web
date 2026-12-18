@@ -7,10 +7,10 @@ import { ArrowDown, ArrowUp, Search, SlidersHorizontal, Star } from "lucide-reac
 import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
-import type { Professor } from "@/lib/professors";
+import { canonicalProfessorKey, type Professor } from "@/lib/professors";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
-import externalIndex from "@/data/misprofesores-uabc-index.json";
+import { publicProfessorIndex } from "@/lib/public-professors";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -18,7 +18,7 @@ function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
-const publicProfessors = externalIndex.map((entry) => ({
+const publicProfessors = publicProfessorIndex.map((entry) => ({
   ...entry,
   key: `misprofesores:${entry.id}`,
   rating: entry.rating_10 / 2,
@@ -50,11 +50,12 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
   const leaders = useMemo(() => campuses.map((campus) => {
     const byProfessor = new Map<string, { sum: number; count: number }>();
     for (const review of reviews) {
-      if (review.campus !== campus || !professorByKey.has(review.teacher_key)) continue;
-      const current = byProfessor.get(review.teacher_key) ?? { sum: 0, count: 0 };
+      const key = canonicalProfessorKey(review.teacher_key);
+      if (review.campus !== campus || !professorByKey.has(key)) continue;
+      const current = byProfessor.get(key) ?? { sum: 0, count: 0 };
       current.sum += review.rating;
       current.count++;
-      byProfessor.set(review.teacher_key, current);
+      byProfessor.set(key, current);
     }
     const reviewed = [...byProfessor].map(([key, score]) => ({ professor: professorByKey.get(key)!, rating: score.sum / score.count, count: score.count }))
       .filter(({ professor }) => candidates.includes(professor))

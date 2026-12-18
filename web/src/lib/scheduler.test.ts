@@ -82,6 +82,18 @@ describe("catálogo 2027-1", () => {
     expect(teachersForCourse(course).every((teacher) => teacher.groupCount <= offeredGroupCount(course))).toBe(true);
   });
 
+  it("no duplica docentes por tildes o diferencias de escritura", () => {
+    const course = coursesForCareer("INGENIERO CIVIL").find((candidate) =>
+      candidate.bundles.some((bundle) => bundle.components.some((component) => component.docente.trim())))!;
+    const bundle = course.bundles.find((candidate) => candidate.components.some((component) => component.docente.trim()))!;
+    const variant = { ...bundle, components: bundle.components.map((component) => ({
+      ...component, docente: component.docente.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(),
+    })) };
+    const original = teachersForCourse({ ...course, bundles: [bundle] });
+    const repeated = teachersForCourse({ ...course, bundles: [bundle, variant] });
+    expect(repeated).toEqual(original);
+  });
+
   it("agrupa las materias ofertadas con el plan oficial de su carrera", () => {
     const civil = coursesForCareer("INGENIERO CIVIL");
     const civilByKey = (key: string) => civil.find((course) => course.clave === key)!;

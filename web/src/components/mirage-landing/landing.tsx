@@ -19,7 +19,7 @@ import { SiDiscord } from "react-icons/si";
 import { play } from "cuelume";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
-import publicIndex from "@/data/misprofesores-uabc-index.json";
+import { publicProfessorIndex as publicIndex } from "@/lib/public-professors";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 
 const columns = [

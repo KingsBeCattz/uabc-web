@@ -1,5 +1,6 @@
 import { importedByKey, importedPrograms, legacyPrograms } from "./faculty-catalog";
 import rawCatalog from "../data/oferta-2027-1.json";
+import { teacherIdentity } from "./teacher-names";
 
 export type Day = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
 export type Session = { dia: Day; inicio: string; fin: string };
@@ -77,19 +78,26 @@ export function offeredGroupCount(course: Course): number {
 }
 
 export function bundleTeacherNames(bundle: Bundle): string[] {
-  return [...new Set(bundle.components.map((component) => component.docente.trim()).filter(Boolean))];
+  const names = new Map<string, string>();
+  for (const component of bundle.components) {
+    const name = component.docente.trim().replace(/\s+/g, " ");
+    if (name && !names.has(teacherIdentity(name))) names.set(teacherIdentity(name), name);
+  }
+  return [...names.values()];
 }
 
 export function teachersForCourse(course: Course): CourseTeacher[] {
-  const groups = new Map<string, Set<string>>();
+  const groups = new Map<string, { name: string; offered: Set<string> }>();
   for (const bundle of course.bundles) {
     for (const name of bundleTeacherNames(bundle)) {
-      const offered = groups.get(name) ?? new Set<string>();
-      offered.add(groupIdentity(bundle));
-      groups.set(name, offered);
+      const identity = teacherIdentity(name);
+      const entry = groups.get(identity) ?? { name, offered: new Set<string>() };
+      if (/[áéíóúñ]/i.test(name) && !/[áéíóúñ]/i.test(entry.name)) entry.name = name;
+      entry.offered.add(groupIdentity(bundle));
+      groups.set(identity, entry);
     }
   }
-  return [...groups].map(([name, offered]) => ({ name, groupCount: offered.size }))
+  return [...groups.values()].map(({ name, offered }) => ({ name, groupCount: offered.size }))
     .sort((left, right) => left.name.localeCompare(right.name, "es"));
 }
 

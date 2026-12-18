@@ -7,8 +7,8 @@ import { ArrowRight, BookOpen, Search, Star, Users } from "lucide-react";
 import { Avatar, Button, Card, Chip, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
 import { type ReviewRow } from "@/lib/db";
-import { type Professor } from "@/lib/professors";
-import { parseReviewTags, reviewTags } from "@/lib/review-tags";
+import { canonicalProfessorKey, type Professor } from "@/lib/professors";
+import { canonicalReviewTag, parseReviewTags, reviewTags } from "@/lib/review-tags";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 
@@ -39,8 +39,7 @@ function normalizedName(value: string) {
 }
 
 function tagKey(value: string) {
-  const key = normalizedName(value);
-  return ({ losexamenessondificiles: "examenesdificiles", lasclasessonlargas: "claseslargas" } as Record<string, string>)[key] ?? key;
+  return normalizedName(canonicalReviewTag(value));
 }
 
 export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile }) {
@@ -55,7 +54,10 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const [feedback, setFeedback] = useState("");
   const reviewsByTeacher = useMemo(() => {
     const grouped = new Map<string, ReviewRow[]>();
-    for (const review of reviews) grouped.set(review.teacher_key, [...(grouped.get(review.teacher_key) ?? []), review]);
+    for (const review of reviews) {
+      const key = canonicalProfessorKey(review.teacher_key);
+      grouped.set(key, [...(grouped.get(key) ?? []), review]);
+    }
     return grouped;
   }, [reviews]);
   const filtered = useMemo(() => {
@@ -71,8 +73,8 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
   const displayedCourses = cleanProfessorCourses(publicProfile?.subjects.length ? publicProfile.subjects : (selected?.courses ?? []).map((name) => ({ name })));
   const displayedTags = new Map<string, string>();
-  for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), tag);
-  for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), tag.name);
+  for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), canonicalReviewTag(tag));
+  for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), canonicalReviewTag(tag.name));
 
   function toggleTag(tag: string) {
     setSelectedTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : current.length < 4 ? [...current, tag] : current);
