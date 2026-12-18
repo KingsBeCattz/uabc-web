@@ -148,7 +148,12 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble .media-gallery { max-width: 250px; margin: 6px 0 0; }
 .direct-messages-bubble .media-gallery-images img { max-height: 240px; }
 .feed-comment .media-gallery { max-width: min(400px,100%); }
-@media (max-width: 600px) { .dashboard-message-dock { right: 12px; width: min(380px,calc(100vw - 24px)); } }
+@media (max-width: 600px) {
+  .dashboard-message-dock { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(380px,calc(100vw - 24px)); }
+  .dashboard-message-window[data-open="true"] { height: min(520px,calc(100dvh - 104px - env(safe-area-inset-bottom))); }
+  .direct-messages-header { padding-inline: 12px; }
+  .direct-messages-thread { padding: 12px; }
+}
 @media (max-width: 520px) { .save-schedule-footer > div { width: 100%; } .save-schedule-footer button { flex: 1; } }
 
 .workspace-stage { width: 100%; height: 100%; min-height: 100dvh; }
@@ -452,17 +457,18 @@ body { margin: 0; background: #fff; color: #202020; }
 }
 @media (max-width: 700px) {
   .career-screen { padding: 92px 16px 40px; }
+  .career-content { padding: 16px 0; }
   .teacher-list-item { gap: 6px; }
   .teacher-stars { display: none; }
   .results-notices { right: var(--space-4); bottom: 80px; }
   .teacher-stars svg { width: 12px; height: 12px; }
   .app-shell > .journey-progress { top: var(--space-4); }
   .app-shell.stage-setup,.app-shell.stage-results { --workspace-top: 112px; }
-  .setup-morph-layout:not(.is-filters) { height: min(570px, calc(100dvh - var(--workspace-top) - 160px)); }
+  .setup-morph-layout:not(.is-filters) { height: clamp(400px,calc(100dvh - var(--workspace-top) - 160px),570px); }
   .workspace-page { padding: var(--space-4); }
   .workspace-intro { display: flex; align-items: flex-start; flex-direction: column; }
   .workspace-intro .journey-progress-slot { order: -1; align-self: center; }
-  .workspace-actions { align-self: flex-end; }
+  .workspace-actions { align-self: stretch; flex-wrap: wrap; justify-content: flex-end; }
   .setup-morph-layout.is-filters { flex-direction: column; height: auto; }
   .setup-morph-layout.is-filters .setup-bento-motion { width: 100%; height: min(570px, calc(100dvh - 212px)); min-height: 300px; }
   .setup-morph-layout.is-filters .preview-panel { flex: none; width: 100%; height: 430px; }
@@ -475,6 +481,12 @@ body { margin: 0; background: #fff; color: #202020; }
   .catalog-selection { padding: var(--space-3) var(--space-4); }
   .catalog-scroll { padding: var(--space-4); }
   .catalog-grid { grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); }
+}
+@media (max-width: 380px) {
+  .catalog-grid { grid-template-columns: minmax(0,1fr); }
+  .catalog-top { gap: 8px; }
+  .calendar-panel-heading { flex-wrap: wrap; }
+  .journey-name { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .result-announcement::after { animation: none; display: none; }

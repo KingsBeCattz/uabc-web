@@ -650,3 +650,22 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   .auth-bento-aside { border-top: 1px solid #d8d8d8; border-left: 0; }
   .auth-bento-main { min-height: 360px; }
 }
+
+@media (max-width: 600px) {
+  .dashboard-shell { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
+  .dashboard-account-menu { width: min(240px,calc(100vw - 96px)); }
+  .dashboard-schedules-heading { flex-wrap: wrap; }
+  .dashboard-schedules-heading > button { margin-left: auto; }
+  .dashboard-schedule-head { align-items: flex-start; }
+  .dashboard-schedule-actions { justify-content: flex-start; }
+  .dashboard-ranking-heading { flex-wrap: wrap; }
+  .dashboard-ranking-heading > button { margin-left: auto; }
+  .feed-schedule-card .saved-calendar { width: calc(100% + 44px); margin-left: -44px; }
+}
+
+@media (max-width: 380px) {
+  .dashboard-sidebar-item { min-height: 44px; padding-inline: 8px; }
+  .dashboard-account-menu { width: min(208px,calc(100vw - 96px)); }
+  .feed-schedule-card .saved-calendar { width: 100%; margin-left: 0; }
+  .dashboard-profile-card,.dashboard-info-card { min-width: 0; }
+}

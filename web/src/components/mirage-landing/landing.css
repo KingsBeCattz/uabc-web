@@ -3224,3 +3224,18 @@
     height: 34px;
   }
 }
+
+@media (max-width: 600px) {
+  .phantom-pill-nav { padding-bottom: 3px; scrollbar-width: thin; scrollbar-color: #c9d4cb transparent; }
+  .phantom-pill-nav::-webkit-scrollbar { display: block; height: 3px; }
+  .phantom-pill-nav::-webkit-scrollbar-thumb { border-radius: 3px; background: #c9d4cb; }
+  .phantom-information-feature,.phantom-status-panel { padding: 20px; }
+  .phantom-infrastructure-card { padding: 20px; }
+}
+
+@media (max-width: 380px) {
+  .phantom-hero-copy h1 { font-size: 32px; }
+  .phantom-ranking-teacher { grid-template-columns: 18px 28px minmax(0,1fr) 64px; column-gap: 6px; padding-inline: 2px; }
+  .phantom-ranking-stars svg { width: 10px; height: 10px; }
+  .phantom-shards-heading,.phantom-shard-row { grid-template-columns: 32px minmax(0,1fr) 60px; gap: 6px; }
+}
