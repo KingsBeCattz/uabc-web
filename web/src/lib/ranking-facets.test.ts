@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { facultyNamesForProfile, facultyNamesWithSchedule, ratingScore } from "./ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
+import { professors, rankingSubjects } from "./professors";
 
 describe("ranking facets", () => {
   it("resolves source abbreviations within the selected campus", () => {
@@ -27,5 +28,26 @@ describe("ranking facets", () => {
     expect(faculties.size).toBeGreaterThanOrEqual(3);
     const profilesInFaculty = profiles.filter((entry) => facultyNamesForProfile(entry.departments, "Tijuana").includes("Facultad de Ciencias Químicas e Ingeniería"));
     expect(new Set(profilesInFaculty.flatMap((entry) => entry.subjects.map((subject) => subject.name))).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("uses the PDF title for a course and removes extraction leftovers", () => {
+    expect(pdfCourseName("Cálculo Diferencial 0 VACANTE")).toBe("Cálculo Diferencial");
+    expect(pdfCourseKey("Cálculo Diferencial 0 VACANTE")).toBe("calculodiferencial");
+    expect(matchesPdfCourse("Calculo diferencias", "Cálculo Diferencial")).toBe(true);
+    expect(matchesPdfCourse("Cálculo Integral", "Cálculo Diferencial")).toBe(false);
+    expect(matchesPdfCourse("Programación II", "Programación I")).toBe(false);
+  });
+
+  it("uses PDF subjects and retains the teachers assigned to Cálculo Diferencial", () => {
+    const faculty = "Facultad de Ingeniería";
+    const subjects = rankingSubjects.filter((item) => item.campus === "Mexicali" && item.faculty === faculty);
+    const differential = subjects.find((item) => item.key === "calculodiferencial");
+    expect(differential?.name).toBe("Cálculo Diferencial");
+    expect(subjects.filter((item) => item.key === "calculodiferencial")).toHaveLength(1);
+    const assigned = professors.filter((professor) => professor.locations?.some((location) =>
+      location.campus === "Mexicali" && location.faculty === faculty &&
+      location.courses.some((course) => pdfCourseKey(course) === differential?.key),
+    ));
+    expect(assigned.length).toBeGreaterThanOrEqual(15);
   });
 });

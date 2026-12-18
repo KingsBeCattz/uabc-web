@@ -11,7 +11,7 @@ import { FoodSection, SupportSection } from "@/components/dashboard-sections";
 import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
 import { DashboardProfessorRanking } from "@/components/dashboard-professor-ranking";
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
-import type { Professor } from "@/lib/professors";
+import type { Professor, RankingSubject } from "@/lib/professors";
 import { Avatar } from "@heroui/react";
 import packageInfo from "../../package.json";
 
@@ -58,7 +58,7 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; account: DashboardAccount }) {
+export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; account: DashboardAccount }) {
   const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
@@ -251,7 +251,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
         {active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} focus={feedFocus} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
-        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} /> :
+        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} /> :
         active === "comida" ? <FoodSection /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :

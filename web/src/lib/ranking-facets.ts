@@ -4,6 +4,42 @@ export function rankingIdentity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
+export function pdfCourseName(value: string) {
+  return value.trim().replace(/\s+/g, " ").replace(/\s+0\s+VACANTE$/i, "");
+}
+
+export function pdfCourseKey(value: string) {
+  return rankingIdentity(pdfCourseName(value));
+}
+
+function wordDistanceAtMostOne(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let left = 0;
+  let right = 0;
+  let differences = 0;
+  while (left < a.length && right < b.length) {
+    if (a[left] === b[right]) { left++; right++; continue; }
+    if (++differences > 1) return false;
+    if (a.length > b.length) left++;
+    else if (b.length > a.length) right++;
+    else { left++; right++; }
+  }
+  return true;
+}
+
+export function matchesPdfCourse(sourceName: string, pdfName: string) {
+  const source = sourceName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  const pdf = pdfName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  if (!source.length || source.length !== pdf.length) return false;
+  let corrected = false;
+  for (let index = 0; index < source.length; index++) {
+    if (source[index] === pdf[index]) continue;
+    if (corrected || source[index].length < 8 || pdf[index].length < 8 || !wordDistanceAtMostOne(source[index], pdf[index])) return false;
+    corrected = true;
+  }
+  return true;
+}
+
 const aliases: Record<string, Record<string, string>> = {
   Tijuana: {
     fcqi: "Facultad de Ciencias Químicas e Ingeniería",

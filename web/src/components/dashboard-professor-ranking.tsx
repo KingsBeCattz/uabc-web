@@ -7,11 +7,11 @@ import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } 
 import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
-import type { Professor } from "@/lib/professors";
+import type { Professor, RankingSubject } from "@/lib/professors";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
-import { facultyNamesForProfile, facultyNamesWithSchedule, ratingScore } from "@/lib/ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, ratingScore } from "@/lib/ranking-facets";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -34,26 +34,28 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
   key: string; title: string;
   includes: (entry: typeof publicProfessors[number]) => boolean;
   includesLocal: (entry: BoardEntry) => boolean;
-}[], priorVotes = 5): Board[] {
-  const publicKeys = new Set(entries.map((entry) => normalizedName(entry.catalog_key)));
-  const locallyRatedKeys = new Set(localEntries.filter((entry) => entry.rating !== null).map((entry) => normalizedName(entry.professor.key)));
+}[], priorVotes = 5, limit = 7, includeEmpty = false): Board[] {
   const entryScore = (entry: BoardEntry) => entry.rating === null ? -1 : ratingScore([{ rating: entry.rating, count: entry.count }]);
   return labels.map(({ key, title, includes, includesLocal }) => {
+    const matchedProfiles = entries.filter(includes);
+    const publicKeys = new Set(matchedProfiles.map((entry) => normalizedName(entry.catalog_key)));
+    const matchedLocal = localEntries.filter(includesLocal);
+    const locallyRatedKeys = new Set(matchedLocal.filter((entry) => entry.rating !== null).map((entry) => normalizedName(entry.professor.key)));
     const all: BoardEntry[] = [
-      ...entries.filter((entry) => includes(entry) && !locallyRatedKeys.has(normalizedName(entry.catalog_key))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating, count: entry.rating_count })),
-      ...localEntries.filter((entry) => includesLocal(entry) && (entry.rating !== null || !publicKeys.has(normalizedName(entry.professor.key)))),
+      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(normalizedName(entry.catalog_key))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating, count: entry.rating_count })),
+      ...matchedLocal.filter((entry) => entry.rating !== null || !publicKeys.has(normalizedName(entry.professor.key))),
     ];
     all.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
     const rated = all.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
-    return { key, title, entries: all.slice(0, 7), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
-  }).filter((board) => board.entries.length > 0).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
+    return { key, title, entries: all.slice(0, limit), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
+  }).filter((board) => includeEmpty || board.entries.length > 0).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
 }
 
 function matches(value: string, query: string) {
   return normalizedName(value).includes(normalizedName(query));
 }
 
-export function DashboardProfessorRanking({ professors, reviews }: { professors: Professor[]; reviews: ReviewRow[] }) {
+export function DashboardProfessorRanking({ professors, reviews, rankingSubjects }: { professors: Professor[]; reviews: ReviewRow[]; rankingSubjects: RankingSubject[] }) {
   const [campus, setCampus] = useState("");
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
@@ -131,20 +133,12 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     return [entry.key, [...new Set([...profileCourses, ...localCourses])]];
   })), [facultyProfiles, localByName, campus, faculty]);
   const subjectBoards = useMemo(() => {
-    const names = new Map<string, string>();
-    for (const entry of facultyProfiles) for (const course of facultyProfileCourses.get(entry.key) ?? []) {
-      const key = normalizedName(course);
-      if (key && !names.has(key)) names.set(key, course);
-    }
-    for (const entry of facultyLocalEntries) for (const course of entry.professor.locations?.filter((location) => location.campus === campus && location.faculty === faculty).flatMap((location) => location.courses) ?? []) {
-      const key = normalizedName(course);
-      if (key && !names.has(key)) names.set(key, course);
-    }
-    return makeBoards(facultyProfiles, facultyLocalEntries, [...names].map(([key, title]) => ({
-      key, title, includes: (entry: typeof publicProfessors[number]) => facultyProfileCourses.get(entry.key)?.some((course) => normalizedName(course) === key) ?? false,
-      includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty && location.courses.some((course) => normalizedName(course) === key)) ?? false,
-    })));
-  }, [facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
+    const pdfSubjects = rankingSubjects.filter((item) => item.campus === campus && item.faculty === faculty);
+    return makeBoards(facultyProfiles, facultyLocalEntries, pdfSubjects.map(({ key, name: title }) => ({
+      key, title, includes: (entry: typeof publicProfessors[number]) => facultyProfileCourses.get(entry.key)?.some((course) => matchesPdfCourse(course, title)) ?? false,
+      includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty && location.courses.some((course) => pdfCourseKey(course) === key)) ?? false,
+    })), 5, Infinity, true);
+  }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
     : !faculty ? facultyBoards.slice(0, 3) : !subject ? subjectBoards.slice(0, 3) : subjectBoards.filter((board) => board.key === subject);
   const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
