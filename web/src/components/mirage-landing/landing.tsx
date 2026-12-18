@@ -141,7 +141,7 @@ function getTitleOpacity(value: number) {
 }
 
 const tradingCards = [
-  { title: "Profesores", description: "Consulta perfiles y reseñas de tu comunidad." },
+  { title: "Generador", description: "Elige materias y crea horarios sin choques." },
   { title: "Horarios", description: "Arma una semana que funcione para ti." },
   { title: "Materias", description: "Explora lo que se oferta en tu carrera." },
   { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
@@ -591,10 +591,27 @@ function TradingCardsSection({
                       <Typography type="h3">{card.title}</Typography>
                       <Typography type="body-sm">{card.description}</Typography>
                     </div>
-                    <div aria-hidden="true" className="phantom-feature-placeholder">
-                      <LuGraduationCap />
-                      <span>UABC.app</span>
-                    </div>
+                    {index === 0 ? (
+                      <div className="phantom-feature-video-frame">
+                        <video
+                          aria-hidden="true"
+                          autoPlay
+                          className="phantom-feature-video"
+                          disablePictureInPicture
+                          loop
+                          muted
+                          playsInline
+                          poster="/landing-generador-poster.jpg"
+                          preload="metadata"
+                          src="/landing-generador.mp4"
+                        />
+                      </div>
+                    ) : (
+                      <div aria-hidden="true" className="phantom-feature-placeholder">
+                        <LuGraduationCap />
+                        <span>UABC.app</span>
+                      </div>
+                    )}
                   </Card>
                 </div>
               );
