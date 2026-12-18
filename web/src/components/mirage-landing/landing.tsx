@@ -142,7 +142,7 @@ function getTitleOpacity(value: number) {
 
 const tradingCards = [
   { title: "Generador", description: "Elige materias y crea horarios sin choques." },
-  { title: "Recalcula", description: "Cambia grupos y encuentra otra opción para tu semana." },
+  { title: "Recalcula", description: "Si se llena el grupo que querías, recalcula tu horario." },
   { title: "Prioridad", description: "Ordena a tus profesores por preferencia." },
   { title: "Comunidad", description: "Encuentra lo que pasa en tu campus." },
   { title: "Reseñas", description: "Comparte tu experiencia después de cursar." },
