@@ -575,7 +575,7 @@ function TradingCardsSection({
                 >
                   <Card
                     className={`phantom-feature-card ${cardStyles.card}`}
-                    data-art="placeholder"
+                    data-art={index === 0 ? "video" : "placeholder"}
                     data-cuelume-hover=""
                     onAnimationEnd={handleBounceEnd}
                     onPointerEnter={handleDirectionalBounce}
