@@ -23,6 +23,7 @@ html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-b
   color: var(--app-dark-text);
 }
 html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand) { background-color: var(--app-dark-bg); }
+html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color: transparent; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-brand img { filter: brightness(0) invert(1); }
