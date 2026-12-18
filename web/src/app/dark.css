@@ -85,6 +85,32 @@ html[data-app-theme="dark"] .save-schedule-option:has(input:checked) { backgroun
 html[data-app-theme="dark"] .save-schedule-option:has(input:checked) .save-schedule-check { background: #3ea76c; border-color: #3ea76c; color: #102016; }
 html[data-app-theme="dark"] .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; }
 
+/* Planner controls and progress markers use the same contrast as the dark app. */
+html[data-app-theme="dark"] .career-picker .select__trigger { background-color: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .career-picker .select__trigger:hover { background-color: var(--app-dark-raised); border-color: #68636b; }
+html[data-app-theme="dark"] .day-picker .select__trigger { background-color: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .career-coverage-count.coverage-none { background: #4b3035; color: #ffc4c5; }
+html[data-app-theme="dark"] .career-coverage-count.coverage-partial { background: #4a3b2b; color: #f4d59e; }
+html[data-app-theme="dark"] .career-coverage-count.coverage-all { background: #2d4336; color: #bce9c8; }
+html[data-app-theme="dark"] .journey-checkpoint.is-complete .journey-dot { background: var(--app-dark-green); border-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .journey-checkpoint.is-current .journey-dot { background: var(--app-dark-card); border-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .journey-checkpoint.is-current:last-child .journey-dot { background: var(--app-dark-green); }
+html[data-app-theme="dark"] .journey-checkpoint.is-current .journey-name { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .journey-checkpoint.is-complete .journey-name { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.range-values > div,.free-block-setting) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.range-values p:first-child,.campus-duration,.free-block-setting p:last-child,.panel-step,.teacher-drag-handle,.teacher-info-button) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .campus-range .slider__track { background: var(--app-dark-line); }
+html[data-app-theme="dark"] .teacher-toolbar .button { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .teacher-toolbar .teacher-allowed { background: #2d4336; color: #bce9c8; }
+html[data-app-theme="dark"] .teacher-toolbar .teacher-vetoed { background: #4b3035; color: #ffc4c5; }
+html[data-app-theme="dark"] .teacher-list-item.is-vetoed { opacity: .72; }
+html[data-app-theme="dark"] .teacher-stars { color: #c9aa69; }
+html[data-app-theme="dark"] .selected-chip-button .chip { border-color: color-mix(in srgb, var(--subject-ink) 68%, var(--app-dark-card)); }
+html[data-app-theme="dark"] .hour-rule { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .calendar-limit-line { border-color: #f28585; }
+html[data-app-theme="dark"] .calendar-limit-line p { color: #ffaaa7; }
+html[data-app-theme="dark"] .free-block-marker { border-color: var(--app-dark-muted); }
+
 /* Keep calendar colors readable against the charcoal app palette. */
 html[data-app-theme="dark"] .tone-0 { --subject-bg: #2b3930; --subject-border: #506d58; --subject-ink: #c0e6c9; }
 html[data-app-theme="dark"] .tone-1 { --subject-bg: #343b2c; --subject-border: #68734b; --subject-ink: #dce8b8; }
