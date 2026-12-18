@@ -252,7 +252,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-ranking-path [data-slot="breadcrumbs-item"] { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .dashboard-ranking-path [data-slot="breadcrumbs-item"] a { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: #65746a; text-decoration: none; }
 .dashboard-ranking-path [data-slot="breadcrumbs-item"] a:hover { color: #006b3c; text-decoration: underline; text-underline-offset: 3px; }
-.dashboard-ranking-path strong { max-width: min(28vw,320px); overflow: hidden; color: #34483b; font-weight: 600; text-overflow: ellipsis; }
+.dashboard-ranking-path [data-slot="breadcrumbs-item"] a { max-width: min(36vw,360px); overflow: hidden; text-overflow: ellipsis; }
 .dashboard-ranking-path [data-slot="breadcrumbs-item"]:last-child a { color: #00723f; font-weight: 600; }
 .dashboard-ranking-facet-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) { .dashboard-ranking-facet-row { animation: ranking-facet-enter .22s cubic-bezier(.22,1,.36,1) both; } }

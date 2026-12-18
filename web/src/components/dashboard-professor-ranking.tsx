@@ -133,11 +133,42 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     return [entry.key, [...new Set([...profileCourses, ...localCourses])]];
   })), [facultyProfiles, localByName, campus, faculty]);
   const subjectBoards = useMemo(() => {
+    if (!faculty) return [];
     const pdfSubjects = rankingSubjects.filter((item) => item.campus === campus && item.faculty === faculty);
-    return makeBoards(facultyProfiles, facultyLocalEntries, pdfSubjects.map(({ key, name: title }) => ({
-      key, title, includes: (entry: typeof publicProfessors[number]) => facultyProfileCourses.get(entry.key)?.some((course) => matchesPdfCourse(course, title)) ?? false,
-      includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty && location.courses.some((course) => pdfCourseKey(course) === key)) ?? false,
-    })), 5, Infinity, true);
+    const subjectsByKey = new Map(pdfSubjects.map((item) => [item.key, item]));
+    const profilesBySubject = new Map<string, Map<string, typeof publicProfessors[number]>>();
+    const localBySubject = new Map<string, Map<string, BoardEntry>>();
+    const resolvedCourses = new Map<string, typeof pdfSubjects[number] | undefined>();
+    const resolveSubject = (course: string) => {
+      if (resolvedCourses.has(course)) return resolvedCourses.get(course);
+      const exact = subjectsByKey.get(pdfCourseKey(course));
+      const found = exact ?? pdfSubjects.find((item) => matchesPdfCourse(course, item.name));
+      resolvedCourses.set(course, found);
+      return found;
+    };
+    for (const entry of facultyProfiles) for (const course of facultyProfileCourses.get(entry.key) ?? []) {
+      const found = resolveSubject(course);
+      if (!found) continue;
+      const profiles = profilesBySubject.get(found.key) ?? new Map();
+      profiles.set(entry.key, entry);
+      profilesBySubject.set(found.key, profiles);
+    }
+    for (const entry of facultyLocalEntries) for (const location of entry.professor.locations ?? []) {
+      if (location.campus !== campus || location.faculty !== faculty) continue;
+      for (const course of location.courses) {
+        const key = pdfCourseKey(course);
+        if (!subjectsByKey.has(key)) continue;
+        const local = localBySubject.get(key) ?? new Map();
+        local.set(entry.professor.key, entry);
+        localBySubject.set(key, local);
+      }
+    }
+    return pdfSubjects.map(({ key, name: title }) => makeBoards(
+      [...(profilesBySubject.get(key)?.values() ?? [])],
+      [...(localBySubject.get(key)?.values() ?? [])],
+      [{ key, title, includes: () => true, includesLocal: () => true }],
+      5, Infinity, true,
+    )[0]).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
   }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
     : !faculty ? facultyBoards.slice(0, 3) : !subject ? subjectBoards.slice(0, 3) : subjectBoards.filter((board) => board.key === subject);
@@ -159,7 +190,10 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
       const max = rail.scrollWidth - rail.clientWidth;
       const distance = event.deltaY * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? rail.clientWidth : 1);
       const next = Math.max(0, Math.min(max, rail.scrollLeft + distance));
-      if (next !== rail.scrollLeft) { event.preventDefault(); rail.scrollLeft = next; }
+      if (next !== rail.scrollLeft) {
+        event.preventDefault();
+        rail.scrollTo({ left: next, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
     };
     rail.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", measure);
@@ -234,9 +268,9 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     <div className="dashboard-ranking-facets" aria-label="Explorar ranking">
       <div className="dashboard-ranking-route">
         <Breadcrumbs className="dashboard-ranking-path" aria-label="Niveles del ranking" separator="/">
-          <Breadcrumbs.Item onPress={resetRanking}>Campus{campus && <> <strong>{campus}</strong></>}</Breadcrumbs.Item>
-          {phase >= 1 && <Breadcrumbs.Item onPress={returnToFaculty}>Facultad{faculty && <> <strong>{faculty}</strong></>}</Breadcrumbs.Item>}
-          {phase >= 2 && <Breadcrumbs.Item>Materia{subject && <> <strong>{subjectBoards.find((board) => board.key === subject)?.title}</strong></>}</Breadcrumbs.Item>}
+          <Breadcrumbs.Item onPress={resetRanking}>{campus || "Campus"}</Breadcrumbs.Item>
+          {phase >= 1 && <Breadcrumbs.Item onPress={returnToFaculty}>{faculty || "Facultad"}</Breadcrumbs.Item>}
+          {phase >= 2 && <Breadcrumbs.Item>{subject ? subjectBoards.find((board) => board.key === subject)?.title : "Materia"}</Breadcrumbs.Item>}
         </Breadcrumbs>
         {phase > 0 && <div className="dashboard-ranking-navigation">
           <button type="button" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" /> Volver a {phase === 1 ? "campus" : phase === 2 ? "facultades" : "materias"}</button>
