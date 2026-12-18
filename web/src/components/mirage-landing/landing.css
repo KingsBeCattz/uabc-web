@@ -2993,11 +2993,12 @@
 .phantom-status-timestamp { margin: 20px 0 0; color: #69776e; font-size: 12px; }
 
 .phantom-uptime { display: grid; gap: 20px; }
-.phantom-uptime-overview { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #dfe6e1; padding: 0 0 24px; }
-.phantom-uptime-overview-icon { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #087744; }
-.phantom-uptime-overview[data-state="error"] .phantom-uptime-overview-icon { background: #bf4a39; }
-.phantom-uptime-overview h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; }
-.phantom-uptime-overview p { margin: 0; color: #627069; font-size: 13px; line-height: 1.5; }
+.phantom-uptime-overview { display: flex; align-items: center; gap: 14px; min-height: 76px; border: 1px solid #a9d8bb; border-radius: 16px; padding: 20px 24px; background: #f1f8f3; color: #075f39; }
+.phantom-uptime-overview[data-state="warning"] { border-color: #e7cc8b; background: #fff8e9; color: #805713; }
+.phantom-uptime-overview[data-state="critical"] { border-color: #e8b5aa; background: #fff2ee; color: #aa392c; }
+.phantom-uptime-overview[data-state="loading"] { border-color: #dfe6e1; background: #f7f9f7; color: #58665d; }
+.phantom-uptime-overview-icon { flex: none; width: 24px; height: 24px; }
+.phantom-uptime-overview h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; }
 .phantom-uptime-list { overflow: hidden; border: 1px solid #dfe6e1; border-radius: 18px; background: white; }
 .phantom-uptime-heading { display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
 .phantom-uptime-heading { border-bottom: 1px solid #dfe6e1; }
@@ -3021,21 +3022,16 @@
 .phantom-uptime-bars span[data-state="partial"] { background: #e8b442; }
 .phantom-uptime-bars span[data-state="error"] { background: #db7363; }
 .phantom-uptime-offline { min-width: 72px; color: #69776e; font-size: 13px; text-align: right; }
-.phantom-uptime-footnote { margin: 0; color: #69776e; font-size: 12px; line-height: 1.6; }
 .phantom-shards { border-top: 1px solid #dfe6e1; }
 .phantom-shards-heading, .phantom-shard-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 104px; align-items: center; gap: 16px; padding: 24px 8px; border-bottom: 1px solid #dfe6e1; }
 .phantom-shards-heading { padding-block: 12px; color: #69776e; font-size: 12px; }
 .phantom-shards-heading span:last-child { text-align: right; }
 .phantom-shard-number { color: #9aa59e; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.phantom-shard-row > div { display: grid; gap: 4px; }
-.phantom-shard-row strong { font-size: 16px; font-weight: 600; }
-.phantom-shard-row > div span { color: #69776e; font-size: 13px; }
+.phantom-shard-name { font-size: 16px; font-weight: 600; }
 .phantom-shard-state { display: inline-flex; justify-content: flex-end; align-items: center; gap: 8px; color: #69776e; font-size: 13px; }
 .phantom-shard-state i { width: 8px; height: 8px; border-radius: 50%; background: #9aa59e; }
 .phantom-shard-state[data-state="online"] { color: #087744; }
 .phantom-shard-state[data-state="online"] i { background: #087744; }
-.phantom-shards-note { margin: 24px 0 0; color: #69776e; font-size: 13px; line-height: 1.6; }
-.phantom-shards-note a { color: #00723f; text-decoration: none; }
 .phantom-infrastructure-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .phantom-infrastructure-card { border: 1px solid #dfe6e1; border-radius: 18px; padding: 24px; }
 .phantom-infrastructure-meta { display: flex; justify-content: space-between; gap: 16px; color: #69776e; font-size: 12px; }
@@ -3060,7 +3056,6 @@
   .phantom-infrastructure-list { grid-template-columns: 1fr; }
   .phantom-shards-heading, .phantom-shard-row { grid-template-columns: 40px minmax(0, 1fr) 72px; gap: 8px; }
   .phantom-shard-number { font-size: 18px; }
-  .phantom-shard-row > div span { font-size: 12px; }
 }
 
 .phantom-feature-card[data-art="placeholder"] .phantom-feature-placeholder {

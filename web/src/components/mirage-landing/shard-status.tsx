@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 type Status = { shard?: { last_seen: string; guild_count: number } | null };
 
@@ -17,9 +16,9 @@ export function ShardStatus() {
   }, []);
   const connected = Boolean(status?.shard && Date.now() - new Date(status.shard.last_seen).getTime() < 150_000);
   const shards = [
-    { number: "00", name: "Discord", detail: connected ? `${status?.shard?.guild_count ?? 0} servidores conectados` : "Sin señal reciente del bot de Sparked Hosting", active: connected },
-    { number: "01", name: "Discord · segundo bot", detail: "Reservado para una segunda conexión", active: false },
-    { number: "02", name: "Cima AI", detail: "Shard previsto para una futura integración de IA", active: false },
+    { number: "00", name: "Discord", active: connected },
+    { number: "01", name: "Discord", active: false },
+    { number: "02", name: "Cima AI", active: false },
   ];
   return (
     <div className="phantom-shards">
@@ -27,11 +26,10 @@ export function ShardStatus() {
       {shards.map((shard) => (
         <div className="phantom-shard-row" key={shard.number}>
           <span className="phantom-shard-number">{shard.number}</span>
-          <div><strong>{shard.name}</strong><span>{shard.detail}</span></div>
+          <strong className="phantom-shard-name">{shard.name}</strong>
           <span className="phantom-shard-state" data-state={shard.active ? "online" : "offline"}><i aria-hidden="true" />{shard.active ? "Online" : "Offline"}</span>
         </div>
       ))}
-      <p className="phantom-shards-note">El shard 00 aparece online solo cuando el bot envía una señal reciente. Consulta los demás servicios en <Link href="/status/uptime">Disponibilidad</Link>.</p>
     </div>
   );
 }

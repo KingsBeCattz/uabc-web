@@ -16,7 +16,7 @@ const services = [
   { key: "media", name: "Archivos", detail: "Cloudflare R2", metric: "uptime" },
   { key: "images", name: "Imágenes", detail: "Entrega optimizada", metric: "uptime" },
   { key: "optimizer", name: "Generador de horarios", detail: "Worker y Container", metric: "success" },
-  { key: "discord", name: "Discord", detail: "Shard 0 · Sparked Hosting", metric: "uptime" },
+  { key: "discord", name: "Discord", detail: "Shard 0", metric: "uptime" },
 ] as const;
 
 const SLOT_COUNT = 60;
@@ -52,15 +52,21 @@ export function ServiceStatus() {
   const liveIssues = (health?.database === "error" ? 1 : 0) + (health?.media === "error" ? 1 : 0) +
     (samples.get("images")?.latest_ok === 0 ? 1 : 0) + (samples.get("optimizer")?.latest_ok === 0 ? 1 : 0) +
     (health && !discordOnline ? 1 : 0);
+  const overviewState = failed || health?.database === "error" || health?.media === "error" || liveIssues >= 3
+    ? "critical" : liveIssues ? "warning" : health ? "ok" : "loading";
+  const overviewTitle = overviewState === "critical" ? "Hay servicios fuera de línea"
+    : overviewState === "warning" ? "Hay servicios con incidencias"
+      : overviewState === "ok" ? "Todos los sistemas operativos" : "Comprobando servicios";
 
   return (
     <section className="phantom-uptime" aria-live="polite">
-      <div className="phantom-uptime-overview" data-state={failed || liveIssues ? "error" : "ok"}>
-        <span className="phantom-uptime-overview-icon" aria-hidden="true" />
-        <div>
-          <h2>{failed ? "No se pudo consultar el estado" : liveIssues ? "Hay servicios con incidencias" : "Estado de los servicios"}</h2>
-          <p>{health ? `Actualizado ${new Date(health.checkedAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}` : "Esperando la primera lectura"}</p>
-        </div>
+      <div className="phantom-uptime-overview" data-state={overviewState} role="status">
+        <svg className="phantom-uptime-overview-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {overviewState === "ok" ? <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16 9" /></>
+            : overviewState === "loading" ? <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>
+              : <><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 9v5m0 3h.01" /></>}
+        </svg>
+        <h2>{overviewTitle}</h2>
       </div>
 
       <div className="phantom-uptime-list">
@@ -89,7 +95,6 @@ export function ServiceStatus() {
         <div className="phantom-uptime-service phantom-uptime-future"><div className="phantom-uptime-service-top"><span className="phantom-uptime-dot" data-state="offline" /><div className="phantom-uptime-component"><strong>Discord · shard 1</strong><span>Bot adicional</span></div><span className="phantom-uptime-offline">Offline</span></div></div>
         <div className="phantom-uptime-service phantom-uptime-future"><div className="phantom-uptime-service-top"><span className="phantom-uptime-dot" data-state="offline" /><div className="phantom-uptime-component"><strong>Cima AI · shard 2</strong><span>Integración futura</span></div><span className="phantom-uptime-offline">Offline</span></div></div>
       </div>
-      <p className="phantom-uptime-footnote">Cada barra representa doce horas. Verde: todas las comprobaciones respondieron. Amarillo: algunas fallaron. Rojo: ninguna respondió. Gris: todavía no hay datos. El generador muestra la tasa de solicitudes sintéticas completadas.</p>
     </section>
   );
 }

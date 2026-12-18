@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ShardingPage() {
   return (
-    <MarketingPage section="Status / Sharding" title="Sharding" intro="Las conexiones de Cima con Discord, en un solo lugar.">
+    <MarketingPage section="Status / Sharding" title="Sharding" intro="Estado de los shards de Discord.">
       <ShardStatus />
     </MarketingPage>
   );
