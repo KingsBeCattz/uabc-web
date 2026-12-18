@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Search, Star, Users } from "lucide-react";
 import { Avatar, Button, Card, Chip, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReviewRow } from "@/lib/db";
 import { canonicalProfessorKey, type Professor } from "@/lib/professors";
 import { canonicalReviewTag, parseReviewTags, reviewTags } from "@/lib/review-tags";
@@ -50,8 +51,13 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [reviewStep, setReviewStep] = useState<0 | 1 | 2>(0);
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    setRating(0); setText(""); setSelectedTags([]); setReviewStep(0); setFeedback("");
+  }, [selectedProfessorKey]);
   const reviewsByTeacher = useMemo(() => {
     const grouped = new Map<string, ReviewRow[]>();
     for (const review of reviews) {
@@ -82,7 +88,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
 
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || sending) return;
+    if (!selected || sending || reviewStep !== 2 || !rating || text.trim().length < 20) return;
     setSending(true);
     setFeedback("");
     try {
@@ -92,6 +98,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
       setText("");
       setRating(0);
       setSelectedTags([]);
+      setReviewStep(0);
       setFeedback("Reseña guardada");
       play("success", { theme: "bubble", emphasis: "subtle" });
       router.refresh();
@@ -107,7 +114,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
       <div className="professor-list" role="list" aria-label="Profesores encontrados">
         {filtered.slice(0, limit).map((professor) => {
           const count = reviewsByTeacher.get(professor.key)?.length ?? 0;
-          return <button className={`professor-row ${selected?.key === professor.key ? "is-selected" : ""}`} type="button" role="listitem" data-cuelume-select="" key={professor.key} onClick={() => { setSelectedKey(professor.key); setFeedback(""); setRating(0); setText(""); }}>
+          return <button className={`professor-row ${selected?.key === professor.key ? "is-selected" : ""}`} type="button" role="listitem" data-cuelume-select="" key={professor.key} onClick={() => { setSelectedKey(professor.key); setFeedback(""); setRating(0); setText(""); setSelectedTags([]); setReviewStep(0); }}>
             <Avatar size="sm" className="professor-avatar" aria-hidden="true"><Avatar.Image src={defaultAvatarFor(professor.name)} alt="" /><Avatar.Fallback>{initials(professor.name)}</Avatar.Fallback></Avatar>
             <span className="professor-row-main"><strong>{professor.name}</strong><small>{professor.courses[0] ?? "Materia por confirmar"}</small></span>
             <span className="professor-row-rating">{count ? <><Star size={14} fill="currentColor" aria-hidden="true" />{ratingOf(reviewsByTeacher.get(professor.key) ?? [])}</> : "—"}</span>
@@ -134,10 +141,13 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
         <div className="profile-reviews"><div className="profile-review-heading"><Typography type="body-sm" weight="semibold">Reseñas de estudiantes</Typography><span>{selectedReviews.length}</span></div><div className="review-feed">{selectedReviews.length ? selectedReviews.map((review) => <article className="review-item" key={review.id}><div><strong>{review.author}</strong><span><Star size={13} fill="currentColor" aria-hidden="true" /> {review.rating}/5</span></div><p>{review.body}</p>{parseReviewTags(review.tags).length > 0 && <div className="review-item-tags">{parseReviewTags(review.tags).map((tag) => <Chip key={tag} size="sm" variant="soft">{tag}</Chip>)}</div>}</article>) : <p className="review-empty">Sé el primero en reseñar a este profesor.</p>}</div></div>
         {signedIn ? <form className="review-form" onSubmit={(event) => void submitReview(event)}>
           <div className="review-form-intro"><h4>Tu reseña</h4><p>Cuenta cómo fue tomar clase con este profesor.</p></div>
-          <div className="review-form-field"><span className="review-form-label" id="review-rating-label">Tu calificación <small>Obligatoria</small></span><div className="review-rating-row"><div className="rating-picker" role="group" aria-labelledby="review-rating-label">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} ${value === 1 ? "estrella" : "estrellas"}`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={24} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><span aria-live="polite">{rating ? `${rating} de 5` : "Elige de 1 a 5 estrellas"}</span></div></div>
-          <div className="review-form-field review-tag-picker"><span className="review-form-label">Etiquetas <small>Opcional · {selectedTags.length}/4 elegidas</small></span><div>{reviewTags.map((tag) => <button className="review-tag-choice" type="button" key={tag} aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}><Chip size="sm" variant="soft">{tag}</Chip></button>)}</div></div>
-          <div className="review-form-field"><label className="review-form-label" htmlFor="professor-review-text">Tu experiencia <small>Mínimo 20 caracteres</small></label><p className="review-form-hint">Puedes hablar de sus explicaciones, tareas o forma de evaluar.</p><textarea id="professor-review-text" value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Por ejemplo: explica los temas con claridad y deja tareas cada semana…" minLength={20} maxLength={1000} required /></div>
-          <div className="review-form-bottom"><span aria-live="polite">{feedback || `${text.length}/1000 caracteres`}</span><Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button></div>
+          <ol className="review-steps" aria-label="Progreso de tu reseña">{["Calificación", "Etiquetas", "Reseña"].map((label, index) => <li key={label} aria-current={reviewStep === index ? "step" : undefined} data-complete={reviewStep > index}><span>{index + 1}</span>{label}</li>)}</ol>
+          <div className="review-step-frame"><AnimatePresence initial={false} mode="wait">
+            {reviewStep === 0 ? <motion.div key="rating" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28 }}><span className="review-form-label" id="review-rating-label">¿Cómo fueron sus clases?</span><p className="review-form-hint">Elige una calificación de 1 a 5 estrellas.</p><div className="review-rating-row"><div className="rating-picker" role="group" aria-labelledby="review-rating-label">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" data-cuelume-select="" aria-label={`${value} ${value === 1 ? "estrella" : "estrellas"}`} aria-pressed={rating === value} onClick={() => setRating(value)}><Star size={24} fill={value <= rating ? "currentColor" : "none"} /></button>)}</div><span aria-live="polite">{rating ? `${rating} de 5` : "Sin calificar"}</span></div></motion.div>
+            : reviewStep === 1 ? <motion.div key="tags" className="review-form-field review-tag-picker review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28 }}><span className="review-form-label">¿Qué lo describe? <small>{selectedTags.length}/4</small></span><p className="review-form-hint">Elige hasta cuatro etiquetas, o continúa sin elegir ninguna.</p><div>{reviewTags.map((tag) => <button className="review-tag-choice" type="button" key={tag} aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}><Chip size="sm" variant="soft">{tag}</Chip></button>)}</div></motion.div>
+            : <motion.div key="text" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28 }}><label className="review-form-label" htmlFor="professor-review-text">¿Cómo fue tu experiencia?</label><p className="review-form-hint">Puedes hablar de sus explicaciones, tareas o forma de evaluar. Mínimo 20 caracteres.</p><textarea id="professor-review-text" value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Por ejemplo: explica los temas con claridad y deja tareas cada semana…" minLength={20} maxLength={1000} required /></motion.div>}
+          </AnimatePresence></div>
+          <div className="review-form-bottom"><span aria-live="polite">{feedback || (reviewStep === 2 ? `${text.length}/1000 caracteres` : `Paso ${reviewStep + 1} de 3`)}</span><div className="review-form-actions">{reviewStep > 0 && <Button variant="outline" type="button" onPress={() => setReviewStep(reviewStep === 2 ? 1 : 0)}>Volver</Button>}{reviewStep < 2 ? <Button variant="primary" type="button" isDisabled={reviewStep === 0 && !rating} onPress={() => setReviewStep(reviewStep === 0 ? 1 : 2)}>Continuar <ArrowRight size={16} aria-hidden="true" /></Button> : <Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button>}</div></div>
         </form>
           : !signedIn ? <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link> : null}
       </> : <Typography type="body-sm">Busca un profesor para ver su perfil.</Typography>}

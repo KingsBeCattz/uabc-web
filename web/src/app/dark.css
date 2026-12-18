@@ -37,6 +37,9 @@ html[data-app-theme="dark"] :is(.dashboard-account-options,.dashboard-account-lo
 html[data-app-theme="dark"] .dashboard-toggle-list > div { border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .dashboard-toggle-list small { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .review-form { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .review-steps li { border-color: var(--app-dark-line); color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .review-steps li[aria-current="step"] { border-color: var(--app-dark-green); color: var(--app-dark-green); }
+html[data-app-theme="dark"] .review-steps li[data-complete="true"] { border-color: #5b9470; color: #aad7b8; }
 html[data-app-theme="dark"] :is(.review-form-intro h4,.review-form-label) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.review-form-intro p,.review-form-label small,.review-rating-row > span,.review-form-hint,.review-form-bottom span) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .review-form textarea { background: var(--app-dark-bg); border-color: var(--app-dark-line); color: var(--app-dark-text); }

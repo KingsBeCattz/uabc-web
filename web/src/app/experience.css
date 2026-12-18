@@ -77,6 +77,12 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .review-form { display: grid; gap: 22px; margin-top: auto; padding-top: 24px; border-top: 1px solid #e7ece8; }
 .review-form-intro h4 { margin: 0; color: #202420; font-size: 17px; font-weight: 650; }
 .review-form-intro p { margin: 4px 0 0; color: #68746a; font-size: 13px; line-height: 1.5; }
+.review-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.review-steps li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0 0 10px; border-bottom: 2px solid #e3e8e4; color: #78847b; font-size: 12px; white-space: nowrap; }
+.review-steps li span { font-variant-numeric: tabular-nums; }
+.review-steps li[aria-current="step"] { border-color: #00723f; color: #006b3d; font-weight: 650; }
+.review-steps li[data-complete="true"] { border-color: #9ac9a8; color: #3d6b4d; }
+.review-step-frame { min-height: 180px; }
 .review-form-field { display: grid; gap: 10px; }
 .review-form-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #202420; font-size: 13px; font-weight: 650; }
 .review-form-label small { color: #68746a; font-size: 12px; font-weight: 400; }
@@ -96,6 +102,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .review-form textarea:focus { border-color: #00723f; box-shadow: 0 0 0 2px #d9eee1; }
 .review-form-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .review-form-bottom span { color: #68746a; font-size: 12px; }
+.review-form-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .review-signin { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 20px; border-top: 1px solid #e7ece8; font-size: 13px; }
 .review-signin span { color: #717d73; }
 .review-signin strong { display: inline-flex; align-items: center; gap: 6px; color: #00723f; font-weight: 600; white-space: nowrap; }
