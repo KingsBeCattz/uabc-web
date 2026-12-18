@@ -36,6 +36,8 @@ html[data-app-theme="dark"] .dashboard-toggle-list > div { border-color: var(--a
 html[data-app-theme="dark"] .dashboard-toggle-list small { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.feed-card-author strong,.feed-activity strong,.feed-card-author span,.feed-activity time,.feed-activity > div > span) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed-activity > div > span,.feed-card-actions button,.feed-views,.feed-comment-reply) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.direct-messages-heading strong,.direct-messages-list button) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .direct-messages-row-main small b { color: #d3ced5; }
 html[data-app-theme="dark"] .feed-card-actions button[aria-pressed="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment[data-reply="true"] { border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #303b33; box-shadow: inset 0 0 0 1px #5b9470; }
@@ -43,6 +45,8 @@ html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background:
 html[data-app-theme="dark"] :is(.dashboard-profile-banner,.feed-profile-banner,.marketplace-collage-photo,.dashboard-schedules-empty,.dashboard-schedules-empty-icon,.marketplace-tab-active,.dashboard-profile-avatar,.dashboard-account-avatar) { background-color: var(--app-dark-raised); }
 html[data-app-theme="dark"] .dashboard-profile-identity { background: var(--app-dark-card); }
 html[data-app-theme="dark"] :is(.dashboard-profile-avatar,.feed-profile-avatar) { border-color: var(--app-dark-card); }
+html[data-app-theme="dark"] :is(.feed-avatar,.dashboard-account-avatar) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .dashboard-account-menu[data-open="true"] .dashboard-account-options { border-bottom-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .marketplace-tab-active { border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] :is(.dashboard-profile-fields input,.dashboard-profile-fields select,.dashboard-profile-fields textarea,.dashboard-rename input,.feed-composer-field,.feed-comment-compose input,.direct-messages-compose-row input,.dashboard-ranking-search,.marketplace-form input,.marketplace-form textarea,.support-form input,.support-form textarea,.workspace-back-button,.filter-change-button) {
   background-color: var(--app-dark-bg);
