@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Avatar, Breadcrumbs, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } from "lucide-react";
@@ -11,7 +11,7 @@ import type { Professor } from "@/lib/professors";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
-import { facultyNamesForProfile, ratingScore } from "@/lib/ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, ratingScore } from "@/lib/ranking-facets";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -34,7 +34,7 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
   key: string; title: string;
   includes: (entry: typeof publicProfessors[number]) => boolean;
   includesLocal: (entry: BoardEntry) => boolean;
-}[]): Board[] {
+}[], priorVotes = 5): Board[] {
   const publicKeys = new Set(entries.map((entry) => normalizedName(entry.catalog_key)));
   const locallyRatedKeys = new Set(localEntries.filter((entry) => entry.rating !== null).map((entry) => normalizedName(entry.professor.key)));
   const entryScore = (entry: BoardEntry) => entry.rating === null ? -1 : ratingScore([{ rating: entry.rating, count: entry.count }]);
@@ -45,7 +45,7 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
     ];
     all.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
     const rated = all.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
-    return { key, title, entries: all.slice(0, 7), reviewedCount: rated.length, score: rated.length ? ratingScore(rated) : -1 };
+    return { key, title, entries: all.slice(0, 7), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
   }).filter((board) => board.entries.length > 0).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
 }
 
@@ -61,6 +61,8 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
   const [focused, setFocused] = useState(false);
   const [selectedKey, setSelectedKey] = useState("");
   const chipRail = useRef<HTMLDivElement>(null);
+  const chipDrag = useRef({ active: false, moved: false, pointerId: -1, startX: 0, scrollLeft: 0 });
+  const [draggingChips, setDraggingChips] = useState(false);
   const [chipFade, setChipFade] = useState({ left: false, right: false });
   const [previousPositions, setPreviousPositions] = useState<Record<string, number>>({});
   const professorByKey = useMemo(() => new Map(professors.map((professor) => [professor.key, professor])), [professors]);
@@ -98,6 +100,9 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     .filter((professor) => matches(`${professor.name} ${professor.courses.join(" ")}`, query.trim())).slice(0, 8) : [], [professors, query]);
   const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
   const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus) && entry.rating_count > 0), [campus]);
+  const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(
+    entry.departments, campus, localByName.get(normalizedName(entry.catalog_key))?.locations,
+  )])), [campusProfiles, campus, localByName]);
   const campusLocalEntries = useMemo(() => {
     const scores = new Map<string, { sum: number; count: number }>();
     for (const review of reviews) {
@@ -113,26 +118,33 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     });
   }, [campus, professors, reviews, localByName]);
   const facultyBoards = useMemo(() => makeBoards(campusProfiles, campusLocalEntries, [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))].map((name) => ({
-    key: name, title: name, includes: (entry: typeof publicProfessors[number]) => facultyNamesForProfile(entry.departments, campus).includes(name),
+    key: name, title: name, includes: (entry: typeof publicProfessors[number]) => campusProfileFaculties.get(entry.key)?.includes(name) ?? false,
     includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === name) ?? false,
-  }))), [campusProfiles, campusLocalEntries, campus]);
-  const facultyProfiles = useMemo(() => campusProfiles.filter((entry) => facultyNamesForProfile(entry.departments, campus).includes(faculty)), [campusProfiles, campus, faculty]);
+  })), 100), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
+  const facultyProfiles = useMemo(() => campusProfiles.filter((entry) => campusProfileFaculties.get(entry.key)?.includes(faculty)), [campusProfiles, campusProfileFaculties, faculty]);
   const facultyLocalEntries = useMemo(() => campusLocalEntries.filter((entry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty)), [campusLocalEntries, campus, faculty]);
+  const facultyProfileCourses = useMemo(() => new Map(facultyProfiles.map((entry) => {
+    const localCourses = localByName.get(normalizedName(entry.catalog_key))?.locations
+      ?.filter((location) => location.campus === campus && location.faculty === faculty)
+      .flatMap((location) => location.courses) ?? [];
+    const profileCourses = facultyNamesForProfile(entry.departments, campus).includes(faculty) ? entry.courses : [];
+    return [entry.key, [...new Set([...profileCourses, ...localCourses])]];
+  })), [facultyProfiles, localByName, campus, faculty]);
   const subjectBoards = useMemo(() => {
     const names = new Map<string, string>();
-    for (const entry of facultyProfiles) for (const course of entry.courses) {
+    for (const entry of facultyProfiles) for (const course of facultyProfileCourses.get(entry.key) ?? []) {
       const key = normalizedName(course);
       if (key && !names.has(key)) names.set(key, course);
     }
-    for (const entry of facultyLocalEntries) for (const course of entry.professor.courses) {
+    for (const entry of facultyLocalEntries) for (const course of entry.professor.locations?.filter((location) => location.campus === campus && location.faculty === faculty).flatMap((location) => location.courses) ?? []) {
       const key = normalizedName(course);
       if (key && !names.has(key)) names.set(key, course);
     }
     return makeBoards(facultyProfiles, facultyLocalEntries, [...names].map(([key, title]) => ({
-      key, title, includes: (entry: typeof publicProfessors[number]) => entry.courses.some((course) => normalizedName(course) === key),
-      includesLocal: (entry: BoardEntry) => entry.professor.courses.some((course) => normalizedName(course) === key),
+      key, title, includes: (entry: typeof publicProfessors[number]) => facultyProfileCourses.get(entry.key)?.some((course) => normalizedName(course) === key) ?? false,
+      includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty && location.courses.some((course) => normalizedName(course) === key)) ?? false,
     })));
-  }, [facultyProfiles, facultyLocalEntries]);
+  }, [facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
     : !faculty ? facultyBoards.slice(0, 3) : !subject ? subjectBoards.slice(0, 3) : subjectBoards.filter((board) => board.key === subject);
   const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
@@ -148,9 +160,52 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(rail);
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      const distance = event.deltaY * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? rail.clientWidth : 1);
+      const next = Math.max(0, Math.min(max, rail.scrollLeft + distance));
+      if (next !== rail.scrollLeft) { event.preventDefault(); rail.scrollLeft = next; }
+    };
+    rail.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", measure);
-    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+    return () => { observer.disconnect(); rail.removeEventListener("wheel", onWheel); window.removeEventListener("resize", measure); };
   }, [phase, phaseOptions.length]);
+
+  function startChipDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    const rail = chipRail.current;
+    if (!rail || event.pointerType !== "mouse" || event.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
+    chipDrag.current = { active: true, moved: false, pointerId: event.pointerId, startX: event.clientX, scrollLeft: rail.scrollLeft };
+  }
+
+  function moveChipDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    const rail = chipRail.current;
+    const drag = chipDrag.current;
+    if (!rail || !drag.active || drag.pointerId !== event.pointerId) return;
+    const distance = event.clientX - drag.startX;
+    if (!drag.moved && Math.abs(distance) > 5) {
+      drag.moved = true;
+      rail.setPointerCapture(event.pointerId);
+      setDraggingChips(true);
+    }
+    if (drag.moved) { rail.scrollLeft = drag.scrollLeft - distance; event.preventDefault(); }
+  }
+
+  function endChipDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    const rail = chipRail.current;
+    const drag = chipDrag.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    drag.active = false;
+    if (rail?.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+    setDraggingChips(false);
+    window.setTimeout(() => { drag.moved = false; }, 0);
+  }
+
+  function stopDraggedChipClick(event: ReactMouseEvent<HTMLDivElement>) {
+    if (!chipDrag.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
   function choosePhaseOption(key: string) {
     if (phase === 0) { setCampus(key); setFaculty(""); setSubject(""); }
@@ -197,7 +252,7 @@ export function DashboardProfessorRanking({ professors, reviews }: { professors:
       {phase < 3 && <div key={phase} className="dashboard-ranking-facet-row" data-phase={phase}>
         <span className="dashboard-ranking-facet-label">{phaseLabel}</span>
         <div className="dashboard-ranking-chip-viewport" data-fade-left={chipFade.left} data-fade-right={chipFade.right}>
-          <div ref={chipRail} className="dashboard-ranking-chips" onScroll={() => {
+          <div ref={chipRail} className="dashboard-ranking-chips" data-dragging={draggingChips} onPointerDown={startChipDrag} onPointerMove={moveChipDrag} onPointerUp={endChipDrag} onPointerCancel={endChipDrag} onClickCapture={stopDraggedChipClick} onScroll={() => {
             const rail = chipRail.current;
             if (rail) setChipFade({ left: rail.scrollLeft > 2, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2 });
           }}>

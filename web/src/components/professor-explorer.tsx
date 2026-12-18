@@ -81,7 +81,10 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
   const reviewTeacherKey = publicProfile && selectedProfessorKey ? selectedProfessorKey : selected?.key ?? "";
   const selectedReviews = selected ? [...new Map([...(reviewsByTeacher.get(selected.key) ?? []), ...(reviewsByTeacher.get(reviewTeacherKey) ?? [])].map((review) => [review.id, review])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
-  const displayedCourses = cleanProfessorCourses(publicProfile?.subjects.length ? publicProfile.subjects : (selected?.courses ?? []).map((name) => ({ name })));
+  const displayedCourses = cleanProfessorCourses([
+    ...(publicProfile?.subjects ?? []),
+    ...(selected?.courses ?? []).map((name) => ({ name })),
+  ]);
   const displayedTags = new Map<string, string>();
   for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), canonicalReviewTag(tag));
   for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), canonicalReviewTag(tag.name));

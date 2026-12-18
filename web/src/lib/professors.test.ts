@@ -15,6 +15,14 @@ describe("2027 professor index", () => {
     expect(new Set(professors.map((entry) => teacherIdentity(entry.key))).size).toBe(professors.length);
   });
 
+  it("keeps a teacher in every faculty where the plan lists their classes", () => {
+    const teacher = professors.find((entry) => teacherIdentity(entry.key) === teacherIdentity("INDA VELAZQUEZ JESUS ALONSO"));
+    const locations = teacher?.locations?.filter((location) => location.campus === "Ensenada") ?? [];
+    expect(locations.map((location) => location.faculty)).toContain("Facultad de Ciencias");
+    expect(locations.map((location) => location.faculty)).toContain("Facultad de Ciencias Administrativas y Sociales");
+    expect(locations.every((location) => location.courses.length > 0)).toBe(true);
+  });
+
   it("indexes every named teacher in the imported 2027 programs", () => {
     const indexed = new Set(professors.map((entry) => teacherIdentity(entry.key)));
     const missing = importedPrograms.flatMap((program) => program.offerings)

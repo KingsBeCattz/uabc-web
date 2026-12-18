@@ -52,8 +52,15 @@ export function facultyNamesForProfile(departments: string[], campus: string) {
   return [...found];
 }
 
-export function ratingScore(entries: { rating: number; count: number }[]) {
+export function facultyNamesWithSchedule(departments: string[], campus: string, locations: { campus: string; faculty: string }[] = []) {
+  return [...new Set([
+    ...facultyNamesForProfile(departments, campus),
+    ...locations.filter((location) => location.campus === campus).map((location) => location.faculty),
+  ])];
+}
+
+export function ratingScore(entries: { rating: number; count: number }[], priorVotes = 5) {
   const votes = entries.reduce((sum, entry) => sum + entry.count, 0);
   const sum = entries.reduce((total, entry) => total + entry.rating * entry.count, 0);
-  return (sum + 3.5 * 5) / (votes + 5);
+  return (sum + 3.5 * priorVotes) / (votes + priorVotes);
 }

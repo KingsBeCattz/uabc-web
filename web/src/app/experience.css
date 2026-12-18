@@ -262,7 +262,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-ranking-chip-viewport[data-fade-left="true"] { mask-image: linear-gradient(to right,transparent,#000 24px); }
 .dashboard-ranking-chip-viewport[data-fade-right="true"] { mask-image: linear-gradient(to right,#000 calc(100% - 24px),transparent); }
 .dashboard-ranking-chip-viewport[data-fade-left="true"][data-fade-right="true"] { mask-image: linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
-.dashboard-ranking-chips { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.dashboard-ranking-chips { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; cursor: grab; user-select: none; }
+.dashboard-ranking-chips[data-dragging="true"],.dashboard-ranking-chips[data-dragging="true"] button { cursor: grabbing; }
 .dashboard-ranking-chips::-webkit-scrollbar { display: none; }
 .dashboard-ranking-chips button { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; max-width: min(360px,75vw); min-height: 38px; padding: 8px 12px; overflow: hidden; border: 1px solid #dce4dd; border-radius: 20px; background: #fff; color: #27362d; font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .18s,border-color .18s,color .18s; }
 .dashboard-ranking-chips button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
