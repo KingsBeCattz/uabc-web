@@ -65,7 +65,7 @@ export function rankingSubjectLabels(
   return [...labels].map(([key, name]) => ({ key, name }));
 }
 
-const aliases: Record<string, Record<string, string>> = {
+const aliases: Record<string, Record<string, string | string[]>> = {
   Tijuana: {
     fcqi: "Facultad de Ciencias Químicas e Ingeniería",
     fcqitijuana: "Facultad de Ciencias Químicas e Ingeniería",
@@ -75,6 +75,9 @@ const aliases: Record<string, Record<string, string>> = {
     medicina: "Facultad de Medicina y Psicología",
     derecho: "Facultad de Derecho",
     humanidades: "Facultad de Humanidades y Ciencias Sociales",
+    faccienciasquimicaseing: "Facultad de Ciencias Químicas e Ingeniería",
+    facultadcienciasquimicaseingenieria: "Facultad de Ciencias Químicas e Ingeniería",
+    facutaddehumanidesycienciassociales: "Facultad de Humanidades y Ciencias Sociales",
   },
   Mexicali: {
     fca: "Facultad de Ciencias Administrativas",
@@ -84,6 +87,29 @@ const aliases: Record<string, Record<string, string>> = {
     medicina: "Facultad de Medicina y Nutrición",
     arquitectura: "Facultad de Arquitectura y Diseño",
     derecho: "Facultad de Derecho",
+    fim: "Facultad de Ingeniería",
+    uabcingenieria: "Facultad de Ingeniería",
+    ingenieriamexicali: "Facultad de Ingeniería",
+    facingenieria: "Facultad de Ingeniería",
+    ing: "Facultad de Ingeniería",
+    ingeniera: "Facultad de Ingeniería",
+    uabcfca: "Facultad de Ciencias Administrativas",
+    fcauabc: "Facultad de Ciencias Administrativas",
+    csadministrativas: "Facultad de Ciencias Administrativas",
+    contaduria: "Facultad de Ciencias Administrativas",
+    facultadcienciassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    facultaddeciencassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    cienciassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    cienciaspoliticas: "Facultad de Ciencias Sociales y Políticas",
+    cspoliticas: "Facultad de Ciencias Sociales y Políticas",
+    humanas: "Facultad de Ciencias Humanas",
+    uabccienciashumanas: "Facultad de Ciencias Humanas",
+    psicologia: "Facultad de Ciencias Humanas",
+    fchpsicologia: "Facultad de Ciencias Humanas",
+    odontologiamexicali: "Facultad de Odontología",
+    odontologiaortodoncia: "Facultad de Odontología",
+    facenfermeria: "Facultad de Enfermería",
+    escueladedeportes: "Facultad de Deportes",
   },
   Ensenada: {
     fcays: "Facultad de Ciencias Administrativas y Sociales",
@@ -91,6 +117,8 @@ const aliases: Record<string, Record<string, string>> = {
     ingenieria: "Facultad de Ingeniería, Arquitectura y Diseño",
     medicina: "Escuela de Ciencias de la Salud",
     derecho: "Facultad de Ciencias Administrativas y Sociales",
+    escueladeartes: "Facultad de Artes",
+    fcaysyfiad: ["Facultad de Ciencias Administrativas y Sociales", "Facultad de Ingeniería, Arquitectura y Diseño"],
   },
 };
 
@@ -102,7 +130,7 @@ export function facultyNamesForProfile(departments: string[], campus: string) {
     const key = rankingIdentity(department);
     if (!key) continue;
     const alias = aliases[campus]?.[key];
-    if (alias) { found.add(alias); continue; }
+    if (alias) { for (const faculty of Array.isArray(alias) ? alias : [alias]) found.add(faculty); continue; }
     const exactFaculty = faculties.find((faculty) => rankingIdentity(faculty) === key || rankingIdentity(faculty.replace(/^(Facultad|Escuela) de /, "")) === key);
     if (exactFaculty) { found.add(exactFaculty); continue; }
     const career = options.find((option) => rankingIdentity(option.career) === key);
