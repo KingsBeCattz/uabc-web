@@ -129,7 +129,7 @@ function bundleFromComponents(groupKey: string, components: Offering[]): Bundle 
   const primary = components.find((component) => component.tipo === "T")
     ?? components.find((component) => component.tipo === "C") ?? components[0];
   return {
-    id: `${groupKey}:${components.map((component) => component.control).join("-")}`,
+    id: `${groupKey}:${[...new Set(components.map((component) => component.control))].join("-")}`,
     clave: first.clave,
     materia: first.materia,
     carrera: first.carrera,
@@ -165,12 +165,18 @@ export function coursesForCareer(career: string): Course[] {
   }
   const byCourse = new Map<string, Course>();
   for (const [groupKey, offerings] of groups) {
-    const byType = new Map<string, Offering[]>();
-    for (const offering of offerings) byType.set(offering.tipo, [...(byType.get(offering.tipo) ?? []), offering]);
-    const typeGroups = ["C", "T", "L", "P"].filter((type) => byType.has(type)).map((type) => byType.get(type)!);
+    const byType = new Map<string, Map<string, Offering[]>>();
+    for (const offering of offerings) {
+      const controls = byType.get(offering.tipo) ?? new Map<string, Offering[]>();
+      const control = offering.control || offering.id;
+      controls.set(control, [...(controls.get(control) ?? []), offering]);
+      byType.set(offering.tipo, controls);
+    }
+    const typeGroups = ["C", "T", "L", "P"].filter((type) => byType.has(type))
+      .map((type) => [...byType.get(type)!.values()]);
     const combos = cartesian(typeGroups);
     for (const combination of combos) {
-      const bundle = bundleFromComponents(groupKey, combination);
+      const bundle = bundleFromComponents(groupKey, combination.flat());
       if (!bundle) continue;
       const course = byCourse.get(bundle.clave) ?? { clave: bundle.clave, materia: bundle.materia, bundles: [] };
       course.bundles.push(bundle);

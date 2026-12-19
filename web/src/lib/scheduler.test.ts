@@ -5,6 +5,19 @@ import { catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, ov
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
+  it("incluye todas las sesiones de cada control de Pedagogía, aunque el PDF las separe por día", () => {
+    const courses = coursesForCareer("Tronco común de Pedagogía · Mexicali");
+    const digital = courses.find(course => course.clave === "41189");
+    const group203 = digital?.bundles.find(bundle => bundle.grupoPagina === "203");
+    expect(group203?.sessions).toEqual(expect.arrayContaining([
+      { dia: "jueves", inicio: "16:00", fin: "17:00" },
+      { dia: "jueves", inicio: "17:00", fin: "18:00" },
+      { dia: "viernes", inicio: "16:00", fin: "18:00" },
+    ]));
+    expect(group203?.controls).toEqual(["97", "96"]);
+    expect(digital?.bundles).toHaveLength(6);
+  });
+
   it("mantiene juntas las sesiones de un control publicado en varias filas", () => {
     const course = coursesForCareer("Inteligencia de Negocios · Ensenada").find(c => c.clave === "39037");
     const groups = course?.bundles.filter(b => b.controls.includes("556")) ?? [];
