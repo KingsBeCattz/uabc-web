@@ -212,5 +212,6 @@ export async function canSendCode(_request: Request, _email: string) { return tr
 export async function canAttemptLogin(_request: Request, _email: string) { return true; }
 
 export function discordSecrets() {
-  return { clientSecret: process.env.DISCORD_CLIENT_SECRET ?? "", levelsSecret: process.env.CIMA_HEARTBEAT_SECRET ?? "" };
+  const secret = process.env.DISCORD_CLIENT_SECRET ?? "";
+  return { clientSecret: secret === "PENDING_DISCORD_CLIENT_SECRET" ? "" : secret, levelsSecret: process.env.CIMA_HEARTBEAT_SECRET ?? "" };
 }

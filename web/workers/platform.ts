@@ -59,5 +59,5 @@ export async function canAttemptLogin(request: Request, email: string) {
 }
 
 export function discordSecrets() {
-  return { clientSecret: env.DISCORD_CLIENT_SECRET, levelsSecret: env.CIMA_HEARTBEAT_SECRET };
+  return { clientSecret: env.DISCORD_CLIENT_SECRET === "PENDING_DISCORD_CLIENT_SECRET" ? "" : env.DISCORD_CLIENT_SECRET, levelsSecret: env.CIMA_HEARTBEAT_SECRET };
 }
