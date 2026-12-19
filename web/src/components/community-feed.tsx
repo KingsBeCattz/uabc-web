@@ -50,6 +50,7 @@ function changeAge(value: string, now: number) {
 
 const updateReporters: Record<string, { userId: string; handle: string }> = {
   "8877790": { userId: "3b02a109-40ae-40e9-849f-ac3bb9156b53", handle: "momo.io" },
+  "f0cec2a": { userId: "e9619ef2-6e00-402b-93e2-d264a79a2271", handle: "raudel" },
 };
 
 function RecentUpdates({ changes, onOpenProfile }: { changes: RecentChange[]; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
