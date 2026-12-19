@@ -70,6 +70,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const messageCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
+  const [unreadFeed, setUnreadFeed] = useState(0);
   const [feedHasMore, setFeedHasMore] = useState(initialPosts.length === 30);
   const [feedLoading, setFeedLoading] = useState(false);
   const feedLoadingRef = useRef(false);
@@ -118,6 +119,31 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     if (section === "horarios" || section === "ajustes") setActive(section);
   }, []);
   useEffect(() => { document.title = section.title + " · UABC.app"; }, [section.title]);
+  useEffect(() => {
+    let cancelled = false;
+    const storageKey = `uabc-feed-seen:${account.id}`;
+    const refreshUnreadFeed = async () => {
+      if (document.visibilityState !== "visible") return;
+      const stored = window.localStorage.getItem(storageKey);
+      const after = stored && /^\d{1,15}$/.test(stored) ? stored : "0";
+      try {
+        const response = await fetch(`/api/feed/unread?after=${after}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json() as { latest: number; unread: number };
+        if (cancelled) return;
+        if (stored === null || active === "feed") {
+          window.localStorage.setItem(storageKey, String(result.latest));
+          setUnreadFeed(0);
+        } else {
+          setUnreadFeed(result.unread);
+        }
+      } catch { /* Retry on the next poll or when the tab becomes visible. */ }
+    };
+    void refreshUnreadFeed();
+    const timer = window.setInterval(() => void refreshUnreadFeed(), 30_000);
+    document.addEventListener("visibilitychange", refreshUnreadFeed);
+    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", refreshUnreadFeed); };
+  }, [active, account.id]);
   useEffect(() => {
     const heartbeat = () => {
       if (document.visibilityState === "visible") void fetch("/api/messages/presence", { method: "POST", cache: "no-store" }).catch(() => {});
@@ -258,12 +284,13 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
             key={id}
             type="button"
             className="dashboard-nav-item"
-            aria-label={label}
+            aria-label={id === "feed" && unreadFeed ? `${label}, ${unreadFeed} publicaciones nuevas` : label}
             aria-pressed={active === id}
             title={label}
             onClick={() => selectNav(id)}
           >
             <Icon size={26} strokeWidth={1.8} aria-hidden={true} />
+            {id === "feed" && unreadFeed > 0 && <span className="dashboard-feed-badge" aria-hidden="true">{unreadFeed > 9 ? "9+" : unreadFeed}</span>}
           </button>,
         )}
       </nav>
