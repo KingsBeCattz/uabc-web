@@ -38,6 +38,11 @@ export async function POST(request: Request) {
     throw error;
   }
   await awardAppXp(account.id, `post:${id}`, XP.post).catch((error) => console.error("Post XP award failed", error));
+  const handles = [...new Set([...body.matchAll(/(?:^|\s)@([\w.-]{1,32})\b/g)].map(match => match[1].toLowerCase()))].slice(0, 20);
+  for (const handle of handles) {
+    const mentioned = await db().prepare("SELECT id FROM users WHERE lower(username) = ? AND id != ?").get(handle, account.id) as { id: string } | undefined;
+    if (mentioned) await db().prepare("INSERT OR IGNORE INTO feed_mentions (post_id, user_id) VALUES (?, ?)").run(id, mentioned.id);
+  }
   const post = await feedPostFor(id, account.id);
   return NextResponse.json({ post }, { status: 201 });
 }

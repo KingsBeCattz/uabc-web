@@ -109,6 +109,18 @@ export function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS feed_comments_post ON feed_comments(post_id, created_at);
+    CREATE TABLE IF NOT EXISTS feed_comment_likes (
+      comment_id TEXT NOT NULL REFERENCES feed_comments(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (comment_id, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS feed_mentions (
+      post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (post_id, user_id)
+    );
     CREATE TABLE IF NOT EXISTS feed_reports (
       post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

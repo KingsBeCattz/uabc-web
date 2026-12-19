@@ -118,7 +118,7 @@ export function NotificationsSection({ notifications, onFeed }: { notifications:
   return <div className="dashboard-section-stack dashboard-notifications">
     {notifications.length ? notifications.map((item) => <article key={item.id} className="dashboard-notification-card">
       <span className="dashboard-notification-icon" aria-hidden="true">{item.kind === "like" ? <Heart size={20} strokeWidth={1.8} /> : <MessageCircle size={20} strokeWidth={1.8} />}</span>
-      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : "comentó una publicación relacionada contigo"}</p><p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p></div>
+      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : "comentó una publicación relacionada contigo"}</p><p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p></div>
       <Button className="dashboard-notification-action" size="sm" variant="ghost" onPress={() => onFeed(item.post_id, item.comment_id)}>Ver <ArrowUpRight size={16} aria-hidden="true" /></Button>
     </article>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
   </div>;

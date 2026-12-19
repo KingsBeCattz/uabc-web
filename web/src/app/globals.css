@@ -153,7 +153,25 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble .media-gallery { max-width: 250px; margin: 6px 0 0; }
 .direct-messages-bubble .media-gallery-images img { max-height: 240px; }
 .feed-comment .media-gallery { max-width: min(400px,100%); }
+.dashboard-message-badge { top: 26px; right: auto; left: 112px; }
+.media-gallery-images button { display: block; min-width: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.media-gallery-images[data-count="3"] button:last-child { grid-column: 1 / -1; }
+.media-lightbox { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.84); }
+.media-lightbox [role="dialog"] { position: relative; max-width: 100%; max-height: 100%; }
+.media-lightbox img { display: block; max-width: min(100%,1200px); max-height: calc(100dvh - 48px); object-fit: contain; }
+.media-lightbox button { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; }
+.feed-comment-content { flex: 1; max-width: 100%; }
+.feed-comment p,.feed-card-body,.direct-messages-bubble p { word-break: break-word; overflow-wrap: anywhere; }
+.feed-comment-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.feed-comment-like { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #607167; cursor: pointer; }
+.feed-comment-like[data-liked="true"] { color: #00723f; }
+.feed-mention { padding: 0; border: 0; background: transparent; color: #00723f; font: inherit; font-weight: 600; cursor: pointer; }
+.feed-mention-list { display: grid; max-height: 180px; overflow-y: auto; border: 1px solid #dce5df; border-radius: 10px; background: #fff; }
+.feed-mention-list button { display: flex; gap: 8px; padding: 8px 12px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.feed-mention-list button:hover { background: #f1f7f3; }
+.feed-mention-list span { color: #69746c; }
 @media (max-width: 600px) {
+  .dashboard-message-badge { top: -7px; right: -7px; left: auto; }
   .dashboard-message-dock { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(380px,calc(100vw - 24px)); transition: width 320ms cubic-bezier(.22,1,.36,1); }
   .dashboard-message-dock[data-open="false"] { width: 52px; }
   .dashboard-message-window[data-open="false"] { --message-header-height: 50px; border-radius: 50%; }

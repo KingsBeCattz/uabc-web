@@ -67,13 +67,15 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
 }
 
 export function MediaGallery({ json }: { json?: string | null }) {
+  const [selected, setSelected] = useState<MediaItem | null>(null);
   let items: MediaItem[] = [];
   try { items = JSON.parse(json || "[]") as MediaItem[]; } catch { return null; }
   if (!items.length) return null;
   const images = items.filter(item => item.mime.startsWith("image/"));
   const documents = items.filter(item => !item.mime.startsWith("image/"));
   return <div className="media-gallery">
-    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map(item => <a href={`/api/media/${encodeURIComponent(item.id)}`} target="_blank" rel="noreferrer" key={item.id} aria-label={`Abrir ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></a>)}</div>}
+    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map(item => <button type="button" onClick={() => setSelected(item)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
     {documents.length > 0 && <div className="media-gallery-files">{documents.map(item => <a href={`/api/media/${encodeURIComponent(item.id)}`} key={item.id} download={item.filename}><FileText size={17} /><span>{item.filename}</span><small>{(item.size / 1024).toFixed(0)} KB</small></a>)}</div>}
+    {selected && createPortal(<div className="media-lightbox" role="presentation" onClick={() => setSelected(null)}><div role="dialog" aria-modal="true" aria-label={selected.filename} onClick={event => event.stopPropagation()}><button type="button" aria-label="Cerrar imagen" onClick={() => setSelected(null)}><X size={24} /></button><img src={`/api/media/${encodeURIComponent(selected.id)}`} alt={selected.filename} /></div></div>, document.body)}
   </div>;
 }

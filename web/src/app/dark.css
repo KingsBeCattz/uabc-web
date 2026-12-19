@@ -173,6 +173,12 @@ html[data-app-theme="dark"] .feed-periods li[data-state="current"]::before { bac
 html[data-app-theme="dark"] .feed-updates time { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-update-reporter { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-update-reporter button { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-mention-list { background: var(--app-dark-card); border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-mention-list button { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-mention-list button:hover { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .feed-mention { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-comment-like { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-comment-like[data-liked="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-updates ol::before { background: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-updates li::before { border-color: var(--app-dark-card); background: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-updates li:first-child::before { background: var(--app-dark-green); }
