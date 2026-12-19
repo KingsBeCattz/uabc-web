@@ -14,6 +14,8 @@ import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow 
 import type { Professor, RankingSubject } from "@/lib/professors";
 import { Avatar } from "@heroui/react";
 import packageInfo from "../../package.json";
+import { LevelStatus } from "@/components/level-badge";
+import type { LevelSummary } from "@/lib/levels";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -58,7 +60,7 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, recentChanges, account }: { username: string; hasAvatar: boolean; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
+export function DashboardNavigation({ username, hasAvatar, initialLevel, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, recentChanges, account }: { username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
   const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
@@ -108,7 +110,8 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
     }
   }, [active, account.id, lastSeenNotification, notificationSeenReady, personalNotifications]);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("section") === "horarios") setActive("horarios");
+    const section = new URLSearchParams(window.location.search).get("section");
+    if (section === "horarios" || section === "ajustes") setActive(section);
   }, []);
   useEffect(() => { document.title = section.title + " · UABC.app"; }, [section.title]);
   useEffect(() => {
@@ -219,6 +222,7 @@ export function DashboardNavigation({ username, hasAvatar, initialPosts, initial
 
   return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
     <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
+    <LevelStatus initial={initialLevel} />
     <header className="dashboard-header" data-feed={active === "feed"} data-visible={navVisible}>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />

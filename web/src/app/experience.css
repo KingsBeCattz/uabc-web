@@ -220,6 +220,21 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-brand { position: fixed; z-index: 46; top: 13px; left: 24px; display: grid; place-items: center; width: 145px; height: 46px; padding: 4px 0; border: 0; background: transparent; cursor: pointer; }
 .dashboard-brand img { display: block; width: 100%; max-height: 100%; object-fit: contain; filter: brightness(0); }
 .dashboard-brand:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; border-radius: 6px; }
+.dashboard-level-status { position: fixed; z-index: 46; top: 16px; right: max(24px,env(safe-area-inset-right)); display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--level-border); border-radius: 9px; background: var(--level-bg); color: var(--level-ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dashboard-level-number { white-space: nowrap; }
+.dashboard-level-xp { color: inherit; white-space: nowrap; opacity: .8; }
+.dashboard-level-progress { display: block; width: 52px; height: 4px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb,var(--level-ink) 16%,transparent); }
+.dashboard-level-progress > span { display: block; height: 100%; border-radius: inherit; background: currentColor; }
+.level-badge,.dashboard-level-status { --level-ink: #5e6861; --level-bg: #f1f3f1; --level-border: #dce2dd; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="teal"] { --level-ink: #126b70; --level-bg: #e9f6f5; --level-border: #b5dfdc; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="violet"] { --level-ink: #6245a8; --level-bg: #f1edfa; --level-border: #d8c9f4; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="pink"] { --level-ink: #a13a83; --level-bg: #faedf5; --level-border: #edc6df; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="holo"] { --level-ink: #2c628e; --level-bg: #eaf4fa; --level-border: #bddbef; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="crimson"] { --level-ink: #a93146; --level-bg: #faedef; --level-border: #ebc5cc; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="gold"] { --level-ink: #8f661a; --level-bg: #faf4e3; --level-border: #ead7a6; }
+:is(.level-badge,.dashboard-level-status)[data-level-tone="legend"] { --level-ink: #703b9d; --level-bg: #f3edfa; --level-border: #ddc8ee; }
+.feed-person-trigger .level-badge { display: inline-flex; align-items: center; flex: none; min-height: 19px; padding: 1px 5px; border: 1px solid var(--level-border); border-radius: 6px; background: var(--level-bg); color: var(--level-ink); font-size: 10px; font-weight: 700; line-height: 14px; white-space: nowrap; }
+@media (max-width: 600px) { .dashboard-level-status { top: 16px; right: 12px; } .dashboard-level-progress { width: 32px; } .dashboard-level-xp { display: none; } }
 .dashboard-account-dock { position: fixed; z-index: 60; left: max(24px,env(safe-area-inset-left)); bottom: max(12px,env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 8px; }
 .dashboard-account-menu { position: relative; display: flex; flex-direction: column; width: 240px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(20 40 26 / 5%); }
 .dashboard-version { display: inline-flex; flex: none; align-items: center; height: 28px; margin-bottom: 10px; padding: 0 8px; border: 1px solid #e3e8e4; border-radius: 8px; background: #fff; color: #68746a; font-size: 11px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -427,6 +442,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-toggle-list strong { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .dashboard-toggle-list strong svg { flex: none; }
 .dashboard-settings-account dt { display: inline-flex; align-items: center; gap: 8px; }
+.dashboard-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.dashboard-discord-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid #dce4dd; border-radius: 999px; color: #202420; font-size: 13px; font-weight: 600; text-decoration: none; }
+.dashboard-discord-link:hover { border-color: #81b69a; color: #00723f; }
+.dashboard-discord-link:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
 .dashboard-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 .dashboard-form-message { margin: 0; color: #a82720; font-size: 13px; }
 .dashboard-notification-card { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: start; gap: 16px; min-width: 0; padding: 20px 22px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }

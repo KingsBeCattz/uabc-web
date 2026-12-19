@@ -1,9 +1,10 @@
 import { db } from "@/lib/platform";
+import { userXpSql } from "@/lib/levels";
 export { db };
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
-export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
+export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply"; actor: string; detail: string; post_id: string; comment_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
@@ -15,6 +16,7 @@ const feedSelect = `SELECT feed_posts.id, feed_posts.user_id, feed_posts.body, f
   ${mediaJsonSelect("post", "feed_posts.id")},
   CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
   COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
+  (${userXpSql("users.id")}) AS author_xp,
   users.allow_post_likes, users.allow_post_comments,
   feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
   (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,

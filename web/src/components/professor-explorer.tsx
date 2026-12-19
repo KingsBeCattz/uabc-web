@@ -107,6 +107,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
       setSelectedTags([]);
       setReviewStep(0);
       setFeedback("Reseña guardada");
+      window.dispatchEvent(new Event("uabc:xp-updated"));
       play("success", { theme: "bubble", emphasis: "subtle" });
       router.refresh();
     } catch (error) {

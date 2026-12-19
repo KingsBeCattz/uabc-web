@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { professorKeys } from "@/lib/professors";
 import { reviewTags } from "@/lib/review-tags";
 import publicProfessors from "@/data/misprofesores-uabc-index.json";
+import { XP } from "@/lib/levels";
+import { awardAppXp } from "@/lib/levels-store";
 
 export const runtime = "nodejs";
 
@@ -25,5 +27,6 @@ export async function POST(request: Request) {
   await db().prepare(`INSERT INTO reviews (id, teacher_key, user_id, rating, body, tags) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT (teacher_key, user_id) DO UPDATE SET rating = excluded.rating, body = excluded.body, tags = excluded.tags, created_at = CURRENT_TIMESTAMP`)
     .run(randomUUID(), teacher, account.id, rating, text, JSON.stringify(tags));
+  await awardAppXp(account.id, `review:${account.id}:${teacher}`, XP.review).catch((error) => console.error("Review XP award failed", error));
   return NextResponse.json({ ok: true });
 }

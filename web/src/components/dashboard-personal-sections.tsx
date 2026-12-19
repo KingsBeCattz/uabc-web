@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
@@ -16,6 +16,7 @@ export type DashboardAccount = {
   id: string; email: string; name: string; firstName: string; lastName: string;
   campus: string | null; faculty: string | null; career: string | null; bio: string | null; birthDate: string | null; hasBanner: boolean;
   savedPlans: number; role: string; showCampus: boolean; showFaculty: boolean;
+  discordUsername: string | null;
   showCareer: boolean; allowPostLikes: boolean; allowPostComments: boolean;
 };
 
@@ -127,9 +128,27 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
   const [likes, setLikes] = useState(account.allowPostLikes);
   const [comments, setComments] = useState(account.allowPostComments);
   const [darkMode, setDarkMode] = useState(false);
+  const [discordUser, setDiscordUser] = useState(account.discordUsername);
+  const [discordMessage, setDiscordMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { setDarkMode(getAppTheme() === "dark"); }, []);
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get("discord");
+    if (status === "connected") setDiscordMessage("Cuenta de Discord vinculada.");
+    else if (status === "claimed") setDiscordMessage("Esa cuenta de Discord ya está vinculada a otra cuenta.");
+    else if (status === "unavailable") setDiscordMessage("La conexión con Discord aún no está configurada.");
+    else if (status) setDiscordMessage("No se pudo vincular Discord. Inténtalo de nuevo.");
+  }, []);
+  async function unlinkDiscord() {
+    setDiscordMessage("");
+    const response = await fetch("/api/discord/link", { method: "DELETE" }).catch(() => null);
+    if (!response?.ok) { setDiscordMessage("No se pudo desvincular Discord."); return; }
+    setDiscordUser(null);
+    setDiscordMessage("Cuenta de Discord desvinculada.");
+    window.dispatchEvent(new Event("uabc:xp-updated"));
+    router.refresh();
+  }
   async function update(nextLikes: boolean, nextComments: boolean) {
     if (busy) return;
     setBusy(true); setError("");
@@ -146,7 +165,7 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
     <div className="dashboard-toggle-list"><div><span><strong><Heart size={16} aria-hidden="true" />Permitir me gusta</strong><small>Otras personas pueden reaccionar a tus publicaciones.</small></span><Switch aria-label="Permitir me gusta" isSelected={likes} isDisabled={busy} onChange={(value) => void update(value, comments)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
     <div><span><strong><MessageCircle size={16} aria-hidden="true" />Permitir comentarios</strong><small>Otras personas pueden responder a tus publicaciones.</small></span><Switch aria-label="Permitir comentarios" isSelected={comments} isDisabled={busy} onChange={(value) => void update(likes, value)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
     {error && <p role="alert" className="dashboard-form-message">{error}</p>}</Card>
-    <Card className="dashboard-info-card dashboard-settings-account"><Typography type="h3">Cuenta</Typography><dl><div><dt><Mail size={16} aria-hidden="true" />Correo</dt><dd>{account.email}</dd></div></dl><Button variant="outline" onPress={onProfile}><Pencil size={16} aria-hidden="true" />Editar perfil</Button></Card>
+    <Card className="dashboard-info-card dashboard-settings-account"><Typography type="h3">Cuenta</Typography><dl><div><dt><Mail size={16} aria-hidden="true" />Correo</dt><dd>{account.email}</dd></div><div><dt><Link2 size={16} aria-hidden="true" />Discord</dt><dd>{discordUser ? `@${discordUser}` : "Sin vincular"}</dd></div></dl><div className="dashboard-account-actions"><Button variant="outline" onPress={onProfile}><Pencil size={16} aria-hidden="true" />Editar perfil</Button>{discordUser ? <Button variant="outline" onPress={() => void unlinkDiscord()}>Desvincular Discord</Button> : <a className="dashboard-discord-link" href="/api/discord/connect"><Link2 size={16} aria-hidden="true" />Vincular Discord</a>}</div>{discordMessage && <p className="dashboard-form-message" role="status">{discordMessage}</p>}</Card>
   </div>;
 }
 

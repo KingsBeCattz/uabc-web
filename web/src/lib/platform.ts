@@ -144,6 +144,20 @@ export function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS support_tickets_user ON support_tickets(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS discord_levels (
+      discord_id TEXT PRIMARY KEY, guild_id TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0,
+      last_awarded_at INTEGER NOT NULL DEFAULT 0, counting_numbers INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS discord_links (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      discord_id TEXT NOT NULL UNIQUE, discord_username TEXT NOT NULL,
+      linked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS xp_awards (
+      event_key TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      xp INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS xp_awards_user ON xp_awards(user_id, created_at DESC);
   `);
   const postColumns = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
   if (!(database.pragma("table_info(marketplace_photos)") as { name: string }[]).some(column => column.name === "size"))
@@ -196,3 +210,7 @@ export async function deliverCode(email: string, code: string) {
 
 export async function canSendCode(_request: Request, _email: string) { return true; }
 export async function canAttemptLogin(_request: Request, _email: string) { return true; }
+
+export function discordSecrets() {
+  return { clientSecret: process.env.DISCORD_CLIENT_SECRET ?? "", levelsSecret: process.env.CIMA_HEARTBEAT_SECRET ?? "" };
+}

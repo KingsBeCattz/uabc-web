@@ -57,3 +57,7 @@ export async function canAttemptLogin(request: Request, email: string) {
   const { success } = await env.LOGIN_LIMIT.limit({ key: "ip:" + ip });
   return success && (await env.LOGIN_LIMIT.limit({ key: "email:" + email })).success;
 }
+
+export function discordSecrets() {
+  return { clientSecret: env.DISCORD_CLIENT_SECRET, levelsSecret: env.CIMA_HEARTBEAT_SECRET };
+}

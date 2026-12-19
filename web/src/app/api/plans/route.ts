@@ -5,6 +5,7 @@ import { currentAccount } from "@/lib/auth";
 import { db, plansForUser } from "@/lib/db";
 import { programs, coursesForCareer, catalogMeta } from "@/lib/scheduler";
 import { careerName } from "@/lib/professors";
+import { XP } from "@/lib/levels";
 
 export const runtime = "nodejs";
 
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
   ];
   if (body.shareToFeed === true) rows.push(["INSERT INTO feed_posts (id, user_id, body, schedule_id) VALUES (?, ?, ?, ?)",
     `schedule-${id}`, account.id, `Guardó un horario de ${careerName(career)}`, id]);
+  rows.push(["INSERT OR IGNORE INTO xp_awards (event_key, user_id, xp) VALUES (?, ?, ?)", `schedule:${id}`, account.id, XP.schedule]);
   await batch(rows);
   return NextResponse.json({ id, name }, { status: 201 });
 }

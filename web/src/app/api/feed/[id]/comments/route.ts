@@ -4,6 +4,9 @@ import { currentAccount } from "@/lib/auth";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
 import { RequestBodyTooLargeError } from "@/lib/bounded-body";
+import { XP } from "@/lib/levels";
+import { awardAppXp } from "@/lib/levels-store";
+import { userXpSql } from "@/lib/levels";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -15,7 +18,7 @@ export async function GET(_request: Request, context: Context) {
   if (!await db().prepare("SELECT 1 FROM feed_posts WHERE id = ?").get(id)) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   const comments = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
-    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.id = ? AS mine
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, (${userXpSql("users.id")}) AS author_xp, users.id = ? AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id
     WHERE feed_comments.post_id = ? ORDER BY feed_comments.created_at ASC, feed_comments.rowid ASC LIMIT 500`)
     .all(account.id, id);
@@ -46,9 +49,10 @@ export async function POST(request: Request, context: Context) {
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
     throw error;
   }
+  await awardAppXp(account.id, `comment:${commentId}`, XP.comment).catch((error) => console.error("Comment XP award failed", error));
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
-    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, 1 AS mine
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, (${userXpSql("users.id")}) AS author_xp, 1 AS mine
     FROM feed_comments JOIN users ON users.id = feed_comments.user_id WHERE feed_comments.id = ?`).get(commentId);
   return NextResponse.json({ comment }, { status: 201 });
 }

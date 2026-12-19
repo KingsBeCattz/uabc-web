@@ -4,6 +4,8 @@ import { currentAccount } from "@/lib/auth";
 import { db, feedPostsFor, feedPostFor } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
 import { RequestBodyTooLargeError } from "@/lib/bounded-body";
+import { XP } from "@/lib/levels";
+import { awardAppXp } from "@/lib/levels-store";
 
 export const runtime = "nodejs";
 
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
     throw error;
   }
+  await awardAppXp(account.id, `post:${id}`, XP.post).catch((error) => console.error("Post XP award failed", error));
   const post = await feedPostFor(id, account.id);
   return NextResponse.json({ post }, { status: 201 });
 }
