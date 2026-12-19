@@ -47,6 +47,18 @@ docs(readme): explain local setup
 - When a prompt produces more than one commit, bump the version separately in each commit. A user-requested version takes precedence; this adoption starts at `0.1.1` and does not rewrite earlier commits.
 - Include the version change in the same commit as the work it describes. Do not create a version-only commit or tag unless Diane asks for one.
 
+## Crediting issue reporters
+
+When Diane asks to credit a user for a fix, put the credit in the fix commit body so the app's recent updates can show it without a follow-up commit. Look up the user's current handle and ID before committing, then add these two trailers after a blank line:
+
+```
+Reported-by: @handle
+Reporter-User-Id: user-uuid
+```
+
+Do not use `Co-authored-by` for issue reports. If a fix was already pushed, make a new commit as required; never amend a published commit.
+Use `Changelog: skip` in a commit body for internal release plumbing that should not appear in the app's recent updates.
+
 ## Shared Preferences
 
 - Preserve local accounts and sessions across prompts and server restarts. Clear local test accounts only when Diane explicitly requests it. Never remove the shared demo account or accounts from a remote database. If the target account is ambiguous, identify it before deleting.

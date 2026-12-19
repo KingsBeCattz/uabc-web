@@ -18,7 +18,7 @@ export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; author_xp: number; mine: number };
 export type FeedFocus = { postId: string; commentId: string | null; token: number };
 type Destination = "profesores" | "marketplace" | "comida";
-export type RecentChange = { hash: string; title: string; committedAt: string };
+export type RecentChange = { hash: string; title: string; committedAt: string; reporter?: { userId: string; handle: string } | null };
 
 function PeriodsCard() {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -48,11 +48,6 @@ function changeAge(value: string, now: number) {
   return `hace ${Math.floor(seconds / 604800)}sem`;
 }
 
-const updateReporters: Record<string, { userId: string; handle: string }> = {
-  "8877790": { userId: "3b02a109-40ae-40e9-849f-ac3bb9156b53", handle: "momo.io" },
-  "f0cec2a": { userId: "e9619ef2-6e00-402b-93e2-d264a79a2271", handle: "raudel" },
-};
-
 function RecentUpdates({ changes, onOpenProfile }: { changes: RecentChange[]; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -66,7 +61,7 @@ function RecentUpdates({ changes, onOpenProfile }: { changes: RecentChange[]; on
     <ol>{changes.slice(0, 4).map((change) => <li key={change.hash}>
       <time dateTime={change.committedAt}>{now === null ? "hace un momento" : changeAge(change.committedAt, now)}</time>
       <p>{change.title.charAt(0).toLocaleUpperCase("es-MX") + change.title.slice(1)}</p>
-      {updateReporters[change.hash] && <div className="feed-update-reporter">Reported by: <button type="button" onClick={(event) => onOpenProfile(updateReporters[change.hash].userId, event.currentTarget)}>@{updateReporters[change.hash].handle}</button></div>}
+      {change.reporter && <div className="feed-update-reporter">Reported by: <button type="button" onClick={(event) => onOpenProfile(change.reporter!.userId, event.currentTarget)}>@{change.reporter.handle}</button></div>}
     </li>)}</ol>
   </aside>;
 }
