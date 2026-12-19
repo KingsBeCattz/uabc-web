@@ -27,7 +27,7 @@ function PeriodsCard() {
   return <section className="feed-periods" aria-label="Periodos escolares">
     <h2>Periodos</h2>
     <div className="feed-periods-timeline">
-      <svg className="feed-periods-path" viewBox="0 0 240 240" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M100 40 C184 56 184 104 180 120 C176 151 98 160 100 200" /></svg>
+      <svg className="feed-periods-path" viewBox="0 0 240 240" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M210 40 C210 75 180 84 186 120 S210 164 210 200" /></svg>
       <ol>
         <li data-state="next"><span>Próximo</span><strong>{next?.title ?? "Por confirmar"}</strong><small>{next?.dates ?? ""}</small></li>
         <li data-state="current"><span>Ahora</span><strong>{current?.title ?? "Sin actividad marcada"}</strong><small>{current?.dates ?? "Hoy"}</small></li>
