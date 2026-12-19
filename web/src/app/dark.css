@@ -179,6 +179,12 @@ html[data-app-theme="dark"] .feed-mention-list button:hover { background: var(--
 html[data-app-theme="dark"] .feed-mention { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment-like { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-comment-like[data-liked="true"] { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-comment-like:hover { background: var(--app-dark-raised); color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-mention-identity strong { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-mention-identity small { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-composer-highlight { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-composer-highlight strong { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-composer-edit textarea.has-mention { color: transparent; caret-color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-updates ol::before { background: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-updates li::before { border-color: var(--app-dark-card); background: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-updates li:first-child::before { background: var(--app-dark-green); }
