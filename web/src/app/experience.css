@@ -554,6 +554,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-updates li:first-child::before { background: #00723f; }
 .feed-updates time { display: block; color: #69746c; font-size: 12px; line-height: 16px; }
 .feed-updates p { margin: 4px 0 0; color: #202420; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.feed-update-reporter { margin-top: 6px; color: #69746c; font-size: 12px; line-height: 18px; }
+.feed-update-reporter button { padding: 0; border: 0; background: transparent; color: #006c3e; font: inherit; font-weight: 600; cursor: pointer; }
+.feed-update-reporter button:hover { text-decoration: underline; }
+.feed-update-reporter button:focus-visible { border-radius: 2px; outline: 2px solid currentColor; outline-offset: 2px; }
 @media (min-width: 1350px) {
   .dashboard-content:has(.feed-sidebar) { width: 984px; margin-left: max(280px,calc((100% - 704px)/2)); margin-right: 0; }
   .dashboard-content:has(.feed-sidebar) h1 { width: 680px; margin-inline: 0; }
