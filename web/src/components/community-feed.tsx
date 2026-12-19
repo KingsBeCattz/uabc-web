@@ -27,14 +27,13 @@ function PeriodsCard() {
   return <section className="feed-periods" aria-label="Periodos escolares">
     <h2>Periodos</h2>
     <div className="feed-periods-timeline">
-      <svg className="feed-periods-path" viewBox="0 0 48 240" fill="none" aria-hidden="true"><path d="M24 40 C24 75 8 75 8 120 S24 165 24 200" /></svg>
+      <svg className="feed-periods-path" viewBox="0 0 240 240" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M100 40 C184 56 184 104 180 120 C176 151 98 160 100 200" /></svg>
       <ol>
         <li data-state="next"><span>Próximo</span><strong>{next?.title ?? "Por confirmar"}</strong><small>{next?.dates ?? ""}</small></li>
         <li data-state="current"><span>Ahora</span><strong>{current?.title ?? "Sin actividad marcada"}</strong><small>{current?.dates ?? "Hoy"}</small></li>
         <li data-state="past"><span>Anterior</span><strong>{previous?.title ?? "Sin registro"}</strong><small>{previous?.dates ?? ""}</small></li>
       </ol>
     </div>
-    <a className="feed-periods-source" href="https://www.uabc.mx/wp-content/uploads/2026/08/Calendario_de_Actividades_2026-2_2027-1.pdf" target="_blank" rel="noopener noreferrer">Calendario oficial ↗</a>
   </section>;
 }
 

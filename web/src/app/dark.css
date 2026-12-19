@@ -150,7 +150,7 @@ html[data-app-theme="dark"] .dashboard-ranking-navigation button { background: v
 html[data-app-theme="dark"] .dashboard-ranking-navigation button:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-periods h2,html[data-app-theme="dark"] .feed-periods strong,html[data-app-theme="dark"] .feed-updates h2,html[data-app-theme="dark"] .feed-updates p { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-periods li > span,html[data-app-theme="dark"] .feed-periods small { color: var(--app-dark-muted); }
-html[data-app-theme="dark"] .feed-periods li[data-state="current"] strong,html[data-app-theme="dark"] .feed-periods-source { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-periods li[data-state="current"] strong { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-periods-path path { stroke: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-periods li::before { border-color: var(--app-dark-card); background: var(--app-dark-muted); box-shadow: 0 0 0 2px var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-periods li[data-state="current"]::before { background: var(--app-dark-green); box-shadow: 0 0 0 3px var(--app-dark-raised); }

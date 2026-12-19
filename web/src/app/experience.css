@@ -516,19 +516,18 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-periods,.feed-updates { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
 .feed-periods h2,.feed-updates h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
 .feed-periods-timeline { position: relative; margin-top: 12px; }
-.feed-periods-path { position: absolute; top: 0; left: 0; width: 48px; height: 240px; overflow: visible; }
+.feed-periods-path { position: absolute; inset: 0; width: 100%; height: 240px; overflow: visible; }
 .feed-periods-path path { stroke: #d9e0da; stroke-width: 2; stroke-linecap: round; }
 .feed-periods ol { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
-.feed-periods li { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 80px; padding-left: 58px; }
-.feed-periods li::before { position: absolute; top: 33px; left: 17px; width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; background: #b5c0b8; box-shadow: 0 0 0 2px #d9e0da; content: ""; }
-.feed-periods li:nth-child(2)::before { left: 1px; }
+.feed-periods li { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 80px; padding-left: 50%; }
+.feed-periods li::before { position: absolute; top: 33px; left: calc(41.67% - 7px); width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; background: #b5c0b8; box-shadow: 0 0 0 2px #d9e0da; content: ""; }
+.feed-periods li[data-state="current"] { align-items: flex-end; padding-left: 0; padding-right: 30%; text-align: right; }
+.feed-periods li[data-state="current"]::before { left: calc(75% - 7px); }
 .feed-periods li[data-state="current"]::before { background: #00723f; box-shadow: 0 0 0 3px #b9dfca; }
 .feed-periods li > span { color: #69746c; font-size: 12px; line-height: 16px; }
 .feed-periods strong { margin-top: 2px; color: #202420; font-size: 14px; font-weight: 600; line-height: 18px; }
 .feed-periods li[data-state="current"] strong { color: #00723f; }
 .feed-periods small { margin-top: 3px; color: #69746c; font-size: 12px; line-height: 16px; }
-.feed-periods-source { display: inline-block; margin-top: 10px; color: #00723f; font-size: 12px; line-height: 18px; text-decoration: none; }
-.feed-periods-source:hover { text-decoration: underline; text-underline-offset: 2px; }
 .feed-updates ol { position: relative; display: grid; gap: 16px; margin: 16px 0 0; padding: 0 0 0 24px; list-style: none; }
 .feed-updates ol::before { position: absolute; top: 5px; bottom: 7px; left: 4px; width: 1px; background: #d9e0da; content: ""; }
 .feed-updates li { position: relative; min-width: 0; }
