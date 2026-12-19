@@ -32,9 +32,14 @@ function normalizeSchedulePost(post: FeedPostRow): FeedPostRow {
   return start < 0 ? post : { ...post, body: `Guardó ${post.body.slice(start)}` };
 }
 
+export async function feedPostsPageFor(userId: string, beforeId?: string): Promise<{ posts: FeedPostRow[]; hasMore: boolean }> {
+  const cursor = beforeId ? "WHERE (feed_posts.created_at, feed_posts.rowid) < (SELECT created_at, rowid FROM feed_posts WHERE id = ?)" : "";
+  const rows = await db().prepare(`${feedSelect} ${cursor} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 31`).all(...(beforeId ? [userId, beforeId] : [userId])) as FeedPostRow[];
+  return { posts: rows.slice(0, 30).map(normalizeSchedulePost), hasMore: rows.length > 30 };
+}
+
 export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
-  const posts = await db().prepare(`${feedSelect} ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 30`).all(userId) as FeedPostRow[];
-  return posts.map(normalizeSchedulePost);
+  return (await feedPostsPageFor(userId)).posts;
 }
 
 export async function feedPostFor(postId: string, userId: string): Promise<FeedPostRow | undefined> {

@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
   }
   const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.last_active_at, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
-    messages.body, messages.sender_id, messages.created_at,
+    messages.id AS message_id, messages.body, messages.sender_id, messages.created_at,
     ${mediaJsonSelect("message", "messages.id")} FROM users JOIN direct_messages AS messages
     ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
     WHERE (messages.sender_id = ? OR messages.recipient_id = ?)

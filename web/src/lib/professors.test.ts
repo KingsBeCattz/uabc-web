@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { professors } from "./professors";
+import { professors, professorKeys, rankingProfessors } from "./professors";
 import { teacherIdentity } from "./teacher-names";
 import { importedPrograms } from "./faculty-catalog";
 
@@ -29,5 +29,11 @@ describe("2027 professor index", () => {
       .filter((offering) => offering.docente.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)$/i.test(offering.docente.trim()))
       .filter((offering) => !indexed.has(teacherIdentity(offering.docente)));
     expect(missing).toEqual([]);
+  });
+
+  it("allows reviews for all teachers visible in the ranking, including historical ones", () => {
+    expect(rankingProfessors.length).toBeGreaterThan(professors.length);
+    expect(professorKeys.size).toBe(rankingProfessors.length);
+    expect(rankingProfessors.every((professor) => professorKeys.has(professor.key))).toBe(true);
   });
 });

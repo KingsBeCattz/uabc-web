@@ -65,15 +65,19 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const [active, setActive] = useState<Destination | SidebarSection>("feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const [messagePanelVisible, setMessagePanelVisible] = useState(false);
   const messageCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
   const [posts, setPosts] = useState(initialPosts);
+  const [feedHasMore, setFeedHasMore] = useState(initialPosts.length === 30);
+  const [feedLoading, setFeedLoading] = useState(false);
+  const feedLoadingRef = useRef(false);
   const [feedFocus, setFeedFocus] = useState<FeedFocus | null>(null);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
-  useEffect(() => { setPosts(initialPosts); }, [initialPosts]);
+  useEffect(() => { setPosts(initialPosts); setFeedHasMore(initialPosts.length === 30); }, [initialPosts]);
   useEffect(() => { setPersonalNotifications(notifications); }, [notifications]);
   useEffect(() => {
     setLastSeenNotification(window.localStorage.getItem(`uabc-notifications-seen:${account.id}`) ?? "");
@@ -128,11 +132,34 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     const controller = new AbortController();
     fetch("/api/feed", { cache: "no-store", signal: controller.signal })
       .then(async response => { if (response.ok && !controller.signal.aborted) {
-        const fresh = await response.json();
-        if (!controller.signal.aborted) setPosts(fresh);
+        const fresh = await response.json() as { posts: FeedPost[]; hasMore: boolean };
+        if (!controller.signal.aborted) {
+          setPosts(current => {
+            const ids = new Set(fresh.posts.map(post => post.id));
+            return [...fresh.posts, ...current.filter(post => !ids.has(post.id))];
+          });
+          setFeedHasMore(current => current || fresh.hasMore);
+        }
       } }).catch(() => {});
     return () => controller.abort();
   }, [active]);
+
+  const loadOlderPosts = async () => {
+    if (feedLoadingRef.current || !feedHasMore || !posts.length) return;
+    feedLoadingRef.current = true;
+    setFeedLoading(true);
+    try {
+      const response = await fetch(`/api/feed?before=${encodeURIComponent(posts[posts.length - 1].id)}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("No pudimos cargar más publicaciones.");
+      const page = await response.json() as { posts: FeedPost[]; hasMore: boolean };
+      setPosts(current => {
+        const ids = new Set(current.map(post => post.id));
+        return [...current, ...page.posts.filter(post => !ids.has(post.id))];
+      });
+      setFeedHasMore(page.hasMore);
+    } catch { /* Keep the load button available for a retry. */ }
+    finally { feedLoadingRef.current = false; setFeedLoading(false); }
+  };
 
   useEffect(() => {
     if (active !== "feed") { setNavVisible(true); return; }
@@ -252,7 +279,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
+        {active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} /> :
@@ -282,8 +309,9 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     </div>
     <div className="dashboard-message-dock" data-open={messagesOpen}>
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
-        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} open={messagesOpen} onToggle={toggleMessages} />
+        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} />
       </div>
+      {unreadMessages > 0 && !messagesOpen && <span className="dashboard-message-badge" aria-label={`${unreadMessages} conversaciones sin leer`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
     </div>
   </div>;
 }

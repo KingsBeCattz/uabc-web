@@ -6,7 +6,7 @@ import { ArrowLeft, ChevronDown, MessageCircle, Send, UserRound } from "lucide-r
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 
-type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; body: string; created_at: string };
+type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; message_id: string; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string };
 type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
 
@@ -28,8 +28,8 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; open: boolean; onToggle: () => void;
+export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, open, onToggle }: {
+  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void;
 }) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -40,6 +40,30 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
   const [sending, setSending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const threadScroll = useRef<HTMLDivElement>(null);
+  const activePeer = useRef<string | null>(peer);
+  const activeOpen = useRef(open);
+  const onUnreadRef = useRef(onUnreadChange);
+  const seen = useRef<Record<string, string>>({});
+  const initialized = useRef(false);
+  activePeer.current = peer;
+  activeOpen.current = open;
+  onUnreadRef.current = onUnreadChange;
+
+  function updateUnread(nextThreads: Thread[]) {
+    if (!initialized.current) {
+      const stored = window.localStorage.getItem(`uabc-messages-seen:${userId}`);
+      try { seen.current = JSON.parse(stored ?? "{}"); }
+      catch { seen.current = {}; }
+      initialized.current = true;
+      if (stored === null) for (const thread of nextThreads) seen.current[thread.id] = thread.message_id;
+    }
+    let changed = false;
+    for (const thread of nextThreads) if ((activeOpen.current && activePeer.current === thread.id) || thread.sender_id === userId) {
+      if (seen.current[thread.id] !== thread.message_id) { seen.current[thread.id] = thread.message_id; changed = true; }
+    }
+    if (changed || initialized.current) window.localStorage.setItem(`uabc-messages-seen:${userId}`, JSON.stringify(seen.current));
+    onUnreadRef.current(nextThreads.filter(thread => thread.sender_id !== userId && seen.current[thread.id] !== thread.message_id).length);
+  }
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -54,13 +78,15 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
         const response = await fetch("/api/messages", { cache: "no-store" });
         if (!response.ok) throw new Error("No pudimos cargar tus mensajes.");
         const data = await response.json();
-        if (current) { setThreads(data.threads); setError(""); }
+        if (current) { setThreads(data.threads); updateUnread(data.threads); setError(""); }
       } catch { if (current) setError("No pudimos cargar tus mensajes."); }
     };
     void refresh();
     const timer = window.setInterval(refresh, 10000);
     return () => { current = false; window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => { if (open && peer) updateUnread(threads); }, [open, peer, threads]);
 
   useEffect(() => {
     if (!peer) return;
@@ -100,7 +126,7 @@ export function DirectMessages({ userId, peer, onPeerChange, open, onToggle }: {
         fetch("/api/messages", { cache: "no-store" }),
       ]);
       if (updated.ok) setMessages((await updated.json()).messages);
-      if (recent.ok) setThreads((await recent.json()).threads);
+      if (recent.ok) { const next = (await recent.json()).threads as Thread[]; setThreads(next); updateUnread(next); }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos enviar el mensaje."); }
     finally { setSending(false); }
   }

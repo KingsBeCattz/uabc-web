@@ -99,9 +99,9 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
     setSending(true);
     setFeedback("");
     try {
-      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ teacher: reviewTeacherKey, rating, text, tags: selectedTags }) });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "No se pudo guardar la reseña.");
+      const response = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ teacher: reviewTeacherKey, rating, text, tags: selectedTags }), signal: AbortSignal.timeout(15_000) });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error ?? "No se pudo guardar la reseña. Inténtalo de nuevo.");
       setText("");
       setRating(0);
       setSelectedTags([]);
@@ -111,7 +111,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
       play("success", { theme: "bubble", emphasis: "subtle" });
       router.refresh();
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : "No se pudo guardar la reseña.");
+      setFeedback(error instanceof Error && error.name === "TimeoutError" ? "La respuesta tardó demasiado. Comprueba si la reseña apareció antes de volver a publicarla." : error instanceof Error ? error.message : "No se pudo guardar la reseña.");
       play("error", { theme: "bubble", emphasis: "subtle" });
     } finally { setSending(false); }
   }
@@ -155,7 +155,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
             : reviewStep === 1 ? <motion.div key="tags" className="review-form-field review-tag-picker review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28 }}><span className="review-form-label">¿Qué lo describe? <small>{selectedTags.length}/4</small></span><p className="review-form-hint">Elige hasta cuatro etiquetas, o continúa sin elegir ninguna.</p><div>{reviewTags.map((tag) => <button className="review-tag-choice" type="button" key={tag} aria-pressed={selectedTags.includes(tag)} onClick={() => toggleTag(tag)}><Chip size="sm" variant="soft">{tag}</Chip></button>)}</div></motion.div>
             : <motion.div key="text" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.28 }}><label className="review-form-label" htmlFor="professor-review-text">¿Cómo fue tu experiencia?</label><p className="review-form-hint">Puedes hablar de sus explicaciones, tareas o forma de evaluar. Mínimo 20 caracteres.</p><textarea id="professor-review-text" value={text} onChange={(event) => setText(event.target.value)} data-cuelume-type="" placeholder="Por ejemplo: explica los temas con claridad y deja tareas cada semana…" minLength={20} maxLength={1000} required /></motion.div>}
           </AnimatePresence></div>
-          <div className="review-form-bottom"><span aria-live="polite">{feedback || (reviewStep === 2 ? `${text.length}/1000 caracteres` : `Paso ${reviewStep + 1} de 3`)}</span><div className="review-form-actions">{reviewStep > 0 && <Button variant="outline" type="button" onPress={() => setReviewStep(reviewStep === 2 ? 1 : 0)}>Volver</Button>}{reviewStep < 2 ? <Button variant="primary" type="button" isDisabled={reviewStep === 0 && !rating} onPress={() => setReviewStep(reviewStep === 0 ? 1 : 2)}>Continuar <ArrowRight size={16} aria-hidden="true" /></Button> : <Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button>}</div></div>
+          <div className="review-form-bottom"><span aria-live="polite" role={feedback ? "alert" : undefined}>{feedback || (reviewStep === 2 ? `${text.length}/1000 caracteres` : `Paso ${reviewStep + 1} de 3`)}</span><div className="review-form-actions">{reviewStep > 0 && <Button variant="outline" type="button" onPress={() => setReviewStep(reviewStep === 2 ? 1 : 0)}>Volver</Button>}{reviewStep < 2 ? <Button variant="primary" type="button" isDisabled={reviewStep === 0 && !rating} onPress={() => setReviewStep(reviewStep === 0 ? 1 : 2)}>Continuar <ArrowRight size={16} aria-hidden="true" /></Button> : <Button variant="primary" type="submit" isDisabled={sending || !rating || text.trim().length < 20}>{sending ? "Guardando" : "Publicar reseña"}</Button>}</div></div>
         </form>
           : !signedIn ? <Link className="review-signin" href="/login?next=/"><span>¿Tomaste clase con este profesor?</span><strong>Inicia sesión para reseñar <ArrowRight size={15} /></strong></Link> : null}
       </> : <Typography type="body-sm">Busca un profesor para ver su perfil.</Typography>}

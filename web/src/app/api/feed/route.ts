@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db, feedPostsFor, feedPostFor } from "@/lib/db";
+import { db, feedPostsPageFor, feedPostFor } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
 import { RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { XP } from "@/lib/levels";
@@ -9,10 +9,12 @@ import { awardAppXp } from "@/lib/levels-store";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   const account = await currentAccount();
   if (!account) return new Response(null, { status: 401 });
-  return NextResponse.json(await feedPostsFor(account.id), { headers: { "Cache-Control": "private, no-store" } });
+  const before = new URL(request.url).searchParams.get("before");
+  if (before && !/^[0-9a-f-]{36}$/i.test(before)) return NextResponse.json({ error: "Cursor inválido." }, { status: 400 });
+  return NextResponse.json(await feedPostsPageFor(account.id, before ?? undefined), { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {

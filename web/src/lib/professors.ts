@@ -24,7 +24,6 @@ function properName(value: string) {
 }
 
 const grouped = new Map<string, { key: string; careers: Set<string>; courses: Set<string>; groups: Set<string>; locationCourses: Map<string, Set<string>> }>();
-const originalKeys = new Set<string>();
 const sourcedOfferings = [
   ...(rawCatalog.ofertas as Offering[]).map((offering) => ({ offering, campus: rawCatalog.carrerasEnsenada.includes(offering.carrera) ? "Ensenada" : "Mexicali", faculty: rawCatalog.carrerasEnsenada.includes(offering.carrera) ? "Facultad de Ciencias" : "Facultad de Ingeniería", career: careerName(offering.carrera) })),
   ...importedPrograms.flatMap((program) => program.offerings.map((offering) => ({ offering, campus: program.campus, faculty: program.faculty, career: program.name }))),
@@ -51,7 +50,6 @@ export const rankingSubjects = [...pdfSubjects.values()].sort((a, b) => a.name.l
 for (const { offering, campus, faculty, career } of sourcedOfferings) {
   const key = offering.docente.trim().replace(/\s+/g, " ");
   if (!key || /^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)$/i.test(key)) continue;
-  originalKeys.add(key);
   const identity = teacherIdentity(key);
   const entry = grouped.get(identity) ?? { key, careers: new Set(), courses: new Set(), groups: new Set(), locationCourses: new Map() };
   if (/[áéíóúñ]/i.test(key) && !/[áéíóúñ]/i.test(entry.key)) entry.key = key;
@@ -97,7 +95,7 @@ for (const row of historicalCatalog) {
 }
 export const rankingProfessors: Professor[] = [...rankingByIdentity.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-export const professorKeys = originalKeys;
+export const professorKeys = new Set(rankingProfessors.map((professor) => professor.key));
 const canonicalKeys = new Map([...grouped].map(([identity, professor]) => [identity, professor.key]));
 export function canonicalProfessorKey(key: string) {
   return key.startsWith("misprofesores:") ? canonicalPublicProfessorKey(key) : canonicalKeys.get(teacherIdentity(key)) ?? key;
