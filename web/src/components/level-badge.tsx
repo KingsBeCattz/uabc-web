@@ -21,9 +21,9 @@ export function LevelStatus({ initial }: { initial: LevelSummary }) {
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("uabc:xp-updated", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, []);
-  return <div className="dashboard-level-status" data-level-tone={summary.tone} title={`${summary.xp.toLocaleString("es-MX")} XP acumulados`}>
-    <span className="dashboard-level-number">Nv. {summary.level}</span>
-    <span className="dashboard-level-progress"><span style={{ width: `${Math.round(summary.progress * 100)}%` }} /></span>
-    <span className="dashboard-level-xp">{summary.xp.toLocaleString("es-MX")} XP</span>
+  return <div className="dashboard-level-status" title={`${summary.xp.toLocaleString("es-MX")} XP acumulados`} aria-label={`Nivel ${summary.level}, ${summary.xp.toLocaleString("es-MX")} XP acumulados`}>
+    <span className="dashboard-level-number">Nivel {summary.level}</span>
+    <span className="dashboard-level-xp">{(summary.xp - summary.current).toLocaleString("es-MX")} / {(summary.next - summary.current).toLocaleString("es-MX")} XP</span>
+    <span className="dashboard-level-progress" aria-hidden="true"><span style={{ width: `${Math.round(summary.progress * 100)}%` }} /></span>
   </div>;
 }
