@@ -185,6 +185,10 @@
         "semester": 6,
         "elective": false
       },
+      "40427": {
+        "semester": 6,
+        "elective": false
+      },
       "40428": {
         "semester": 7,
         "elective": false
@@ -202,6 +206,10 @@
         "elective": false
       },
       "40432": {
+        "semester": 7,
+        "elective": false
+      },
+      "40433": {
         "semester": 7,
         "elective": false
       },
@@ -1083,6 +1091,10 @@
         "semester": 6,
         "elective": false
       },
+      "40427": {
+        "semester": 6,
+        "elective": false
+      },
       "40428": {
         "semester": 7,
         "elective": false
@@ -1100,6 +1112,10 @@
         "elective": false
       },
       "40432": {
+        "semester": 7,
+        "elective": false
+      },
+      "40433": {
         "semester": 7,
         "elective": false
       },
