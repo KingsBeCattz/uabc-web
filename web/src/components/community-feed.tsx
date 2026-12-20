@@ -10,7 +10,8 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
-import type { Bundle } from "@/lib/scheduler";
+import { campuses, faculties } from "@/lib/faculty-catalog";
+import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
 
@@ -19,6 +20,13 @@ type FeedComment = { id: string; user_id: string; parent_id: string | null; body
 export type FeedFocus = { postId: string; commentId: string | null; token: number };
 type Destination = "profesores" | "marketplace" | "comida";
 export type RecentChange = { hash: string; title: string; committedAt: string; reporter?: { userId: string; handle: string } | null };
+
+const campusCoverage = campuses.map((name) => {
+  const items = faculties.filter((unit) => unit.campus === name).flatMap((unit) => unit.items);
+  const available = items.filter((item) => item.key && coursesForCareer(item.key).length).length;
+  const percent = items.length ? Math.round((100 * available) / items.length) : 0;
+  return { name, percent };
+});
 
 function PeriodsCard() {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -34,6 +42,23 @@ function PeriodsCard() {
         <li data-state="current"><span>Ahora</span><strong>{current?.title ?? "Sin actividad marcada"}</strong><small>{current?.dates ?? "Hoy"}</small></li>
         <li data-state="past"><span>Anterior</span><strong>{previous?.title ?? "Sin registro"}</strong><small>{previous?.dates ?? ""}</small></li>
       </ol>
+    </div>
+  </section>;
+}
+
+function CampusCoverageCard() {
+  return <section className="feed-coverage" aria-label="Cobertura por campus">
+    <div className="feed-coverage-head">
+      <h2>Cobertura</h2>
+      <img className="feed-coverage-logo" src="/uabc-app-logo-white.png" alt="UABC.app" width="2020" height="778" />
+    </div>
+    <div className="feed-coverage-panel">
+      <ul>
+        {campusCoverage.map(({ name, percent }) => <li key={name}>
+          <div className="feed-coverage-meta"><span>{name}</span><strong>{percent}%</strong></div>
+          <div className="feed-coverage-track" aria-hidden="true"><span className="feed-coverage-fill" style={{ width: `${percent}%` }} /></div>
+        </li>)}
+      </ul>
     </div>
   </section>;
 }
@@ -361,5 +386,5 @@ export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, l
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} /></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} /></div>;
 }
