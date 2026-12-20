@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Avatar, Button, Card, Typography } from "@heroui/react";
+import { Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FileText, GraduationCap, Link2, MapPin, MessageCircle, RefreshCw, UserCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
@@ -255,10 +255,9 @@ export function PublicProfilePage({
               if (profile.has_avatar) setLightbox({ src: `/api/auth/avatar?user=${encodeURIComponent(profile.id)}`, alt: profile.name });
             }}
           >
-            <Avatar className="profile-wall-pfp">
-              <Avatar.Image src={profile.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(profile.id)}` : defaultAvatarFor(profile.name)} alt="" />
-              <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
-            </Avatar>
+            {profile.has_avatar
+              ? <img className="profile-wall-pfp" src={`/api/auth/avatar?user=${encodeURIComponent(profile.id)}`} alt="" width={188} height={188} decoding="async" />
+              : <span className="profile-wall-pfp is-empty" aria-hidden="true"><UserRound size={48} /></span>}
           </button>
           <div className="profile-wall-identity">
             <div className="profile-wall-name-row">

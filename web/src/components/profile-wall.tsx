@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Avatar, Button, Card, Typography } from "@heroui/react";
+import { Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, FileText, GraduationCap, Link2, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
@@ -37,6 +37,7 @@ type IncomingRequest = {
   username: string | null;
   avatar_id: string | null;
   created_at: string;
+  xp: number;
 };
 
 type ActivityReply = {
@@ -60,13 +61,6 @@ const profileTabs: { id: ProfileTab; label: string }[] = [
   { id: "replies", label: "Respuestas" },
   { id: "media", label: "Media" },
 ];
-
-function PersonAvatar({ name, avatarId, size = "sm" }: { name: string; avatarId: string | null; size?: "sm" | "md" }) {
-  return <Avatar size={size} className="profile-wall-avatar">
-    <Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" />
-    <Avatar.Fallback><UserRound size={size === "md" ? 20 : 16} /></Avatar.Fallback>
-  </Avatar>;
-}
 
 export function ProfileWall({
   userId,
@@ -247,10 +241,9 @@ export function ProfileWall({
           disabled={!hasAvatar}
           onClick={() => { if (hasAvatar) setLightbox({ src: "/api/auth/avatar", alt: account.name }); }}
         >
-          <Avatar className="profile-wall-pfp">
-            {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
-            <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
-          </Avatar>
+          {hasAvatar
+            ? <img className="profile-wall-pfp" src="/api/auth/avatar" alt="" width={188} height={188} decoding="async" />
+            : <span className="profile-wall-pfp is-empty" aria-hidden="true"><UserRound size={48} /></span>}
         </button>
         <div className="profile-wall-identity">
           <div className="profile-wall-name-row">
@@ -364,12 +357,27 @@ export function ProfileWall({
       <aside className="profile-wall-suggestions">
         {incoming.length > 0 && <Card className="dashboard-info-card profile-wall-panel">
           <Typography type="h3">Solicitudes</Typography>
-          <ul className="profile-wall-friend-list">{incoming.map((request) => <li key={request.friendship_id}>
-            <PersonAvatar name={request.name} avatarId={request.avatar_id} size="md" />
-            <span><strong>{request.name}</strong>{request.username && <small>@{request.username}</small>}</span>
-            <div className="profile-wall-request-actions">
-              <Button size="sm" variant="primary" isIconOnly aria-label="Aceptar" onPress={() => void respondRequest(request.friendship_id, "accept")}><Check size={16} /></Button>
-              <Button size="sm" variant="outline" isIconOnly aria-label="Rechazar" onPress={() => void respondRequest(request.friendship_id, "decline")}><X size={16} /></Button>
+          <ul className="profile-wall-suggestion-list">{incoming.map((request) => <li key={request.friendship_id} className="profile-wall-suggestion">
+            <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver perfil de ${request.name}`} onClick={(event) => openPerson(request.id, event.currentTarget)}>
+              <img
+                className="profile-wall-suggestion-pfp"
+                src={request.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(request.avatar_id)}` : defaultAvatarFor(request.name)}
+                alt=""
+                width={48}
+                height={48}
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <div className="profile-wall-suggestion-body">
+              <button type="button" className="profile-wall-suggestion-head" onClick={(event) => openPerson(request.id, event.currentTarget)}>
+                <strong title={request.name}>{request.name}</strong>
+                <LevelBadge xp={request.xp ?? 0} />
+              </button>
+              <div className="profile-wall-request-actions">
+                <Button size="sm" variant="primary" aria-label={`Aceptar solicitud de ${request.name}`} onPress={() => void respondRequest(request.friendship_id, "accept")}><Check size={14} />Aceptar</Button>
+                <Button size="sm" variant="outline" aria-label={`Rechazar solicitud de ${request.name}`} onPress={() => void respondRequest(request.friendship_id, "decline")}><X size={14} /></Button>
+              </div>
             </div>
           </li>)}</ul>
         </Card>}

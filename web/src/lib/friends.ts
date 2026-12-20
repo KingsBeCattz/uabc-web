@@ -67,7 +67,8 @@ export async function listFriends(userId: string): Promise<FriendListItem[]> {
 export async function listFriendRequests(userId: string): Promise<FriendRequestItem[]> {
   return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username,
     ${avatarId} AS avatar_id, friendships.id AS friendship_id,
-    friendships.requester_id, friendships.addressee_id, friendships.created_at
+    friendships.requester_id, friendships.addressee_id, friendships.created_at,
+    (${userXpSql("users.id")}) AS xp
     FROM friendships
     JOIN users ON users.id = friendships.requester_id
     WHERE friendships.addressee_id = ? AND friendships.status = 'pending'
@@ -77,7 +78,8 @@ export async function listFriendRequests(userId: string): Promise<FriendRequestI
 export async function listOutgoingFriendRequests(userId: string): Promise<FriendRequestItem[]> {
   return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username,
     ${avatarId} AS avatar_id, friendships.id AS friendship_id,
-    friendships.requester_id, friendships.addressee_id, friendships.created_at
+    friendships.requester_id, friendships.addressee_id, friendships.created_at,
+    (${userXpSql("users.id")}) AS xp
     FROM friendships
     JOIN users ON users.id = friendships.addressee_id
     WHERE friendships.requester_id = ? AND friendships.status = 'pending'
