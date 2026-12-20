@@ -193,7 +193,7 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
     </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
       {threads.length ? threads.map(thread => <button key={thread.id} type="button" onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
         <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />
-        <span className="direct-messages-row-main"><strong>{thread.name}</strong><small><b>{thread.sender_id === userId ? "Tú" : thread.name}:</b><span className="direct-messages-preview">{thread.body}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
+        <span className="direct-messages-row-main"><strong>{thread.name}</strong><small>{thread.sender_id === userId && <b>Tú:</b>}<span className="direct-messages-preview">{thread.body}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
       </button>) : <div className="direct-messages-empty"><MessageCircle size={24} strokeWidth={1.6} /><strong>Aún no tienes conversaciones</strong><span>Cuando escribas a alguien, su chat aparecerá aquí.</span></div>}
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
     </section>}
