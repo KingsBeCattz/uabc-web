@@ -27,6 +27,11 @@ html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color:
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-feed-badge { border-color: var(--app-dark-bg); color: #fff; }
+html[data-app-theme="dark"] .dashboard-notification-badge { border-color: var(--app-dark-bg); }
+html[data-app-theme="dark"] .dashboard-size-options { border-color: var(--app-dark-line); background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .dashboard-size-options button { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .dashboard-size-options button[aria-pressed="true"] { background: var(--app-dark-card); color: var(--app-dark-green); box-shadow: none; }
+html[data-app-theme="dark"] .dashboard-size-options button:hover { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .dashboard-feed-refresh-pill { background: #00723f; box-shadow: none; }
 html[data-app-theme="dark"] .dashboard-feed-refresh-pill:hover { background: #065f36; }
 html[data-app-theme="dark"] .dashboard-message-badge { border-color: var(--app-dark-bg); }

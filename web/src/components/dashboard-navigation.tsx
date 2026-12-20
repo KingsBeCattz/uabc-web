@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { DirectMessages } from "@/components/direct-messages";
+import { getMessageDockSize, messageDockSizeEvent, type MessageDockSize } from "@/components/message-dock-size";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedFocus, type FeedPost, type RecentChange } from "@/components/community-feed";
 import { MarketplacePreview } from "@/components/marketplace-preview";
@@ -66,6 +67,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
   const [messagesOpen, setMessagesOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [messageDockSize, setMessageDockSizeState] = useState<MessageDockSize>("expanded");
   const [messagePanelVisible, setMessagePanelVisible] = useState(false);
   const messageCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sectionChange, setSectionChange] = useState<SectionChange>({ source: "sidebar", direction: 1 });
@@ -84,6 +86,16 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     setLastSeenNotification(window.localStorage.getItem(`uabc-notifications-seen:${account.id}`) ?? "");
     setNotificationSeenReady(true);
   }, [account.id]);
+  useEffect(() => {
+    const sync = () => setMessageDockSizeState(getMessageDockSize());
+    sync();
+    window.addEventListener(messageDockSizeEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(messageDockSizeEvent, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
@@ -330,7 +342,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
-          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="dashboard-sidebar-label">{label}</span>{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</button>)}
+          {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span><span className="dashboard-sidebar-label">{label}</span></button>)}
         </nav>
       </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>
@@ -366,11 +378,11 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
       </div>
       <span className="dashboard-version" aria-label={`Versión ${packageInfo.version}`}>v{packageInfo.version}</span>
     </div>
-    <div className="dashboard-message-dock" data-open={messagesOpen}>
+    <div className="dashboard-message-dock" data-open={messagesOpen} data-dock-size={messageDockSize}>
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
-        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} />
+        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} />
       </div>
-      {unreadMessages > 0 && !messagesOpen && <span className="dashboard-message-badge" aria-label={`${unreadMessages} conversaciones sin leer`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
+      {unreadMessages > 0 && !messagesOpen && messageDockSize === "compact" && <span className="dashboard-message-badge" aria-label={`${unreadMessages} conversaciones sin leer`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
     </div>
   </div>;
 }

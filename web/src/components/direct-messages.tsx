@@ -28,8 +28,8 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, open, onToggle }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void;
+export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0 }: {
+  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number;
 }) {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -144,7 +144,7 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
         <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />
         <span className="direct-messages-heading"><strong>{peerUser?.name ?? "Conversación"}</strong><small><i data-online={activeNow} />{activity}</small></span>
         <Button variant="ghost" size="sm" isIconOnly className="direct-messages-chat-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onPress={onToggle}><ChevronDown size={19} /></Button>
-      </> : <button type="button" className="direct-messages-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} aria-hidden="true" /><strong>Mensajes</strong><ChevronDown size={19} className="direct-messages-chevron" aria-hidden="true" /></button>}
+      </> : <button type="button" className="direct-messages-toggle" aria-label={open ? "Cerrar mensajes" : unreadCount > 0 ? `Abrir mensajes, ${unreadCount} sin leer` : "Abrir mensajes"} aria-expanded={open} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} aria-hidden="true" /><strong>Mensajes</strong>{unreadCount > 0 && !open && <span className="direct-messages-unread" aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</span>}<span className="direct-messages-toggle-spacer" aria-hidden="true" /><ChevronDown size={19} className="direct-messages-chevron" aria-hidden="true" /></button>}
     </header>
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>

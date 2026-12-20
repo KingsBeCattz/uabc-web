@@ -62,7 +62,9 @@ body { margin: 0; background: #fff; color: #202020; }
 .feed-schedule-card .saved-calendar-scroll { max-height: 360px; }
 .feed-schedule-card .feed-card-actions { margin-top: 12px; }
 .dashboard-message-dock { position: fixed; z-index: 50; right: 24px; bottom: 12px; width: min(380px,calc(100vw - 32px)); }
-.dashboard-message-badge { position: absolute; top: -7px; right: -7px; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--background, #fff); border-radius: 999px; background: #d92d36; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; }
+.dashboard-message-badge { position: absolute; top: -7px; right: -7px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--background, #fff); border-radius: 999px; background: #d92d36; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; }
+.direct-messages-unread { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: -2px; padding: 0 5px; border-radius: 999px; background: #d92d36; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.direct-messages-toggle-spacer { flex: 1; min-width: 8px; }
 .feed-load-more { display: flex; justify-content: center; padding: 12px 0 24px; }
 .dashboard-message-window { --message-header-height: 70px; width: 100%; height: calc(var(--message-header-height) + 2px); overflow: hidden; border-radius: 16px; box-shadow: 0 12px 40px rgba(20,35,26,.14); transition: height 420ms cubic-bezier(0.22,1,0.36,1); }
 .dashboard-message-window[data-open="true"] { height: min(520px,calc(100dvh - 28px)); }
@@ -76,7 +78,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-header:has(.direct-messages-toggle) { padding: 0; }
 .dashboard-message-window[data-open="false"] .direct-messages-header { border-bottom-color: transparent; }
 .direct-messages-toggle { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 0 16px; border: 0; background: transparent; color: #202420; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.direct-messages-toggle strong { flex: 1; font-weight: 650; }
+.direct-messages-toggle strong { flex: none; font-weight: 650; }
 .direct-messages-toggle:hover { background: #f7faf8; }
 .direct-messages-toggle:focus-visible { outline: 2px solid #00723f; outline-offset: -3px; }
 .direct-messages-chevron { flex: none; transition: transform 240ms ease; }
@@ -156,8 +158,15 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble .media-gallery { max-width: 250px; margin: 6px 0 0; }
 .direct-messages-bubble .media-gallery-images img { max-height: 240px; }
 .feed-comment .media-gallery { max-width: min(400px,100%); }
-.dashboard-message-badge { top: 12px; right: auto; left: 30px; }
 .media-gallery-images button { display: block; min-width: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] { width: 52px; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] .dashboard-message-window { --message-header-height: 50px; border-radius: 50%; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] .direct-messages { border-radius: 50%; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] .direct-messages-header { padding: 0; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] .direct-messages-header > :not(.direct-messages-mobile-toggle) { display: none; }
+.dashboard-message-dock[data-dock-size="compact"][data-open="false"] .direct-messages-mobile-toggle { display: grid; width: 100%; height: 100%; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.dashboard-message-dock { transition: width 320ms cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) { .dashboard-message-dock { transition: none; } }
 .media-gallery-images[data-count="3"] button:last-child { grid-column: 1 / -1; }
 .media-lightbox { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.84); }
 .media-lightbox [role="dialog"] { position: relative; max-width: 100%; max-height: 100%; }
@@ -187,20 +196,12 @@ body { margin: 0; background: #fff; color: #202020; }
 .feed-composer-edit textarea.has-mention { position: relative; color: transparent; caret-color: #202420; }
 .feed-composer-edit textarea.has-mention::selection { background: rgba(0,114,63,.18); }
 @media (max-width: 600px) {
-  .dashboard-message-badge { top: -7px; right: -7px; left: auto; }
-  .dashboard-message-dock { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(380px,calc(100vw - 24px)); transition: width 320ms cubic-bezier(.22,1,.36,1); }
-  .dashboard-message-dock[data-open="false"] { width: 52px; }
-  .dashboard-message-window[data-open="false"] { --message-header-height: 50px; border-radius: 50%; }
-  .dashboard-message-window[data-open="false"] .direct-messages { border-radius: 50%; }
-  .dashboard-message-window[data-open="false"] .direct-messages-header { padding: 0; }
-  .dashboard-message-window[data-open="false"] .direct-messages-header > :not(.direct-messages-mobile-toggle) { display: none; }
-  .dashboard-message-window[data-open="false"] .direct-messages-mobile-toggle { display: grid; width: 100%; height: 100%; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  .dashboard-message-dock { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(380px,calc(100vw - 24px)); }
   .dashboard-message-window[data-open="true"] { height: min(520px,calc(100dvh - 104px - env(safe-area-inset-bottom))); }
   .direct-messages-header { padding-inline: 12px; }
   .direct-messages-thread { padding: 12px; }
 }
 @media (max-width: 520px) { .save-schedule-footer > div { width: 100%; } .save-schedule-footer button { flex: 1; } }
-@media (max-width: 600px) and (prefers-reduced-motion: reduce) { .dashboard-message-dock { transition: none; } }
 
 .workspace-stage { width: 100%; height: 100%; min-height: 100dvh; }
 .workspace-page { width: 100%; max-width: 1600px; min-height: 100dvh; margin: auto; padding: var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
