@@ -481,7 +481,6 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-confirm-dialog strong { color: #202420; font-size: 17px; }
 .profile-confirm-dialog p { margin: 0; color: #526057; font-size: 14px; line-height: 1.45; }
 .profile-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.public-profile-back { display: none; }
 .profile-wall-friends-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .profile-wall-friend-tile { display: block; aspect-ratio: 1; width: 100%; min-width: 0; max-width: 88px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #eef3ef; cursor: pointer; }
 .profile-wall-friend-tile:focus-visible { outline: 2px solid #00723f; outline-offset: 2px; }
@@ -503,8 +502,6 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-wall-tabs button:hover { color: #00723f; }
 .profile-wall-tabs button:focus-visible { outline: 2px solid #00723f; outline-offset: -2px; }
 .profile-wall-tab-active { position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 999px; background: #00723f; }
-.public-profile-back { position: absolute; z-index: 2; top: 16px; left: 12px; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #27342b; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(20,35,26,.12); }
-.public-profile-back:hover { background: #fff; color: #00723f; }
 .profile-wall-friend-manage { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .profile-wall-friend-manage .button { flex: none; }
 .profile-wall-composer textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid #dce4dd; border-radius: 12px; background: #fff; color: #202420; font: inherit; font-size: 14px; resize: vertical; }
