@@ -62,7 +62,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .feed-schedule-card .saved-calendar-scroll { max-height: 360px; }
 .feed-schedule-card .feed-card-actions { margin-top: 12px; }
 .dashboard-message-dock { position: fixed; z-index: 50; right: 24px; bottom: 12px; width: min(380px,calc(100vw - 32px)); }
-.dashboard-message-badge { position: absolute; top: -7px; right: -7px; display: grid; min-width: 19px; height: 19px; padding: 0 5px; place-items: center; border: 2px solid var(--background, #fff); border-radius: 999px; background: #df3446; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; pointer-events: none; }
+.dashboard-message-badge { position: absolute; top: -7px; right: -7px; display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--background, #fff); border-radius: 999px; background: #d92d36; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; }
 .feed-load-more { display: flex; justify-content: center; padding: 12px 0 24px; }
 .dashboard-message-window { --message-header-height: 70px; width: 100%; height: calc(var(--message-header-height) + 2px); overflow: hidden; border-radius: 16px; box-shadow: 0 12px 40px rgba(20,35,26,.14); transition: height 420ms cubic-bezier(0.22,1,0.36,1); }
 .dashboard-message-window[data-open="true"] { height: min(520px,calc(100dvh - 28px)); }
@@ -156,7 +156,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble .media-gallery { max-width: 250px; margin: 6px 0 0; }
 .direct-messages-bubble .media-gallery-images img { max-height: 240px; }
 .feed-comment .media-gallery { max-width: min(400px,100%); }
-.dashboard-message-badge { top: 26px; right: auto; left: 112px; }
+.dashboard-message-badge { top: 12px; right: auto; left: 30px; }
 .media-gallery-images button { display: block; min-width: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .media-gallery-images[data-count="3"] button:last-child { grid-column: 1 / -1; }
 .media-lightbox { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.84); }

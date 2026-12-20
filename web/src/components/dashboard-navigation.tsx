@@ -324,7 +324,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     </header>
     {active === "feed" && unreadFeed > 0 && <div className="dashboard-feed-refresh">
       <button type="button" className="dashboard-feed-refresh-pill" onClick={() => void refreshNewPosts()}>
-        {unreadFeed === 1 ? "1 publicación nueva" : `${unreadFeed > 9 ? "9+" : unreadFeed} publicaciones nuevas`}
+        {unreadFeed === 1 ? "1 Publicación nueva" : `${unreadFeed > 9 ? "9+" : unreadFeed} Publicaciones nuevas`}
       </button>
     </div>}
     <div className="dashboard-shell">

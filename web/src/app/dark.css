@@ -27,8 +27,9 @@ html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color:
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-feed-badge { border-color: var(--app-dark-bg); color: #fff; }
-html[data-app-theme="dark"] .dashboard-feed-refresh-pill { background: #137047; box-shadow: none; }
-html[data-app-theme="dark"] .dashboard-feed-refresh-pill:hover { background: #0f5c3b; }
+html[data-app-theme="dark"] .dashboard-feed-refresh-pill { background: #00723f; box-shadow: none; }
+html[data-app-theme="dark"] .dashboard-feed-refresh-pill:hover { background: #065f36; }
+html[data-app-theme="dark"] .dashboard-message-badge { border-color: var(--app-dark-bg); }
 html[data-app-theme="dark"] .dashboard-brand img { filter: brightness(0) invert(1); }
 html[data-app-theme="dark"] .level-badge { --level-ink: #b8c3bb; --level-bg: #303532; --level-border: #4b544d; }
 html[data-app-theme="dark"] .level-badge[data-level-tone="teal"] { --level-ink: #9bdad7; --level-bg: #223b3b; --level-border: #3b6461; }
