@@ -9,7 +9,7 @@ import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
-import { isTechnicalStaff, technicalStaffLabel } from "@/lib/staff";
+import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 export type ProfileFriend = {
   id: string;
@@ -272,7 +272,7 @@ export function ProfileWall({
           <ul className="profile-wall-meta">
             {showCampus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
             {showCareer && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}
-            {isTechnicalStaff(account.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
+            {showsStaffBadge(account.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
             {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
           </ul>
         </div>

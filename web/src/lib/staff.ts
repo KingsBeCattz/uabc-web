@@ -12,6 +12,11 @@ export function canModerateMessages(role: string | null | undefined) {
   return role === "mod" || isTechnicalStaff(role);
 }
 
+/** Profile badge for mod / staff / admin. */
+export function showsStaffBadge(role: string | null | undefined) {
+  return canModerateMessages(role);
+}
+
 export function staffPinUntil(from = Date.now()) {
   return new Date(from + staffFeedPinDurationMs).toISOString();
 }

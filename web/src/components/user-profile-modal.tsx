@@ -11,7 +11,7 @@ import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import type { ProfileSuggestion } from "@/components/profile-wall";
-import { isTechnicalStaff, technicalStaffLabel } from "@/lib/staff";
+import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
   id: string;
@@ -286,7 +286,7 @@ export function PublicProfilePage({
             <ul className="profile-wall-meta">
               {profile.campus && <li><MapPin size={15} aria-hidden="true" /><span>{profile.campus}</span></li>}
               {profile.career && <li><GraduationCap size={15} aria-hidden="true" /><span>{profile.career}</span></li>}
-              {isTechnicalStaff(profile.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
+              {showsStaffBadge(profile.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
               {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
             </ul>
           </div>
