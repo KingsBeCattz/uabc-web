@@ -784,7 +784,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-avatar-trigger:focus-visible,.feed-person-trigger:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 3px; }
 .feed-composer-field { flex: 1; min-width: 0; overflow: hidden; border: 1px solid #e3e8e4; border-radius: 12px; background: #fff; }
 .feed-composer-field:focus-within { border-color: var(--uabc-green); }
-.feed-composer-field textarea { display: block; width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; border: 0; outline: none; background: transparent; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; }
+.feed-composer-field textarea { display: block; width: 100%; min-height: 76px; max-height: 280px; padding: 10px 12px; resize: none; overflow-y: auto; border: 0; outline: none; background: transparent; color: #202420; font: inherit; font-size: 14px; line-height: 1.5; field-sizing: content; }
 .feed-composer-field textarea::placeholder { color: #7a827b; }
 .feed-composer-field .media-picker-previews { padding: 0 12px 12px; }
 .feed-composer-field .media-picker-preview { position: relative; display: flex; flex-direction: column; justify-content: center; width: 112px; height: 112px; padding: 8px; overflow: hidden; border-radius: 10px; }
