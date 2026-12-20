@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
+import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { getMessageDockSize, setMessageDockSize, type MessageDockSize } from "@/components/message-dock-size";
 import { ProfileWall } from "@/components/profile-wall";
 import { academicOptions } from "@/lib/academic-offer";
@@ -63,6 +64,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+  const [cropSource, setCropSource] = useState<{ file: File; kind: "avatar" | "banner" } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const campuses = [...new Set(academicOptions.map((option) => option.campus))];
@@ -70,6 +72,16 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
   const careerOptions = [...new Map(campusCareers.map((option) => [option.career, option])).values()];
   const usernameUnlock = usernameLockedUntil(account.usernameChangedAt);
   const usernameLocked = Boolean(usernameUnlock);
+
+  function pickMedia(kind: "avatar" | "banner", file?: File | null) {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > (kind === "avatar" ? 2 : 4) * 1024 * 1024) {
+      setMessage(`Elige una imagen PNG, JPEG o WebP de hasta ${kind === "avatar" ? 2 : 4} MB.`);
+      return;
+    }
+    setMessage("");
+    setCropSource({ file, kind });
+  }
 
   useEffect(() => {
     if (!avatar) { setAvatarPreview(null); return; }
@@ -141,7 +153,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
         <div className="profile-edit-scroll">
           <div className="profile-edit-media">
             <div className="profile-edit-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined}>
-              <label className="profile-edit-camera" title="Cambiar banner"><Camera size={18} /><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar banner" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
+              <label className="profile-edit-camera" title="Cambiar banner"><Camera size={18} /><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar banner" onChange={(event) => { pickMedia("banner", event.target.files?.[0]); event.target.value = ""; }} /></label>
             </div>
             <label className="profile-edit-avatar" title="Cambiar foto">
               <Avatar size="lg" className="profile-edit-avatar-image">
@@ -149,7 +161,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
                 <Avatar.Fallback><UserRound size={32} /></Avatar.Fallback>
               </Avatar>
               <span className="profile-edit-camera is-avatar"><Camera size={16} /></span>
-              <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar foto" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} />
+              <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar foto" onChange={(event) => { pickMedia("avatar", event.target.files?.[0]); event.target.value = ""; }} />
             </label>
           </div>
           <div className="profile-edit-fields">
@@ -180,17 +192,29 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
     </motion.div>}
   </AnimatePresence>, document.body);
 
-  return <ProfileWall
-    userId={account.id}
-    account={account}
-    username={username}
-    hasAvatar={hasAvatar}
-    editing={editing}
-    onEdit={() => { setEditing((value) => !value); setMessage(""); }}
-    editForm={editForm}
-    onOpenFullProfile={onOpenFullProfile}
-    onMessage={onMessage}
-  />;
+  return <>
+    <ProfileWall
+      userId={account.id}
+      account={account}
+      username={username}
+      hasAvatar={hasAvatar}
+      editing={editing}
+      onEdit={() => { setEditing((value) => !value); setMessage(""); }}
+      editForm={editForm}
+      onOpenFullProfile={onOpenFullProfile}
+      onMessage={onMessage}
+    />
+    {cropSource && <ImageCropDialog
+      file={cropSource.file}
+      kind={cropSource.kind}
+      onCancel={() => setCropSource(null)}
+      onCropped={(file) => {
+        if (cropSource.kind === "avatar") setAvatar(file);
+        else setBanner(file);
+        setCropSource(null);
+      }}
+    />}
+  </>;
 }
 
 export function NotificationsSection({ notifications, onFeed, onProfile }: { notifications: PersonalNotification[]; onFeed: (postId: string, commentId: string | null) => void; onProfile?: () => void }) {

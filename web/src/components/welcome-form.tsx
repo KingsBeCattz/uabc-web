@@ -10,6 +10,7 @@ import {
   Fieldset, Form, Input, Label, ListBox, Select, TextArea, TextField,
   Typography, parseColor,
 } from "@heroui/react";
+import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { JourneyProgress } from "@/components/journey-progress";
 import { academicOptions } from "@/lib/academic-offer";
 
@@ -43,6 +44,7 @@ export function WelcomeForm() {
   const [banner, setBanner] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
   const [bannerPreview, setBannerPreview] = useState("");
+  const [cropSource, setCropSource] = useState<{ file: File; kind: "avatar" | "banner" } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -91,8 +93,7 @@ export function WelcomeForm() {
       return;
     }
     setError("");
-    if (kind === "avatar") setAvatar(file);
-    else setBanner(file);
+    setCropSource({ file, kind });
   }
 
   async function next(skipMedia = false) {
@@ -218,8 +219,8 @@ export function WelcomeForm() {
     </div>}
     {stage === 5 && <div className="welcome-form welcome-media-form">
       <div className="welcome-upload-row">
-        <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("avatar", event.target.files?.[0])} /></label>
-        <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => chooseImage("banner", event.target.files?.[0])} /></label>
+        <label className="welcome-upload welcome-avatar-upload"><span>Avatar</span><span className="welcome-upload-preview">{avatarPreview ? <img src={avatarPreview} alt="Vista previa del avatar" /> : <UserRound size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir avatar" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => { chooseImage("avatar", event.target.files?.[0]); event.target.value = ""; }} /></label>
+        <label className="welcome-upload welcome-banner-upload"><span>Banner</span><span className="welcome-upload-preview">{bannerPreview ? <img src={bannerPreview} alt="Vista previa del banner" /> : <ImagePlus size={28} aria-hidden="true" />}</span><span className="welcome-upload-action"><ImagePlus size={16} /> Elegir imagen</span><input aria-label="Subir banner" accept="image/png,image/jpeg,image/webp" type="file" onChange={(event) => { chooseImage("banner", event.target.files?.[0]); event.target.value = ""; }} /></label>
       </div>
       {error && <p className="welcome-error" role="alert">{error}</p>}
       <div className="welcome-actions welcome-media-actions"><Button variant="outline" onPress={() => goTo(4)}><ArrowLeft size={16} />Volver</Button><Button variant="ghost" isDisabled={busy} onPress={() => void next(true)}>Omitir</Button><Button variant="primary" isDisabled={busy} onPress={() => void next()}>{busy ? "Guardando" : "Terminar"}<ArrowRight size={16} /></Button></div>
@@ -231,5 +232,15 @@ export function WelcomeForm() {
     <div className={`welcome-stage ${simple ? "welcome-stage-simple" : ""}`} data-fading={transitioning || leaving} aria-busy={transitioning || busy}>
       {simple ? content : <Card className="welcome-bento">{content}</Card>}
     </div>
+    {cropSource && <ImageCropDialog
+      file={cropSource.file}
+      kind={cropSource.kind}
+      onCancel={() => setCropSource(null)}
+      onCropped={(file) => {
+        if (cropSource.kind === "avatar") setAvatar(file);
+        else setBanner(file);
+        setCropSource(null);
+      }}
+    />}
   </>;
 }
