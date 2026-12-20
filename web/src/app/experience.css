@@ -153,6 +153,9 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .auth-bento-form { display: flex; flex-direction: column; gap: 12px; width: min(280px,100%); }
 .auth-bento-form [data-slot="label"] { color: #4f5751; font-size: 12px; font-weight: 500; }
 .auth-bento-form [data-slot="input"] { width: 100%; min-height: 34px; }
+.auth-email-combo { display: flex; align-items: stretch; min-width: 0; width: 100%; }
+.auth-email-combo [data-slot="input"] { flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.auth-email-suffix { display: inline-flex; flex: none; align-items: center; padding: 0 10px; border: 1px solid #d8d8d8; border-left: 0; border-radius: 0 10px 10px 0; background: #f3f5f3; color: #5f6b62; font-size: 12px; font-weight: 600; white-space: nowrap; user-select: none; pointer-events: none; }
 .auth-otp-field { display: grid; gap: 8px; }
 .auth-otp-field [data-slot="label"] { font-size: 12px; color: #4f5751; }
 .auth-otp-field .input-otp__slot { flex: none; width: 40px; height: 42px; }

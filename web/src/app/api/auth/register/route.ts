@@ -3,6 +3,7 @@ import { newSession, registerAccount, sessionCookie, sessionOptions } from "@/li
 import { cookies } from "next/headers";
 import { consumeVerifiedEmail, verifiedEmailCookie } from "@/lib/registration";
 import { readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
+import { registrationEmailError } from "@/lib/registration-email";
 
 export const runtime = "nodejs";
 
@@ -12,8 +13,9 @@ export async function POST(request: Request) {
   catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "Datos inválidos." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200 || password.length < 8 || password.length > 200) {
-    return NextResponse.json({ error: "Escribe un correo válido y una contraseña de al menos 8 caracteres." }, { status: 400 });
+  const emailError = registrationEmailError(email);
+  if (emailError || password.length < 8 || password.length > 200) {
+    return NextResponse.json({ error: emailError ?? "Escribe un correo válido y una contraseña de al menos 8 caracteres." }, { status: 400 });
   }
   const token = (await cookies()).get(verifiedEmailCookie)?.value;
   if (!token || !await consumeVerifiedEmail(email, token)) {

@@ -5,6 +5,12 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, MessageSquare, Newspaper, RefreshCw } from "lucide-react";
 import { Button, Card, CloseButton, FieldError, Form, Input, InputOTP, Label, TextField, Typography } from "@heroui/react";
 import { play } from "cuelume";
+import {
+  registrationEmailDomain,
+  registrationEmailError,
+  registrationEmailFromLocal,
+  sanitizeRegistrationLocal,
+} from "@/lib/registration-email";
 
 type Mode = "login" | "register";
 type Step = 0 | 1 | 2 | 3;
@@ -28,6 +34,7 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const otpVerifying = useRef(false);
   const [email, setEmail] = useState("");
+  const [emailLocal, setEmailLocal] = useState("");
   const [otp, setOtp] = useState("");
   const [devCode, setDevCode] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +43,8 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [adminError, setAdminError] = useState("");
+  const registerEmail = registrationEmailFromLocal(emailLocal);
+  const authEmail = mode === "register" ? registerEmail : email.trim().toLowerCase();
 
   useEffect(() => () => {
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
@@ -94,7 +103,7 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
     try {
       const response = await fetch("/api/auth/otp/verify", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code }),
+        body: JSON.stringify({ email: authEmail, code }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Código incorrecto.");
@@ -113,14 +122,12 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
     if (busy || leaving) return;
 
     if (step === 0) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError(email.trim() ? "Escribe un correo válido." : "Escribe tu correo.");
-        return;
-      }
       if (mode === "register") {
+        const emailIssue = registrationEmailError(registerEmail);
+        if (emailIssue) { setError(emailIssue); return; }
         setBusy(true);
         try {
-          const response = await fetch("/api/auth/otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+          const response = await fetch("/api/auth/otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: registerEmail }) });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.error ?? "No pudimos generar el código.");
           setOtp("");
@@ -128,7 +135,13 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
           changeStep(1);
         } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos continuar."); }
         finally { setBusy(false); }
-      } else changeStep(1);
+      } else {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+          setError(email.trim() ? "Escribe un correo válido." : "Escribe tu correo.");
+          return;
+        }
+        changeStep(1);
+      }
       return;
     }
     if (mode === "register" && step === 1) {
@@ -152,7 +165,7 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: authEmail, password }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "No pudimos continuar.");
@@ -214,9 +227,10 @@ export function LoginForm({ initialMode = "login", next, showLocalAdmin = false 
             <div className="auth-bento-step-viewport" data-direction={direction} data-leaving={leaving ? "true" : "false"} data-transition-kind={transitionKind}>
               <div className="auth-bento-step" key={`${mode}-${step}`}>
                 <Typography type="h1">{heading}</Typography>
-                {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? email : "Volver"}</button>}
+                {step > 0 && <button className="auth-step-back" data-cuelume-close="" onClick={() => changeStep((step - 1) as Step)} type="button"><ArrowLeft size={14} aria-hidden="true" />{step === 1 ? authEmail : "Volver"}</button>}
                 <Form className="auth-bento-form" validationBehavior="aria" onSubmit={submit}>
-                  {step === 0 && <TextField isInvalid={Boolean(error)}><Label>Correo</Label><Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="tu@correo.com" required type="email" value={email} /><FieldError>{error}</FieldError></TextField>}
+                  {step === 0 && mode === "register" && <TextField isInvalid={Boolean(error)} name="email-local"><Label>Correo institucional</Label><div className="auth-email-combo"><Input aria-label="Nombre de tu correo UABC" autoComplete="username" autoFocus data-cuelume-type="" inputMode="email" onChange={(event) => { setEmailLocal(sanitizeRegistrationLocal(event.target.value)); setError(""); }} placeholder="tu.nombre" required type="text" value={emailLocal} /><span className="auth-email-suffix" aria-hidden="true">@{registrationEmailDomain}</span></div><FieldError>{error}</FieldError></TextField>}
+                  {step === 0 && mode === "login" && <TextField isInvalid={Boolean(error)}><Label>Correo</Label><Input autoComplete="email" autoFocus data-cuelume-type="" onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="tu@correo.com" required type="email" value={email} /><FieldError>{error}</FieldError></TextField>}
                   {mode === "register" && step === 1 && <div className="auth-otp-field"><Label>Código de seis dígitos</Label><InputOTP autoFocus isDisabled={busy} isInvalid={Boolean(error)} maxLength={6} pattern="^[0-9]+$" inputMode="numeric" onChange={(value) => { setOtp(value); setError(""); }} onComplete={(value) => void verifyOtp(value)} value={otp}><InputOTP.Group>{Array.from({ length: 6 }, (_, index) => <InputOTP.Slot index={index} key={index} />)}</InputOTP.Group></InputOTP>{devCode && <span className="auth-dev-code">Código de prueba local: <strong>{devCode}</strong></span>}{error && <span className="auth-field-error" role="alert">{error}</span>}</div>}
                   {(mode === "login" && step === 1 || mode === "register" && step === 2) && <TextField isInvalid={Boolean(error)}><Label>Contraseña</Label><Input autoComplete={mode === "register" ? "new-password" : "current-password"} autoFocus data-cuelume-type="" minLength={mode === "register" ? 8 : undefined} onChange={(event) => { setPassword(event.target.value); setError(""); }} placeholder="Tu contraseña" required type="password" value={password} /><FieldError>{error}</FieldError></TextField>}
                   {mode === "register" && step === 3 && <TextField isInvalid={Boolean(error)}><Label>Repite tu contraseña</Label><Input autoComplete="new-password" autoFocus data-cuelume-type="" onChange={(event) => { setConfirmation(event.target.value); setError(""); }} placeholder="Confirma tu contraseña" required type="password" value={confirmation} /><FieldError>{error}</FieldError></TextField>}
