@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Dropdown } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
@@ -11,6 +11,7 @@ import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { campuses, faculties } from "@/lib/faculty-catalog";
+import { firstHttpUrl, splitRichText } from "@/lib/feed-links";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
@@ -97,14 +98,59 @@ function FeedAvatar({ name, avatarId, own = false, hasAvatar = false }: { name: 
 }
 
 function PostText({ body, onOpenProfile }: { body: string; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
-  return <>{body.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") && /^@[\w.-]+$/.test(part)
-    ? <button type="button" className="feed-mention" key={index} onClick={async event => {
-      const response = await fetch(`/api/users/search?q=${encodeURIComponent(part.slice(1))}`);
-      if (!response.ok) return;
-      const result = await response.json() as { users: { id: string; handle: string }[] };
-      const user = result.users.find(user => user.handle.toLowerCase() === part.slice(1).toLowerCase());
-      if (user) onOpenProfile(user.id, event.currentTarget);
-    }}>{part}</button> : part)}</>;
+  return <>{splitRichText(body).map((part, index) => {
+    if (part.type === "mention") {
+      return <button type="button" className="feed-mention" key={index} onClick={async event => {
+        const response = await fetch(`/api/users/search?q=${encodeURIComponent(part.value.slice(1))}`);
+        if (!response.ok) return;
+        const result = await response.json() as { users: { id: string; handle: string }[] };
+        const user = result.users.find(entry => entry.handle.toLowerCase() === part.value.slice(1).toLowerCase());
+        if (user) onOpenProfile(user.id, event.currentTarget);
+      }}>{part.value}</button>;
+    }
+    if (part.type === "url") {
+      return <a key={index} className="feed-link" href={part.href} target="_blank" rel="noopener noreferrer">{part.value}</a>;
+    }
+    return <Fragment key={index}>{part.value}</Fragment>;
+  })}</>;
+}
+
+type LinkPreviewData = {
+  url: string;
+  host: string;
+  title: string;
+  description: string | null;
+  image: string | null;
+  siteName: string | null;
+};
+
+function LinkPreviewCard({ url }: { url: string }) {
+  const [preview, setPreview] = useState<LinkPreviewData | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    setPreview(null);
+    setFailed(false);
+    void fetch(`/api/link-preview?url=${encodeURIComponent(url)}`, { cache: "force-cache" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("preview unavailable");
+        return response.json() as Promise<LinkPreviewData>;
+      })
+      .then((data) => { if (current) setPreview(data); })
+      .catch(() => { if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [url]);
+
+  if (!preview || failed) return null;
+  return <a className="feed-link-preview" href={preview.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir enlace a ${preview.host}`}>
+    {preview.image && <span className="feed-link-preview-media"><img src={preview.image} alt="" referrerPolicy="no-referrer" loading="lazy" /></span>}
+    <span className="feed-link-preview-copy">
+      <small>{preview.siteName || preview.host}</small>
+      <strong>{preview.title}</strong>
+      {preview.description && <span>{preview.description}</span>}
+    </span>
+  </a>;
 }
 
 function timeAgo(value: string) {
@@ -139,6 +185,7 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }:
   const [liking, setLiking] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState<"success" | "error">("success");
+  const previewUrl = firstHttpUrl(post.body);
 
   async function reportPost() {
     setReportMessage("");
@@ -308,6 +355,7 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }:
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
+    {previewUrl && <LinkPreviewCard url={previewUrl} />}
     <MediaGallery json={post.media_json} />
     {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
     <div className="feed-card-actions" aria-label="Interacciones de la publicación">
@@ -318,7 +366,7 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }:
     {reportMessage && <p className="feed-report-message" data-status={reportStatus} role="status">{reportMessage}</p>}
     <AnimatePresence initial={false}>
       {commentOpen && <motion.div className="feed-comments" initial={reducedMotion ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reducedMotion ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-        {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{orderedComments.map(({ comment, depth }) => <div className="feed-comment" data-reply={depth > 0} data-highlighted={highlightedCommentId === comment.id} style={{ "--reply-depth": Math.min(depth, 3) } as React.CSSProperties} id={`comment-${comment.id}`} key={comment.id}><button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button><div className="feed-comment-content"><div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div><p>{comment.body}</p><MediaGallery json={comment.media_json} /><div className="feed-comment-actions"><button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={comment.liked ? "Quitar me gusta" : "Me gusta"} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={14} fill={comment.liked ? "currentColor" : "none"} />{comment.likes > 0 && <span>{comment.likes}</span>}</button>{Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}</div></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
+        {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{orderedComments.map(({ comment, depth }) => <div className="feed-comment" data-reply={depth > 0} data-highlighted={highlightedCommentId === comment.id} style={{ "--reply-depth": Math.min(depth, 3) } as React.CSSProperties} id={`comment-${comment.id}`} key={comment.id}><button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button><div className="feed-comment-content"><div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div><p><PostText body={comment.body} onOpenProfile={onOpenProfile} /></p><MediaGallery json={comment.media_json} /><div className="feed-comment-actions"><button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={comment.liked ? "Quitar me gusta" : "Me gusta"} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={14} fill={comment.liked ? "currentColor" : "none"} />{comment.likes > 0 && <span>{comment.likes}</span>}</button>{Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}</div></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
         {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}>{replyTo && <div className="feed-replying-to"><span>Respondiendo a <strong>{replyTo.author}</strong></span><button type="button" aria-label="Cancelar respuesta" onClick={() => setReplyTo(null)}><X size={15} /></button></div>}<div className="feed-comment-compose"><label className="sr-only" htmlFor={"comment-" + post.id}>Escribe un comentario</label><input ref={commentInputRef} id={"comment-" + post.id} value={commentText} maxLength={500} placeholder={replyTo ? "Escribe una respuesta" : "Escribe un comentario"} onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={(!commentText.trim() && !commentFiles.length) || sendingComment} aria-label={replyTo ? "Enviar respuesta" : "Enviar comentario"} data-cuelume-tap=""><Send size={16} /></Button></div><MediaFilesPicker files={commentFiles} onChange={setCommentFiles} compact onEmojiSelect={emoji => setCommentText(value => (value + emoji).slice(0, 500))} /></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
         {commentError && <p className="feed-error" role="alert">{commentError}</p>}
       </motion.div>}

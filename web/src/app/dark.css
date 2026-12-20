@@ -197,6 +197,13 @@ html[data-app-theme="dark"] .feed-coverage-logo { filter: none; opacity: 1; }
 html[data-app-theme="dark"] .feed-coverage-panel { border-color: rgba(255,255,255,.22); }
 html[data-app-theme="dark"] .feed-coverage-track { background: rgba(255,255,255,.08); }
 html[data-app-theme="dark"] .feed-coverage-fill { background: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-link { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-link:hover { color: #b7ebcc; }
+html[data-app-theme="dark"] .feed-link-preview { background: var(--app-dark-card); border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-link-preview:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-link-preview-media { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .feed-link-preview-copy small,html[data-app-theme="dark"] .feed-link-preview-copy > span { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-link-preview-copy strong { color: var(--app-dark-text); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,
