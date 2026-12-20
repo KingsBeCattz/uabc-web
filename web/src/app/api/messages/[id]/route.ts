@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentAccountWithRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { batch } from "@/lib/platform";
-import { isTechnicalStaff } from "@/lib/staff";
+import { canModerateMessages } from "@/lib/staff";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -23,18 +23,18 @@ export async function DELETE(request: Request, context: Context) {
     .get(id) as { id: string; sender_id: string; recipient_id: string } | undefined;
   if (!existing) return NextResponse.json({ error: "Mensaje no encontrado." }, { status: 404 });
 
-  const staff = isTechnicalStaff(account.role);
+  const moderator = canModerateMessages(account.role);
   const participant = existing.sender_id === account.id || existing.recipient_id === account.id;
-  if (!staff && existing.sender_id !== account.id) {
+  if (!moderator && existing.sender_id !== account.id) {
     return NextResponse.json({ error: "Solo puedes eliminar tus mensajes." }, { status: 403 });
   }
-  if (!staff && !participant) {
+  if (!moderator && !participant) {
     return NextResponse.json({ error: "Mensaje no encontrado." }, { status: 404 });
   }
 
   batch([
     ["DELETE FROM media_attachments WHERE owner_type = 'message' AND owner_id = ?", id],
-    staff
+    moderator
       ? ["DELETE FROM direct_messages WHERE id = ?", id]
       : ["DELETE FROM direct_messages WHERE id = ? AND sender_id = ?", id, account.id],
   ]);

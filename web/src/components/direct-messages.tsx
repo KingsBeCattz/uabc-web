@@ -6,7 +6,7 @@ import { ArrowLeft, ChevronDown, MessageCircle, Send, Trash2, UserRound } from "
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
-import { isTechnicalStaff } from "@/lib/staff";
+import { canModerateMessages } from "@/lib/staff";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; message_id: string; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string; read_at: string | null };
@@ -33,7 +33,7 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
 export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0 }: {
   userId: string; viewerRole?: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number;
 }) {
-  const staff = isTechnicalStaff(viewerRole);
+  const canModerate = canModerateMessages(viewerRole);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [peerUser, setPeerUser] = useState<Peer | null>(null);
@@ -188,7 +188,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
-        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(staff || message.sender_id === userId) && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
+        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || message.sender_id === userId) && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
           if (!window.confirm("¿Eliminar este mensaje?")) return;
           const response = await fetch(`/api/messages/${encodeURIComponent(message.id)}`, { method: "DELETE" });
           if (!response.ok) {
