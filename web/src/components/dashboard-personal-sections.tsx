@@ -24,6 +24,7 @@ export type DashboardAccount = {
   savedPlans: number; role: string; showCampus: boolean; showFaculty: boolean;
   discordUsername: string | null;
   showCareer: boolean; allowPostLikes: boolean; allowPostComments: boolean;
+  xp: number;
 };
 
 function usernameLockedUntil(changedAt: string | null) {

@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.47.0-beta",
+  "version": "0.47.1-beta",
   "private": true,
   "scripts": {
     "predev": "node scripts/generate-changelog.mjs",

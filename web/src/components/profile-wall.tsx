@@ -93,6 +93,7 @@ export function ProfileWall({
     savedPlans: number;
     showCampus?: boolean;
     showCareer?: boolean;
+    xp?: number;
   };
   username: string;
   hasAvatar: boolean;
@@ -252,7 +253,10 @@ export function ProfileWall({
           </Avatar>
         </button>
         <div className="profile-wall-identity">
-          <strong className="profile-wall-name">{account.name}</strong>
+          <div className="profile-wall-name-row">
+            <strong className="profile-wall-name">{account.name}</strong>
+            <LevelBadge xp={account.xp ?? 0} />
+          </div>
           <span className="profile-wall-handle">@{username}</span>
           {account.bio && <p className="profile-wall-bio">{account.bio}</p>}
           <ul className="profile-wall-meta">

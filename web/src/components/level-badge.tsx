@@ -5,7 +5,7 @@ import { levelFromXp, levelTone, type LevelSummary } from "@/lib/levels";
 
 export function LevelBadge({ xp }: { xp: number }) {
   const level = levelFromXp(xp);
-  return <span className="level-badge" data-level-tone={levelTone(level)} title={`${xp.toLocaleString("es-MX")} XP`}>Nv. {level}</span>;
+  return <span className="level-badge" data-level-tone={levelTone(level)} title={`Nivel ${level} · ${xp.toLocaleString("es-MX")} XP`}>{level}</span>;
 }
 
 export function LevelStatus({ initial }: { initial: LevelSummary }) {

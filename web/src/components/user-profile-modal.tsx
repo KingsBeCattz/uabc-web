@@ -18,6 +18,7 @@ type Profile = {
   handle: string | null;
   bio: string | null;
   website: string | null;
+  xp?: number;
   has_avatar: number;
   has_banner: number;
   campus: string | null;
@@ -260,7 +261,10 @@ export function PublicProfilePage({
             </Avatar>
           </button>
           <div className="profile-wall-identity">
-            <strong className="profile-wall-name">{profile.name}</strong>
+            <div className="profile-wall-name-row">
+              <strong className="profile-wall-name">{profile.name}</strong>
+              <LevelBadge xp={profile.xp ?? 0} />
+            </div>
             {profile.handle && <span className="profile-wall-handle">@{profile.handle}</span>}
             {profile.bio && <p className="profile-wall-bio">{profile.bio}</p>}
             <ul className="profile-wall-meta">
