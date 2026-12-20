@@ -277,17 +277,24 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, focus, onUpd
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState<"success" | "error">("success");
   const [detailOpen, setDetailOpen] = useState(false);
+  const ignoreCardClickUntil = useRef(0);
   const previewUrl = firstHttpUrl(post.body);
   const isOwn = Boolean(viewerId && post.user_id === viewerId);
 
+  function closeDetail() {
+    ignoreCardClickUntil.current = Date.now() + 450;
+    setDetailOpen(false);
+  }
+
   function openDetail() {
     setDetailOpen(true);
-    if (!commentOpen) void toggleComments(true);
+    void loadComments();
   }
 
   function onCardActivate(event: ReactMouseEvent) {
+    if (Date.now() < ignoreCardClickUntil.current) return;
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, textarea, [role='menu'], [data-prevent-post-open]")) return;
+    if (target.closest("button, a, input, textarea, label, [role='menu'], [role='menuitem'], [data-prevent-post-open], .feed-more, .media-gallery, .feed-comments")) return;
     openDetail();
   }
 
@@ -390,10 +397,8 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, focus, onUpd
     } catch { play("error", { theme: "bubble", emphasis: "subtle" }); }
   }
 
-  async function toggleComments(forceOpen = false) {
-    if (commentOpen && !forceOpen) { setCommentOpen(false); return; }
-    setCommentOpen(true);
-    if (comments.length && !forceOpen) return;
+  async function loadComments() {
+    if (comments.length) return;
     setLoadingComments(true);
     setCommentError("");
     try {
@@ -405,13 +410,19 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, focus, onUpd
     finally { setLoadingComments(false); }
   }
 
+  async function toggleComments(forceOpen = false) {
+    if (commentOpen && !forceOpen) { setCommentOpen(false); return; }
+    setCommentOpen(true);
+    await loadComments();
+  }
+
   useEffect(() => {
     if (startOpen) void toggleComments(true);
   }, [startOpen, post.id]);
 
   useEffect(() => {
     if (!detailOpen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setDetailOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeDetail(); };
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
@@ -538,10 +549,10 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, focus, onUpd
       </motion.div>}
     </AnimatePresence>
     </div>
-    {detailOpen && createPortal(<div className="feed-post-detail" role="presentation" onClick={() => setDetailOpen(false)}>
-      <div className="feed-post-detail-dialog" role="dialog" aria-modal="true" aria-label="Publicación" onClick={(event) => event.stopPropagation()}>
+    {detailOpen && createPortal(<div className="feed-post-detail" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetail(); }} onClick={(event) => { if (event.target === event.currentTarget) event.preventDefault(); }}>
+      <div className="feed-post-detail-dialog" role="dialog" aria-modal="true" aria-label="Publicación" onMouseDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
         <header className="feed-post-detail-header">
-          <button type="button" aria-label="Cerrar publicación" onClick={() => setDetailOpen(false)}><ArrowLeft size={20} /></button>
+          <button type="button" aria-label="Cerrar publicación" onClick={closeDetail}><ArrowLeft size={20} /></button>
           <strong>Publicación</strong>
         </header>
         <div className="feed-post-detail-body">
