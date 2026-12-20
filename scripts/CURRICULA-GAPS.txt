@@ -1,0 +1,53 @@
+# Curriculum map gaps
+
+Research snapshot for careers in `uabc-academic-offer.json` that still lack (or only partially have) entries in `*curricula*.json`.
+
+## Added in this pass (`missing-curricula.json`)
+
+| Career keys | Coverage | Source |
+| --- | --- | --- |
+| Enseñanza de Lenguas · {Mexicali,Tijuana,Ensenada} | Full plan 2015-2 claves + semester from mapa | `idiomas.*.uabc.mx` plan PDF + `Mapa-Curricular-LEL.pdf` |
+| Traducción · {Mexicali,Tijuana,Ensenada} | Partial: only claves registered in plan/consejo (tronco + language electives). Translation-specific UA without an official clave were **not** invented. | `Plan-de-estudios-LT-2017.pdf` + `Mapa-curricular-LT-2017.pdf` |
+| Gestión Turística · {Mexicali,Tijuana} | Full plan 2022-2 semester lists + optativas | `https://fca.uabc.mx/lic.gestionturistica.php` |
+| Mercadotecnia · {Mexicali,Tijuana} | Tronco común only (semesters 1–2) | Shared DES listing on FCA pages / GT page |
+| Negocios Internacionales · {Mexicali,Tijuana} | Tronco común only (semesters 1–2) | Same DES tronco as above |
+
+Titles for extracted claves are stored under `titlesByCareer` in `missing-curricula.json` (provenance only; runtime schema remains clave → `{semester, elective}`).
+
+Rebuild helper: `scripts/extract_missing_curricula.py` (reproduces the JSON from the same hard-coded official tables; does not re-download).
+
+## Still missing (no clave map committed)
+
+Offer options without a usable `byCareer` map after this pass (normalized career core). Priority faculties called out first.
+
+### Priority faculties
+
+| Career | Campuses / faculties | Notes / URLs tried |
+| --- | --- | --- |
+| Enfermería | Ensenada ECS; Mexicali Enfermería; Tijuana FACISALUD UVP | Brochure downloaded (`facisalud.tij…/Lic_en_Enfermeria-2019-2.pdf`, CGFP mirror). **No numeric claves** in brochure; CGFP API timed out from this environment. |
+| Fisioterapia | Mexicali; Tijuana UVP | CGFP PDF known (`…/licenciatura_en_fisioterapia.pdf`) but host unreachable here. |
+| Artes Visuales | Ensenada, Mexicali, Tijuana | CGFP PDF `Licenciatura_en_artes_visuales.pdf` unreachable. |
+| Música / Danza / Teatro / Animación Digital / Artes Cinematográficas | Ensenada / Mexicali / Tijuana | No reachable faculty maps with claves. |
+| Filosofía | Tijuana Humanidades | CGFP brochure unreachable; older 2006-2 clave list exists on uabchumanidades.com but **not** used (current plan is 2023-1). |
+| Docencia de la Lengua y la Literatura | Mexicali FPIE; Tijuana Humanidades | Not extracted this pass. |
+| Lengua y Literatura de Hispanoamérica | Tijuana Humanidades | No clave source retrieved. |
+| Mercadotecnia (semesters 3–8) | Mexicali FCA; Tijuana FCA | PDF map `fca.uabc.mx/.../Mapa 2022-2 LM v6.pdf` known via search but host timed out; page HTML only exposes audits for 2022-2. |
+| Negocios Internacionales (semesters 3–8) | Mexicali FCA; Tijuana FCA | Partial HTML via search only; not complete enough to commit. |
+
+### Other missing cores
+
+Administración Pública y Ciencias Políticas; Economía; Relaciones Internacionales; Actividad Física y Deportes; Oceanología; Ciencias Ambientales; Biotecnología en Acuacultura; Enología; Gastronomía; Agronegocios; Agronomía (+ Zootecnia); Biotecnología Agropecuaria; Desarrollo de software (En Línea); Gestión e Innovación Organizacional (En Línea); San Felipe / Ciudad Morelos admin-contaduría variants if not covered by existing Contaduría/Administración maps.
+
+## Discovery patterns (existing scripts)
+
+- CGFP WordPress search: `https://cgfp.uabc.mx/wp-json/wp/v2/search?per_page=100&search=<career>` (`extract_cgfp_electives.py`)
+- CGFP brochure base: `https://cgfp.uabc.mx/wp-content/uploads/` + hardcoded paths (`extract_brochure_curricula.py`, `extract_additional_curricula.py`, …)
+- Faculty media APIs (worked here): `idiomas.ens.uabc.mx/wp-json/wp/v2/media?search=mapa`
+- FCA program pages with clave lists: `https://fca.uabc.mx/lic.<programa>.php`
+
+## Network blockers this session
+
+- `cgfp.uabc.mx` — connection timeouts
+- `fca.uabc.mx` PDF/HTML downloads — timeouts (search snippets still usable)
+- `sriagral.uabc.mx` — timeouts (WebSearch sometimes returns extracted text)
+- Several faculty hosts — DNS/SSL/ModSecurity failures
