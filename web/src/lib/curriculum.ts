@@ -9,6 +9,7 @@ import currentElectives from "../data/cgfp-electives.json";
 import currentAdditional from "../data/additional-curricula.json";
 import currentMexicali from "../data/mexicali-curricula.json";
 import currentDesign from "../data/design-curricula.json";
+import currentMissing from "../data/missing-curricula.json";
 import { type Course } from "./scheduler";
 
 export type CourseStage = "basica" | "disciplinaria" | "terminal" | "sin-confirmar";
@@ -28,7 +29,7 @@ const quarterlyFirst = Object.fromEntries(["52193", "52194", "52195", "52196", "
 const currentCurricula: Record<string, Record<string, CurriculumEntry>> = {};
 for (const dataset of [currentFpie.byCareer, currentSciences.byCareer, currentFcqi.byCareer,
   currentBrochures.byCareer, currentEngineering.byCareer, currentAdditional.byCareer, currentMexicali.byCareer,
-  currentDesign.byCareer]) {
+  currentDesign.byCareer, currentMissing.byCareer]) {
   for (const [career, courses] of Object.entries(dataset)) {
     currentCurricula[career] = { ...currentCurricula[career], ...courses };
   }
@@ -80,7 +81,7 @@ export function coursePeriodUnitForCareer(career: string): "semestre" | "cuatrim
 
 export function curriculumSourceForCareer(career: string) {
   if (career === quarterlyCareer) return { career, url: "https://cgfp.uabc.mx/wp-content/uploads/2026/08/MC_Ingenieria-de-Datos-e-Inteligencia-Artificial_07-de-abril-1.svg", plan: "2026-7" };
-  const current = [...currentFpie.sources, ...currentSciences.sources, ...currentFcqi.sources, ...currentBrochures.sources, ...currentEngineering.sources, ...currentAdditional.sources, ...currentMexicali.sources, ...currentDesign.sources, ...currentElectives.sources].find(source => source.career === career);
+  const current = [...currentFpie.sources, ...currentSciences.sources, ...currentFcqi.sources, ...currentBrochures.sources, ...currentEngineering.sources, ...currentAdditional.sources, ...currentMexicali.sources, ...currentDesign.sources, ...currentMissing.sources, ...currentElectives.sources].find(source => source.career === career);
   if (current) return current;
   return stageData.fuentes.find((source) => source.carrera === career);
 }

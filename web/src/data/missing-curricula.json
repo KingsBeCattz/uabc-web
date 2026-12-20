@@ -1,0 +1,2197 @@
+{
+  "sources": [
+    {
+      "career": "Enseñanza de Lenguas",
+      "url": "https://idiomas.mxl.uabc.mx/wp-content/uploads/2022/08/Plan-de-Estudios-Lic-en-Ensenanza-de-Lenguas.pdf",
+      "plan": "2015-2 (claves from plan de estudios; semesters from Mapa-Curricular-LEL.pdf)"
+    },
+    {
+      "career": "Enseñanza de Lenguas",
+      "url": "https://idiomas.ens.uabc.mx/wp-content/uploads/2022/08/Mapa-Curricular-LEL.pdf",
+      "plan": "2015-2 mapa curricular"
+    },
+    {
+      "career": "Traducción",
+      "url": "https://idiomas.ens.uabc.mx/wp-content/uploads/2023/02/Plan-de-estudios-LT-2017.pdf",
+      "plan": "2017-2 (only claves registered in plan/consejo tables)"
+    },
+    {
+      "career": "Traducción",
+      "url": "https://idiomas.ens.uabc.mx/wp-content/uploads/2023/02/Mapa-curricular-LT-2017.pdf",
+      "plan": "2017-2 mapa curricular"
+    },
+    {
+      "career": "Gestión Turística · Mexicali",
+      "url": "https://fca.uabc.mx/lic.gestionturistica.php",
+      "plan": "2022-2 (semester lists published on FCA Mexicali program page)"
+    },
+    {
+      "career": "Mercadotecnia · Mexicali",
+      "url": "https://fca.uabc.mx/lic.mercadotecnia.php",
+      "plan": "2022-2 tronco común only (semesters 1-2 DES económica-administrativa)"
+    },
+    {
+      "career": "Negocios Internacionales · Mexicali",
+      "url": "https://fca.uabc.mx/lic.negociosinternacionales.php",
+      "plan": "2022-2 tronco común only (semesters 1-2)"
+    }
+  ],
+  "byCareer": {
+    "Enseñanza de Lenguas · Mexicali": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20248": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20428": {
+        "semester": 2,
+        "elective": false
+      },
+      "20425": {
+        "semester": 2,
+        "elective": false
+      },
+      "20429": {
+        "semester": 3,
+        "elective": false
+      },
+      "20426": {
+        "semester": 3,
+        "elective": false
+      },
+      "20427": {
+        "semester": 3,
+        "elective": false
+      },
+      "20471": {
+        "semester": 3,
+        "elective": false
+      },
+      "20477": {
+        "semester": 3,
+        "elective": false
+      },
+      "20468": {
+        "semester": 4,
+        "elective": false
+      },
+      "20469": {
+        "semester": 4,
+        "elective": false
+      },
+      "20470": {
+        "semester": 4,
+        "elective": false
+      },
+      "20476": {
+        "semester": 4,
+        "elective": false
+      },
+      "20472": {
+        "semester": 4,
+        "elective": false
+      },
+      "20473": {
+        "semester": 5,
+        "elective": false
+      },
+      "20474": {
+        "semester": 5,
+        "elective": false
+      },
+      "20475": {
+        "semester": 5,
+        "elective": false
+      },
+      "20480": {
+        "semester": 5,
+        "elective": false
+      },
+      "20478": {
+        "semester": 6,
+        "elective": false
+      },
+      "20479": {
+        "semester": 6,
+        "elective": false
+      },
+      "20481": {
+        "semester": 6,
+        "elective": false
+      },
+      "20482": {
+        "semester": 7,
+        "elective": false
+      },
+      "20484": {
+        "semester": 7,
+        "elective": false
+      },
+      "20483": {
+        "semester": 7,
+        "elective": false
+      },
+      "20485": {
+        "semester": 8,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      },
+      "20497": {
+        "semester": null,
+        "elective": true
+      },
+      "20498": {
+        "semester": null,
+        "elective": true
+      },
+      "20499": {
+        "semester": null,
+        "elective": true
+      },
+      "20500": {
+        "semester": null,
+        "elective": true
+      },
+      "20501": {
+        "semester": null,
+        "elective": true
+      },
+      "20502": {
+        "semester": null,
+        "elective": true
+      },
+      "20503": {
+        "semester": null,
+        "elective": true
+      },
+      "20504": {
+        "semester": null,
+        "elective": true
+      },
+      "20505": {
+        "semester": null,
+        "elective": true
+      },
+      "20506": {
+        "semester": null,
+        "elective": true
+      },
+      "20507": {
+        "semester": null,
+        "elective": true
+      },
+      "20508": {
+        "semester": null,
+        "elective": true
+      },
+      "20509": {
+        "semester": null,
+        "elective": true
+      },
+      "20510": {
+        "semester": null,
+        "elective": true
+      },
+      "20511": {
+        "semester": null,
+        "elective": true
+      },
+      "20512": {
+        "semester": null,
+        "elective": true
+      },
+      "20513": {
+        "semester": null,
+        "elective": true
+      },
+      "20514": {
+        "semester": null,
+        "elective": true
+      },
+      "20515": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Traducción · Mexicali": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20248": {
+        "semester": 2,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Enseñanza de Lenguas · Tijuana": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20248": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20428": {
+        "semester": 2,
+        "elective": false
+      },
+      "20425": {
+        "semester": 2,
+        "elective": false
+      },
+      "20429": {
+        "semester": 3,
+        "elective": false
+      },
+      "20426": {
+        "semester": 3,
+        "elective": false
+      },
+      "20427": {
+        "semester": 3,
+        "elective": false
+      },
+      "20471": {
+        "semester": 3,
+        "elective": false
+      },
+      "20477": {
+        "semester": 3,
+        "elective": false
+      },
+      "20468": {
+        "semester": 4,
+        "elective": false
+      },
+      "20469": {
+        "semester": 4,
+        "elective": false
+      },
+      "20470": {
+        "semester": 4,
+        "elective": false
+      },
+      "20476": {
+        "semester": 4,
+        "elective": false
+      },
+      "20472": {
+        "semester": 4,
+        "elective": false
+      },
+      "20473": {
+        "semester": 5,
+        "elective": false
+      },
+      "20474": {
+        "semester": 5,
+        "elective": false
+      },
+      "20475": {
+        "semester": 5,
+        "elective": false
+      },
+      "20480": {
+        "semester": 5,
+        "elective": false
+      },
+      "20478": {
+        "semester": 6,
+        "elective": false
+      },
+      "20479": {
+        "semester": 6,
+        "elective": false
+      },
+      "20481": {
+        "semester": 6,
+        "elective": false
+      },
+      "20482": {
+        "semester": 7,
+        "elective": false
+      },
+      "20484": {
+        "semester": 7,
+        "elective": false
+      },
+      "20483": {
+        "semester": 7,
+        "elective": false
+      },
+      "20485": {
+        "semester": 8,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      },
+      "20497": {
+        "semester": null,
+        "elective": true
+      },
+      "20498": {
+        "semester": null,
+        "elective": true
+      },
+      "20499": {
+        "semester": null,
+        "elective": true
+      },
+      "20500": {
+        "semester": null,
+        "elective": true
+      },
+      "20501": {
+        "semester": null,
+        "elective": true
+      },
+      "20502": {
+        "semester": null,
+        "elective": true
+      },
+      "20503": {
+        "semester": null,
+        "elective": true
+      },
+      "20504": {
+        "semester": null,
+        "elective": true
+      },
+      "20505": {
+        "semester": null,
+        "elective": true
+      },
+      "20506": {
+        "semester": null,
+        "elective": true
+      },
+      "20507": {
+        "semester": null,
+        "elective": true
+      },
+      "20508": {
+        "semester": null,
+        "elective": true
+      },
+      "20509": {
+        "semester": null,
+        "elective": true
+      },
+      "20510": {
+        "semester": null,
+        "elective": true
+      },
+      "20511": {
+        "semester": null,
+        "elective": true
+      },
+      "20512": {
+        "semester": null,
+        "elective": true
+      },
+      "20513": {
+        "semester": null,
+        "elective": true
+      },
+      "20514": {
+        "semester": null,
+        "elective": true
+      },
+      "20515": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Traducción · Tijuana": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20248": {
+        "semester": 2,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Enseñanza de Lenguas · Ensenada": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20248": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20428": {
+        "semester": 2,
+        "elective": false
+      },
+      "20425": {
+        "semester": 2,
+        "elective": false
+      },
+      "20429": {
+        "semester": 3,
+        "elective": false
+      },
+      "20426": {
+        "semester": 3,
+        "elective": false
+      },
+      "20427": {
+        "semester": 3,
+        "elective": false
+      },
+      "20471": {
+        "semester": 3,
+        "elective": false
+      },
+      "20477": {
+        "semester": 3,
+        "elective": false
+      },
+      "20468": {
+        "semester": 4,
+        "elective": false
+      },
+      "20469": {
+        "semester": 4,
+        "elective": false
+      },
+      "20470": {
+        "semester": 4,
+        "elective": false
+      },
+      "20476": {
+        "semester": 4,
+        "elective": false
+      },
+      "20472": {
+        "semester": 4,
+        "elective": false
+      },
+      "20473": {
+        "semester": 5,
+        "elective": false
+      },
+      "20474": {
+        "semester": 5,
+        "elective": false
+      },
+      "20475": {
+        "semester": 5,
+        "elective": false
+      },
+      "20480": {
+        "semester": 5,
+        "elective": false
+      },
+      "20478": {
+        "semester": 6,
+        "elective": false
+      },
+      "20479": {
+        "semester": 6,
+        "elective": false
+      },
+      "20481": {
+        "semester": 6,
+        "elective": false
+      },
+      "20482": {
+        "semester": 7,
+        "elective": false
+      },
+      "20484": {
+        "semester": 7,
+        "elective": false
+      },
+      "20483": {
+        "semester": 7,
+        "elective": false
+      },
+      "20485": {
+        "semester": 8,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      },
+      "20497": {
+        "semester": null,
+        "elective": true
+      },
+      "20498": {
+        "semester": null,
+        "elective": true
+      },
+      "20499": {
+        "semester": null,
+        "elective": true
+      },
+      "20500": {
+        "semester": null,
+        "elective": true
+      },
+      "20501": {
+        "semester": null,
+        "elective": true
+      },
+      "20502": {
+        "semester": null,
+        "elective": true
+      },
+      "20503": {
+        "semester": null,
+        "elective": true
+      },
+      "20504": {
+        "semester": null,
+        "elective": true
+      },
+      "20505": {
+        "semester": null,
+        "elective": true
+      },
+      "20506": {
+        "semester": null,
+        "elective": true
+      },
+      "20507": {
+        "semester": null,
+        "elective": true
+      },
+      "20508": {
+        "semester": null,
+        "elective": true
+      },
+      "20509": {
+        "semester": null,
+        "elective": true
+      },
+      "20510": {
+        "semester": null,
+        "elective": true
+      },
+      "20511": {
+        "semester": null,
+        "elective": true
+      },
+      "20512": {
+        "semester": null,
+        "elective": true
+      },
+      "20513": {
+        "semester": null,
+        "elective": true
+      },
+      "20514": {
+        "semester": null,
+        "elective": true
+      },
+      "20515": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Traducción · Ensenada": {
+      "20238": {
+        "semester": 1,
+        "elective": false
+      },
+      "20239": {
+        "semester": 1,
+        "elective": false
+      },
+      "20241": {
+        "semester": 1,
+        "elective": false
+      },
+      "20240": {
+        "semester": 1,
+        "elective": false
+      },
+      "20242": {
+        "semester": 1,
+        "elective": false
+      },
+      "20243": {
+        "semester": 1,
+        "elective": false
+      },
+      "20249": {
+        "semester": 1,
+        "elective": false
+      },
+      "20244": {
+        "semester": 2,
+        "elective": false
+      },
+      "20245": {
+        "semester": 2,
+        "elective": false
+      },
+      "20247": {
+        "semester": 2,
+        "elective": false
+      },
+      "20246": {
+        "semester": 2,
+        "elective": false
+      },
+      "20248": {
+        "semester": 2,
+        "elective": false
+      },
+      "20430": {
+        "semester": null,
+        "elective": true
+      },
+      "20431": {
+        "semester": null,
+        "elective": true
+      },
+      "20432": {
+        "semester": null,
+        "elective": true
+      },
+      "20433": {
+        "semester": null,
+        "elective": true
+      },
+      "20434": {
+        "semester": null,
+        "elective": true
+      },
+      "20435": {
+        "semester": null,
+        "elective": true
+      },
+      "20487": {
+        "semester": null,
+        "elective": true
+      },
+      "20488": {
+        "semester": null,
+        "elective": true
+      },
+      "20489": {
+        "semester": null,
+        "elective": true
+      },
+      "20490": {
+        "semester": null,
+        "elective": true
+      },
+      "20491": {
+        "semester": null,
+        "elective": true
+      },
+      "20492": {
+        "semester": null,
+        "elective": true
+      },
+      "20493": {
+        "semester": null,
+        "elective": true
+      },
+      "20494": {
+        "semester": null,
+        "elective": true
+      },
+      "20495": {
+        "semester": null,
+        "elective": true
+      },
+      "20496": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Gestión Turística · Mexicali": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      },
+      "40252": {
+        "semester": 3,
+        "elective": false
+      },
+      "40253": {
+        "semester": 3,
+        "elective": false
+      },
+      "40254": {
+        "semester": 3,
+        "elective": false
+      },
+      "40255": {
+        "semester": 3,
+        "elective": false
+      },
+      "40256": {
+        "semester": 3,
+        "elective": false
+      },
+      "38984": {
+        "semester": 3,
+        "elective": false
+      },
+      "40257": {
+        "semester": 4,
+        "elective": false
+      },
+      "40258": {
+        "semester": 4,
+        "elective": false
+      },
+      "40259": {
+        "semester": 4,
+        "elective": false
+      },
+      "40260": {
+        "semester": 4,
+        "elective": false
+      },
+      "40261": {
+        "semester": 4,
+        "elective": false
+      },
+      "40262": {
+        "semester": 4,
+        "elective": false
+      },
+      "40263": {
+        "semester": 4,
+        "elective": false
+      },
+      "40264": {
+        "semester": 5,
+        "elective": false
+      },
+      "40265": {
+        "semester": 5,
+        "elective": false
+      },
+      "40266": {
+        "semester": 5,
+        "elective": false
+      },
+      "40267": {
+        "semester": 5,
+        "elective": false
+      },
+      "40268": {
+        "semester": 5,
+        "elective": false
+      },
+      "40269": {
+        "semester": 5,
+        "elective": false
+      },
+      "40270": {
+        "semester": 5,
+        "elective": false
+      },
+      "40271": {
+        "semester": 6,
+        "elective": false
+      },
+      "40272": {
+        "semester": 6,
+        "elective": false
+      },
+      "40273": {
+        "semester": 6,
+        "elective": false
+      },
+      "40274": {
+        "semester": 6,
+        "elective": false
+      },
+      "40275": {
+        "semester": 6,
+        "elective": false
+      },
+      "40276": {
+        "semester": 6,
+        "elective": false
+      },
+      "39013": {
+        "semester": 7,
+        "elective": false
+      },
+      "40277": {
+        "semester": 7,
+        "elective": false
+      },
+      "40278": {
+        "semester": 8,
+        "elective": false
+      },
+      "40279": {
+        "semester": 8,
+        "elective": false
+      },
+      "40280": {
+        "semester": null,
+        "elective": true
+      },
+      "40281": {
+        "semester": null,
+        "elective": true
+      },
+      "40282": {
+        "semester": null,
+        "elective": true
+      },
+      "40283": {
+        "semester": null,
+        "elective": true
+      },
+      "40284": {
+        "semester": null,
+        "elective": true
+      },
+      "40285": {
+        "semester": null,
+        "elective": true
+      },
+      "40286": {
+        "semester": null,
+        "elective": true
+      },
+      "40287": {
+        "semester": null,
+        "elective": true
+      },
+      "40288": {
+        "semester": null,
+        "elective": true
+      },
+      "40289": {
+        "semester": null,
+        "elective": true
+      },
+      "40290": {
+        "semester": null,
+        "elective": true
+      },
+      "40291": {
+        "semester": null,
+        "elective": true
+      },
+      "40292": {
+        "semester": null,
+        "elective": true
+      },
+      "40293": {
+        "semester": null,
+        "elective": true
+      },
+      "40294": {
+        "semester": null,
+        "elective": true
+      },
+      "40295": {
+        "semester": null,
+        "elective": true
+      },
+      "40296": {
+        "semester": null,
+        "elective": true
+      },
+      "40297": {
+        "semester": null,
+        "elective": true
+      },
+      "40298": {
+        "semester": null,
+        "elective": true
+      },
+      "40299": {
+        "semester": null,
+        "elective": true
+      },
+      "40300": {
+        "semester": null,
+        "elective": true
+      },
+      "40301": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Mercadotecnia · Mexicali": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Negocios Internacionales · Mexicali": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Gestión Turística · Tijuana": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      },
+      "40252": {
+        "semester": 3,
+        "elective": false
+      },
+      "40253": {
+        "semester": 3,
+        "elective": false
+      },
+      "40254": {
+        "semester": 3,
+        "elective": false
+      },
+      "40255": {
+        "semester": 3,
+        "elective": false
+      },
+      "40256": {
+        "semester": 3,
+        "elective": false
+      },
+      "38984": {
+        "semester": 3,
+        "elective": false
+      },
+      "40257": {
+        "semester": 4,
+        "elective": false
+      },
+      "40258": {
+        "semester": 4,
+        "elective": false
+      },
+      "40259": {
+        "semester": 4,
+        "elective": false
+      },
+      "40260": {
+        "semester": 4,
+        "elective": false
+      },
+      "40261": {
+        "semester": 4,
+        "elective": false
+      },
+      "40262": {
+        "semester": 4,
+        "elective": false
+      },
+      "40263": {
+        "semester": 4,
+        "elective": false
+      },
+      "40264": {
+        "semester": 5,
+        "elective": false
+      },
+      "40265": {
+        "semester": 5,
+        "elective": false
+      },
+      "40266": {
+        "semester": 5,
+        "elective": false
+      },
+      "40267": {
+        "semester": 5,
+        "elective": false
+      },
+      "40268": {
+        "semester": 5,
+        "elective": false
+      },
+      "40269": {
+        "semester": 5,
+        "elective": false
+      },
+      "40270": {
+        "semester": 5,
+        "elective": false
+      },
+      "40271": {
+        "semester": 6,
+        "elective": false
+      },
+      "40272": {
+        "semester": 6,
+        "elective": false
+      },
+      "40273": {
+        "semester": 6,
+        "elective": false
+      },
+      "40274": {
+        "semester": 6,
+        "elective": false
+      },
+      "40275": {
+        "semester": 6,
+        "elective": false
+      },
+      "40276": {
+        "semester": 6,
+        "elective": false
+      },
+      "39013": {
+        "semester": 7,
+        "elective": false
+      },
+      "40277": {
+        "semester": 7,
+        "elective": false
+      },
+      "40278": {
+        "semester": 8,
+        "elective": false
+      },
+      "40279": {
+        "semester": 8,
+        "elective": false
+      },
+      "40280": {
+        "semester": null,
+        "elective": true
+      },
+      "40281": {
+        "semester": null,
+        "elective": true
+      },
+      "40282": {
+        "semester": null,
+        "elective": true
+      },
+      "40283": {
+        "semester": null,
+        "elective": true
+      },
+      "40284": {
+        "semester": null,
+        "elective": true
+      },
+      "40285": {
+        "semester": null,
+        "elective": true
+      },
+      "40286": {
+        "semester": null,
+        "elective": true
+      },
+      "40287": {
+        "semester": null,
+        "elective": true
+      },
+      "40288": {
+        "semester": null,
+        "elective": true
+      },
+      "40289": {
+        "semester": null,
+        "elective": true
+      },
+      "40290": {
+        "semester": null,
+        "elective": true
+      },
+      "40291": {
+        "semester": null,
+        "elective": true
+      },
+      "40292": {
+        "semester": null,
+        "elective": true
+      },
+      "40293": {
+        "semester": null,
+        "elective": true
+      },
+      "40294": {
+        "semester": null,
+        "elective": true
+      },
+      "40295": {
+        "semester": null,
+        "elective": true
+      },
+      "40296": {
+        "semester": null,
+        "elective": true
+      },
+      "40297": {
+        "semester": null,
+        "elective": true
+      },
+      "40298": {
+        "semester": null,
+        "elective": true
+      },
+      "40299": {
+        "semester": null,
+        "elective": true
+      },
+      "40300": {
+        "semester": null,
+        "elective": true
+      },
+      "40301": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Mercadotecnia · Tijuana": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Negocios Internacionales · Tijuana": {
+      "38970": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38977": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      }
+    }
+  },
+  "titlesByCareer": {
+    "Enseñanza de Lenguas": {
+      "20238": "Morfología española",
+      "20239": "Morfología de la segunda lengua",
+      "20240": "Lectura y redacción en la segunda lengua",
+      "20241": "Lectura y redacción en español",
+      "20242": "Computación",
+      "20248": "Técnicas de investigación documental",
+      "20243": "Ética, responsabilidad social y transparencia",
+      "20249": "Estructura socioeconómica de México",
+      "20244": "Morfosintaxis española",
+      "20245": "Morfosintaxis de la segunda lengua",
+      "20246": "Análisis y disertación de textos en la segunda lengua",
+      "20247": "Análisis y disertación de textos en español",
+      "20428": "Didáctica",
+      "20425": "Psicología educativa",
+      "20429": "Lengua, cultura y civilización",
+      "20426": "Lingüística teórica y aplicada",
+      "20427": "Análisis y producción de textos",
+      "20471": "Competencia docente",
+      "20477": "Investigación educativa",
+      "20468": "Análisis del discurso",
+      "20469": "Adquisición de segundas lenguas",
+      "20470": "Corrientes contemporáneas de la enseñanza de lenguas",
+      "20476": "Manejo de grupo",
+      "20472": "Política educativa y programas de lenguas",
+      "20473": "Fonética y fonología",
+      "20474": "TIC y tratamiento de lenguas",
+      "20475": "Enseñanza de la lectura y la escritura",
+      "20480": "Enseñanza de lenguas en educación básica",
+      "20478": "Evaluación educativa",
+      "20479": "Desarrollo curricular",
+      "20481": "Enseñanza de la expresión oral y comprensión auditiva",
+      "20482": "Práctica docente",
+      "20484": "Diseño de programas de estudio",
+      "20483": "Administración educativa",
+      "20485": "Intervención en la enseñanza de lenguas",
+      "20430": "Japonés I",
+      "20431": "Francés I",
+      "20432": "Italiano I",
+      "20433": "Alemán I",
+      "20434": "Portugués I",
+      "20435": "Desarrollo de habilidades del pensamiento",
+      "20487": "Japonés II",
+      "20488": "Francés II",
+      "20489": "Italiano II",
+      "20490": "Alemán II",
+      "20491": "Portugués II",
+      "20492": "Japonés III",
+      "20493": "Francés III",
+      "20494": "Italiano III",
+      "20495": "Alemán III",
+      "20496": "Portugués III",
+      "20497": "Sociología de la educación",
+      "20498": "Literatura inglesa",
+      "20499": "Literatura española",
+      "20500": "Diseño y elaboración de medios educativos",
+      "20501": "Grandes figuras de la literatura hispanoamericana",
+      "20502": "Comunicación e información audiovisual",
+      "20503": "Psicología evolutiva",
+      "20504": "Etimologías grecolatinas",
+      "20505": "Educación abierta y a distancia",
+      "20507": "Certificación en la enseñanza de la lengua inglesa",
+      "20508": "Diseño de material para educación a distancia",
+      "20509": "Enseñanza del español como lengua extranjera",
+      "20510": "Enseñanza del francés como lengua extranjera",
+      "20511": "Enseñanza del inglés a adultos",
+      "20512": "Formación de docentes",
+      "20513": "Inglés para propósitos específicos",
+      "20514": "Lingüística de corpus aplicada en la enseñanza de lenguas",
+      "20515": "Práctica extensiva de la enseñanza de francés como Lengua Extranjera",
+      "20506": "Emprendedores"
+    },
+    "Traducción": {
+      "20238": "Morfología Española",
+      "20239": "Morfología de la Segunda Lengua",
+      "20241": "Lectura y Redacción en Español",
+      "20240": "Lectura y Redacción en la Segunda Lengua",
+      "20242": "Computación",
+      "20243": "Ética, Responsabilidad Social y Transparencia",
+      "20249": "Estructura Socioeconómica de México",
+      "20244": "Morfosintaxis Española",
+      "20245": "Morfosintaxis de la Segunda Lengua",
+      "20247": "Análisis y Disertación de Textos en Español",
+      "20246": "Análisis y Disertación de Textos en la Segunda Lengua",
+      "20248": "Técnicas de Investigación Documental",
+      "20430": "Japonés I",
+      "20431": "Francés I",
+      "20432": "Italiano I",
+      "20433": "Alemán I",
+      "20434": "Portugués I",
+      "20435": "Desarrollo de Habilidades del Pensamiento",
+      "20487": "Japonés II",
+      "20488": "Francés II",
+      "20489": "Italiano II",
+      "20490": "Alemán II",
+      "20491": "Portugués II",
+      "20492": "Japonés III",
+      "20493": "Francés III",
+      "20494": "Italiano III",
+      "20495": "Alemán III",
+      "20496": "Portugués III"
+    },
+    "Gestión Turística": {
+      "38970": "Inglés I",
+      "38976": "Matemáticas",
+      "38972": "Habilidades de Redacción y Comunicación",
+      "38973": "Herramientas Digitales",
+      "38975": "Fundamentos de Economía",
+      "38974": "Introducción a la Administración",
+      "38971": "Desarrollo de Habilidades Socioemocionales",
+      "38977": "Inglés II",
+      "38981": "Estadística",
+      "38982": "Introducción a la Inteligencia de Negocios",
+      "38978": "Introducción a la Contabilidad",
+      "38979": "Introducción a la Mercadotecnia",
+      "38980": "Fundamentos del Turismo en los Negocios",
+      "38983": "Ética, Derechos Humanos y Responsabilidad Social",
+      "40252": "Specialized English for Tourism",
+      "40253": "Patrimonio Nacional y Turismo",
+      "40254": "Gestión del Capital Humano",
+      "40255": "Análisis de la Estructura Turística",
+      "40256": "Hospitalidad",
+      "38984": "Fundamentos de Metodología de Investigación",
+      "40257": "International Trends in Tourism",
+      "40258": "Normatividad Turística",
+      "40259": "Operación de Servicios de Hospedaje",
+      "40260": "Segmentación y Estrategias de Ventas para el Mercado Turístico",
+      "40261": "Servicios de Viaje e Intermediación Turística",
+      "40262": "Operación y Servicio de Establecimientos de Alimentos y Bebidas",
+      "40263": "Logística y Operación de Eventos",
+      "40264": "Matemáticas Financieras y Presupuestos para el Turismo",
+      "40265": "Sistemas de Calidad en Turismo",
+      "40266": "Gestión de Empresas de Hospedaje",
+      "40267": "Integrated Marketing Communication for Tourism Businesses",
+      "40268": "Administración Estratégica",
+      "40269": "Gestión de Establecimientos de Alimentos y Bebidas",
+      "40270": "Dirección y Organización de Eventos",
+      "40271": "Producto Turístico",
+      "40272": "Sistemas de Gestión de la Sustentabilidad",
+      "40273": "Finanzas Aplicadas al Turismo",
+      "40274": "Digital Marketing for Tourism Companies",
+      "40275": "Comercialización para el Sector Turístico",
+      "40276": "Dirección Estratégica en el Turismo",
+      "39013": "Desarrollo de Emprendedores",
+      "40277": "Revenue Management para Empresas Turísticas",
+      "40278": "Seminario de Innovación en el Turismo",
+      "40279": "Gestión de la Calidad en Turismo",
+      "40280": "Ecoturismo",
+      "40281": "Diseño Gráfico",
+      "40282": "Economía Turística",
+      "40283": "Estadística Aplicada al Turismo",
+      "40284": "Técnicas Básicas Gastronómicas",
+      "40285": "Relaciones Públicas",
+      "40286": "Geografía del Turismo Mundial",
+      "40287": "Técnicas de Negociación",
+      "40288": "Global Sustainable Tourism Management",
+      "40289": "Health Tourism Marketing",
+      "40290": "Gestión Pública del Turismo",
+      "40291": "Personal Branding",
+      "40292": "Maître de Restaurant",
+      "40293": "Turismo de Reuniones",
+      "40294": "Empresas de Gestión de Destino",
+      "40295": "Gestión de Economías Compartidas en Turismo",
+      "40296": "Logística y Transporte para Turoperadores",
+      "40297": "Formulación de Proyectos de Inversión Turísticos",
+      "40298": "Diagnóstico y Consultoría en Hospitalidad",
+      "40299": "Diseño de Menú para Bares y Restaurantes",
+      "40300": "Gestión de la Animación Turística",
+      "40301": "Desarrollo de Producto Turístico Rural"
+    },
+    "Mercadotecnia": {
+      "38970": "Inglés I",
+      "38976": "Matemáticas",
+      "38972": "Habilidades de Redacción y Comunicación",
+      "38973": "Herramientas Digitales",
+      "38975": "Fundamentos de Economía",
+      "38974": "Introducción a la Administración",
+      "38971": "Desarrollo de Habilidades Socioemocionales",
+      "38977": "Inglés II",
+      "38981": "Estadística",
+      "38982": "Introducción a la Inteligencia de Negocios",
+      "38978": "Introducción a la Contabilidad",
+      "38979": "Introducción a la Mercadotecnia",
+      "38980": "Fundamentos del Turismo en los Negocios",
+      "38983": "Ética, Derechos Humanos y Responsabilidad Social"
+    },
+    "Negocios Internacionales": {
+      "38970": "Inglés I",
+      "38976": "Matemáticas",
+      "38972": "Habilidades de Redacción y Comunicación",
+      "38973": "Herramientas Digitales",
+      "38975": "Fundamentos de Economía",
+      "38974": "Introducción a la Administración",
+      "38971": "Desarrollo de Habilidades Socioemocionales",
+      "38977": "Inglés II",
+      "38981": "Estadística",
+      "38982": "Introducción a la Inteligencia de Negocios",
+      "38978": "Introducción a la Contabilidad",
+      "38979": "Introducción a la Mercadotecnia",
+      "38980": "Fundamentos del Turismo en los Negocios",
+      "38983": "Ética, Derechos Humanos y Responsabilidad Social"
+    }
+  }
+}
