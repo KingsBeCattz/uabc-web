@@ -111,6 +111,28 @@ html[data-app-theme="dark"] :is(.dashboard-sidebar-item:hover,.dashboard-sidebar
 html[data-app-theme="dark"] .professor-detail-fullscreen-panel { background: var(--app-dark-card); box-shadow: 0 24px 64px rgba(0,0,0,.45); }
 html[data-app-theme="dark"] .professor-detail-fullscreen-close { background: var(--app-dark-raised); color: var(--app-dark-text); box-shadow: none; }
 html[data-app-theme="dark"] .professor-detail-fullscreen-close:hover { background: var(--app-dark-card); color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.professor-explorer,.professor-explorer-standalone .professor-profile,.professor-list-pane,.professor-row) { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.professor-row:hover,.professor-row.is-selected) { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] :is(.professor-row-main strong,.profile-identity h3,.profile-facts strong,.review-item strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.professor-row-main small,.professor-list-footer,.professor-empty,.profile-identity p,.profile-source,.profile-facts > div,.profile-review-heading span,.review-empty,.review-item p) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.profile-facts,.profile-reviews,.review-item,.professor-list-footer,.professor-list-pane) { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] :is(.profile-facts svg,.professor-row-rating svg,.review-item span) { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .professor-row-rating { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .professor-search { background: var(--app-dark-bg); border-color: var(--app-dark-line); color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .professor-search input { background: transparent; color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-subjects [data-slot="chip"],.profile-tags [data-slot="chip"],.review-item-tags [data-slot="chip"],.review-tag-choice [data-slot="chip"]) {
+  background: var(--app-dark-raised);
+  color: var(--app-dark-text);
+  box-shadow: inset 0 0 0 1px var(--app-dark-line);
+}
+html[data-app-theme="dark"] .dashboard-ranking-stars { color: #e1ac52; }
+html[data-app-theme="dark"] .dashboard-ranking-empty { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .dashboard-ranking-place { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .dashboard-ranking-place[data-medal="gold"] { color: #e1ac52; }
+html[data-app-theme="dark"] .dashboard-ranking-place[data-medal="silver"] { color: #c5ced6; }
+html[data-app-theme="dark"] .dashboard-ranking-place[data-medal="bronze"] { color: #e0a07a; }
+html[data-app-theme="dark"] .dashboard-ranking-movement[data-direction="down"] { color: #ff928b; }
+html[data-app-theme="dark"] :is(.dashboard-ranking-suggestions small,.dashboard-ranking-suggestions p) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.dashboard-nav-item:hover,.dashboard-nav-item[aria-pressed="true"],.dashboard-ranking-movement[data-direction="up"],.marketplace-view-tabs button[aria-selected="true"],.marketplace-contact,.dashboard-text-link,.dashboard-notification-icon,.dashboard-notification-card .dashboard-notification-action,.feed-more:hover,.feed-comment-reply:hover,.workspace-back-button:hover) { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .dashboard-nav-indicator::after,
 html[data-app-theme="dark"] .journey-progress .progress-bar__fill { background: var(--app-dark-green); }
