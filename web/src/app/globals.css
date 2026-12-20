@@ -241,6 +241,8 @@ body { margin: 0; background: #fff; color: #202020; }
 .course-tile.is-selected .course-choice { color: #195637; }
 .course-tile.is-selected .course-key,.course-tile.is-selected .course-groups { color: #4c8061; }
 .course-choice .course-name,.course-groups,.course-key { margin: 0; }
+.course-card-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.course-elective-label { font-size: 11px; line-height: 16px; color: var(--uabc-green); font-weight: 600; }
 .course-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .course-choice-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 1px solid #dce4df; border-radius: 50%; color: #64776b; }
 .course-tile.is-selected .course-choice-icon { border-color: #258557; background: #258557; color: #fff; }

@@ -1,0 +1,953 @@
+{
+  "sources": [
+    {
+      "career": "Ingeniería Mecánica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Mecanica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Civil · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Electrónica · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ing_en_electronica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Computación · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Computacion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Industrial · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ingenieria_Industrial.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Bioingeniería · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/01/Bioingenieria.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Nanotecnología · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Nanotecnologia.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Software-y-Tecnologias-Emergentes.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Aeroespacial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Aeroespacial.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Civil · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Eléctrica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Electrica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Energías Renovables · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Energias-Renovables.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería Industrial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ingenieria_Industrial.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Mecatrónica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ingenieria_Mecatronica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Software-y-Tecnologias-Emergentes.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Tronco común de Ingeniería · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Tronco común de Ingeniería · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    }
+  ],
+  "byCareer": {
+    "Ingeniería Civil · Ensenada": {
+      "36012": {
+        "semester": 3,
+        "elective": false
+      },
+      "36013": {
+        "semester": 3,
+        "elective": false
+      },
+      "36014": {
+        "semester": 3,
+        "elective": false
+      },
+      "36017": {
+        "semester": 4,
+        "elective": false
+      },
+      "36019": {
+        "semester": 4,
+        "elective": false
+      },
+      "36020": {
+        "semester": 4,
+        "elective": false
+      },
+      "36021": {
+        "semester": 4,
+        "elective": false
+      },
+      "36026": {
+        "semester": 5,
+        "elective": false
+      },
+      "36028": {
+        "semester": 5,
+        "elective": false
+      },
+      "36029": {
+        "semester": 5,
+        "elective": false
+      },
+      "36030": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "Ingeniería en Electrónica · Ensenada": {
+      "36152": {
+        "semester": 3,
+        "elective": false
+      },
+      "36163": {
+        "semester": 5,
+        "elective": false
+      }
+    },
+    "Ingeniería en Computación · Ensenada": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 5,
+        "elective": false
+      },
+      "33560": {
+        "semester": 8,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36276": {
+        "semester": 3,
+        "elective": false
+      },
+      "36277": {
+        "semester": 3,
+        "elective": false
+      },
+      "36278": {
+        "semester": 4,
+        "elective": false
+      },
+      "36279": {
+        "semester": 4,
+        "elective": false
+      },
+      "36280": {
+        "semester": 4,
+        "elective": false
+      },
+      "36281": {
+        "semester": 4,
+        "elective": false
+      },
+      "36282": {
+        "semester": 4,
+        "elective": false
+      },
+      "36284": {
+        "semester": 5,
+        "elective": false
+      },
+      "36286": {
+        "semester": 5,
+        "elective": false
+      },
+      "36287": {
+        "semester": 5,
+        "elective": false
+      },
+      "36288": {
+        "semester": 5,
+        "elective": false
+      },
+      "36289": {
+        "semester": 6,
+        "elective": false
+      },
+      "36290": {
+        "semester": 6,
+        "elective": false
+      },
+      "36291": {
+        "semester": 6,
+        "elective": false
+      },
+      "36293": {
+        "semester": 6,
+        "elective": false
+      },
+      "36294": {
+        "semester": 6,
+        "elective": false
+      },
+      "36295": {
+        "semester": 7,
+        "elective": false
+      },
+      "36296": {
+        "semester": 7,
+        "elective": false
+      },
+      "36297": {
+        "semester": 7,
+        "elective": false
+      },
+      "36298": {
+        "semester": 7,
+        "elective": false
+      },
+      "36299": {
+        "semester": 7,
+        "elective": false
+      },
+      "36301": {
+        "semester": 8,
+        "elective": false
+      },
+      "36302": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería Industrial · Ensenada": {
+      "33541": {
+        "semester": 3,
+        "elective": false
+      }
+    },
+    "Bioingeniería · Ensenada": {
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "36230": {
+        "semester": 3,
+        "elective": false
+      },
+      "36231": {
+        "semester": 3,
+        "elective": false
+      },
+      "36232": {
+        "semester": 3,
+        "elective": false
+      },
+      "36257": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería en Nanotecnología · Ensenada": {
+      "33541": {
+        "semester": 3,
+        "elective": false
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Ensenada": {
+      "36279": {
+        "semester": 3,
+        "elective": false
+      },
+      "36294": {
+        "semester": 4,
+        "elective": false
+      },
+      "36298": {
+        "semester": 6,
+        "elective": false
+      },
+      "36312": {
+        "semester": 6,
+        "elective": false
+      },
+      "36314": {
+        "semester": 5,
+        "elective": false
+      },
+      "40003": {
+        "semester": 3,
+        "elective": false
+      },
+      "40004": {
+        "semester": 3,
+        "elective": false
+      },
+      "40005": {
+        "semester": 3,
+        "elective": false
+      },
+      "40007": {
+        "semester": 4,
+        "elective": false
+      },
+      "40008": {
+        "semester": 4,
+        "elective": false
+      },
+      "40009": {
+        "semester": 4,
+        "elective": false
+      },
+      "40011": {
+        "semester": 5,
+        "elective": false
+      },
+      "40013": {
+        "semester": 5,
+        "elective": false
+      },
+      "40017": {
+        "semester": 6,
+        "elective": false
+      },
+      "40018": {
+        "semester": 6,
+        "elective": false
+      },
+      "40020": {
+        "semester": 7,
+        "elective": false
+      },
+      "40021": {
+        "semester": 7,
+        "elective": false
+      },
+      "40022": {
+        "semester": 7,
+        "elective": false
+      },
+      "40023": {
+        "semester": 7,
+        "elective": false
+      },
+      "40024": {
+        "semester": 7,
+        "elective": false
+      },
+      "40026": {
+        "semester": 8,
+        "elective": false
+      },
+      "40027": {
+        "semester": 8,
+        "elective": false
+      },
+      "40028": {
+        "semester": 8,
+        "elective": false
+      },
+      "40029": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Tronco común de Ingeniería · Ensenada": {
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Ingeniería Mecánica · Valle de las Palmas": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36064": {
+        "semester": 3,
+        "elective": false
+      },
+      "36065": {
+        "semester": 3,
+        "elective": false
+      },
+      "36066": {
+        "semester": 4,
+        "elective": false
+      },
+      "36067": {
+        "semester": 4,
+        "elective": false
+      },
+      "36068": {
+        "semester": 4,
+        "elective": false
+      },
+      "36069": {
+        "semester": 4,
+        "elective": false
+      },
+      "36070": {
+        "semester": 4,
+        "elective": false
+      },
+      "36072": {
+        "semester": 5,
+        "elective": false
+      },
+      "36073": {
+        "semester": 5,
+        "elective": false
+      },
+      "36074": {
+        "semester": 5,
+        "elective": false
+      },
+      "36075": {
+        "semester": 5,
+        "elective": false
+      },
+      "36076": {
+        "semester": 5,
+        "elective": false
+      },
+      "36078": {
+        "semester": 6,
+        "elective": false
+      },
+      "36079": {
+        "semester": 6,
+        "elective": false
+      },
+      "36080": {
+        "semester": 6,
+        "elective": false
+      },
+      "36081": {
+        "semester": 6,
+        "elective": false
+      },
+      "36082": {
+        "semester": 7,
+        "elective": false
+      },
+      "36084": {
+        "semester": 7,
+        "elective": false
+      },
+      "36086": {
+        "semester": 7,
+        "elective": false
+      },
+      "36089": {
+        "semester": 8,
+        "elective": false
+      },
+      "36090": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería Aeroespacial · Valle de las Palmas": {
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "36114": {
+        "semester": 5,
+        "elective": false
+      },
+      "36194": {
+        "semester": 4,
+        "elective": false
+      },
+      "36195": {
+        "semester": 4,
+        "elective": false
+      },
+      "36196": {
+        "semester": 4,
+        "elective": false
+      },
+      "36203": {
+        "semester": 6,
+        "elective": false
+      },
+      "36205": {
+        "semester": 6,
+        "elective": false
+      },
+      "36209": {
+        "semester": 7,
+        "elective": false
+      },
+      "36211": {
+        "semester": 7,
+        "elective": false
+      },
+      "36212": {
+        "semester": 7,
+        "elective": false
+      }
+    },
+    "Ingeniería Civil · Valle de las Palmas": {
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "36012": {
+        "semester": 3,
+        "elective": false
+      },
+      "36013": {
+        "semester": 3,
+        "elective": false
+      },
+      "36014": {
+        "semester": 3,
+        "elective": false
+      },
+      "36015": {
+        "semester": 3,
+        "elective": false
+      },
+      "36017": {
+        "semester": 4,
+        "elective": false
+      },
+      "36020": {
+        "semester": 4,
+        "elective": false
+      },
+      "36021": {
+        "semester": 4,
+        "elective": false
+      },
+      "36024": {
+        "semester": 5,
+        "elective": false
+      },
+      "36026": {
+        "semester": 5,
+        "elective": false
+      },
+      "36027": {
+        "semester": 5,
+        "elective": false
+      },
+      "36029": {
+        "semester": 5,
+        "elective": false
+      },
+      "36030": {
+        "semester": 6,
+        "elective": false
+      },
+      "36031": {
+        "semester": 6,
+        "elective": false
+      },
+      "36032": {
+        "semester": 6,
+        "elective": false
+      },
+      "36033": {
+        "semester": 6,
+        "elective": false
+      },
+      "36036": {
+        "semester": 7,
+        "elective": false
+      },
+      "36038": {
+        "semester": 7,
+        "elective": false
+      },
+      "36039": {
+        "semester": 7,
+        "elective": false
+      },
+      "36042": {
+        "semester": 8,
+        "elective": false
+      },
+      "36043": {
+        "semester": 8,
+        "elective": false
+      },
+      "36044": {
+        "semester": 1,
+        "elective": false
+      }
+    },
+    "Ingeniería Eléctrica · Valle de las Palmas": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36040": {
+        "semester": 7,
+        "elective": false
+      },
+      "36108": {
+        "semester": 3,
+        "elective": false
+      },
+      "36114": {
+        "semester": 4,
+        "elective": false
+      },
+      "36117": {
+        "semester": 5,
+        "elective": false
+      },
+      "36147": {
+        "semester": 7,
+        "elective": false
+      },
+      "36352": {
+        "semester": 3,
+        "elective": false
+      },
+      "36353": {
+        "semester": 4,
+        "elective": false
+      },
+      "36354": {
+        "semester": 4,
+        "elective": false
+      },
+      "36355": {
+        "semester": 4,
+        "elective": false
+      },
+      "36356": {
+        "semester": 5,
+        "elective": false
+      },
+      "36359": {
+        "semester": 5,
+        "elective": false
+      },
+      "36361": {
+        "semester": 6,
+        "elective": false
+      },
+      "36362": {
+        "semester": 6,
+        "elective": false
+      },
+      "36363": {
+        "semester": 6,
+        "elective": false
+      },
+      "36364": {
+        "semester": 6,
+        "elective": false
+      },
+      "36365": {
+        "semester": 7,
+        "elective": false
+      },
+      "36366": {
+        "semester": 7,
+        "elective": false
+      },
+      "36367": {
+        "semester": 7,
+        "elective": false
+      },
+      "36368": {
+        "semester": 7,
+        "elective": false
+      }
+    },
+    "Ingeniería en Energías Renovables · Valle de las Palmas": {
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "34945": {
+        "semester": 8,
+        "elective": false
+      },
+      "36108": {
+        "semester": 3,
+        "elective": false
+      },
+      "36110": {
+        "semester": 4,
+        "elective": false
+      },
+      "36111": {
+        "semester": 4,
+        "elective": false
+      },
+      "36112": {
+        "semester": 4,
+        "elective": false
+      },
+      "36118": {
+        "semester": 5,
+        "elective": false
+      },
+      "36121": {
+        "semester": 6,
+        "elective": false
+      },
+      "36122": {
+        "semester": 6,
+        "elective": false
+      },
+      "36130": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería Industrial · Valle de las Palmas": {
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "34898": {
+        "semester": 3,
+        "elective": false
+      },
+      "34899": {
+        "semester": 3,
+        "elective": false
+      },
+      "34900": {
+        "semester": 3,
+        "elective": false
+      },
+      "34902": {
+        "semester": 4,
+        "elective": false
+      },
+      "34903": {
+        "semester": 4,
+        "elective": false
+      },
+      "34904": {
+        "semester": 4,
+        "elective": false
+      },
+      "34905": {
+        "semester": 4,
+        "elective": false
+      }
+    },
+    "Ingeniería en Mecatrónica · Valle de las Palmas": {
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "34956": {
+        "semester": 5,
+        "elective": false
+      },
+      "34957": {
+        "semester": 5,
+        "elective": false
+      },
+      "34958": {
+        "semester": 5,
+        "elective": false
+      },
+      "34959": {
+        "semester": 5,
+        "elective": false
+      },
+      "34967": {
+        "semester": 7,
+        "elective": false
+      },
+      "34968": {
+        "semester": 8,
+        "elective": false
+      },
+      "34982": {
+        "semester": 4,
+        "elective": false
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Valle de las Palmas": {
+      "36279": {
+        "semester": 3,
+        "elective": false
+      },
+      "40004": {
+        "semester": 3,
+        "elective": false
+      },
+      "40028": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Tronco común de Ingeniería · Valle de las Palmas": {
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      }
+    }
+  }
+}

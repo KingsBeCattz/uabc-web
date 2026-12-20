@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { courseSemesterForCareer } from "./curriculum";
+import { courseElectiveForCareer, coursePeriodUnitForCareer, courseSemesterForCareer } from "./curriculum";
+import { coursesForCareer } from "./scheduler";
 import type { Course } from "./scheduler";
 
 const course = (clave: string) => ({ clave, materia: "Materia", bundles: [] }) as Course;
@@ -13,5 +14,48 @@ describe("semester lookup", () => {
   it("reuses a shared code only when all curricula agree", () => {
     expect(courseSemesterForCareer("INGENIERÍA CIVIL · Ensenada", course("33523"))).toBe(1);
     expect(courseSemesterForCareer("SIN PLAN", course("99999"))).toBeNull();
+  });
+
+  it("uses the published maps for the newly imported science schedules", () => {
+    const biology = "Biología · Ensenada";
+    expect(coursesForCareer(biology).some((item) => item.clave === "55887")).toBe(true);
+    expect(courseSemesterForCareer(biology, course("55887"))).toBe(1);
+    expect(courseSemesterForCareer(biology, course("28212"))).toBe(3);
+    expect(courseElectiveForCareer(biology, course("28247"))).toBe(true);
+    expect(courseSemesterForCareer(biology, course("28247"))).toBeNull();
+  });
+
+  it("separates published FPIE electives from required semesters", () => {
+    const career = "Licenciatura en Psicopedagogía · Mexicali";
+    expect(courseSemesterForCareer(career, course("41183"))).toBe(1);
+    expect(courseElectiveForCareer(career, course("44470"))).toBe(true);
+    expect(courseSemesterForCareer(career, course("44470"))).toBeNull();
+  });
+
+  it("uses the revised 2027 science core without mixing its 2017 plan", () => {
+    const career = "Tronco común de Ciencias Exactas · Ensenada";
+    expect(courseSemesterForCareer(career, course("55733"))).toBe(1);
+    expect(courseSemesterForCareer(career, course("23824"))).toBeNull();
+  });
+
+  it("marks named optional subjects from the official degree plan", () => {
+    const career = "Ingeniería Industrial · Tijuana";
+    expect(courseElectiveForCareer(career, course("34941"))).toBe(true);
+    expect(courseElectiveForCareer(career, course("33537"))).toBe(false);
+  });
+
+  it("keeps Valle de las Palmas and FCQI curricula separate", () => {
+    const valle = "Ingeniería Industrial · Valle de las Palmas";
+    expect(courseSemesterForCareer(valle, course("33538"))).toBe(3);
+    expect(courseElectiveForCareer(valle, course("34942"))).toBe(true);
+    expect(courseSemesterForCareer("Ingeniería en Software y Tecnologías Emergentes · Valle de las Palmas", course("40028"))).toBe(8);
+    expect(courseSemesterForCareer("Ingeniería en Software y Tecnologías Emergentes · Tijuana", course("40028"))).toBeNull();
+  });
+
+  it("uses cuatrimestres for the online data and AI degree", () => {
+    const career = "Ingeniería de Datos e Inteligencia Artificial";
+    expect(coursePeriodUnitForCareer(career)).toBe("cuatrimestre");
+    expect(courseSemesterForCareer(career, course("52193"))).toBe(1);
+    expect(courseSemesterForCareer(career, course("52196"))).toBe(2);
   });
 });

@@ -1,0 +1,1839 @@
+{
+  "sources": [
+    {
+      "career": "Ingeniería en Computación · Tijuana",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-computacion-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Tijuana",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-software-y-tecnologias-emergentes-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Electrónica · Tijuana",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-electronica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Industrial · Tijuana",
+      "url": "https://cgfp.uabc.mx/ingenieria-industrial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Química · Tijuana",
+      "url": "https://cgfp.uabc.mx/ingenieria-quimica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Química Industrial · Tijuana",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-quimica-industrial/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Química Farmacéutica Biológica · Tijuana",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-quimica-farmaceutica-biologica/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Cirujano Dentista · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-cirujano-dentista/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Administración de Empresas · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-administracion-de-empresas/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Contaduría · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-contaduria/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencias de la Comunicación · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencias-de-la-comunicacion/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Derecho · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-derecho/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Docencia de la Matemática · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-docencia-de-la-matematica/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Psicopedagogía · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-psicopedagogia/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Licenciatura en Docencia de las Ciencias · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-docencia-de-las-ciencias/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Mecánica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-mecanica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Industrial · Ensenada",
+      "url": "https://cgfp.uabc.mx/ingenieria-industrial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Bioingeniería · Ensenada",
+      "url": "https://cgfp.uabc.mx/bioingenieria-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Ensenada",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-software-y-tecnologias-emergentes-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Aeroespacial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-aeroespacial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Civil · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-civil-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Eléctrica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-electrica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Energías Renovables · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-energias-renovables-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería Industrial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-industrial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Mecatrónica · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-mecatronica/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-software-y-tecnologias-emergentes-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Biología · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-biologia/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Física · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-fisica/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencias Computacionales · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencias-computacionales/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencia de Datos · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencia-de-datos/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencias de la Educación · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencias-de-la-educacion/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Inteligencia de Negocios · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-inteligencia-de-negocios/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Psicología · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-psicologia-hs/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Sociología · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-sociologia/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Psicología · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-psicologia-hs/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencias de la Educación · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencias-de-la-educacion/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Ciencias de la Comunicación · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-ciencias-de-la-comunicacion/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Sociología · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-sociologia/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Historia · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-historia/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Medicina · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-medicina/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Nutrición · Mexicali",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-nutricion/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Arquitectura · Tijuana",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-arquitectura/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Arquitectura · Ensenada",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-arquitectura/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "BIOINGENIERO",
+      "url": "https://cgfp.uabc.mx/bioingenieria-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO AEROESPACIAL",
+      "url": "https://cgfp.uabc.mx/ingenieria-aeroespacial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO CIVIL",
+      "url": "https://cgfp.uabc.mx/ingenieria-civil-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO ELECTRICISTA",
+      "url": "https://cgfp.uabc.mx/ingenieria-electrica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO EN COMPUTACION",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-computacion-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO EN ELECTRONICA",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-electronica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO EN ENERGIAS RENOVABLES",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-energias-renovables-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO EN MECATRONICA",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-mecatronica/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO EN SEMICONDUCTORES Y MICROELECTRONICA",
+      "url": "https://cgfp.uabc.mx/ingenieria-en-semiconductores-y-microelectronica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO INDUSTRIAL",
+      "url": "https://cgfp.uabc.mx/ingenieria-industrial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "INGENIERO MECANICO",
+      "url": "https://cgfp.uabc.mx/ingenieria-mecanica-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "LICENCIADO EN SISTEMAS COMPUTACIONALES",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-sistemas-computacionales-2/",
+      "plan": "published CGFP optional subjects"
+    }
+  ],
+  "byCareer": {
+    "Ingeniería en Computación · Tijuana": {
+      "36312": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Tijuana": {
+      "40030": {
+        "semester": null,
+        "elective": true
+      },
+      "33552": {
+        "semester": null,
+        "elective": true
+      },
+      "40032": {
+        "semester": null,
+        "elective": true
+      },
+      "40033": {
+        "semester": null,
+        "elective": true
+      },
+      "40034": {
+        "semester": null,
+        "elective": true
+      },
+      "36323": {
+        "semester": null,
+        "elective": true
+      },
+      "40037": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Electrónica · Tijuana": {
+      "36179": {
+        "semester": null,
+        "elective": true
+      },
+      "36176": {
+        "semester": null,
+        "elective": true
+      },
+      "36182": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Industrial · Tijuana": {
+      "34930": {
+        "semester": null,
+        "elective": true
+      },
+      "34928": {
+        "semester": null,
+        "elective": true
+      },
+      "34929": {
+        "semester": null,
+        "elective": true
+      },
+      "34936": {
+        "semester": null,
+        "elective": true
+      },
+      "34937": {
+        "semester": null,
+        "elective": true
+      },
+      "34932": {
+        "semester": null,
+        "elective": true
+      },
+      "34933": {
+        "semester": null,
+        "elective": true
+      },
+      "34931": {
+        "semester": null,
+        "elective": true
+      },
+      "34938": {
+        "semester": null,
+        "elective": true
+      },
+      "34943": {
+        "semester": null,
+        "elective": true
+      },
+      "34942": {
+        "semester": null,
+        "elective": true
+      },
+      "34941": {
+        "semester": null,
+        "elective": true
+      },
+      "34945": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Química · Tijuana": {
+      "37535": {
+        "semester": null,
+        "elective": true
+      },
+      "37540": {
+        "semester": null,
+        "elective": true
+      },
+      "37539": {
+        "semester": null,
+        "elective": true
+      },
+      "37537": {
+        "semester": null,
+        "elective": true
+      },
+      "37538": {
+        "semester": null,
+        "elective": true
+      },
+      "37542": {
+        "semester": null,
+        "elective": true
+      },
+      "37548": {
+        "semester": null,
+        "elective": true
+      },
+      "37554": {
+        "semester": null,
+        "elective": true
+      },
+      "34931": {
+        "semester": null,
+        "elective": true
+      },
+      "37546": {
+        "semester": null,
+        "elective": true
+      },
+      "37552": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Química Industrial · Tijuana": {
+      "47069": {
+        "semester": null,
+        "elective": true
+      },
+      "47070": {
+        "semester": null,
+        "elective": true
+      },
+      "47071": {
+        "semester": null,
+        "elective": true
+      },
+      "47072": {
+        "semester": null,
+        "elective": true
+      },
+      "47074": {
+        "semester": null,
+        "elective": true
+      },
+      "47075": {
+        "semester": null,
+        "elective": true
+      },
+      "47077": {
+        "semester": null,
+        "elective": true
+      },
+      "16243": {
+        "semester": null,
+        "elective": true
+      },
+      "16244": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Química Farmacéutica Biológica · Tijuana": {
+      "47031": {
+        "semester": null,
+        "elective": true
+      },
+      "38970": {
+        "semester": null,
+        "elective": true
+      },
+      "38977": {
+        "semester": null,
+        "elective": true
+      },
+      "47203": {
+        "semester": null,
+        "elective": true
+      },
+      "47206": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Cirujano Dentista · Mexicali": {
+      "44269": {
+        "semester": null,
+        "elective": true
+      },
+      "44267": {
+        "semester": null,
+        "elective": true
+      },
+      "44275": {
+        "semester": null,
+        "elective": true
+      },
+      "44280": {
+        "semester": null,
+        "elective": true
+      },
+      "44274": {
+        "semester": null,
+        "elective": true
+      },
+      "44281": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Administración de Empresas · Ensenada": {
+      "40338": {
+        "semester": null,
+        "elective": true
+      },
+      "39020": {
+        "semester": null,
+        "elective": true
+      },
+      "40345": {
+        "semester": null,
+        "elective": true
+      },
+      "40341": {
+        "semester": null,
+        "elective": true
+      },
+      "40344": {
+        "semester": null,
+        "elective": true
+      },
+      "40347": {
+        "semester": null,
+        "elective": true
+      },
+      "40352": {
+        "semester": null,
+        "elective": true
+      },
+      "40353": {
+        "semester": null,
+        "elective": true
+      },
+      "40354": {
+        "semester": null,
+        "elective": true
+      },
+      "40359": {
+        "semester": null,
+        "elective": true
+      },
+      "40360": {
+        "semester": null,
+        "elective": true
+      },
+      "40351": {
+        "semester": null,
+        "elective": true
+      },
+      "40355": {
+        "semester": null,
+        "elective": true
+      },
+      "40358": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Contaduría · Ensenada": {
+      "39019": {
+        "semester": null,
+        "elective": true
+      },
+      "39020": {
+        "semester": null,
+        "elective": true
+      },
+      "39036": {
+        "semester": null,
+        "elective": true
+      },
+      "39023": {
+        "semester": null,
+        "elective": true
+      },
+      "39025": {
+        "semester": null,
+        "elective": true
+      },
+      "39026": {
+        "semester": null,
+        "elective": true
+      },
+      "39021": {
+        "semester": null,
+        "elective": true
+      },
+      "39024": {
+        "semester": null,
+        "elective": true
+      },
+      "39028": {
+        "semester": null,
+        "elective": true
+      },
+      "39033": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencias de la Comunicación · Ensenada": {
+      "38959": {
+        "semester": null,
+        "elective": true
+      },
+      "38961": {
+        "semester": null,
+        "elective": true
+      },
+      "38957": {
+        "semester": null,
+        "elective": true
+      },
+      "38965": {
+        "semester": null,
+        "elective": true
+      },
+      "38968": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Derecho · Ensenada": {
+      "48885": {
+        "semester": null,
+        "elective": true
+      },
+      "48881": {
+        "semester": null,
+        "elective": true
+      },
+      "48880": {
+        "semester": null,
+        "elective": true
+      },
+      "48884": {
+        "semester": null,
+        "elective": true
+      },
+      "48889": {
+        "semester": null,
+        "elective": true
+      },
+      "48883": {
+        "semester": null,
+        "elective": true
+      },
+      "20399": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Docencia de la Matemática · Mexicali": {
+      "41226": {
+        "semester": null,
+        "elective": true
+      },
+      "44427": {
+        "semester": null,
+        "elective": true
+      },
+      "41231": {
+        "semester": null,
+        "elective": true
+      },
+      "44433": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Psicopedagogía · Mexicali": {
+      "44474": {
+        "semester": null,
+        "elective": true
+      },
+      "44471": {
+        "semester": null,
+        "elective": true
+      },
+      "44472": {
+        "semester": null,
+        "elective": true
+      },
+      "44475": {
+        "semester": null,
+        "elective": true
+      },
+      "44470": {
+        "semester": null,
+        "elective": true
+      },
+      "44473": {
+        "semester": null,
+        "elective": true
+      },
+      "44480": {
+        "semester": null,
+        "elective": true
+      },
+      "44476": {
+        "semester": null,
+        "elective": true
+      },
+      "44477": {
+        "semester": null,
+        "elective": true
+      },
+      "44478": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Docencia de las Ciencias · Mexicali": {
+      "41227": {
+        "semester": null,
+        "elective": true
+      },
+      "41226": {
+        "semester": null,
+        "elective": true
+      },
+      "41232": {
+        "semester": null,
+        "elective": true
+      },
+      "41235": {
+        "semester": null,
+        "elective": true
+      },
+      "41225": {
+        "semester": null,
+        "elective": true
+      },
+      "41230": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Mecánica · Valle de las Palmas": {
+      "34906": {
+        "semester": null,
+        "elective": true
+      },
+      "36093": {
+        "semester": null,
+        "elective": true
+      },
+      "36094": {
+        "semester": null,
+        "elective": true
+      },
+      "36097": {
+        "semester": null,
+        "elective": true
+      },
+      "36091": {
+        "semester": null,
+        "elective": true
+      },
+      "36098": {
+        "semester": null,
+        "elective": true
+      },
+      "36095": {
+        "semester": null,
+        "elective": true
+      },
+      "36106": {
+        "semester": null,
+        "elective": true
+      },
+      "36099": {
+        "semester": null,
+        "elective": true
+      },
+      "36105": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Industrial · Ensenada": {
+      "34933": {
+        "semester": null,
+        "elective": true
+      },
+      "34939": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Bioingeniería · Ensenada": {
+      "36258": {
+        "semester": null,
+        "elective": true
+      },
+      "36273": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Ensenada": {
+      "40030": {
+        "semester": null,
+        "elective": true
+      },
+      "40032": {
+        "semester": null,
+        "elective": true
+      },
+      "36301": {
+        "semester": null,
+        "elective": true
+      },
+      "36323": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Aeroespacial · Valle de las Palmas": {
+      "36218": {
+        "semester": null,
+        "elective": true
+      },
+      "36219": {
+        "semester": null,
+        "elective": true
+      },
+      "36224": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Civil · Valle de las Palmas": {
+      "36045": {
+        "semester": null,
+        "elective": true
+      },
+      "36048": {
+        "semester": null,
+        "elective": true
+      },
+      "36044": {
+        "semester": null,
+        "elective": true
+      },
+      "36050": {
+        "semester": null,
+        "elective": true
+      },
+      "36049": {
+        "semester": null,
+        "elective": true
+      },
+      "34945": {
+        "semester": null,
+        "elective": true
+      },
+      "36062": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Eléctrica · Valle de las Palmas": {
+      "36372": {
+        "semester": null,
+        "elective": true
+      },
+      "36380": {
+        "semester": null,
+        "elective": true
+      },
+      "36373": {
+        "semester": null,
+        "elective": true
+      },
+      "36376": {
+        "semester": null,
+        "elective": true
+      },
+      "36156": {
+        "semester": null,
+        "elective": true
+      },
+      "36377": {
+        "semester": null,
+        "elective": true
+      },
+      "36120": {
+        "semester": null,
+        "elective": true
+      },
+      "36123": {
+        "semester": null,
+        "elective": true
+      },
+      "36121": {
+        "semester": null,
+        "elective": true
+      },
+      "36378": {
+        "semester": null,
+        "elective": true
+      },
+      "36374": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Energías Renovables · Valle de las Palmas": {
+      "36138": {
+        "semester": null,
+        "elective": true
+      },
+      "36147": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería Industrial · Valle de las Palmas": {
+      "34930": {
+        "semester": null,
+        "elective": true
+      },
+      "34928": {
+        "semester": null,
+        "elective": true
+      },
+      "34942": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Mecatrónica · Valle de las Palmas": {
+      "34989": {
+        "semester": null,
+        "elective": true
+      },
+      "34988": {
+        "semester": null,
+        "elective": true
+      },
+      "34985": {
+        "semester": null,
+        "elective": true
+      },
+      "34987": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Valle de las Palmas": {
+      "40030": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Biología · Ensenada": {
+      "28243": {
+        "semester": null,
+        "elective": true
+      },
+      "28240": {
+        "semester": null,
+        "elective": true
+      },
+      "28241": {
+        "semester": null,
+        "elective": true
+      },
+      "28237": {
+        "semester": null,
+        "elective": true
+      },
+      "28247": {
+        "semester": null,
+        "elective": true
+      },
+      "28246": {
+        "semester": null,
+        "elective": true
+      },
+      "28238": {
+        "semester": null,
+        "elective": true
+      },
+      "28245": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Física · Ensenada": {
+      "24844": {
+        "semester": null,
+        "elective": true
+      },
+      "23856": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencias Computacionales · Ensenada": {
+      "23853": {
+        "semester": null,
+        "elective": true
+      },
+      "23854": {
+        "semester": null,
+        "elective": true
+      },
+      "23859": {
+        "semester": null,
+        "elective": true
+      },
+      "23873": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencia de Datos · Ensenada": {
+      "41498": {
+        "semester": null,
+        "elective": true
+      },
+      "41508": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencias de la Educación · Ensenada": {
+      "40438": {
+        "semester": null,
+        "elective": true
+      },
+      "40444": {
+        "semester": null,
+        "elective": true
+      },
+      "40441": {
+        "semester": null,
+        "elective": true
+      },
+      "40453": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Inteligencia de Negocios · Ensenada": {
+      "39070": {
+        "semester": null,
+        "elective": true
+      },
+      "39072": {
+        "semester": null,
+        "elective": true
+      },
+      "39074": {
+        "semester": null,
+        "elective": true
+      },
+      "39076": {
+        "semester": null,
+        "elective": true
+      },
+      "39083": {
+        "semester": null,
+        "elective": true
+      },
+      "39087": {
+        "semester": null,
+        "elective": true
+      },
+      "39089": {
+        "semester": null,
+        "elective": true
+      },
+      "39090": {
+        "semester": null,
+        "elective": true
+      },
+      "39091": {
+        "semester": null,
+        "elective": true
+      },
+      "39092": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Psicología · Ensenada": {
+      "40547": {
+        "semester": null,
+        "elective": true
+      },
+      "40553": {
+        "semester": null,
+        "elective": true
+      },
+      "40558": {
+        "semester": null,
+        "elective": true
+      },
+      "40555": {
+        "semester": null,
+        "elective": true
+      },
+      "40557": {
+        "semester": null,
+        "elective": true
+      },
+      "40561": {
+        "semester": null,
+        "elective": true
+      },
+      "40559": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Sociología · Ensenada": {
+      "40493": {
+        "semester": null,
+        "elective": true
+      },
+      "40507": {
+        "semester": null,
+        "elective": true
+      },
+      "40497": {
+        "semester": null,
+        "elective": true
+      },
+      "40495": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Psicología · Mexicali": {
+      "40557": {
+        "semester": null,
+        "elective": true
+      },
+      "40555": {
+        "semester": null,
+        "elective": true
+      },
+      "40549": {
+        "semester": null,
+        "elective": true
+      },
+      "40548": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencias de la Educación · Mexicali": {
+      "40441": {
+        "semester": null,
+        "elective": true
+      },
+      "40443": {
+        "semester": null,
+        "elective": true
+      },
+      "40445": {
+        "semester": null,
+        "elective": true
+      },
+      "40440": {
+        "semester": null,
+        "elective": true
+      },
+      "40449": {
+        "semester": null,
+        "elective": true
+      },
+      "40438": {
+        "semester": null,
+        "elective": true
+      },
+      "40450": {
+        "semester": null,
+        "elective": true
+      },
+      "40444": {
+        "semester": null,
+        "elective": true
+      },
+      "40453": {
+        "semester": null,
+        "elective": true
+      },
+      "40447": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ciencias de la Comunicación · Mexicali": {
+      "38961": {
+        "semester": null,
+        "elective": true
+      },
+      "38964": {
+        "semester": null,
+        "elective": true
+      },
+      "38959": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Sociología · Mexicali": {
+      "40493": {
+        "semester": null,
+        "elective": true
+      },
+      "40499": {
+        "semester": null,
+        "elective": true
+      },
+      "40555": {
+        "semester": null,
+        "elective": true
+      },
+      "40498": {
+        "semester": null,
+        "elective": true
+      },
+      "40500": {
+        "semester": null,
+        "elective": true
+      },
+      "40501": {
+        "semester": null,
+        "elective": true
+      },
+      "40508": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Historia · Mexicali": {
+      "42868": {
+        "semester": null,
+        "elective": true
+      },
+      "42876": {
+        "semester": null,
+        "elective": true
+      },
+      "42877": {
+        "semester": null,
+        "elective": true
+      },
+      "42882": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Medicina · Mexicali": {
+      "12718": {
+        "semester": null,
+        "elective": true
+      },
+      "40241": {
+        "semester": null,
+        "elective": true
+      },
+      "47401": {
+        "semester": null,
+        "elective": true
+      },
+      "47392": {
+        "semester": null,
+        "elective": true
+      },
+      "47393": {
+        "semester": null,
+        "elective": true
+      },
+      "47394": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Nutrición · Mexicali": {
+      "nut-3-técnicas básicas culinarias": {
+        "semester": null,
+        "elective": true
+      },
+      "nut-6-fisiopatología de la obesidad": {
+        "semester": null,
+        "elective": true
+      },
+      "nut-6-diabetes": {
+        "semester": null,
+        "elective": true
+      },
+      "nut-6-alergias alimentarias": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Arquitectura · Tijuana": {
+      "38905": {
+        "semester": null,
+        "elective": true
+      },
+      "38901": {
+        "semester": null,
+        "elective": true
+      },
+      "38903": {
+        "semester": null,
+        "elective": true
+      },
+      "38904": {
+        "semester": null,
+        "elective": true
+      },
+      "38895": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Arquitectura · Ensenada": {
+      "38905": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "BIOINGENIERO": {
+      "36259": {
+        "semester": null,
+        "elective": true
+      },
+      "36260": {
+        "semester": null,
+        "elective": true
+      },
+      "36261": {
+        "semester": null,
+        "elective": true
+      },
+      "36263": {
+        "semester": null,
+        "elective": true
+      },
+      "36269": {
+        "semester": null,
+        "elective": true
+      },
+      "36270": {
+        "semester": null,
+        "elective": true
+      },
+      "36273": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO AEROESPACIAL": {
+      "34925": {
+        "semester": null,
+        "elective": true
+      },
+      "36227": {
+        "semester": null,
+        "elective": true
+      },
+      "36219": {
+        "semester": null,
+        "elective": true
+      },
+      "36218": {
+        "semester": null,
+        "elective": true
+      },
+      "36221": {
+        "semester": null,
+        "elective": true
+      },
+      "36223": {
+        "semester": null,
+        "elective": true
+      },
+      "36222": {
+        "semester": null,
+        "elective": true
+      },
+      "36225": {
+        "semester": null,
+        "elective": true
+      },
+      "36224": {
+        "semester": null,
+        "elective": true
+      },
+      "36226": {
+        "semester": null,
+        "elective": true
+      },
+      "34926": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO CIVIL": {
+      "36045": {
+        "semester": null,
+        "elective": true
+      },
+      "36047": {
+        "semester": null,
+        "elective": true
+      },
+      "36049": {
+        "semester": null,
+        "elective": true
+      },
+      "36051": {
+        "semester": null,
+        "elective": true
+      },
+      "36050": {
+        "semester": null,
+        "elective": true
+      },
+      "36052": {
+        "semester": null,
+        "elective": true
+      },
+      "36060": {
+        "semester": null,
+        "elective": true
+      },
+      "34945": {
+        "semester": null,
+        "elective": true
+      },
+      "36062": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO ELECTRICISTA": {
+      "36372": {
+        "semester": null,
+        "elective": true
+      },
+      "36374": {
+        "semester": null,
+        "elective": true
+      },
+      "36375": {
+        "semester": null,
+        "elective": true
+      },
+      "36048": {
+        "semester": null,
+        "elective": true
+      },
+      "36156": {
+        "semester": null,
+        "elective": true
+      },
+      "36377": {
+        "semester": null,
+        "elective": true
+      },
+      "36380": {
+        "semester": null,
+        "elective": true
+      },
+      "36383": {
+        "semester": null,
+        "elective": true
+      },
+      "36386": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO EN COMPUTACION": {
+      "36303": {
+        "semester": null,
+        "elective": true
+      },
+      "36307": {
+        "semester": null,
+        "elective": true
+      },
+      "36305": {
+        "semester": null,
+        "elective": true
+      },
+      "36314": {
+        "semester": null,
+        "elective": true
+      },
+      "36309": {
+        "semester": null,
+        "elective": true
+      },
+      "36312": {
+        "semester": null,
+        "elective": true
+      },
+      "36320": {
+        "semester": null,
+        "elective": true
+      },
+      "36325": {
+        "semester": null,
+        "elective": true
+      },
+      "36308": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO EN ELECTRONICA": {
+      "36173": {
+        "semester": null,
+        "elective": true
+      },
+      "36175": {
+        "semester": null,
+        "elective": true
+      },
+      "36180": {
+        "semester": null,
+        "elective": true
+      },
+      "36174": {
+        "semester": null,
+        "elective": true
+      },
+      "36179": {
+        "semester": null,
+        "elective": true
+      },
+      "34923": {
+        "semester": null,
+        "elective": true
+      },
+      "36181": {
+        "semester": null,
+        "elective": true
+      },
+      "36182": {
+        "semester": null,
+        "elective": true
+      },
+      "36187": {
+        "semester": null,
+        "elective": true
+      },
+      "36185": {
+        "semester": null,
+        "elective": true
+      },
+      "36191": {
+        "semester": null,
+        "elective": true
+      },
+      "36176": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO EN ENERGIAS RENOVABLES": {
+      "36135": {
+        "semester": null,
+        "elective": true
+      },
+      "36138": {
+        "semester": null,
+        "elective": true
+      },
+      "36143": {
+        "semester": null,
+        "elective": true
+      },
+      "36136": {
+        "semester": null,
+        "elective": true
+      },
+      "36141": {
+        "semester": null,
+        "elective": true
+      },
+      "36142": {
+        "semester": null,
+        "elective": true
+      },
+      "36151": {
+        "semester": null,
+        "elective": true
+      },
+      "36140": {
+        "semester": null,
+        "elective": true
+      },
+      "36144": {
+        "semester": null,
+        "elective": true
+      },
+      "36148": {
+        "semester": null,
+        "elective": true
+      },
+      "36134": {
+        "semester": null,
+        "elective": true
+      },
+      "36145": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO EN MECATRONICA": {
+      "34972": {
+        "semester": null,
+        "elective": true
+      },
+      "34973": {
+        "semester": null,
+        "elective": true
+      },
+      "34974": {
+        "semester": null,
+        "elective": true
+      },
+      "34981": {
+        "semester": null,
+        "elective": true
+      },
+      "34976": {
+        "semester": null,
+        "elective": true
+      },
+      "34984": {
+        "semester": null,
+        "elective": true
+      },
+      "34988": {
+        "semester": null,
+        "elective": true
+      },
+      "34992": {
+        "semester": null,
+        "elective": true
+      },
+      "34979": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO EN SEMICONDUCTORES Y MICROELECTRONICA": {
+      "36231": {
+        "semester": null,
+        "elective": true
+      },
+      "44589": {
+        "semester": null,
+        "elective": true
+      },
+      "44590": {
+        "semester": null,
+        "elective": true
+      },
+      "44591": {
+        "semester": null,
+        "elective": true
+      },
+      "44592": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO INDUSTRIAL": {
+      "34948": {
+        "semester": null,
+        "elective": true
+      },
+      "34928": {
+        "semester": null,
+        "elective": true
+      },
+      "34936": {
+        "semester": null,
+        "elective": true
+      },
+      "34932": {
+        "semester": null,
+        "elective": true
+      },
+      "34931": {
+        "semester": null,
+        "elective": true
+      },
+      "34942": {
+        "semester": null,
+        "elective": true
+      },
+      "34947": {
+        "semester": null,
+        "elective": true
+      },
+      "34933": {
+        "semester": null,
+        "elective": true
+      },
+      "34939": {
+        "semester": null,
+        "elective": true
+      },
+      "34943": {
+        "semester": null,
+        "elective": true
+      },
+      "34946": {
+        "semester": null,
+        "elective": true
+      },
+      "34938": {
+        "semester": null,
+        "elective": true
+      },
+      "34945": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "INGENIERO MECANICO": {
+      "36092": {
+        "semester": null,
+        "elective": true
+      },
+      "36093": {
+        "semester": null,
+        "elective": true
+      },
+      "34906": {
+        "semester": null,
+        "elective": true
+      },
+      "36098": {
+        "semester": null,
+        "elective": true
+      },
+      "36091": {
+        "semester": null,
+        "elective": true
+      },
+      "36097": {
+        "semester": null,
+        "elective": true
+      },
+      "36094": {
+        "semester": null,
+        "elective": true
+      },
+      "36099": {
+        "semester": null,
+        "elective": true
+      },
+      "36103": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "LICENCIADO EN SISTEMAS COMPUTACIONALES": {
+      "44194": {
+        "semester": null,
+        "elective": true
+      },
+      "44196": {
+        "semester": null,
+        "elective": true
+      },
+      "44199": {
+        "semester": null,
+        "elective": true
+      },
+      "44198": {
+        "semester": null,
+        "elective": true
+      },
+      "44203": {
+        "semester": null,
+        "elective": true
+      },
+      "44204": {
+        "semester": null,
+        "elective": true
+      },
+      "44201": {
+        "semester": null,
+        "elective": true
+      },
+      "44202": {
+        "semester": null,
+        "elective": true
+      },
+      "44205": {
+        "semester": null,
+        "elective": true
+      },
+      "44206": {
+        "semester": null,
+        "elective": true
+      },
+      "44208": {
+        "semester": null,
+        "elective": true
+      },
+      "44210": {
+        "semester": null,
+        "elective": true
+      }
+    }
+  }
+}

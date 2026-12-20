@@ -1,0 +1,924 @@
+{
+  "sources": [
+    {
+      "career": "Ingeniería en Computación · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2023/05/IC_Mapa-Ideal_2020_1.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Ingeniería en Software y Tecnologías Emergentes · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2024/01/Mapa_ISTE.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Ingeniería en Electrónica · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2024/04/Mapa_IE_rotated.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Ingeniería Industrial · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2023/05/II_Mapa-Ideal-2019-2.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Ingeniería Química · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/programas-educativos/licenciaturas/ing-quimico/plan-de-estudios-ingeniero-quimico/",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Licenciatura en Química Industrial · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/10/QI-2024-1.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Químico Farmacobiólogo · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/04/Mapa_Ideal_QFB_2014_2.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Licenciatura en Química Farmacéutica Biológica · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/04/Mapa_Ideal_QFB_2024_2.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Tronco común (Área de Ingeniería) · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2023/05/II_Mapa-Ideal-2019-2.pdf",
+      "plan": "published FCQI curricular map"
+    },
+    {
+      "career": "Tronco común (Área de Ciencias Químicas) · Tijuana",
+      "url": "https://fcqi.tij.uabc.mx/wp-content/uploads/2026/04/Mapa_Ideal_QFB_2024_2.pdf",
+      "plan": "published FCQI curricular map"
+    }
+  ],
+  "byCareer": {
+    "Ingeniería en Computación · Tijuana": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36278": {
+        "semester": 4,
+        "elective": false
+      },
+      "36280": {
+        "semester": 4,
+        "elective": false
+      },
+      "36281": {
+        "semester": 4,
+        "elective": false
+      },
+      "36284": {
+        "semester": 5,
+        "elective": false
+      },
+      "36286": {
+        "semester": 5,
+        "elective": false
+      },
+      "36287": {
+        "semester": 5,
+        "elective": false
+      },
+      "36289": {
+        "semester": 6,
+        "elective": false
+      },
+      "36290": {
+        "semester": 6,
+        "elective": false
+      },
+      "36291": {
+        "semester": 6,
+        "elective": false
+      },
+      "36292": {
+        "semester": 6,
+        "elective": false
+      },
+      "36293": {
+        "semester": 6,
+        "elective": false
+      },
+      "36294": {
+        "semester": 6,
+        "elective": false
+      },
+      "36295": {
+        "semester": 7,
+        "elective": false
+      },
+      "36296": {
+        "semester": 7,
+        "elective": false
+      },
+      "36297": {
+        "semester": 7,
+        "elective": false
+      },
+      "36299": {
+        "semester": 7,
+        "elective": false
+      },
+      "36301": {
+        "semester": 8,
+        "elective": false
+      },
+      "36302": {
+        "semester": 8,
+        "elective": false
+      },
+      "36312": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Ingeniería en Software y Tecnologías Emergentes · Tijuana": {
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 7,
+        "elective": false
+      },
+      "36276": {
+        "semester": 3,
+        "elective": false
+      },
+      "36279": {
+        "semester": 3,
+        "elective": false
+      },
+      "36294": {
+        "semester": 4,
+        "elective": false
+      },
+      "36298": {
+        "semester": 6,
+        "elective": false
+      },
+      "36312": {
+        "semester": 6,
+        "elective": false
+      },
+      "36314": {
+        "semester": 5,
+        "elective": false
+      },
+      "40004": {
+        "semester": 3,
+        "elective": false
+      },
+      "40005": {
+        "semester": 3,
+        "elective": false
+      },
+      "40006": {
+        "semester": 4,
+        "elective": false
+      },
+      "40007": {
+        "semester": 4,
+        "elective": false
+      },
+      "40008": {
+        "semester": 4,
+        "elective": false
+      },
+      "40010": {
+        "semester": 5,
+        "elective": false
+      },
+      "40011": {
+        "semester": 5,
+        "elective": false
+      },
+      "40013": {
+        "semester": 5,
+        "elective": false
+      },
+      "40015": {
+        "semester": 6,
+        "elective": false
+      },
+      "40016": {
+        "semester": 6,
+        "elective": false
+      },
+      "40017": {
+        "semester": 6,
+        "elective": false
+      },
+      "40019": {
+        "semester": 7,
+        "elective": false
+      },
+      "40020": {
+        "semester": 7,
+        "elective": false
+      },
+      "40021": {
+        "semester": 7,
+        "elective": false
+      },
+      "40022": {
+        "semester": 7,
+        "elective": false
+      },
+      "40023": {
+        "semester": 7,
+        "elective": false
+      },
+      "40024": {
+        "semester": 7,
+        "elective": false
+      },
+      "40025": {
+        "semester": 8,
+        "elective": false
+      },
+      "40026": {
+        "semester": 8,
+        "elective": false
+      },
+      "40027": {
+        "semester": 8,
+        "elective": false
+      },
+      "40029": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería en Electrónica · Tijuana": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 5,
+        "elective": false
+      },
+      "34918": {
+        "semester": 5,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36152": {
+        "semester": 3,
+        "elective": false
+      },
+      "36153": {
+        "semester": 3,
+        "elective": false
+      },
+      "36154": {
+        "semester": 3,
+        "elective": false
+      },
+      "36155": {
+        "semester": 4,
+        "elective": false
+      },
+      "36156": {
+        "semester": 4,
+        "elective": false
+      },
+      "36157": {
+        "semester": 4,
+        "elective": false
+      },
+      "36158": {
+        "semester": 4,
+        "elective": false
+      },
+      "36159": {
+        "semester": 4,
+        "elective": false
+      },
+      "36160": {
+        "semester": 5,
+        "elective": false
+      },
+      "36161": {
+        "semester": 5,
+        "elective": false
+      },
+      "36162": {
+        "semester": 5,
+        "elective": false
+      },
+      "36163": {
+        "semester": 5,
+        "elective": false
+      },
+      "36164": {
+        "semester": 6,
+        "elective": false
+      },
+      "36165": {
+        "semester": 6,
+        "elective": false
+      },
+      "36166": {
+        "semester": 6,
+        "elective": false
+      },
+      "36167": {
+        "semester": 6,
+        "elective": false
+      },
+      "36168": {
+        "semester": 7,
+        "elective": false
+      },
+      "36169": {
+        "semester": 7,
+        "elective": false
+      },
+      "36170": {
+        "semester": 7,
+        "elective": false
+      },
+      "36171": {
+        "semester": 8,
+        "elective": false
+      },
+      "36172": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ingeniería Industrial · Tijuana": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34898": {
+        "semester": 3,
+        "elective": false
+      },
+      "34899": {
+        "semester": 3,
+        "elective": false
+      },
+      "34900": {
+        "semester": 3,
+        "elective": false
+      },
+      "34901": {
+        "semester": 4,
+        "elective": false
+      },
+      "34902": {
+        "semester": 4,
+        "elective": false
+      },
+      "34903": {
+        "semester": 4,
+        "elective": false
+      },
+      "34904": {
+        "semester": 4,
+        "elective": false
+      },
+      "34905": {
+        "semester": 4,
+        "elective": false
+      },
+      "34906": {
+        "semester": 4,
+        "elective": false
+      },
+      "34907": {
+        "semester": 5,
+        "elective": false
+      },
+      "34908": {
+        "semester": 5,
+        "elective": false
+      },
+      "34910": {
+        "semester": 5,
+        "elective": false
+      },
+      "34911": {
+        "semester": 5,
+        "elective": false
+      },
+      "34912": {
+        "semester": 5,
+        "elective": false
+      },
+      "34913": {
+        "semester": 5,
+        "elective": false
+      },
+      "34914": {
+        "semester": 6,
+        "elective": false
+      },
+      "34916": {
+        "semester": 6,
+        "elective": false
+      },
+      "34917": {
+        "semester": 6,
+        "elective": false
+      },
+      "34918": {
+        "semester": 6,
+        "elective": false
+      },
+      "34919": {
+        "semester": 6,
+        "elective": false
+      },
+      "34920": {
+        "semester": 7,
+        "elective": false
+      },
+      "34921": {
+        "semester": 7,
+        "elective": false
+      },
+      "34922": {
+        "semester": 7,
+        "elective": false
+      },
+      "34923": {
+        "semester": 7,
+        "elective": false
+      },
+      "34924": {
+        "semester": 7,
+        "elective": true
+      },
+      "34925": {
+        "semester": 7,
+        "elective": false
+      },
+      "34926": {
+        "semester": 8,
+        "elective": false
+      },
+      "34927": {
+        "semester": 8,
+        "elective": false
+      },
+      "34930": {
+        "semester": 3,
+        "elective": true
+      },
+      "34931": {
+        "semester": 6,
+        "elective": true
+      },
+      "34932": {
+        "semester": 5,
+        "elective": true
+      },
+      "34933": {
+        "semester": 5,
+        "elective": true
+      },
+      "34936": {
+        "semester": 4,
+        "elective": true
+      },
+      "34937": {
+        "semester": 4,
+        "elective": true
+      },
+      "34938": {
+        "semester": 6,
+        "elective": true
+      },
+      "34941": {
+        "semester": 8,
+        "elective": true
+      },
+      "34942": {
+        "semester": 8,
+        "elective": true
+      },
+      "34943": {
+        "semester": 7,
+        "elective": true
+      },
+      "34945": {
+        "semester": 8,
+        "elective": true
+      }
+    },
+    "Ingeniería Química · Tijuana": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 5,
+        "elective": false
+      },
+      "33556": {
+        "semester": 7,
+        "elective": false
+      },
+      "33560": {
+        "semester": 6,
+        "elective": false
+      },
+      "34923": {
+        "semester": 7,
+        "elective": false
+      },
+      "34941": {
+        "semester": 5,
+        "elective": false
+      },
+      "37512": {
+        "semester": 3,
+        "elective": false
+      },
+      "37513": {
+        "semester": 3,
+        "elective": false
+      },
+      "37514": {
+        "semester": 4,
+        "elective": false
+      },
+      "37515": {
+        "semester": 4,
+        "elective": false
+      },
+      "37516": {
+        "semester": 4,
+        "elective": false
+      },
+      "37517": {
+        "semester": 4,
+        "elective": false
+      },
+      "37518": {
+        "semester": 4,
+        "elective": false
+      },
+      "37519": {
+        "semester": 4,
+        "elective": false
+      },
+      "37520": {
+        "semester": 5,
+        "elective": false
+      },
+      "37521": {
+        "semester": 5,
+        "elective": false
+      },
+      "37522": {
+        "semester": 5,
+        "elective": false
+      },
+      "37523": {
+        "semester": 5,
+        "elective": false
+      },
+      "37524": {
+        "semester": 5,
+        "elective": false
+      },
+      "37525": {
+        "semester": 6,
+        "elective": false
+      },
+      "37526": {
+        "semester": 6,
+        "elective": false
+      },
+      "37527": {
+        "semester": 6,
+        "elective": false
+      },
+      "37528": {
+        "semester": 6,
+        "elective": false
+      },
+      "37529": {
+        "semester": 6,
+        "elective": false
+      },
+      "37530": {
+        "semester": 7,
+        "elective": false
+      },
+      "37531": {
+        "semester": 7,
+        "elective": false
+      },
+      "37532": {
+        "semester": 7,
+        "elective": false
+      },
+      "37533": {
+        "semester": 8,
+        "elective": false
+      },
+      "37534": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Licenciatura en Química Industrial · Tijuana": {
+      "16228": {
+        "semester": 7,
+        "elective": false
+      },
+      "16230": {
+        "semester": 2,
+        "elective": false
+      },
+      "16245": {
+        "semester": 8,
+        "elective": false
+      },
+      "47029": {
+        "semester": 2,
+        "elective": false
+      },
+      "47031": {
+        "semester": 2,
+        "elective": false
+      },
+      "47032": {
+        "semester": 2,
+        "elective": false
+      },
+      "47033": {
+        "semester": 2,
+        "elective": false
+      },
+      "47034": {
+        "semester": 3,
+        "elective": false
+      },
+      "47037": {
+        "semester": 3,
+        "elective": false
+      },
+      "47038": {
+        "semester": 3,
+        "elective": false
+      },
+      "47040": {
+        "semester": 4,
+        "elective": false
+      },
+      "47042": {
+        "semester": 4,
+        "elective": false
+      },
+      "47043": {
+        "semester": 4,
+        "elective": false
+      },
+      "47044": {
+        "semester": 4,
+        "elective": false
+      },
+      "47047": {
+        "semester": 5,
+        "elective": false
+      },
+      "47048": {
+        "semester": 5,
+        "elective": false
+      },
+      "47049": {
+        "semester": 5,
+        "elective": false
+      },
+      "47050": {
+        "semester": 5,
+        "elective": false
+      },
+      "47051": {
+        "semester": 6,
+        "elective": false
+      },
+      "47052": {
+        "semester": 6,
+        "elective": false
+      },
+      "47053": {
+        "semester": 6,
+        "elective": false
+      },
+      "47054": {
+        "semester": 6,
+        "elective": false
+      },
+      "47055": {
+        "semester": 6,
+        "elective": false
+      },
+      "47056": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "Químico Farmacobiólogo · Tijuana": {
+      "18493": {
+        "semester": 7,
+        "elective": false
+      },
+      "18494": {
+        "semester": 7,
+        "elective": false
+      },
+      "18495": {
+        "semester": 7,
+        "elective": false
+      },
+      "18496": {
+        "semester": 7,
+        "elective": false
+      },
+      "18497": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Licenciatura en Química Farmacéutica Biológica · Tijuana": {
+      "47035": {
+        "semester": 3,
+        "elective": false
+      },
+      "47162": {
+        "semester": 2,
+        "elective": false
+      },
+      "47163": {
+        "semester": 2,
+        "elective": false
+      },
+      "47168": {
+        "semester": 4,
+        "elective": false
+      },
+      "47169": {
+        "semester": 3,
+        "elective": false
+      },
+      "47170": {
+        "semester": 3,
+        "elective": false
+      },
+      "47171": {
+        "semester": 4,
+        "elective": false
+      },
+      "47173": {
+        "semester": 4,
+        "elective": false
+      },
+      "47175": {
+        "semester": 4,
+        "elective": false
+      },
+      "47176": {
+        "semester": 4,
+        "elective": false
+      },
+      "47178": {
+        "semester": 5,
+        "elective": false
+      },
+      "47180": {
+        "semester": 5,
+        "elective": false
+      },
+      "47184": {
+        "semester": 6,
+        "elective": false
+      },
+      "47190": {
+        "semester": 6,
+        "elective": false
+      },
+      "47475": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Tronco común (Área de Ingeniería) · Tijuana": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33530": {
+        "semester": 2,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Tronco común (Área de Ciencias Químicas) · Tijuana": {
+      "47023": {
+        "semester": 1,
+        "elective": false
+      },
+      "47025": {
+        "semester": 1,
+        "elective": false
+      },
+      "47026": {
+        "semester": 1,
+        "elective": false
+      },
+      "47027": {
+        "semester": 1,
+        "elective": false
+      },
+      "47028": {
+        "semester": 1,
+        "elective": false
+      }
+    }
+  }
+}

@@ -1,0 +1,598 @@
+{
+  "sources": [
+    {
+      "career": "Tronco común de Pedagogía · Mexicali",
+      "url": "https://fpie.mxl.uabc.mx/programas-educativos/tronco-comun/",
+      "plan": "published FPIE semester list"
+    },
+    {
+      "career": "Licenciatura en Psicopedagogía · Mexicali",
+      "url": "https://fpie.mxl.uabc.mx/programas-educativos/licenciatura-en-psicopedagogia/",
+      "plan": "published FPIE semester list"
+    },
+    {
+      "career": "Licenciatura en Psicopedagogía · Mexicali",
+      "url": "https://sriagral.uabc.mx/secretaria_general/consejo/202305/13.pdf",
+      "plan": "2023-2 optional subjects"
+    },
+    {
+      "career": "Licenciatura en Docencia de las Ciencias · Mexicali",
+      "url": "https://fpie.mxl.uabc.mx/programas-educativos/docencia-de-las-ciencias/",
+      "plan": "published FPIE semester list"
+    },
+    {
+      "career": "Licenciatura en Docencia de la Matemática · Mexicali",
+      "url": "https://fpie.mxl.uabc.mx/programas-educativos/docencia-de-la-matematica/",
+      "plan": "published FPIE semester list"
+    },
+    {
+      "career": "Licenciatura en Docencia de la Lengua y Literatura · Mexicali",
+      "url": "https://fpie.mxl.uabc.mx/programas-educativos/licenciatura-en-docencia-de-la-lengua-y-la-literatura/",
+      "plan": "published FPIE semester list"
+    }
+  ],
+  "byCareer": {
+    "Tronco común de Pedagogía · Mexicali": {
+      "41177": {
+        "semester": 1,
+        "elective": false
+      },
+      "41178": {
+        "semester": 1,
+        "elective": false
+      },
+      "41179": {
+        "semester": 1,
+        "elective": false
+      },
+      "41180": {
+        "semester": 1,
+        "elective": false
+      },
+      "41181": {
+        "semester": 1,
+        "elective": false
+      },
+      "41182": {
+        "semester": 1,
+        "elective": false
+      },
+      "41183": {
+        "semester": 1,
+        "elective": false
+      },
+      "41184": {
+        "semester": 2,
+        "elective": false
+      },
+      "41185": {
+        "semester": 2,
+        "elective": false
+      },
+      "41186": {
+        "semester": 2,
+        "elective": false
+      },
+      "41188": {
+        "semester": 2,
+        "elective": false
+      },
+      "41189": {
+        "semester": 2,
+        "elective": false
+      },
+      "41190": {
+        "semester": 2,
+        "elective": false
+      },
+      "41222": {
+        "semester": null,
+        "elective": true
+      },
+      "41224": {
+        "semester": null,
+        "elective": true
+      },
+      "41223": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Psicopedagogía · Mexicali": {
+      "44442": {
+        "semester": 3,
+        "elective": false
+      },
+      "44443": {
+        "semester": 3,
+        "elective": false
+      },
+      "44444": {
+        "semester": 3,
+        "elective": false
+      },
+      "44445": {
+        "semester": 3,
+        "elective": false
+      },
+      "44446": {
+        "semester": 3,
+        "elective": false
+      },
+      "44447": {
+        "semester": 4,
+        "elective": false
+      },
+      "44474": {
+        "semester": null,
+        "elective": true
+      },
+      "44448": {
+        "semester": 4,
+        "elective": false
+      },
+      "44449": {
+        "semester": 4,
+        "elective": false
+      },
+      "44450": {
+        "semester": 4,
+        "elective": false
+      },
+      "44451": {
+        "semester": 4,
+        "elective": false
+      },
+      "44452": {
+        "semester": 4,
+        "elective": false
+      },
+      "44471": {
+        "semester": null,
+        "elective": true
+      },
+      "44472": {
+        "semester": null,
+        "elective": true
+      },
+      "44475": {
+        "semester": null,
+        "elective": true
+      },
+      "44470": {
+        "semester": null,
+        "elective": true
+      },
+      "41226": {
+        "semester": 5,
+        "elective": false
+      },
+      "44453": {
+        "semester": 5,
+        "elective": false
+      },
+      "44454": {
+        "semester": 5,
+        "elective": false
+      },
+      "44455": {
+        "semester": 5,
+        "elective": false
+      },
+      "44456": {
+        "semester": 5,
+        "elective": false
+      },
+      "44457": {
+        "semester": 5,
+        "elective": false
+      },
+      "44473": {
+        "semester": null,
+        "elective": true
+      },
+      "44369": {
+        "semester": 6,
+        "elective": false
+      },
+      "44458": {
+        "semester": 6,
+        "elective": false
+      },
+      "44459": {
+        "semester": 6,
+        "elective": false
+      },
+      "44460": {
+        "semester": 6,
+        "elective": false
+      },
+      "44461": {
+        "semester": 6,
+        "elective": false
+      },
+      "44465": {
+        "semester": 7,
+        "elective": false
+      },
+      "44462": {
+        "semester": 7,
+        "elective": false
+      },
+      "44463": {
+        "semester": 7,
+        "elective": false
+      },
+      "44464": {
+        "semester": 7,
+        "elective": false
+      },
+      "44480": {
+        "semester": null,
+        "elective": true
+      },
+      "44476": {
+        "semester": null,
+        "elective": true
+      },
+      "44477": {
+        "semester": null,
+        "elective": true
+      },
+      "44466": {
+        "semester": 8,
+        "elective": false
+      },
+      "44467": {
+        "semester": 8,
+        "elective": false
+      },
+      "44468": {
+        "semester": 8,
+        "elective": false
+      },
+      "44469": {
+        "semester": 8,
+        "elective": false
+      },
+      "44478": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Licenciatura en Docencia de las Ciencias · Mexicali": {
+      "41192": {
+        "semester": 3,
+        "elective": false
+      },
+      "41194": {
+        "semester": 3,
+        "elective": false
+      },
+      "41195": {
+        "semester": 3,
+        "elective": false
+      },
+      "41196": {
+        "semester": 3,
+        "elective": false
+      },
+      "41197": {
+        "semester": 3,
+        "elective": false
+      },
+      "41198": {
+        "semester": 3,
+        "elective": false
+      },
+      "41199": {
+        "semester": 3,
+        "elective": false
+      },
+      "41200": {
+        "semester": 4,
+        "elective": false
+      },
+      "41201": {
+        "semester": 4,
+        "elective": false
+      },
+      "41202": {
+        "semester": 4,
+        "elective": false
+      },
+      "41203": {
+        "semester": 4,
+        "elective": false
+      },
+      "41204": {
+        "semester": 4,
+        "elective": false
+      },
+      "41205": {
+        "semester": 4,
+        "elective": false
+      },
+      "41206": {
+        "semester": 5,
+        "elective": false
+      },
+      "41207": {
+        "semester": 5,
+        "elective": false
+      },
+      "41208": {
+        "semester": 5,
+        "elective": false
+      },
+      "41209": {
+        "semester": 5,
+        "elective": false
+      },
+      "41210": {
+        "semester": 6,
+        "elective": false
+      },
+      "41211": {
+        "semester": 6,
+        "elective": false
+      },
+      "41213": {
+        "semester": 6,
+        "elective": false
+      },
+      "41214": {
+        "semester": 6,
+        "elective": false
+      },
+      "41215": {
+        "semester": 7,
+        "elective": false
+      },
+      "41216": {
+        "semester": 7,
+        "elective": false
+      },
+      "41217": {
+        "semester": 7,
+        "elective": false
+      },
+      "41218": {
+        "semester": 8,
+        "elective": false
+      },
+      "41219": {
+        "semester": 8,
+        "elective": false
+      },
+      "41220": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Licenciatura en Docencia de la Matemática · Mexicali": {
+      "44395": {
+        "semester": 3,
+        "elective": false
+      },
+      "44396": {
+        "semester": 3,
+        "elective": false
+      },
+      "44398": {
+        "semester": 3,
+        "elective": false
+      },
+      "44399": {
+        "semester": 3,
+        "elective": false
+      },
+      "44400": {
+        "semester": 3,
+        "elective": false
+      },
+      "44405": {
+        "semester": 4,
+        "elective": false
+      },
+      "44401": {
+        "semester": 4,
+        "elective": false
+      },
+      "44402": {
+        "semester": 4,
+        "elective": false
+      },
+      "44403": {
+        "semester": 4,
+        "elective": false
+      },
+      "44404": {
+        "semester": 4,
+        "elective": false
+      },
+      "44406": {
+        "semester": 4,
+        "elective": false
+      },
+      "44407": {
+        "semester": 5,
+        "elective": false
+      },
+      "44408": {
+        "semester": 5,
+        "elective": false
+      },
+      "44409": {
+        "semester": 5,
+        "elective": false
+      },
+      "44410": {
+        "semester": 5,
+        "elective": false
+      },
+      "44411": {
+        "semester": 5,
+        "elective": false
+      },
+      "44412": {
+        "semester": 6,
+        "elective": false
+      },
+      "44413": {
+        "semester": 6,
+        "elective": false
+      },
+      "44414": {
+        "semester": 6,
+        "elective": false
+      },
+      "44415": {
+        "semester": 6,
+        "elective": false
+      },
+      "41214": {
+        "semester": 7,
+        "elective": false
+      },
+      "44417": {
+        "semester": 7,
+        "elective": false
+      },
+      "44418": {
+        "semester": 7,
+        "elective": false
+      },
+      "44419": {
+        "semester": 7,
+        "elective": false
+      },
+      "44420": {
+        "semester": 8,
+        "elective": false
+      },
+      "44421": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Licenciatura en Docencia de la Lengua y Literatura · Mexicali": {
+      "44352": {
+        "semester": 3,
+        "elective": false
+      },
+      "44353": {
+        "semester": 3,
+        "elective": false
+      },
+      "44354": {
+        "semester": 3,
+        "elective": false
+      },
+      "44355": {
+        "semester": 3,
+        "elective": false
+      },
+      "44356": {
+        "semester": 3,
+        "elective": false
+      },
+      "44357": {
+        "semester": 3,
+        "elective": false
+      },
+      "41197": {
+        "semester": 4,
+        "elective": false
+      },
+      "41226": {
+        "semester": 4,
+        "elective": false
+      },
+      "44358": {
+        "semester": 4,
+        "elective": false
+      },
+      "44359": {
+        "semester": 4,
+        "elective": false
+      },
+      "44360": {
+        "semester": 4,
+        "elective": false
+      },
+      "44361": {
+        "semester": 5,
+        "elective": false
+      },
+      "44362": {
+        "semester": 5,
+        "elective": false
+      },
+      "44364": {
+        "semester": 5,
+        "elective": false
+      },
+      "44365": {
+        "semester": 5,
+        "elective": false
+      },
+      "44366": {
+        "semester": 6,
+        "elective": false
+      },
+      "44367": {
+        "semester": 6,
+        "elective": false
+      },
+      "44369": {
+        "semester": 6,
+        "elective": false
+      },
+      "44370": {
+        "semester": 6,
+        "elective": false
+      },
+      "44371": {
+        "semester": 6,
+        "elective": false
+      },
+      "41214": {
+        "semester": 7,
+        "elective": false
+      },
+      "44372": {
+        "semester": 7,
+        "elective": false
+      },
+      "44373": {
+        "semester": 7,
+        "elective": false
+      },
+      "44374": {
+        "semester": 7,
+        "elective": false
+      },
+      "44375": {
+        "semester": 7,
+        "elective": false
+      },
+      "44376": {
+        "semester": 8,
+        "elective": false
+      },
+      "44377": {
+        "semester": 8,
+        "elective": false
+      },
+      "44378": {
+        "semester": 8,
+        "elective": false
+      },
+      "44379": {
+        "semester": 8,
+        "elective": false
+      }
+    }
+  }
+}

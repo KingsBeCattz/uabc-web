@@ -1,5 +1,6 @@
 import additional from "../data/additional-2027-1.json";
 import recent from "../data/recent-2027-1.json";
+import sciences from "../data/sciences-2027-1.json";
 import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { gridPrograms } from "./engineering-catalog";
@@ -7,7 +8,7 @@ import { careerName } from "./career-names";
 import type { Offering } from "./scheduler";
 
 const mergedExtra = new Map<string, { campus: string; faculty: string; name: string; rows: (typeof additional[number]["rows"][number])[]; urls: string[] }>();
-for (const program of [...additional, ...recent]) {
+for (const program of [...additional, ...recent, ...sciences]) {
   const id = `${program.campus}:${program.faculty}:${program.name}`;
   const previous = mergedExtra.get(id);
   if (previous) {
@@ -20,7 +21,7 @@ for (const program of [...additional, ...recent]) {
 const extra = [...mergedExtra.values()].map(({ campus, faculty, name, rows, urls }) => {
   const key = `${name} · ${campus}`;
   const offerings = rows.map((row): Offering => ({
-    ...row, carrera: key, plan: "", capacidad: null, salon: null,
+    ...row, carrera: key, plan: "plan" in row && typeof row.plan === "string" ? row.plan : "", capacidad: null, salon: null,
     id: `${key}-${row.grupoPagina}-${row.control}-${row.clave}-${row.tipo}`,
     tipo: row.tipo as Offering["tipo"], sesiones: row.sesiones as Offering["sesiones"],
   }));
@@ -38,7 +39,7 @@ export const importedPrograms = [
 ];
 export const importedByKey = new Map(importedPrograms.map(p => [p.key, p]));
 export const legacyPrograms = legacy.carreras.filter(name => name !== "NIVELACION" && !name.startsWith("MAESTRIA"));
-const choices = [...importedPrograms, ...legacyPrograms.map(key => {
+const choices = [...importedPrograms, ...legacyPrograms.filter(key => !legacy.carrerasEnsenada.includes(key)).map(key => {
   const sciences = legacy.carrerasEnsenada.includes(key);
   return {
     key, name: careerName(key), campus: sciences ? "Ensenada" : "Mexicali",

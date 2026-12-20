@@ -13,7 +13,7 @@ import {
   type Bundle, type Course, type Day, type Plan, type Preferences, type SolveResult,
   bundleTeacherNames, catalogMeta, coursesForCareer, maxSelectedCourses, offeredGroupCount, teachersForCourse, toMinutes,
 } from "@/lib/scheduler";
-import { courseSemesterForCareer, curriculumSourceForCareer } from "@/lib/curriculum";
+import { courseElectiveForCareer, coursePeriodUnitForCareer, courseSemesterForCareer, curriculumSourceForCareer } from "@/lib/curriculum";
 import { teacherIdentity } from "@/lib/teacher-names";
 import publicProfessorIndex from "@/data/misprofesores-uabc-index.json";
 
@@ -327,14 +327,18 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
   const teacherCourse = courses.find((course) => course.clave === teacherCourseKey) ?? null;
   const filteredCourses = useMemo(() => courses.filter((course) => {
     const semester = courseSemesterForCareer(career, course);
-    const matchesSemester = semesterFilter === "all" || (semesterFilter === "unknown" ? semester === null : semester === Number(semesterFilter));
+    const elective = courseElectiveForCareer(career, course);
+    const matchesSemester = semesterFilter === "all" || (semesterFilter === "elective" ? elective : semesterFilter === "unknown" ? semester === null && !elective : semester === Number(semesterFilter) && !elective);
     return matchesSemester && `${course.materia} ${course.clave}`.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"));
   }), [career, courses, query, semesterFilter]);
-  const semesters = useMemo(() => [...new Set(courses.map(course => courseSemesterForCareer(career, course))
+  const semesters = useMemo(() => [...new Set(courses.filter(course => !courseElectiveForCareer(career, course)).map(course => courseSemesterForCareer(career, course))
     .filter((semester): semester is number => semester !== null))].sort((a, b) => a - b), [career, courses]);
-  const hasUnconfirmedSemester = courses.some((course) => courseSemesterForCareer(career, course) === null);
-  const groupedCourses = useMemo(() => [...semesters.map((semester) => ({ id: String(semester), title: `${semester}.º semestre`, courses: filteredCourses.filter((course) => courseSemesterForCareer(career, course) === semester) })),
-    { id: "unknown", title: "Semestre por confirmar", courses: filteredCourses.filter((course) => courseSemesterForCareer(career, course) === null) }], [career, filteredCourses, semesters]);
+  const hasElectives = courses.some((course) => courseElectiveForCareer(career, course));
+  const hasUnconfirmedSemester = courses.some((course) => !courseElectiveForCareer(career, course) && courseSemesterForCareer(career, course) === null);
+  const periodUnit = coursePeriodUnitForCareer(career);
+  const groupedCourses = useMemo(() => [...semesters.map((semester) => ({ id: String(semester), title: `${semester}.º ${periodUnit}`, courses: filteredCourses.filter((course) => !courseElectiveForCareer(career, course) && courseSemesterForCareer(career, course) === semester) })),
+    { id: "elective", title: "Optativas", courses: filteredCourses.filter((course) => courseElectiveForCareer(career, course)) },
+    { id: "unknown", title: `${periodUnit === "cuatrimestre" ? "Cuatrimestre" : "Semestre"} por confirmar`, courses: filteredCourses.filter((course) => !courseElectiveForCareer(career, course) && courseSemesterForCareer(career, course) === null) }], [career, filteredCourses, semesters, periodUnit]);
   const courseEntranceOrder = useMemo(() => new Map(groupedCourses.flatMap((group) => group.courses).map((course, index) => [course.clave, index])), [groupedCourses]);
   const campusCoverage = useMemo(() => campuses.map((name) => {
     const units = faculties.filter((unit) => unit.campus === name);
@@ -886,10 +890,11 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         </div>
         <div className="catalog-toolbar">
           <Input aria-label="Buscar materia o clave" className="catalog-search" data-cuelume-type="" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre o clave" />
-          {semesters.length > 0 && <TagGroup aria-label="Filtrar materias por semestre" className="catalog-semester-filter" data-cuelume-skip="" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => { play("select", { theme: "bubble", emphasis: "subtle" }); setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all")); }}>
+          {semesters.length > 0 && <TagGroup aria-label={`Filtrar materias por ${periodUnit}`} className="catalog-semester-filter" data-cuelume-skip="" selectionMode="single" selectedKeys={new Set([semesterFilter])} onSelectionChange={(keys) => { play("select", { theme: "bubble", emphasis: "subtle" }); setSemesterFilter(keys === "all" ? "all" : String([...keys][0] ?? "all")); }}>
             <TagGroup.List>
               <Tag id="all">Todos</Tag>
               {semesters.map(semester => <Tag id={String(semester)} key={semester}>{semester}.º</Tag>)}
+              {hasElectives && <Tag id="elective">Optativas</Tag>}
               {hasUnconfirmedSemester && <Tag id="unknown">Sin semestre</Tag>}
             </TagGroup.List>
           </TagGroup>}
@@ -898,14 +903,14 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
         <AnimatePresence initial={false}>
           {selectedCourses.length > 0 && <motion.div key="catalog-selection" className="catalog-selection-shell" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: easeOut }}><div className="catalog-selection" aria-label="Materias elegidas"><Typography type="body-xs" color="muted" className="catalog-selection-label">Elegidas</Typography><AnimatePresence initial={false} mode="popLayout">{selectedCourses.map((course) => <motion.button layout="position" key={course.clave} type="button" className="selected-chip-button" data-cuelume-close="" onClick={() => removeCourse(course.clave)} aria-label={`Quitar ${course.materia}`} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.96 }} transition={{ duration: 0.26, ease: easeOut }}><Chip size="sm" variant="secondary" className={`subject-chip tone-${courseTone(course.clave)}`}>{course.materia}<span className="remove-symbol" aria-hidden="true">×</span></Chip></motion.button>)}</AnimatePresence></div></motion.div>}
         </AnimatePresence>
-        <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label="Materias agrupadas por semestre" tabIndex={0}>
+        <ScrollShadow className="catalog-scroll" size={24} role="region" aria-label={`Materias agrupadas por ${periodUnit}`} tabIndex={0}>
           {groupedCourses.filter((group) => group.courses.length).map((group) => <section className="catalog-stage" key={group.id} aria-label={group.title}>
             <div className="catalog-stage-heading"><Typography type="h4">{group.title}</Typography><Typography type="body-xs" color="muted">{group.courses.length} {group.courses.length === 1 ? "materia" : "materias"}</Typography></div>
             <div className="catalog-grid"><AnimatePresence mode="popLayout">{group.courses.map((course) => {
               const isSelected = selected.includes(course.clave);
               const content = <>
                 <span className="course-card-top"><Typography type="body-xs" color="muted" weight="semibold" className="course-key">CLAVE {course.clave}</Typography><span className="course-choice-icon" aria-hidden="true">{isSelected ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.2} />}</span></span>
-                <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><Typography type="body-xs" color="muted" className="course-groups">{offeredGroupCount(course)} {offeredGroupCount(course) === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography>
+                <Typography type="body-sm" weight="semibold" className="course-name">{course.materia}</Typography><span className="course-card-meta"><Typography type="body-xs" color="muted" className="course-groups">{offeredGroupCount(course)} {offeredGroupCount(course) === 1 ? "Grupo ofertado" : "Grupos ofertados"}</Typography>{courseElectiveForCareer(career, course) && <span className="course-elective-label">Optativa</span>}</span>
               </>;
               return <motion.div key={course.clave} className="course-tile-entry" layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18, delay: 0 } }} transition={{ duration: 0.3, delay: (courseEntranceOrder.get(course.clave) ?? 0) * 0.03, ease: easeOut }}><Card variant="default" className={`course-tile ${isSelected ? "is-selected" : ""}`}>
                 {isSelected ? <Dropdown>
@@ -918,7 +923,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
               </Card></motion.div>;
             })}</AnimatePresence></div>
           </section>)}
-          {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : "No hay materias registradas para este semestre."}</Typography>}
+          {!filteredCourses.length && <Typography type="body-sm" color="muted" className="catalog-empty">{query ? "No hay materias que coincidan con esta búsqueda." : `No hay materias registradas para este ${periodUnit}.`}</Typography>}
         </ScrollShadow>
         {notice && <Alert status="warning" className="catalog-notice"><Alert.Indicator /><Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content></Alert>}
       </motion.div> : <motion.div key="filters" className="step-content" aria-labelledby="setup-panel-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: setupTransition === "enter" ? 0.44 : 0.32, ease: easeOut }}>

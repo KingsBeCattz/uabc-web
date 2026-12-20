@@ -1,5 +1,6 @@
 import { faculties } from "./faculty-catalog";
 import registry from "../data/uabc-academic-offer.json";
+import legacy from "../data/oferta-2027-1.json";
 import { describe, expect, it } from "vitest";
 import { catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
@@ -35,8 +36,10 @@ describe("catálogo 2027-1", () => {
     const visible = faculties.flatMap(f => f.items.map(i => i.key).filter(Boolean));
     expect(faculties).toHaveLength(42);
     expect(faculties.flatMap(f => f.items).length).toBeGreaterThanOrEqual(registry.options.length);
-    expect(new Set(visible).size).toBe(programs.length);
-    expect(visible).toHaveLength(programs.length);
+    const retiredChoices = legacy.carrerasEnsenada.filter(name => programs.includes(name));
+    expect(new Set(visible).size).toBe(programs.length - retiredChoices.length);
+    expect(visible).toHaveLength(programs.length - retiredChoices.length);
+    for (const name of retiredChoices) expect(visible).not.toContain(name);
     for (const option of registry.options) {
       const school = faculties.find(f => f.campus === option.campus && f.faculty === option.faculty);
       const normalize = (s: string) => s.replace(/^Licenciatura en /, "").toLowerCase();

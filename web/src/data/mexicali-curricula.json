@@ -1,0 +1,1777 @@
+{
+  "sources": [
+    {
+      "career": "BIOINGENIERO",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/01/Bioingenieria.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO AEROESPACIAL",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Aeroespacial.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO CIVIL",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO ELECTRICISTA",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Electrica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO EN COMPUTACION",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Computacion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO EN ELECTRONICA",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ing_en_electronica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO EN ENERGIAS RENOVABLES",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Energias-Renovables.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO EN MECATRONICA",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ingenieria_Mecatronica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO EN SEMICONDUCTORES Y MICROELECTRONICA",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-en-Semiconductores-y-Microelectronica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO INDUSTRIAL",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Ingenieria_Industrial.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "INGENIERO MECANICO",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Mecanica.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "LICENCIADO EN SISTEMAS COMPUTACIONALES",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Licenciatura-en-Sistemas-Computacionales.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "TRONCO COMUN (AREA DE INGENIERIA)",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Ingenieria-Civil.pdf",
+      "plan": "published CGFP curricular map"
+    }
+  ],
+  "byCareer": {
+    "BIOINGENIERO": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 6,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 8,
+        "elective": false
+      },
+      "36230": {
+        "semester": 3,
+        "elective": false
+      },
+      "36231": {
+        "semester": 3,
+        "elective": false
+      },
+      "36232": {
+        "semester": 3,
+        "elective": false
+      },
+      "36233": {
+        "semester": 4,
+        "elective": false
+      },
+      "36234": {
+        "semester": 4,
+        "elective": false
+      },
+      "36235": {
+        "semester": 4,
+        "elective": false
+      },
+      "36236": {
+        "semester": 4,
+        "elective": false
+      },
+      "36237": {
+        "semester": 4,
+        "elective": false
+      },
+      "36238": {
+        "semester": 4,
+        "elective": false
+      },
+      "36239": {
+        "semester": 5,
+        "elective": false
+      },
+      "36240": {
+        "semester": 5,
+        "elective": false
+      },
+      "36241": {
+        "semester": 5,
+        "elective": false
+      },
+      "36242": {
+        "semester": 5,
+        "elective": false
+      },
+      "36243": {
+        "semester": 5,
+        "elective": false
+      },
+      "36244": {
+        "semester": 5,
+        "elective": false
+      },
+      "36245": {
+        "semester": 6,
+        "elective": false
+      },
+      "36246": {
+        "semester": 6,
+        "elective": false
+      },
+      "36247": {
+        "semester": 6,
+        "elective": false
+      },
+      "36248": {
+        "semester": 6,
+        "elective": false
+      },
+      "36250": {
+        "semester": 6,
+        "elective": false
+      },
+      "36251": {
+        "semester": 7,
+        "elective": false
+      },
+      "36252": {
+        "semester": 7,
+        "elective": false
+      },
+      "36253": {
+        "semester": 7,
+        "elective": false
+      },
+      "36254": {
+        "semester": 7,
+        "elective": false
+      },
+      "36255": {
+        "semester": 7,
+        "elective": false
+      },
+      "36256": {
+        "semester": 8,
+        "elective": false
+      },
+      "36257": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO AEROESPACIAL": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 5,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36069": {
+        "semester": 3,
+        "elective": false
+      },
+      "36193": {
+        "semester": 3,
+        "elective": false
+      },
+      "36194": {
+        "semester": 4,
+        "elective": false
+      },
+      "36195": {
+        "semester": 4,
+        "elective": false
+      },
+      "36197": {
+        "semester": 4,
+        "elective": false
+      },
+      "36198": {
+        "semester": 4,
+        "elective": false
+      },
+      "36199": {
+        "semester": 5,
+        "elective": false
+      },
+      "36200": {
+        "semester": 5,
+        "elective": false
+      },
+      "36201": {
+        "semester": 5,
+        "elective": false
+      },
+      "36202": {
+        "semester": 5,
+        "elective": false
+      },
+      "36203": {
+        "semester": 6,
+        "elective": false
+      },
+      "36204": {
+        "semester": 6,
+        "elective": false
+      },
+      "36205": {
+        "semester": 6,
+        "elective": false
+      },
+      "36206": {
+        "semester": 6,
+        "elective": false
+      },
+      "36207": {
+        "semester": 6,
+        "elective": false
+      },
+      "36208": {
+        "semester": 7,
+        "elective": false
+      },
+      "36209": {
+        "semester": 7,
+        "elective": false
+      },
+      "36210": {
+        "semester": 7,
+        "elective": false
+      },
+      "36211": {
+        "semester": 7,
+        "elective": false
+      },
+      "36212": {
+        "semester": 7,
+        "elective": false
+      },
+      "36213": {
+        "semester": 8,
+        "elective": false
+      },
+      "36214": {
+        "semester": 8,
+        "elective": false
+      },
+      "36215": {
+        "semester": 8,
+        "elective": false
+      },
+      "36216": {
+        "semester": 8,
+        "elective": false
+      },
+      "36217": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO CIVIL": {
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "36012": {
+        "semester": 3,
+        "elective": false
+      },
+      "36013": {
+        "semester": 3,
+        "elective": false
+      },
+      "36014": {
+        "semester": 3,
+        "elective": false
+      },
+      "36015": {
+        "semester": 3,
+        "elective": false
+      },
+      "36017": {
+        "semester": 4,
+        "elective": false
+      },
+      "36019": {
+        "semester": 4,
+        "elective": false
+      },
+      "36020": {
+        "semester": 4,
+        "elective": false
+      },
+      "36021": {
+        "semester": 4,
+        "elective": false
+      },
+      "36022": {
+        "semester": 4,
+        "elective": false
+      },
+      "36024": {
+        "semester": 5,
+        "elective": false
+      },
+      "36026": {
+        "semester": 5,
+        "elective": false
+      },
+      "36027": {
+        "semester": 5,
+        "elective": false
+      },
+      "36028": {
+        "semester": 5,
+        "elective": false
+      },
+      "36029": {
+        "semester": 5,
+        "elective": false
+      },
+      "36030": {
+        "semester": 6,
+        "elective": false
+      },
+      "36031": {
+        "semester": 6,
+        "elective": false
+      },
+      "36032": {
+        "semester": 6,
+        "elective": false
+      },
+      "36033": {
+        "semester": 6,
+        "elective": false
+      },
+      "36034": {
+        "semester": 6,
+        "elective": false
+      },
+      "36035": {
+        "semester": 7,
+        "elective": false
+      },
+      "36036": {
+        "semester": 7,
+        "elective": false
+      },
+      "36037": {
+        "semester": 7,
+        "elective": false
+      },
+      "36038": {
+        "semester": 7,
+        "elective": false
+      },
+      "36039": {
+        "semester": 7,
+        "elective": false
+      },
+      "36041": {
+        "semester": 8,
+        "elective": false
+      },
+      "36042": {
+        "semester": 8,
+        "elective": false
+      },
+      "36043": {
+        "semester": 8,
+        "elective": false
+      },
+      "36249": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "INGENIERO ELECTRICISTA": {
+      "33530": {
+        "semester": 2,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 8,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36040": {
+        "semester": 7,
+        "elective": false
+      },
+      "36108": {
+        "semester": 3,
+        "elective": false
+      },
+      "36114": {
+        "semester": 4,
+        "elective": false
+      },
+      "36117": {
+        "semester": 5,
+        "elective": false
+      },
+      "36146": {
+        "semester": 8,
+        "elective": false
+      },
+      "36147": {
+        "semester": 7,
+        "elective": false
+      },
+      "36352": {
+        "semester": 3,
+        "elective": false
+      },
+      "36353": {
+        "semester": 4,
+        "elective": false
+      },
+      "36354": {
+        "semester": 4,
+        "elective": false
+      },
+      "36355": {
+        "semester": 4,
+        "elective": false
+      },
+      "36356": {
+        "semester": 5,
+        "elective": false
+      },
+      "36357": {
+        "semester": 5,
+        "elective": false
+      },
+      "36358": {
+        "semester": 5,
+        "elective": false
+      },
+      "36359": {
+        "semester": 5,
+        "elective": false
+      },
+      "36360": {
+        "semester": 6,
+        "elective": false
+      },
+      "36361": {
+        "semester": 6,
+        "elective": false
+      },
+      "36362": {
+        "semester": 6,
+        "elective": false
+      },
+      "36363": {
+        "semester": 6,
+        "elective": false
+      },
+      "36364": {
+        "semester": 6,
+        "elective": false
+      },
+      "36365": {
+        "semester": 7,
+        "elective": false
+      },
+      "36366": {
+        "semester": 7,
+        "elective": false
+      },
+      "36367": {
+        "semester": 7,
+        "elective": false
+      },
+      "36368": {
+        "semester": 7,
+        "elective": false
+      },
+      "36369": {
+        "semester": 8,
+        "elective": false
+      },
+      "36370": {
+        "semester": 8,
+        "elective": false
+      },
+      "36371": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO EN COMPUTACION": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33530": {
+        "semester": 2,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 5,
+        "elective": false
+      },
+      "33560": {
+        "semester": 8,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36276": {
+        "semester": 3,
+        "elective": false
+      },
+      "36277": {
+        "semester": 3,
+        "elective": false
+      },
+      "36278": {
+        "semester": 4,
+        "elective": false
+      },
+      "36279": {
+        "semester": 4,
+        "elective": false
+      },
+      "36280": {
+        "semester": 4,
+        "elective": false
+      },
+      "36281": {
+        "semester": 4,
+        "elective": false
+      },
+      "36282": {
+        "semester": 4,
+        "elective": false
+      },
+      "36283": {
+        "semester": 4,
+        "elective": false
+      },
+      "36284": {
+        "semester": 5,
+        "elective": false
+      },
+      "36285": {
+        "semester": 5,
+        "elective": false
+      },
+      "36286": {
+        "semester": 5,
+        "elective": false
+      },
+      "36287": {
+        "semester": 5,
+        "elective": false
+      },
+      "36288": {
+        "semester": 5,
+        "elective": false
+      },
+      "36289": {
+        "semester": 6,
+        "elective": false
+      },
+      "36290": {
+        "semester": 6,
+        "elective": false
+      },
+      "36291": {
+        "semester": 6,
+        "elective": false
+      },
+      "36293": {
+        "semester": 6,
+        "elective": false
+      },
+      "36294": {
+        "semester": 6,
+        "elective": false
+      },
+      "36295": {
+        "semester": 7,
+        "elective": false
+      },
+      "36296": {
+        "semester": 7,
+        "elective": false
+      },
+      "36297": {
+        "semester": 7,
+        "elective": false
+      },
+      "36298": {
+        "semester": 7,
+        "elective": false
+      },
+      "36299": {
+        "semester": 7,
+        "elective": false
+      },
+      "36301": {
+        "semester": 8,
+        "elective": false
+      },
+      "36302": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO EN ELECTRONICA": {
+      "33530": {
+        "semester": 2,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 5,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "34918": {
+        "semester": 5,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36152": {
+        "semester": 3,
+        "elective": false
+      },
+      "36153": {
+        "semester": 3,
+        "elective": false
+      },
+      "36154": {
+        "semester": 3,
+        "elective": false
+      },
+      "36155": {
+        "semester": 4,
+        "elective": false
+      },
+      "36156": {
+        "semester": 4,
+        "elective": false
+      },
+      "36157": {
+        "semester": 4,
+        "elective": false
+      },
+      "36158": {
+        "semester": 4,
+        "elective": false
+      },
+      "36159": {
+        "semester": 4,
+        "elective": false
+      },
+      "36160": {
+        "semester": 5,
+        "elective": false
+      },
+      "36161": {
+        "semester": 5,
+        "elective": false
+      },
+      "36162": {
+        "semester": 5,
+        "elective": false
+      },
+      "36163": {
+        "semester": 5,
+        "elective": false
+      },
+      "36164": {
+        "semester": 6,
+        "elective": false
+      },
+      "36165": {
+        "semester": 6,
+        "elective": false
+      },
+      "36166": {
+        "semester": 6,
+        "elective": false
+      },
+      "36167": {
+        "semester": 6,
+        "elective": false
+      },
+      "36168": {
+        "semester": 7,
+        "elective": false
+      },
+      "36169": {
+        "semester": 7,
+        "elective": false
+      },
+      "36170": {
+        "semester": 7,
+        "elective": false
+      },
+      "36171": {
+        "semester": 8,
+        "elective": false
+      },
+      "36172": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO EN ENERGIAS RENOVABLES": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 5,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "34945": {
+        "semester": 8,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36108": {
+        "semester": 3,
+        "elective": false
+      },
+      "36109": {
+        "semester": 4,
+        "elective": false
+      },
+      "36110": {
+        "semester": 4,
+        "elective": false
+      },
+      "36111": {
+        "semester": 4,
+        "elective": false
+      },
+      "36112": {
+        "semester": 4,
+        "elective": false
+      },
+      "36113": {
+        "semester": 4,
+        "elective": false
+      },
+      "36114": {
+        "semester": 4,
+        "elective": false
+      },
+      "36115": {
+        "semester": 5,
+        "elective": false
+      },
+      "36116": {
+        "semester": 5,
+        "elective": false
+      },
+      "36117": {
+        "semester": 5,
+        "elective": false
+      },
+      "36118": {
+        "semester": 5,
+        "elective": false
+      },
+      "36119": {
+        "semester": 5,
+        "elective": false
+      },
+      "36120": {
+        "semester": 6,
+        "elective": false
+      },
+      "36121": {
+        "semester": 6,
+        "elective": false
+      },
+      "36122": {
+        "semester": 6,
+        "elective": false
+      },
+      "36123": {
+        "semester": 6,
+        "elective": false
+      },
+      "36124": {
+        "semester": 6,
+        "elective": false
+      },
+      "36125": {
+        "semester": 7,
+        "elective": false
+      },
+      "36126": {
+        "semester": 7,
+        "elective": false
+      },
+      "36127": {
+        "semester": 7,
+        "elective": false
+      },
+      "36128": {
+        "semester": 7,
+        "elective": false
+      },
+      "36129": {
+        "semester": 7,
+        "elective": false
+      },
+      "36130": {
+        "semester": 8,
+        "elective": false
+      },
+      "36131": {
+        "semester": 8,
+        "elective": false
+      },
+      "36132": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO EN MECATRONICA": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 7,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34949": {
+        "semester": 3,
+        "elective": false
+      },
+      "34950": {
+        "semester": 3,
+        "elective": false
+      },
+      "34951": {
+        "semester": 4,
+        "elective": false
+      },
+      "34952": {
+        "semester": 4,
+        "elective": false
+      },
+      "34953": {
+        "semester": 4,
+        "elective": false
+      },
+      "34954": {
+        "semester": 4,
+        "elective": false
+      },
+      "34955": {
+        "semester": 5,
+        "elective": false
+      },
+      "34956": {
+        "semester": 5,
+        "elective": false
+      },
+      "34957": {
+        "semester": 5,
+        "elective": false
+      },
+      "34958": {
+        "semester": 5,
+        "elective": false
+      },
+      "34959": {
+        "semester": 5,
+        "elective": false
+      },
+      "34960": {
+        "semester": 6,
+        "elective": false
+      },
+      "34961": {
+        "semester": 6,
+        "elective": false
+      },
+      "34962": {
+        "semester": 6,
+        "elective": false
+      },
+      "34963": {
+        "semester": 6,
+        "elective": false
+      },
+      "34964": {
+        "semester": 6,
+        "elective": false
+      },
+      "34965": {
+        "semester": 7,
+        "elective": false
+      },
+      "34967": {
+        "semester": 7,
+        "elective": false
+      },
+      "34968": {
+        "semester": 8,
+        "elective": false
+      },
+      "34969": {
+        "semester": 8,
+        "elective": false
+      },
+      "34970": {
+        "semester": 8,
+        "elective": false
+      },
+      "34971": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO EN SEMICONDUCTORES Y MICROELECTRONICA": {
+      "44563": {
+        "semester": 3,
+        "elective": false
+      },
+      "44564": {
+        "semester": 3,
+        "elective": false
+      },
+      "44567": {
+        "semester": 4,
+        "elective": false
+      },
+      "44568": {
+        "semester": 4,
+        "elective": false
+      },
+      "44569": {
+        "semester": 4,
+        "elective": false
+      },
+      "44570": {
+        "semester": 4,
+        "elective": false
+      },
+      "44571": {
+        "semester": 5,
+        "elective": false
+      },
+      "44572": {
+        "semester": 5,
+        "elective": false
+      },
+      "44573": {
+        "semester": 5,
+        "elective": false
+      },
+      "44574": {
+        "semester": 5,
+        "elective": false
+      },
+      "44575": {
+        "semester": 5,
+        "elective": false
+      },
+      "44577": {
+        "semester": 6,
+        "elective": false
+      },
+      "44578": {
+        "semester": 6,
+        "elective": false
+      },
+      "44579": {
+        "semester": 6,
+        "elective": false
+      },
+      "44582": {
+        "semester": 7,
+        "elective": false
+      },
+      "44583": {
+        "semester": 7,
+        "elective": false
+      },
+      "44585": {
+        "semester": 8,
+        "elective": false
+      },
+      "44586": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "INGENIERO INDUSTRIAL": {
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34898": {
+        "semester": 3,
+        "elective": false
+      },
+      "34899": {
+        "semester": 3,
+        "elective": false
+      },
+      "34900": {
+        "semester": 3,
+        "elective": false
+      },
+      "34901": {
+        "semester": 4,
+        "elective": false
+      },
+      "34902": {
+        "semester": 4,
+        "elective": false
+      },
+      "34903": {
+        "semester": 4,
+        "elective": false
+      },
+      "34904": {
+        "semester": 4,
+        "elective": false
+      },
+      "34905": {
+        "semester": 4,
+        "elective": false
+      },
+      "34907": {
+        "semester": 5,
+        "elective": false
+      },
+      "34908": {
+        "semester": 5,
+        "elective": false
+      },
+      "34910": {
+        "semester": 5,
+        "elective": false
+      },
+      "34911": {
+        "semester": 5,
+        "elective": false
+      },
+      "34912": {
+        "semester": 5,
+        "elective": false
+      },
+      "34913": {
+        "semester": 5,
+        "elective": false
+      },
+      "34914": {
+        "semester": 6,
+        "elective": false
+      },
+      "34916": {
+        "semester": 6,
+        "elective": false
+      },
+      "34917": {
+        "semester": 6,
+        "elective": false
+      },
+      "34918": {
+        "semester": 6,
+        "elective": false
+      },
+      "34919": {
+        "semester": 6,
+        "elective": false
+      },
+      "34920": {
+        "semester": 7,
+        "elective": false
+      },
+      "34921": {
+        "semester": 7,
+        "elective": false
+      },
+      "34922": {
+        "semester": 7,
+        "elective": false
+      },
+      "34923": {
+        "semester": 7,
+        "elective": false
+      },
+      "34924": {
+        "semester": 7,
+        "elective": false
+      }
+    },
+    "INGENIERO MECANICO": {
+      "33523": {
+        "semester": 1,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33537": {
+        "semester": 3,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33552": {
+        "semester": 4,
+        "elective": false
+      },
+      "33556": {
+        "semester": 6,
+        "elective": false
+      },
+      "33560": {
+        "semester": 7,
+        "elective": false
+      },
+      "34948": {
+        "semester": 3,
+        "elective": false
+      },
+      "36064": {
+        "semester": 3,
+        "elective": false
+      },
+      "36065": {
+        "semester": 3,
+        "elective": false
+      },
+      "36066": {
+        "semester": 4,
+        "elective": false
+      },
+      "36067": {
+        "semester": 4,
+        "elective": false
+      },
+      "36068": {
+        "semester": 4,
+        "elective": false
+      },
+      "36069": {
+        "semester": 4,
+        "elective": false
+      },
+      "36070": {
+        "semester": 4,
+        "elective": false
+      },
+      "36072": {
+        "semester": 5,
+        "elective": false
+      },
+      "36073": {
+        "semester": 5,
+        "elective": false
+      },
+      "36074": {
+        "semester": 5,
+        "elective": false
+      },
+      "36075": {
+        "semester": 5,
+        "elective": false
+      },
+      "36076": {
+        "semester": 5,
+        "elective": false
+      },
+      "36078": {
+        "semester": 6,
+        "elective": false
+      },
+      "36079": {
+        "semester": 6,
+        "elective": false
+      },
+      "36080": {
+        "semester": 6,
+        "elective": false
+      },
+      "36081": {
+        "semester": 6,
+        "elective": false
+      },
+      "36082": {
+        "semester": 7,
+        "elective": false
+      },
+      "36083": {
+        "semester": 7,
+        "elective": false
+      },
+      "36084": {
+        "semester": 7,
+        "elective": false
+      },
+      "36085": {
+        "semester": 7,
+        "elective": false
+      },
+      "36086": {
+        "semester": 7,
+        "elective": false
+      },
+      "36087": {
+        "semester": 8,
+        "elective": false
+      },
+      "36088": {
+        "semester": 8,
+        "elective": false
+      },
+      "36089": {
+        "semester": 8,
+        "elective": false
+      },
+      "36090": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "LICENCIADO EN SISTEMAS COMPUTACIONALES": {
+      "33523": {
+        "semester": 2,
+        "elective": false
+      },
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33530": {
+        "semester": 3,
+        "elective": false
+      },
+      "40023": {
+        "semester": 6,
+        "elective": false
+      },
+      "44151": {
+        "semester": 1,
+        "elective": false
+      },
+      "44152": {
+        "semester": 1,
+        "elective": false
+      },
+      "44153": {
+        "semester": 1,
+        "elective": false
+      },
+      "44154": {
+        "semester": 1,
+        "elective": false
+      },
+      "44156": {
+        "semester": 2,
+        "elective": false
+      },
+      "44157": {
+        "semester": 2,
+        "elective": false
+      },
+      "44159": {
+        "semester": 2,
+        "elective": false
+      },
+      "44161": {
+        "semester": 3,
+        "elective": false
+      },
+      "44162": {
+        "semester": 3,
+        "elective": false
+      },
+      "44164": {
+        "semester": 3,
+        "elective": false
+      },
+      "44166": {
+        "semester": 4,
+        "elective": false
+      },
+      "44167": {
+        "semester": 4,
+        "elective": false
+      },
+      "44168": {
+        "semester": 4,
+        "elective": false
+      },
+      "44169": {
+        "semester": 4,
+        "elective": false
+      },
+      "44170": {
+        "semester": 4,
+        "elective": false
+      },
+      "44171": {
+        "semester": 4,
+        "elective": false
+      },
+      "44172": {
+        "semester": 5,
+        "elective": false
+      },
+      "44173": {
+        "semester": 5,
+        "elective": false
+      },
+      "44174": {
+        "semester": 5,
+        "elective": false
+      },
+      "44175": {
+        "semester": 5,
+        "elective": false
+      },
+      "44176": {
+        "semester": 5,
+        "elective": false
+      },
+      "44177": {
+        "semester": 5,
+        "elective": false
+      },
+      "44178": {
+        "semester": 6,
+        "elective": false
+      },
+      "44179": {
+        "semester": 6,
+        "elective": false
+      },
+      "44180": {
+        "semester": 6,
+        "elective": false
+      },
+      "44181": {
+        "semester": 6,
+        "elective": false
+      },
+      "44182": {
+        "semester": 6,
+        "elective": false
+      },
+      "44183": {
+        "semester": 7,
+        "elective": false
+      },
+      "44184": {
+        "semester": 7,
+        "elective": false
+      },
+      "44185": {
+        "semester": 7,
+        "elective": false
+      },
+      "44186": {
+        "semester": 7,
+        "elective": false
+      },
+      "44187": {
+        "semester": 7,
+        "elective": false
+      },
+      "44188": {
+        "semester": 8,
+        "elective": false
+      },
+      "44189": {
+        "semester": 8,
+        "elective": false
+      },
+      "44190": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "TRONCO COMUN (AREA DE INGENIERIA)": {
+      "33524": {
+        "semester": 1,
+        "elective": false
+      },
+      "33525": {
+        "semester": 1,
+        "elective": false
+      },
+      "33526": {
+        "semester": 1,
+        "elective": false
+      },
+      "33527": {
+        "semester": 1,
+        "elective": false
+      },
+      "33528": {
+        "semester": 1,
+        "elective": false
+      },
+      "33531": {
+        "semester": 2,
+        "elective": false
+      },
+      "33532": {
+        "semester": 2,
+        "elective": false
+      },
+      "33533": {
+        "semester": 2,
+        "elective": false
+      },
+      "33534": {
+        "semester": 2,
+        "elective": false
+      },
+      "33538": {
+        "semester": 3,
+        "elective": false
+      },
+      "33541": {
+        "semester": 3,
+        "elective": false
+      }
+    }
+  }
+}

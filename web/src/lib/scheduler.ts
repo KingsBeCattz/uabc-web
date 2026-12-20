@@ -154,7 +154,12 @@ export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
   if (!programs.includes(career)) return [];
-  const core = importedByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
+  const sciences = importedByKey.get(career)?.faculty === "Facultad de Ciencias";
+  const pedagogy = importedByKey.get(career)?.faculty === "Facultad de Pedagogía e Innovación Educativa";
+  const core = sciences && !career.startsWith("Tronco común")
+    ? `${career.startsWith("Biología") ? "Tronco común de Ciencias Naturales" : "Tronco común de Ciencias Exactas"} · Ensenada`
+    : pedagogy && !career.startsWith("Tronco común") ? "Tronco común de Pedagogía · Mexicali"
+    : importedByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
     ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
     : commonCareer);
   const groups = new Map<string, Offering[]>();

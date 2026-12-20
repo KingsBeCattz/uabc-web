@@ -1,0 +1,1940 @@
+{
+  "sources": [
+    {
+      "career": "Ciencias de la Educación · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/01.-Lic.-Cs.-de-la-Educacion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Inteligencia de Negocios · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Licenciatura_en_Inteligencia_de_Negocios-2.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Psicología · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/Licenciatura_en_Psicologia_H.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Derecho · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Licenciatura_en_Derecho.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Sociología · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/03.Lic_.-Sociologia.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Administración de Empresas · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2025/03/Licenciatura_en_administracion_de_Empresas.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Psicología · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/Licenciatura_en_Psicologia_H.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ciencias de la Educación · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/01.-Lic.-Cs.-de-la-Educacion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Sociología · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/03.Lic_.-Sociologia.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Historia · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/03.-Lic.-Historia.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Medicina · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/09/Licenciatura_en_medicina.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Nutrición · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/05/05.-Lic.-Nutricion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Arquitectura · Tijuana",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/04/Licenciatura_en_Arquitectura.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Arquitectura · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/04/Licenciatura_en_Arquitectura.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Ciencias de la Comunicación · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/04.-Lic.-Cs.-de-la-Comunicacion.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Tronco común de Ciencias Sociales · Ensenada",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/Licenciatura_en_Psicologia_H.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Tronco común de Ciencias Sociales · Mexicali",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/06/Licenciatura_en_Psicologia_H.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Tronco común de Arquitectura y Diseño · Tijuana",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/04/Licenciatura_en_Arquitectura.pdf",
+      "plan": "published CGFP curricular map"
+    }
+  ],
+  "byCareer": {
+    "Ciencias de la Educación · Ensenada": {
+      "40404": {
+        "semester": 3,
+        "elective": false
+      },
+      "40405": {
+        "semester": 3,
+        "elective": false
+      },
+      "40406": {
+        "semester": 3,
+        "elective": false
+      },
+      "40407": {
+        "semester": 3,
+        "elective": false
+      },
+      "40408": {
+        "semester": 3,
+        "elective": false
+      },
+      "40409": {
+        "semester": 3,
+        "elective": false
+      },
+      "40410": {
+        "semester": 4,
+        "elective": false
+      },
+      "40411": {
+        "semester": 4,
+        "elective": false
+      },
+      "40412": {
+        "semester": 4,
+        "elective": false
+      },
+      "40413": {
+        "semester": 4,
+        "elective": false
+      },
+      "40414": {
+        "semester": 4,
+        "elective": false
+      },
+      "40415": {
+        "semester": 4,
+        "elective": false
+      },
+      "40416": {
+        "semester": 5,
+        "elective": false
+      },
+      "40417": {
+        "semester": 5,
+        "elective": false
+      },
+      "40418": {
+        "semester": 5,
+        "elective": false
+      },
+      "40419": {
+        "semester": 5,
+        "elective": false
+      },
+      "40420": {
+        "semester": 5,
+        "elective": false
+      },
+      "40421": {
+        "semester": 5,
+        "elective": false
+      },
+      "40422": {
+        "semester": 6,
+        "elective": false
+      },
+      "40423": {
+        "semester": 6,
+        "elective": false
+      },
+      "40424": {
+        "semester": 6,
+        "elective": false
+      },
+      "40425": {
+        "semester": 6,
+        "elective": false
+      },
+      "40426": {
+        "semester": 6,
+        "elective": false
+      },
+      "40428": {
+        "semester": 7,
+        "elective": false
+      },
+      "40429": {
+        "semester": 7,
+        "elective": false
+      },
+      "40430": {
+        "semester": 7,
+        "elective": false
+      },
+      "40431": {
+        "semester": 7,
+        "elective": false
+      },
+      "40432": {
+        "semester": 7,
+        "elective": false
+      },
+      "40434": {
+        "semester": 8,
+        "elective": false
+      },
+      "40435": {
+        "semester": 8,
+        "elective": false
+      },
+      "40436": {
+        "semester": 8,
+        "elective": false
+      },
+      "40437": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Inteligencia de Negocios · Ensenada": {
+      "38984": {
+        "semester": 3,
+        "elective": false
+      },
+      "38987": {
+        "semester": 4,
+        "elective": false
+      },
+      "39013": {
+        "semester": 7,
+        "elective": false
+      },
+      "39037": {
+        "semester": 3,
+        "elective": false
+      },
+      "39038": {
+        "semester": 3,
+        "elective": false
+      },
+      "39040": {
+        "semester": 3,
+        "elective": false
+      },
+      "39041": {
+        "semester": 3,
+        "elective": false
+      },
+      "39042": {
+        "semester": 3,
+        "elective": false
+      },
+      "39044": {
+        "semester": 4,
+        "elective": false
+      },
+      "39045": {
+        "semester": 4,
+        "elective": false
+      },
+      "39046": {
+        "semester": 4,
+        "elective": false
+      },
+      "39047": {
+        "semester": 4,
+        "elective": false
+      },
+      "39048": {
+        "semester": 5,
+        "elective": false
+      },
+      "39049": {
+        "semester": 5,
+        "elective": false
+      },
+      "39050": {
+        "semester": 5,
+        "elective": false
+      },
+      "39051": {
+        "semester": 5,
+        "elective": false
+      },
+      "39052": {
+        "semester": 5,
+        "elective": false
+      },
+      "39053": {
+        "semester": 5,
+        "elective": false
+      },
+      "39054": {
+        "semester": 5,
+        "elective": false
+      },
+      "39055": {
+        "semester": 6,
+        "elective": false
+      },
+      "39056": {
+        "semester": 6,
+        "elective": false
+      },
+      "39057": {
+        "semester": 6,
+        "elective": false
+      },
+      "39058": {
+        "semester": 6,
+        "elective": false
+      },
+      "39059": {
+        "semester": 6,
+        "elective": false
+      },
+      "39060": {
+        "semester": 7,
+        "elective": false
+      },
+      "39061": {
+        "semester": 7,
+        "elective": false
+      },
+      "39062": {
+        "semester": 7,
+        "elective": false
+      },
+      "39063": {
+        "semester": 7,
+        "elective": false
+      },
+      "39064": {
+        "semester": 7,
+        "elective": false
+      },
+      "39065": {
+        "semester": 7,
+        "elective": false
+      },
+      "39066": {
+        "semester": 8,
+        "elective": false
+      },
+      "39067": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Psicología · Ensenada": {
+      "40512": {
+        "semester": 3,
+        "elective": false
+      },
+      "40513": {
+        "semester": 3,
+        "elective": false
+      },
+      "40514": {
+        "semester": 3,
+        "elective": false
+      },
+      "40515": {
+        "semester": 3,
+        "elective": false
+      },
+      "40516": {
+        "semester": 3,
+        "elective": false
+      },
+      "40517": {
+        "semester": 3,
+        "elective": false
+      },
+      "40518": {
+        "semester": 4,
+        "elective": false
+      },
+      "40519": {
+        "semester": 4,
+        "elective": false
+      },
+      "40520": {
+        "semester": 4,
+        "elective": false
+      },
+      "40521": {
+        "semester": 4,
+        "elective": false
+      },
+      "40522": {
+        "semester": 4,
+        "elective": false
+      },
+      "40523": {
+        "semester": 4,
+        "elective": false
+      },
+      "40524": {
+        "semester": 5,
+        "elective": false
+      },
+      "40525": {
+        "semester": 5,
+        "elective": false
+      },
+      "40526": {
+        "semester": 5,
+        "elective": false
+      },
+      "40527": {
+        "semester": 5,
+        "elective": false
+      },
+      "40528": {
+        "semester": 5,
+        "elective": false
+      },
+      "40530": {
+        "semester": 6,
+        "elective": false
+      },
+      "40531": {
+        "semester": 6,
+        "elective": false
+      },
+      "40532": {
+        "semester": 6,
+        "elective": false
+      },
+      "40534": {
+        "semester": 6,
+        "elective": false
+      },
+      "40535": {
+        "semester": 6,
+        "elective": false
+      },
+      "40537": {
+        "semester": 7,
+        "elective": false
+      },
+      "40538": {
+        "semester": 7,
+        "elective": false
+      },
+      "40539": {
+        "semester": 7,
+        "elective": false
+      },
+      "40540": {
+        "semester": 7,
+        "elective": false
+      },
+      "40541": {
+        "semester": 7,
+        "elective": false
+      },
+      "40542": {
+        "semester": 8,
+        "elective": false
+      },
+      "40543": {
+        "semester": 8,
+        "elective": false
+      },
+      "40544": {
+        "semester": 8,
+        "elective": false
+      },
+      "40546": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Derecho · Ensenada": {
+      "20366": {
+        "semester": 5,
+        "elective": false
+      },
+      "20367": {
+        "semester": 7,
+        "elective": false
+      },
+      "20368": {
+        "semester": 5,
+        "elective": false
+      },
+      "20369": {
+        "semester": 6,
+        "elective": false
+      },
+      "20370": {
+        "semester": 2,
+        "elective": false
+      },
+      "20371": {
+        "semester": 7,
+        "elective": false
+      },
+      "20378": {
+        "semester": 8,
+        "elective": false
+      },
+      "48833": {
+        "semester": 1,
+        "elective": false
+      },
+      "48834": {
+        "semester": 1,
+        "elective": false
+      },
+      "48835": {
+        "semester": 1,
+        "elective": false
+      },
+      "48836": {
+        "semester": 1,
+        "elective": false
+      },
+      "48837": {
+        "semester": 1,
+        "elective": false
+      },
+      "48838": {
+        "semester": 1,
+        "elective": false
+      },
+      "48839": {
+        "semester": 1,
+        "elective": false
+      },
+      "48840": {
+        "semester": 2,
+        "elective": false
+      },
+      "48841": {
+        "semester": 2,
+        "elective": false
+      },
+      "48842": {
+        "semester": 2,
+        "elective": false
+      },
+      "48843": {
+        "semester": 2,
+        "elective": false
+      },
+      "48844": {
+        "semester": 2,
+        "elective": false
+      },
+      "48845": {
+        "semester": 2,
+        "elective": false
+      },
+      "48846": {
+        "semester": 2,
+        "elective": false
+      },
+      "48854": {
+        "semester": 4,
+        "elective": false
+      },
+      "48855": {
+        "semester": 4,
+        "elective": false
+      },
+      "48856": {
+        "semester": 4,
+        "elective": false
+      },
+      "48857": {
+        "semester": 4,
+        "elective": false
+      },
+      "48859": {
+        "semester": 5,
+        "elective": false
+      },
+      "48860": {
+        "semester": 5,
+        "elective": false
+      },
+      "48861": {
+        "semester": 5,
+        "elective": false
+      },
+      "48862": {
+        "semester": 5,
+        "elective": false
+      },
+      "48863": {
+        "semester": 5,
+        "elective": false
+      },
+      "48864": {
+        "semester": 5,
+        "elective": false
+      }
+    },
+    "Sociología · Ensenada": {
+      "40460": {
+        "semester": 4,
+        "elective": false
+      },
+      "40462": {
+        "semester": 4,
+        "elective": false
+      },
+      "40463": {
+        "semester": 4,
+        "elective": false
+      },
+      "40464": {
+        "semester": 4,
+        "elective": false
+      },
+      "40465": {
+        "semester": 4,
+        "elective": false
+      },
+      "40472": {
+        "semester": 6,
+        "elective": false
+      },
+      "40473": {
+        "semester": 6,
+        "elective": false
+      },
+      "40474": {
+        "semester": 6,
+        "elective": false
+      },
+      "40475": {
+        "semester": 6,
+        "elective": false
+      },
+      "40476": {
+        "semester": 6,
+        "elective": false
+      },
+      "40477": {
+        "semester": 6,
+        "elective": false
+      },
+      "40484": {
+        "semester": 8,
+        "elective": false
+      },
+      "40485": {
+        "semester": 8,
+        "elective": false
+      },
+      "40486": {
+        "semester": 8,
+        "elective": false
+      },
+      "40487": {
+        "semester": 8,
+        "elective": false
+      },
+      "40488": {
+        "semester": 8,
+        "elective": false
+      },
+      "40489": {
+        "semester": 8,
+        "elective": false
+      },
+      "40497": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "Administración de Empresas · Ensenada": {
+      "38971": {
+        "semester": 1,
+        "elective": false
+      },
+      "38972": {
+        "semester": 1,
+        "elective": false
+      },
+      "38973": {
+        "semester": 1,
+        "elective": false
+      },
+      "38974": {
+        "semester": 1,
+        "elective": false
+      },
+      "38975": {
+        "semester": 1,
+        "elective": false
+      },
+      "38976": {
+        "semester": 1,
+        "elective": false
+      },
+      "38978": {
+        "semester": 2,
+        "elective": false
+      },
+      "38979": {
+        "semester": 2,
+        "elective": false
+      },
+      "38980": {
+        "semester": 2,
+        "elective": false
+      },
+      "38981": {
+        "semester": 2,
+        "elective": false
+      },
+      "38982": {
+        "semester": 2,
+        "elective": false
+      },
+      "38983": {
+        "semester": 2,
+        "elective": false
+      },
+      "38984": {
+        "semester": 3,
+        "elective": false
+      },
+      "38987": {
+        "semester": 3,
+        "elective": false
+      },
+      "40302": {
+        "semester": 3,
+        "elective": false
+      },
+      "40303": {
+        "semester": 3,
+        "elective": false
+      },
+      "40304": {
+        "semester": 3,
+        "elective": false
+      },
+      "40306": {
+        "semester": 3,
+        "elective": false
+      },
+      "40307": {
+        "semester": 3,
+        "elective": false
+      },
+      "40308": {
+        "semester": 4,
+        "elective": false
+      },
+      "40309": {
+        "semester": 4,
+        "elective": false
+      },
+      "40310": {
+        "semester": 4,
+        "elective": false
+      },
+      "40311": {
+        "semester": 4,
+        "elective": false
+      },
+      "40312": {
+        "semester": 4,
+        "elective": false
+      },
+      "40313": {
+        "semester": 4,
+        "elective": false
+      },
+      "40315": {
+        "semester": 5,
+        "elective": false
+      },
+      "40316": {
+        "semester": 5,
+        "elective": false
+      },
+      "40317": {
+        "semester": 5,
+        "elective": false
+      },
+      "40318": {
+        "semester": 5,
+        "elective": false
+      },
+      "40319": {
+        "semester": 5,
+        "elective": false
+      },
+      "40320": {
+        "semester": 5,
+        "elective": false
+      },
+      "40321": {
+        "semester": 6,
+        "elective": false
+      },
+      "40322": {
+        "semester": 6,
+        "elective": false
+      },
+      "40323": {
+        "semester": 6,
+        "elective": false
+      },
+      "40324": {
+        "semester": 6,
+        "elective": false
+      },
+      "40325": {
+        "semester": 6,
+        "elective": false
+      },
+      "40326": {
+        "semester": 6,
+        "elective": false
+      },
+      "40328": {
+        "semester": 7,
+        "elective": false
+      },
+      "40329": {
+        "semester": 7,
+        "elective": false
+      },
+      "40330": {
+        "semester": 7,
+        "elective": false
+      },
+      "40331": {
+        "semester": 7,
+        "elective": false
+      },
+      "40332": {
+        "semester": 7,
+        "elective": false
+      },
+      "40333": {
+        "semester": 7,
+        "elective": false
+      },
+      "40335": {
+        "semester": 8,
+        "elective": false
+      },
+      "40336": {
+        "semester": 8,
+        "elective": false
+      },
+      "40337": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Psicología · Mexicali": {
+      "40512": {
+        "semester": 3,
+        "elective": false
+      },
+      "40513": {
+        "semester": 3,
+        "elective": false
+      },
+      "40514": {
+        "semester": 3,
+        "elective": false
+      },
+      "40515": {
+        "semester": 3,
+        "elective": false
+      },
+      "40516": {
+        "semester": 3,
+        "elective": false
+      },
+      "40517": {
+        "semester": 3,
+        "elective": false
+      },
+      "40518": {
+        "semester": 4,
+        "elective": false
+      },
+      "40519": {
+        "semester": 4,
+        "elective": false
+      },
+      "40520": {
+        "semester": 4,
+        "elective": false
+      },
+      "40521": {
+        "semester": 4,
+        "elective": false
+      },
+      "40522": {
+        "semester": 4,
+        "elective": false
+      },
+      "40523": {
+        "semester": 4,
+        "elective": false
+      },
+      "40524": {
+        "semester": 5,
+        "elective": false
+      },
+      "40525": {
+        "semester": 5,
+        "elective": false
+      },
+      "40526": {
+        "semester": 5,
+        "elective": false
+      },
+      "40527": {
+        "semester": 5,
+        "elective": false
+      },
+      "40528": {
+        "semester": 5,
+        "elective": false
+      },
+      "40530": {
+        "semester": 6,
+        "elective": false
+      },
+      "40531": {
+        "semester": 6,
+        "elective": false
+      },
+      "40532": {
+        "semester": 6,
+        "elective": false
+      },
+      "40534": {
+        "semester": 6,
+        "elective": false
+      },
+      "40535": {
+        "semester": 6,
+        "elective": false
+      },
+      "40537": {
+        "semester": 7,
+        "elective": false
+      },
+      "40538": {
+        "semester": 7,
+        "elective": false
+      },
+      "40539": {
+        "semester": 7,
+        "elective": false
+      },
+      "40540": {
+        "semester": 7,
+        "elective": false
+      },
+      "40541": {
+        "semester": 7,
+        "elective": false
+      },
+      "40542": {
+        "semester": 8,
+        "elective": false
+      },
+      "40543": {
+        "semester": 8,
+        "elective": false
+      },
+      "40544": {
+        "semester": 8,
+        "elective": false
+      },
+      "40546": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ciencias de la Educación · Mexicali": {
+      "40404": {
+        "semester": 3,
+        "elective": false
+      },
+      "40405": {
+        "semester": 3,
+        "elective": false
+      },
+      "40406": {
+        "semester": 3,
+        "elective": false
+      },
+      "40407": {
+        "semester": 3,
+        "elective": false
+      },
+      "40408": {
+        "semester": 3,
+        "elective": false
+      },
+      "40409": {
+        "semester": 3,
+        "elective": false
+      },
+      "40410": {
+        "semester": 4,
+        "elective": false
+      },
+      "40411": {
+        "semester": 4,
+        "elective": false
+      },
+      "40412": {
+        "semester": 4,
+        "elective": false
+      },
+      "40413": {
+        "semester": 4,
+        "elective": false
+      },
+      "40414": {
+        "semester": 4,
+        "elective": false
+      },
+      "40415": {
+        "semester": 4,
+        "elective": false
+      },
+      "40416": {
+        "semester": 5,
+        "elective": false
+      },
+      "40417": {
+        "semester": 5,
+        "elective": false
+      },
+      "40418": {
+        "semester": 5,
+        "elective": false
+      },
+      "40419": {
+        "semester": 5,
+        "elective": false
+      },
+      "40420": {
+        "semester": 5,
+        "elective": false
+      },
+      "40421": {
+        "semester": 5,
+        "elective": false
+      },
+      "40422": {
+        "semester": 6,
+        "elective": false
+      },
+      "40423": {
+        "semester": 6,
+        "elective": false
+      },
+      "40424": {
+        "semester": 6,
+        "elective": false
+      },
+      "40425": {
+        "semester": 6,
+        "elective": false
+      },
+      "40426": {
+        "semester": 6,
+        "elective": false
+      },
+      "40428": {
+        "semester": 7,
+        "elective": false
+      },
+      "40429": {
+        "semester": 7,
+        "elective": false
+      },
+      "40430": {
+        "semester": 7,
+        "elective": false
+      },
+      "40431": {
+        "semester": 7,
+        "elective": false
+      },
+      "40432": {
+        "semester": 7,
+        "elective": false
+      },
+      "40434": {
+        "semester": 8,
+        "elective": false
+      },
+      "40435": {
+        "semester": 8,
+        "elective": false
+      },
+      "40436": {
+        "semester": 8,
+        "elective": false
+      },
+      "40437": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Sociología · Mexicali": {
+      "40454": {
+        "semester": 3,
+        "elective": false
+      },
+      "40455": {
+        "semester": 3,
+        "elective": false
+      },
+      "40456": {
+        "semester": 3,
+        "elective": false
+      },
+      "40457": {
+        "semester": 3,
+        "elective": false
+      },
+      "40458": {
+        "semester": 3,
+        "elective": false
+      },
+      "40459": {
+        "semester": 3,
+        "elective": false
+      },
+      "40460": {
+        "semester": 4,
+        "elective": false
+      },
+      "40462": {
+        "semester": 4,
+        "elective": false
+      },
+      "40463": {
+        "semester": 4,
+        "elective": false
+      },
+      "40464": {
+        "semester": 4,
+        "elective": false
+      },
+      "40465": {
+        "semester": 4,
+        "elective": false
+      },
+      "40466": {
+        "semester": 5,
+        "elective": false
+      },
+      "40469": {
+        "semester": 5,
+        "elective": false
+      },
+      "40470": {
+        "semester": 5,
+        "elective": false
+      },
+      "40471": {
+        "semester": 5,
+        "elective": false
+      },
+      "40472": {
+        "semester": 6,
+        "elective": false
+      },
+      "40473": {
+        "semester": 6,
+        "elective": false
+      },
+      "40474": {
+        "semester": 6,
+        "elective": false
+      },
+      "40475": {
+        "semester": 6,
+        "elective": false
+      },
+      "40476": {
+        "semester": 6,
+        "elective": false
+      },
+      "40477": {
+        "semester": 6,
+        "elective": false
+      },
+      "40478": {
+        "semester": 7,
+        "elective": false
+      },
+      "40479": {
+        "semester": 7,
+        "elective": false
+      },
+      "40480": {
+        "semester": 7,
+        "elective": false
+      },
+      "40481": {
+        "semester": 7,
+        "elective": false
+      },
+      "40482": {
+        "semester": 7,
+        "elective": false
+      },
+      "40483": {
+        "semester": 7,
+        "elective": false
+      },
+      "40484": {
+        "semester": 8,
+        "elective": false
+      },
+      "40485": {
+        "semester": 8,
+        "elective": false
+      },
+      "40486": {
+        "semester": 8,
+        "elective": false
+      },
+      "40487": {
+        "semester": 8,
+        "elective": false
+      },
+      "40488": {
+        "semester": 8,
+        "elective": false
+      },
+      "40489": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Historia · Mexicali": {
+      "40062": {
+        "semester": 6,
+        "elective": false
+      },
+      "40067": {
+        "semester": 8,
+        "elective": false
+      },
+      "42836": {
+        "semester": 2,
+        "elective": false
+      },
+      "42837": {
+        "semester": 2,
+        "elective": false
+      },
+      "42838": {
+        "semester": 2,
+        "elective": false
+      },
+      "42839": {
+        "semester": 2,
+        "elective": false
+      },
+      "42840": {
+        "semester": 2,
+        "elective": false
+      },
+      "42841": {
+        "semester": 2,
+        "elective": false
+      },
+      "42847": {
+        "semester": 4,
+        "elective": false
+      },
+      "42848": {
+        "semester": 4,
+        "elective": false
+      },
+      "42850": {
+        "semester": 4,
+        "elective": false
+      },
+      "42851": {
+        "semester": 4,
+        "elective": false
+      },
+      "42857": {
+        "semester": 6,
+        "elective": false
+      },
+      "42858": {
+        "semester": 6,
+        "elective": false
+      },
+      "42859": {
+        "semester": 6,
+        "elective": false
+      },
+      "42860": {
+        "semester": 6,
+        "elective": false
+      },
+      "42865": {
+        "semester": 8,
+        "elective": false
+      },
+      "42866": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Medicina · Mexicali": {
+      "12681": {
+        "semester": 7,
+        "elective": false
+      },
+      "12682": {
+        "semester": 7,
+        "elective": false
+      },
+      "12683": {
+        "semester": 7,
+        "elective": false
+      },
+      "12684": {
+        "semester": 7,
+        "elective": false
+      },
+      "12685": {
+        "semester": 6,
+        "elective": false
+      },
+      "12686": {
+        "semester": 7,
+        "elective": false
+      },
+      "12687": {
+        "semester": 7,
+        "elective": false
+      },
+      "12688": {
+        "semester": 8,
+        "elective": false
+      },
+      "12689": {
+        "semester": 7,
+        "elective": false
+      },
+      "12691": {
+        "semester": 8,
+        "elective": false
+      },
+      "12692": {
+        "semester": 9,
+        "elective": false
+      },
+      "12693": {
+        "semester": 8,
+        "elective": false
+      },
+      "12694": {
+        "semester": 9,
+        "elective": false
+      },
+      "12696": {
+        "semester": 6,
+        "elective": false
+      },
+      "12697": {
+        "semester": 9,
+        "elective": false
+      },
+      "12698": {
+        "semester": 8,
+        "elective": false
+      },
+      "12700": {
+        "semester": 10,
+        "elective": false
+      },
+      "12701": {
+        "semester": 10,
+        "elective": false
+      },
+      "12702": {
+        "semester": 10,
+        "elective": false
+      },
+      "12703": {
+        "semester": 8,
+        "elective": false
+      },
+      "12704": {
+        "semester": 10,
+        "elective": false
+      },
+      "12705": {
+        "semester": 9,
+        "elective": false
+      },
+      "47333": {
+        "semester": 3,
+        "elective": false
+      },
+      "47335": {
+        "semester": 3,
+        "elective": false
+      },
+      "47337": {
+        "semester": 3,
+        "elective": false
+      },
+      "47339": {
+        "semester": 4,
+        "elective": false
+      },
+      "47340": {
+        "semester": 4,
+        "elective": false
+      },
+      "47341": {
+        "semester": 4,
+        "elective": false
+      },
+      "47343": {
+        "semester": 4,
+        "elective": false
+      },
+      "47344": {
+        "semester": 4,
+        "elective": false
+      },
+      "47345": {
+        "semester": 5,
+        "elective": false
+      },
+      "47346": {
+        "semester": 5,
+        "elective": false
+      },
+      "47347": {
+        "semester": 5,
+        "elective": false
+      },
+      "47349": {
+        "semester": 5,
+        "elective": false
+      },
+      "47350": {
+        "semester": 5,
+        "elective": false
+      },
+      "47351": {
+        "semester": 5,
+        "elective": false
+      },
+      "47353": {
+        "semester": 6,
+        "elective": false
+      },
+      "47354": {
+        "semester": 6,
+        "elective": false
+      },
+      "47355": {
+        "semester": 6,
+        "elective": false
+      },
+      "47357": {
+        "semester": 6,
+        "elective": false
+      },
+      "47358": {
+        "semester": 6,
+        "elective": false
+      },
+      "47370": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Nutrición · Mexicali": {
+      "nut-1-antropología nutricional": {
+        "semester": 2,
+        "elective": false
+      },
+      "nut-1-bioquímica nutricional": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-1-bioética": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-1-fundamentos de nutrición": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-1-morfofisiología de la nutrición": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-1-tecnologías de la información": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-2-bioestadística": {
+        "semester": 2,
+        "elective": false
+      },
+      "nut-2-bioquímica": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-2-comunicación oral y escrita": {
+        "semester": 1,
+        "elective": false
+      },
+      "nut-2-dietética básica": {
+        "semester": 2,
+        "elective": false
+      },
+      "nut-2-nutrigenómica": {
+        "semester": 2,
+        "elective": false
+      },
+      "nut-3-epidemiología": {
+        "semester": 3,
+        "elective": false
+      },
+      "nut-3-fisiopatología en enfermedades nutricionales": {
+        "semester": 3,
+        "elective": false
+      },
+      "nut-3-metodología de la investigación": {
+        "semester": 3,
+        "elective": false
+      },
+      "nut-3-nutrición en el ciclo de la vida": {
+        "semester": 3,
+        "elective": false
+      },
+      "nut-3-valoración nutricional": {
+        "semester": 3,
+        "elective": false
+      },
+      "nut-6-dietoterapia en enfermedades digestivas": {
+        "semester": 6,
+        "elective": false
+      },
+      "nut-6-nutrición comunitaria": {
+        "semester": 6,
+        "elective": false
+      },
+      "nut-6-química y conservación de los alimentos": {
+        "semester": 6,
+        "elective": false
+      },
+      "nut-6-seguridad alimentaria": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "Arquitectura · Tijuana": {
+      "38860": {
+        "semester": 3,
+        "elective": false
+      },
+      "38861": {
+        "semester": 3,
+        "elective": false
+      },
+      "38866": {
+        "semester": 4,
+        "elective": false
+      },
+      "38867": {
+        "semester": 4,
+        "elective": false
+      },
+      "38873": {
+        "semester": 5,
+        "elective": false
+      },
+      "38874": {
+        "semester": 5,
+        "elective": false
+      },
+      "38877": {
+        "semester": 6,
+        "elective": false
+      },
+      "38878": {
+        "semester": 6,
+        "elective": false
+      },
+      "38879": {
+        "semester": 6,
+        "elective": false
+      },
+      "38880": {
+        "semester": 6,
+        "elective": false
+      },
+      "38881": {
+        "semester": 6,
+        "elective": false
+      },
+      "38883": {
+        "semester": 8,
+        "elective": false
+      },
+      "38885": {
+        "semester": 8,
+        "elective": false
+      },
+      "38886": {
+        "semester": 8,
+        "elective": false
+      },
+      "38888": {
+        "semester": 9,
+        "elective": false
+      },
+      "38889": {
+        "semester": 9,
+        "elective": false
+      }
+    },
+    "Arquitectura · Ensenada": {
+      "38859": {
+        "semester": 3,
+        "elective": false
+      },
+      "38860": {
+        "semester": 3,
+        "elective": false
+      },
+      "38861": {
+        "semester": 3,
+        "elective": false
+      },
+      "38877": {
+        "semester": 6,
+        "elective": false
+      },
+      "38878": {
+        "semester": 6,
+        "elective": false
+      },
+      "38883": {
+        "semester": 8,
+        "elective": false
+      },
+      "38884": {
+        "semester": 8,
+        "elective": false
+      },
+      "38885": {
+        "semester": 8,
+        "elective": false
+      },
+      "38886": {
+        "semester": 8,
+        "elective": false
+      },
+      "38889": {
+        "semester": 6,
+        "elective": false
+      }
+    },
+    "Ciencias de la Comunicación · Mexicali": {
+      "38922": {
+        "semester": 3,
+        "elective": false
+      },
+      "38923": {
+        "semester": 3,
+        "elective": false
+      },
+      "38924": {
+        "semester": 3,
+        "elective": false
+      },
+      "38925": {
+        "semester": 3,
+        "elective": false
+      },
+      "38926": {
+        "semester": 3,
+        "elective": false
+      },
+      "38927": {
+        "semester": 3,
+        "elective": false
+      },
+      "38928": {
+        "semester": 4,
+        "elective": false
+      },
+      "38929": {
+        "semester": 4,
+        "elective": false
+      },
+      "38930": {
+        "semester": 4,
+        "elective": false
+      },
+      "38932": {
+        "semester": 4,
+        "elective": false
+      },
+      "38935": {
+        "semester": 5,
+        "elective": false
+      },
+      "38936": {
+        "semester": 5,
+        "elective": false
+      },
+      "38937": {
+        "semester": 5,
+        "elective": false
+      },
+      "38939": {
+        "semester": 6,
+        "elective": false
+      },
+      "38940": {
+        "semester": 6,
+        "elective": false
+      },
+      "38941": {
+        "semester": 6,
+        "elective": false
+      },
+      "38942": {
+        "semester": 6,
+        "elective": false
+      },
+      "38943": {
+        "semester": 6,
+        "elective": false
+      },
+      "38944": {
+        "semester": 6,
+        "elective": false
+      },
+      "38945": {
+        "semester": 7,
+        "elective": false
+      },
+      "38946": {
+        "semester": 7,
+        "elective": false
+      },
+      "38947": {
+        "semester": 7,
+        "elective": false
+      },
+      "38948": {
+        "semester": 7,
+        "elective": false
+      },
+      "38949": {
+        "semester": 7,
+        "elective": false
+      },
+      "38951": {
+        "semester": 8,
+        "elective": false
+      },
+      "38952": {
+        "semester": 8,
+        "elective": false
+      },
+      "38953": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Tronco común de Ciencias Sociales · Ensenada": {
+      "38910": {
+        "semester": 1,
+        "elective": false
+      },
+      "38911": {
+        "semester": 1,
+        "elective": false
+      },
+      "38912": {
+        "semester": 1,
+        "elective": false
+      },
+      "38913": {
+        "semester": 1,
+        "elective": false
+      },
+      "38914": {
+        "semester": 1,
+        "elective": false
+      },
+      "38915": {
+        "semester": 1,
+        "elective": false
+      },
+      "38916": {
+        "semester": 2,
+        "elective": false
+      },
+      "38917": {
+        "semester": 2,
+        "elective": false
+      },
+      "38918": {
+        "semester": 2,
+        "elective": false
+      },
+      "38919": {
+        "semester": 2,
+        "elective": false
+      },
+      "38920": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Tronco común de Ciencias Sociales · Mexicali": {
+      "38910": {
+        "semester": 1,
+        "elective": false
+      },
+      "38911": {
+        "semester": 1,
+        "elective": false
+      },
+      "38912": {
+        "semester": 1,
+        "elective": false
+      },
+      "38913": {
+        "semester": 1,
+        "elective": false
+      },
+      "38914": {
+        "semester": 1,
+        "elective": false
+      },
+      "38915": {
+        "semester": 1,
+        "elective": false
+      },
+      "38916": {
+        "semester": 2,
+        "elective": false
+      },
+      "38917": {
+        "semester": 2,
+        "elective": false
+      },
+      "38918": {
+        "semester": 2,
+        "elective": false
+      },
+      "38919": {
+        "semester": 2,
+        "elective": false
+      },
+      "38920": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Tronco común de Arquitectura y Diseño · Tijuana": {
+      "38843": {
+        "semester": 1,
+        "elective": false
+      },
+      "38844": {
+        "semester": 1,
+        "elective": false
+      },
+      "38845": {
+        "semester": 1,
+        "elective": false
+      },
+      "38846": {
+        "semester": 1,
+        "elective": false
+      },
+      "38848": {
+        "semester": 1,
+        "elective": false
+      },
+      "38849": {
+        "semester": 2,
+        "elective": false
+      },
+      "38850": {
+        "semester": 2,
+        "elective": false
+      },
+      "38851": {
+        "semester": 2,
+        "elective": false
+      },
+      "38852": {
+        "semester": 2,
+        "elective": false
+      },
+      "38853": {
+        "semester": 2,
+        "elective": false
+      },
+      "38854": {
+        "semester": 2,
+        "elective": false
+      }
+    }
+  }
+}

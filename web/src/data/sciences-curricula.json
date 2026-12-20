@@ -1,0 +1,561 @@
+{
+  "sources": [
+    {
+      "career": "Tronco común de Ciencias Exactas · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/nuevoplan/mapa-fisica.pdf",
+      "plan": "2017"
+    },
+    {
+      "career": "Tronco común de Ciencias Naturales · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/nuevoplan/mapa-biologia.pdf",
+      "plan": "2017"
+    },
+    {
+      "career": "Biología · Ensenada",
+      "url": "https://sriagral.uabc.mx/Secretaria_General/consejo/202610/17.pdf",
+      "plan": "2027"
+    },
+    {
+      "career": "Biología · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/planes/bio/PlanBio_2017-2.pdf",
+      "plan": "2017-2 optional subjects"
+    },
+    {
+      "career": "Física · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/nuevoplan/mapa-fisica.pdf",
+      "plan": "2017"
+    },
+    {
+      "career": "Ciencias Computacionales · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/nuevoplan/mapa-computacion.pdf",
+      "plan": "2017"
+    },
+    {
+      "career": "Matemáticas Aplicadas · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/nuevoplan/MapaCurricularLMA.pdf",
+      "plan": "2017"
+    },
+    {
+      "career": "Ciencia de Datos · Ensenada",
+      "url": "https://ciencias.ens.uabc.mx/documentos/lcd/MapaCurricular.pdf",
+      "plan": "2022"
+    },
+    {
+      "career": "Tronco común de Ciencias Exactas · Ensenada",
+      "url": "https://sriagral.uabc.mx/Secretaria_General/consejo/202610/16.pdf",
+      "plan": "2027-1 first semester"
+    }
+  ],
+  "byCareer": {
+    "Tronco común de Ciencias Exactas · Ensenada": {
+      "23817": {
+        "semester": 1,
+        "elective": false
+      },
+      "23820": {
+        "semester": 2,
+        "elective": false
+      },
+      "23822": {
+        "semester": 2,
+        "elective": false
+      },
+      "23823": {
+        "semester": 2,
+        "elective": false
+      },
+      "23825": {
+        "semester": 2,
+        "elective": false
+      },
+      "55733": {
+        "semester": 1,
+        "elective": false
+      },
+      "55734": {
+        "semester": 1,
+        "elective": false
+      },
+      "55732": {
+        "semester": 1,
+        "elective": false
+      },
+      "55735": {
+        "semester": 1,
+        "elective": false
+      },
+      "55736": {
+        "semester": 1,
+        "elective": false
+      }
+    },
+    "Tronco común de Ciencias Naturales · Ensenada": {
+      "23857": {
+        "semester": 1,
+        "elective": false
+      },
+      "28200": {
+        "semester": 1,
+        "elective": false
+      },
+      "28206": {
+        "semester": 2,
+        "elective": false
+      },
+      "28207": {
+        "semester": 2,
+        "elective": false
+      },
+      "28209": {
+        "semester": 2,
+        "elective": false
+      },
+      "28210": {
+        "semester": 2,
+        "elective": false
+      },
+      "28211": {
+        "semester": 2,
+        "elective": false
+      }
+    },
+    "Biología · Ensenada": {
+      "28212": {
+        "semester": 3,
+        "elective": false
+      },
+      "28213": {
+        "semester": 3,
+        "elective": false
+      },
+      "28214": {
+        "semester": 3,
+        "elective": false
+      },
+      "28215": {
+        "semester": 3,
+        "elective": false
+      },
+      "28216": {
+        "semester": 3,
+        "elective": false
+      },
+      "28217": {
+        "semester": 3,
+        "elective": false
+      },
+      "28218": {
+        "semester": 4,
+        "elective": false
+      },
+      "28219": {
+        "semester": 4,
+        "elective": false
+      },
+      "28220": {
+        "semester": 4,
+        "elective": false
+      },
+      "28221": {
+        "semester": 4,
+        "elective": false
+      },
+      "28222": {
+        "semester": 4,
+        "elective": false
+      },
+      "28223": {
+        "semester": 5,
+        "elective": false
+      },
+      "28224": {
+        "semester": 5,
+        "elective": false
+      },
+      "28225": {
+        "semester": 5,
+        "elective": false
+      },
+      "28226": {
+        "semester": 5,
+        "elective": false
+      },
+      "28227": {
+        "semester": 6,
+        "elective": false
+      },
+      "28228": {
+        "semester": 6,
+        "elective": false
+      },
+      "28229": {
+        "semester": 6,
+        "elective": false
+      },
+      "28230": {
+        "semester": 6,
+        "elective": false
+      },
+      "28231": {
+        "semester": 7,
+        "elective": false
+      },
+      "28232": {
+        "semester": 7,
+        "elective": false
+      },
+      "28233": {
+        "semester": 7,
+        "elective": false
+      },
+      "28234": {
+        "semester": 8,
+        "elective": false
+      },
+      "28235": {
+        "semester": 8,
+        "elective": false
+      },
+      "28237": {
+        "semester": null,
+        "elective": true
+      },
+      "28238": {
+        "semester": null,
+        "elective": true
+      },
+      "28240": {
+        "semester": null,
+        "elective": true
+      },
+      "28241": {
+        "semester": null,
+        "elective": true
+      },
+      "28243": {
+        "semester": null,
+        "elective": true
+      },
+      "28245": {
+        "semester": null,
+        "elective": true
+      },
+      "28246": {
+        "semester": null,
+        "elective": true
+      },
+      "28247": {
+        "semester": null,
+        "elective": true
+      },
+      "55887": {
+        "semester": 1,
+        "elective": false
+      },
+      "55888": {
+        "semester": 1,
+        "elective": false
+      },
+      "55889": {
+        "semester": 1,
+        "elective": false
+      },
+      "55890": {
+        "semester": 1,
+        "elective": false
+      },
+      "55891": {
+        "semester": 1,
+        "elective": false
+      }
+    },
+    "Física · Ensenada": {
+      "23829": {
+        "semester": 3,
+        "elective": false
+      },
+      "23869": {
+        "semester": 4,
+        "elective": false
+      },
+      "24805": {
+        "semester": 3,
+        "elective": false
+      },
+      "24806": {
+        "semester": 3,
+        "elective": false
+      },
+      "24814": {
+        "semester": 4,
+        "elective": false
+      },
+      "24816": {
+        "semester": 5,
+        "elective": false
+      },
+      "24817": {
+        "semester": 5,
+        "elective": false
+      },
+      "24818": {
+        "semester": 5,
+        "elective": false
+      },
+      "24828": {
+        "semester": 3,
+        "elective": false
+      },
+      "24829": {
+        "semester": 6,
+        "elective": false
+      },
+      "24830": {
+        "semester": 6,
+        "elective": false
+      },
+      "24831": {
+        "semester": 6,
+        "elective": false
+      },
+      "24832": {
+        "semester": 6,
+        "elective": false
+      },
+      "24833": {
+        "semester": 6,
+        "elective": false
+      },
+      "24834": {
+        "semester": 5,
+        "elective": false
+      },
+      "24835": {
+        "semester": 7,
+        "elective": false
+      },
+      "24836": {
+        "semester": 8,
+        "elective": false
+      },
+      "24837": {
+        "semester": 7,
+        "elective": false
+      },
+      "24838": {
+        "semester": 7,
+        "elective": false
+      },
+      "24839": {
+        "semester": 8,
+        "elective": false
+      },
+      "24840": {
+        "semester": 8,
+        "elective": false
+      },
+      "24841": {
+        "semester": 7,
+        "elective": false
+      }
+    },
+    "Ciencias Computacionales · Ensenada": {
+      "23826": {
+        "semester": 3,
+        "elective": false
+      },
+      "23827": {
+        "semester": 3,
+        "elective": false
+      },
+      "23830": {
+        "semester": 3,
+        "elective": false
+      },
+      "23831": {
+        "semester": 4,
+        "elective": false
+      },
+      "23832": {
+        "semester": 4,
+        "elective": false
+      },
+      "23833": {
+        "semester": 4,
+        "elective": false
+      },
+      "23835": {
+        "semester": 4,
+        "elective": false
+      },
+      "23836": {
+        "semester": 4,
+        "elective": false
+      },
+      "23837": {
+        "semester": 5,
+        "elective": false
+      },
+      "23839": {
+        "semester": 5,
+        "elective": false
+      },
+      "23840": {
+        "semester": 5,
+        "elective": false
+      },
+      "23842": {
+        "semester": 6,
+        "elective": false
+      },
+      "23843": {
+        "semester": 6,
+        "elective": false
+      },
+      "23844": {
+        "semester": 6,
+        "elective": false
+      },
+      "23845": {
+        "semester": 6,
+        "elective": false
+      },
+      "23846": {
+        "semester": 6,
+        "elective": false
+      },
+      "23847": {
+        "semester": 7,
+        "elective": false
+      },
+      "23848": {
+        "semester": 7,
+        "elective": false
+      },
+      "23850": {
+        "semester": 8,
+        "elective": false
+      },
+      "23851": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Matemáticas Aplicadas · Ensenada": {
+      "23828": {
+        "semester": 3,
+        "elective": false
+      },
+      "23829": {
+        "semester": 3,
+        "elective": false
+      },
+      "23834": {
+        "semester": 4,
+        "elective": false
+      },
+      "23841": {
+        "semester": 5,
+        "elective": false
+      },
+      "23867": {
+        "semester": 4,
+        "elective": false
+      },
+      "24789": {
+        "semester": 4,
+        "elective": false
+      },
+      "24790": {
+        "semester": 4,
+        "elective": false
+      },
+      "24792": {
+        "semester": 5,
+        "elective": false
+      },
+      "24793": {
+        "semester": 5,
+        "elective": false
+      },
+      "24795": {
+        "semester": 6,
+        "elective": false
+      },
+      "24798": {
+        "semester": 7,
+        "elective": false
+      },
+      "24799": {
+        "semester": 7,
+        "elective": false
+      },
+      "24800": {
+        "semester": 8,
+        "elective": false
+      }
+    },
+    "Ciencia de Datos · Ensenada": {
+      "41462": {
+        "semester": 2,
+        "elective": false
+      },
+      "41463": {
+        "semester": 2,
+        "elective": false
+      },
+      "41464": {
+        "semester": 2,
+        "elective": false
+      },
+      "41465": {
+        "semester": 2,
+        "elective": false
+      },
+      "41466": {
+        "semester": 2,
+        "elective": false
+      },
+      "41472": {
+        "semester": 4,
+        "elective": false
+      },
+      "41473": {
+        "semester": 4,
+        "elective": false
+      },
+      "41474": {
+        "semester": 4,
+        "elective": false
+      },
+      "41476": {
+        "semester": 4,
+        "elective": false
+      },
+      "41482": {
+        "semester": 6,
+        "elective": false
+      },
+      "41484": {
+        "semester": 6,
+        "elective": false
+      },
+      "41485": {
+        "semester": 6,
+        "elective": false
+      },
+      "41490": {
+        "semester": 8,
+        "elective": false
+      },
+      "41491": {
+        "semester": 8,
+        "elective": false
+      },
+      "41493": {
+        "semester": 8,
+        "elective": false
+      }
+    }
+  }
+}
