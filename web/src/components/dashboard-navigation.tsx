@@ -356,7 +356,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         active === "comida" ? <FoodSection /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
-        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} /> :
+        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onProfile={() => selectSidebar("perfil")} /> :
         active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>

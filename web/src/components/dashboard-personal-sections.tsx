@@ -4,10 +4,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, Bell, CalendarDays, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { getMessageDockSize, setMessageDockSize, type MessageDockSize } from "@/components/message-dock-size";
+import { ProfileWall } from "@/components/profile-wall";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
 import type { Bundle } from "@/lib/scheduler";
@@ -82,45 +83,48 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     finally { setBusy(false); }
   }
 
-  return <div className="dashboard-section-stack">
-    <Card className="dashboard-profile-card dashboard-profile-header">
-      <div className="dashboard-profile-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined} />
-      <div className="dashboard-profile-identity">
-        <Avatar size="lg" className="dashboard-profile-avatar">{(avatarPreview || hasAvatar) && <Avatar.Image src={avatarPreview ?? "/api/auth/avatar"} alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
-        <div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <Typography type="body-sm">{account.bio}</Typography>}</div>
-        <Button variant="outline" onPress={() => { setEditing((value) => !value); setMessage(""); }}><Pencil size={16} />{editing ? "Cancelar" : "Editar perfil"}</Button>
-      </div>
+  const editForm = <form className="dashboard-profile-form" onSubmit={(event) => void save(event)}>
+    <Card className="dashboard-info-card"><Typography type="h3">Tu perfil</Typography>
+      <div className="dashboard-profile-fields"><label className="dashboard-profile-upload"><span><Camera size={16} /> Avatar</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
+        <label className="dashboard-profile-upload"><span><Camera size={16} /> Banner</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
+        {(avatarPreview || bannerPreview) && <div className="dashboard-profile-wide profile-wall-edit-preview">
+          <div className="dashboard-profile-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined} />
+          <Avatar size="lg" className="dashboard-profile-avatar">{(avatarPreview || hasAvatar) && <Avatar.Image src={avatarPreview ?? "/api/auth/avatar"} alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
+        </div>}
+        <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
+        <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
+        <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
+        <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
+        <label className="dashboard-profile-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
     </Card>
-    {editing ? <form className="dashboard-profile-form" onSubmit={(event) => void save(event)}>
-      <Card className="dashboard-info-card"><Typography type="h3">Tu perfil</Typography>
-        <div className="dashboard-profile-fields"><label className="dashboard-profile-upload"><span><Camera size={16} /> Avatar</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
-          <label className="dashboard-profile-upload"><span><Camera size={16} /> Banner</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
-          <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
-          <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
-          <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
-          <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
-          <label className="dashboard-profile-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
-      </Card>
-      <Card className="dashboard-info-card"><Typography type="h3">Universidad</Typography>
-        <div className="dashboard-profile-fields"><Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Campus</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
-          <Select value={faculty || null} placeholder="Elige tu unidad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Unidad académica</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
-          <Select className="dashboard-profile-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careers.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select></div>
-      </Card>
-      <Card className="dashboard-info-card"><Typography type="h3">Qué muestras en tu perfil</Typography>
-        <div className="dashboard-toggle-list">{[["Mostrar campus", showCampus, setShowCampus], ["Mostrar unidad académica", showFaculty, setShowFaculty], ["Mostrar carrera", showCareer, setShowCareer]].map(([label, selected, setter]) => <div key={label as string}><span>{label as string}</span><Switch aria-label={label as string} isSelected={selected as boolean} onChange={setter as (value: boolean) => void}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>)}</div>
-      </Card>
-      <div className="dashboard-form-actions">{message && <p role="alert" className="dashboard-form-message">{message}</p>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</Button></div>
-    </form> : <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Tu información</Typography><dl><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div><div><dt>Unidad académica</dt><dd>{account.faculty ?? "Sin elegir"}</dd></div><div><dt>Carrera</dt><dd>{account.career ?? "Sin elegir"}</dd></div><div><dt>Cumpleaños</dt><dd>{account.birthDate ? new Date(`${account.birthDate}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "long" }) : "Sin elegir"}</dd></div></dl></Card><Card className="dashboard-info-card"><Typography type="h3">Tu actividad</Typography><p><CalendarDays size={17} />{account.savedPlans} horarios guardados</p><a href="/dashboard?section=horarios" className="dashboard-text-link">Ver mis horarios →</a></Card></div>}
-    {!editing && message && <p role="status" className="dashboard-form-message">{message}</p>}
-  </div>;
+    <Card className="dashboard-info-card"><Typography type="h3">Universidad</Typography>
+      <div className="dashboard-profile-fields"><Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Campus</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+        <Select value={faculty || null} placeholder="Elige tu unidad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Unidad académica</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+        <Select className="dashboard-profile-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careers.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select></div>
+    </Card>
+    <Card className="dashboard-info-card"><Typography type="h3">Qué muestras en tu perfil</Typography>
+      <div className="dashboard-toggle-list">{[["Mostrar campus", showCampus, setShowCampus], ["Mostrar unidad académica", showFaculty, setShowFaculty], ["Mostrar carrera", showCareer, setShowCareer]].map(([label, selected, setter]) => <div key={label as string}><span>{label as string}</span><Switch aria-label={label as string} isSelected={selected as boolean} onChange={setter as (value: boolean) => void}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>)}</div>
+    </Card>
+    <div className="dashboard-form-actions">{message && <p role="alert" className="dashboard-form-message">{message}</p>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</Button></div>
+  </form>;
+
+  return <ProfileWall
+    userId={account.id}
+    account={account}
+    username={username}
+    hasAvatar={hasAvatar}
+    editing={editing}
+    onEdit={() => { setEditing((value) => !value); setMessage(""); }}
+    editForm={editForm}
+  />;
 }
 
-export function NotificationsSection({ notifications, onFeed }: { notifications: PersonalNotification[]; onFeed: (postId: string, commentId: string | null) => void }) {
+export function NotificationsSection({ notifications, onFeed, onProfile }: { notifications: PersonalNotification[]; onFeed: (postId: string, commentId: string | null) => void; onProfile?: () => void }) {
   return <div className="dashboard-section-stack dashboard-notifications">
     {notifications.length ? notifications.map((item) => <article key={item.id} className="dashboard-notification-card">
-      <span className="dashboard-notification-icon" aria-hidden="true">{item.kind === "like" ? <Heart size={20} strokeWidth={1.8} /> : <MessageCircle size={20} strokeWidth={1.8} />}</span>
-      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : "comentó una publicación relacionada contigo"}</p><p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p></div>
-      <Button className="dashboard-notification-action" size="sm" variant="ghost" onPress={() => onFeed(item.post_id, item.comment_id)}>Ver <ArrowUpRight size={16} aria-hidden="true" /></Button>
+      <span className="dashboard-notification-icon" aria-hidden="true">{item.kind === "like" ? <Heart size={20} strokeWidth={1.8} /> : item.kind === "friend_request" ? <UserRound size={20} strokeWidth={1.8} /> : <MessageCircle size={20} strokeWidth={1.8} />}</span>
+      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : item.kind === "friend_request" ? "te envió una solicitud de amistad" : "comentó una publicación relacionada contigo"}</p>{item.kind !== "friend_request" && <p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p>}</div>
+      {item.kind === "friend_request" ? <Button className="dashboard-notification-action" size="sm" variant="ghost" onPress={() => onProfile?.()}>Ver <ArrowUpRight size={16} aria-hidden="true" /></Button> : <Button className="dashboard-notification-action" size="sm" variant="ghost" onPress={() => onFeed(item.post_id, item.comment_id)}>Ver <ArrowUpRight size={16} aria-hidden="true" /></Button>}
     </article>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
   </div>;
 }

@@ -27,6 +27,13 @@ html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color:
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-feed-badge { border-color: var(--app-dark-bg); color: #fff; }
+html[data-app-theme="dark"] .profile-wall-tabs { border-top-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .profile-wall-tabs button { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .profile-wall-tabs button[aria-pressed="true"] { color: var(--app-dark-green); border-bottom-color: var(--app-dark-green); }
+html[data-app-theme="dark"] .profile-wall-post { background: var(--app-dark-card); border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .profile-wall-composer textarea { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-wall-bio,.profile-wall-post-body p,.profile-wall-friend-list strong,.profile-wall-suggestion-list strong,.profile-wall-empty-card strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-wall-meta li,.profile-wall-empty,.profile-wall-post-body span,.profile-wall-post-body time,.profile-wall-friend-list small,.profile-wall-suggestion-list small,.profile-wall-composer-actions) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .dashboard-notification-badge { border-color: var(--app-dark-bg); }
 html[data-app-theme="dark"] .dashboard-size-options { border-color: var(--app-dark-line); background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .dashboard-size-options button { color: var(--app-dark-muted); }

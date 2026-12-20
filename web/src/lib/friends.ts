@@ -37,7 +37,7 @@ export type WallPostItem = {
   id: string;
   body: string;
   created_at: string;
-  author: { id: string; name: string; username: string | null };
+  author: { id: string; name: string; username: string | null; avatar_id: string | null };
 };
 
 const displayName = `COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name)`;
@@ -163,7 +163,8 @@ export async function listWallPosts(wallUserId: string, viewerId: string): Promi
   const rows = await db().prepare(`SELECT wall_posts.id, wall_posts.body, wall_posts.created_at,
     wall_posts.author_id AS author_id,
     COALESCE(NULLIF(trim(COALESCE(author.first_name,'') || ' ' || COALESCE(author.last_name,'')), ''), author.name) AS author_name,
-    author.username AS author_username
+    author.username AS author_username,
+    CASE WHEN author.avatar_data IS NOT NULL THEN author.id END AS author_avatar_id
     FROM wall_posts
     JOIN users AS author ON author.id = wall_posts.author_id
     WHERE wall_posts.wall_user_id = ?
@@ -175,12 +176,13 @@ export async function listWallPosts(wallUserId: string, viewerId: string): Promi
     author_id: string;
     author_name: string;
     author_username: string | null;
+    author_avatar_id: string | null;
   }[];
   return rows.map((row) => ({
     id: row.id,
     body: row.body,
     created_at: row.created_at,
-    author: { id: row.author_id, name: row.author_name, username: row.author_username },
+    author: { id: row.author_id, name: row.author_name, username: row.author_username, avatar_id: row.author_avatar_id },
   }));
 }
 
@@ -200,7 +202,7 @@ export async function createWallPost(wallUserId: string, authorId: string, body:
     .run(id, wallUserId, authorId, trimmed);
   const author = await db().prepare(`SELECT id,
     COALESCE(NULLIF(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')), ''), name) AS name,
-    username FROM users WHERE id = ?`).get(authorId) as { id: string; name: string; username: string | null };
+    username, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id FROM users WHERE id = ?`).get(authorId) as { id: string; name: string; username: string | null; avatar_id: string | null };
   const created = await db().prepare("SELECT created_at FROM wall_posts WHERE id = ?").get(id) as { created_at: string };
   return { id, body: trimmed, created_at: created.created_at, author };
 }
