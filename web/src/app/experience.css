@@ -210,7 +210,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-top-navigation { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: min(640px,calc(100% - 32px)); height: 72px; margin: 0 auto; }
 .dashboard-nav-item { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #777e79; cursor: pointer; transition: color 180ms ease; }
 .dashboard-nav-item:hover,.dashboard-nav-item[aria-pressed="true"] { color: #00723f; }
-.dashboard-feed-badge { position: absolute; top: 6px; left: calc(50% + 5px); display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #d92d36; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; }
+.dashboard-nav-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
+.dashboard-feed-badge { position: absolute; top: -8px; right: -10px; z-index: 1; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #d92d36; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; }
 .dashboard-feed-refresh { position: sticky; top: 80px; z-index: 44; display: flex; justify-content: center; width: 100%; margin: 14px 0 10px; pointer-events: none; }
 .dashboard-feed-refresh-pill { pointer-events: auto; min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #00723f; color: #fff; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; box-shadow: 0 8px 20px rgba(0, 114, 63, 0.18); cursor: pointer; }
 .dashboard-feed-refresh-pill:hover { background: #065f36; }
@@ -756,7 +757,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 @media (max-width: 600px) {
   .dashboard-top-navigation { height: 64px; }
   .dashboard-nav-item svg { width: 23px; height: 23px; }
-  .dashboard-feed-badge { top: 5px; left: calc(50% + 4px); }
+  .dashboard-feed-badge { top: -7px; right: -9px; }
   .dashboard-feed-refresh { top: 128px; margin: 12px 0 8px; }
   .dashboard-header { width: calc(100% - 24px); }
   .dashboard-brand { top: 12px; left: 12px; width: 108px; height: 40px; }

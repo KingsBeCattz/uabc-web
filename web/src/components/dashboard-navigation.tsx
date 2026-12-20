@@ -328,8 +328,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
             title={label}
             onClick={() => selectNav(id)}
           >
-            <Icon size={26} strokeWidth={1.8} aria-hidden={true} />
-            {id === "feed" && unreadFeed > 0 && <span className="dashboard-feed-badge" aria-hidden="true">{unreadFeed > 9 ? "9+" : unreadFeed}</span>}
+            <span className="dashboard-nav-icon"><Icon size={26} strokeWidth={1.8} aria-hidden={true} />{id === "feed" && unreadFeed > 0 && <span className="dashboard-feed-badge" aria-hidden="true">{unreadFeed > 9 ? "9+" : unreadFeed}</span>}</span>
           </button>,
         )}
       </nav>
