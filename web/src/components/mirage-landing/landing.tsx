@@ -30,13 +30,11 @@ const columns = [
     { label: "Reseñas", href: "/#feature-resenas" },
     { label: "Comunidad", href: "/#feature-comunidad" },
   ] },
-  { title: "Recursos", links: [
-    { label: "Terms", href: "/terms" },
-    { label: "Notice", href: "/terms/notice" },
-    { label: "Agreement", href: "/terms/agreement" },
+  { title: "Términos", links: [
+    { label: "Aviso", href: "/terms/notice" },
+    { label: "Acuerdo", href: "/terms/agreement" },
   ] },
-  { title: "Compañía", links: [
-    { label: "Status", href: "/status" },
+  { title: "Status", links: [
     { label: "Uptime", href: "/status/uptime" },
     { label: "Sharding", href: "/status/sharding" },
   ] },
@@ -44,7 +42,7 @@ const columns = [
 ];
 
 const navItems: { label: string; href: string; external?: boolean; menu?: { label: string; href: string }[] }[] = [
-  { label: "Features", href: "/#feature-cards", menu: [
+  { label: "Funciones", href: "/#feature-cards", menu: [
     { label: "Generador", href: "/#feature-generador" },
     { label: "Recalcula", href: "/#feature-recalcula" },
     { label: "Prioridad", href: "/#feature-prioridad" },
@@ -53,9 +51,9 @@ const navItems: { label: string; href: string; external?: boolean; menu?: { labe
   ] },
   { label: "Ranking", href: "/#ranking", menu: [{ label: "Tijuana", href: "/#ranking" }, { label: "Mexicali", href: "/#ranking" }, { label: "Ensenada", href: "/#ranking" }] },
   { label: "Blog", href: "/blog" },
-  { label: "Terms", href: "/terms", menu: [{ label: "Notice", href: "/terms/notice" }, { label: "Agreement", href: "/terms/agreement" }] },
+  { label: "Términos", href: "/terms", menu: [{ label: "Aviso", href: "/terms/notice" }, { label: "Acuerdo", href: "/terms/agreement" }] },
   { label: "Status", href: "/status", menu: [{ label: "Uptime", href: "/status/uptime" }, { label: "Sharding", href: "/status/sharding" }] },
-  { label: "Support", href: "https://discord.gg/uabc", external: true },
+  { label: "Soporte", href: "https://discord.gg/uabc", external: true },
 ];
 
 const heroMessages = [
@@ -545,7 +543,7 @@ function TradingCardsSection({
         <div className="phantom-cards-controls">
           <div className="phantom-tools-chip">
             <ShuffleIcon />
-            <span>Features</span>
+            <span>Funciones</span>
           </div>
 
           <div className="phantom-tools-arrows">
