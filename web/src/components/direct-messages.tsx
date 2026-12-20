@@ -7,7 +7,7 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
 import { canManageTickets, canModerateMessages } from "@/lib/staff";
-import { parseTicketPeer } from "@/lib/support-tickets";
+import { parseTicketPeer } from "@/lib/ticket-peer";
 
 type Thread = {
   id: string;
