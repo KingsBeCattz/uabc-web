@@ -82,8 +82,10 @@ export async function listOutgoingFriendRequests(userId: string): Promise<Friend
     ORDER BY friendships.created_at DESC`).all(userId) as FriendRequestItem[];
 }
 
-export async function listFriendSuggestions(userId: string, limit = 8): Promise<FriendSuggestion[]> {
-  const capped = Math.min(Math.max(1, Math.floor(limit) || 8), 24);
+export async function listFriendSuggestions(userId: string, limit = 5, excludeIds: string[] = []): Promise<FriendSuggestion[]> {
+  const capped = Math.min(Math.max(1, Math.floor(limit) || 5), 24);
+  const excluded = [...new Set(excludeIds.filter(Boolean))].slice(0, 40);
+  const excludeClause = excluded.length ? `AND users.id NOT IN (${excluded.map(() => "?").join(",")})` : "";
   return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username,
     ${avatarId} AS avatar_id, users.campus, users.faculty,
     (${userXpSql("users.id")}) AS xp
@@ -95,11 +97,12 @@ export async function listFriendSuggestions(userId: string, limit = 8): Promise<
         WHERE (friendships.requester_id = ? AND friendships.addressee_id = users.id)
            OR (friendships.addressee_id = ? AND friendships.requester_id = users.id)
       )
+      ${excludeClause}
     ORDER BY
       CASE WHEN me.campus IS NOT NULL AND users.campus = me.campus THEN 0 ELSE 1 END,
       CASE WHEN me.faculty IS NOT NULL AND users.faculty = me.faculty THEN 0 ELSE 1 END,
-      users.created_at DESC
-    LIMIT ?`).all(userId, userId, userId, userId, capped) as FriendSuggestion[];
+      RANDOM()
+    LIMIT ?`).all(userId, userId, userId, userId, ...excluded, capped) as FriendSuggestion[];
 }
 
 export async function createFriendRequest(requesterId: string, addresseeId: string): Promise<FriendshipRow> {

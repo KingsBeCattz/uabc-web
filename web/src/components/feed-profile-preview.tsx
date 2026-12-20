@@ -19,12 +19,13 @@ type Profile = {
 
 type FriendshipState = { id: string; status: "pending" | "accepted"; requester_id: string } | null;
 
-export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessage }: {
+export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessage, onOpenFullProfile }: {
   userId: string | null;
   anchor: HTMLElement | null;
   viewerId: string;
   onClose: () => void;
   onMessage: (userId: string) => void;
+  onOpenFullProfile: (userId: string) => void;
 }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [friendship, setFriendship] = useState<FriendshipState>(null);
@@ -79,23 +80,25 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
     <Popover.Dialog className="feed-profile-panel">
       <Popover.Heading className="sr-only">Perfil de {shown?.name ?? "usuario"}</Popover.Heading>
       {error ? <p className="feed-profile-state" role="alert">{error}</p> : shown ? <>
-        {shown.has_banner ? <div className="feed-profile-banner"><img src={`/api/auth/banner?user=${encodeURIComponent(shown.id)}`} alt="" /></div> : null}
-        <div className="feed-profile-content">
-          <div className="feed-profile-top" data-banner={Boolean(shown.has_banner)}>
-            <Avatar className="feed-profile-avatar" size="lg"><Avatar.Image src={shown.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(shown.id)}` : defaultAvatarFor(shown.name)} alt="" /><Avatar.Fallback><UserRound size={24} aria-hidden="true" /></Avatar.Fallback></Avatar>
-            {shown.id !== viewerId && <div className="feed-profile-actions">
-              <Button variant="outline" size="sm" className="feed-profile-message" isDisabled={friendBusy || friendship?.status === "accepted" || (friendship?.status === "pending" && friendship.requester_id === viewerId)} onPress={() => void requestFriendship()}><UserPlus size={15} aria-hidden="true" /> {friendLabel}</Button>
-              <Button variant="outline" size="sm" className="feed-profile-message" onPress={() => { onClose(); onMessage(shown.id); }}><MessageCircle size={15} aria-hidden="true" /> Mensaje</Button>
-            </div>}
+        <button type="button" className="feed-profile-open" onClick={() => { onClose(); onOpenFullProfile(shown.id); }}>
+          {shown.has_banner ? <div className="feed-profile-banner"><img src={`/api/auth/banner?user=${encodeURIComponent(shown.id)}`} alt="" /></div> : null}
+          <div className="feed-profile-content">
+            <div className="feed-profile-top" data-banner={Boolean(shown.has_banner)}>
+              <Avatar className="feed-profile-avatar" size="lg"><Avatar.Image src={shown.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(shown.id)}` : defaultAvatarFor(shown.name)} alt="" /><Avatar.Fallback><UserRound size={24} aria-hidden="true" /></Avatar.Fallback></Avatar>
+            </div>
+            <div className="feed-profile-identity"><strong>{shown.name}</strong>{shown.handle && <span>@{shown.handle}</span>}</div>
+            {shown.bio && <p className="feed-profile-bio">{shown.bio}</p>}
+            {(shown.campus || shown.career) && <dl className="feed-profile-details">
+              {shown.campus && <div><dt>Ubicación</dt><dd>{shown.campus}</dd></div>}
+              {shown.career && <div><dt>Carrera</dt><dd>{shown.career}</dd></div>}
+            </dl>}
+            <span className="feed-profile-hint">Ver perfil completo</span>
           </div>
-          <div className="feed-profile-identity"><strong>{shown.name}</strong>{shown.handle && <span>@{shown.handle}</span>}</div>
-          {shown.bio && <p className="feed-profile-bio">{shown.bio}</p>}
-          {(shown.campus || shown.faculty || shown.career) && <dl className="feed-profile-details">
-            {shown.campus && <div><dt>Campus</dt><dd>{shown.campus}</dd></div>}
-            {shown.faculty && <div><dt>Facultad</dt><dd>{shown.faculty}</dd></div>}
-            {shown.career && <div><dt>Carrera</dt><dd>{shown.career}</dd></div>}
-          </dl>}
-        </div>
+        </button>
+        {shown.id !== viewerId && <div className="feed-profile-actions feed-profile-actions-bar">
+          <Button variant="outline" size="sm" className="feed-profile-message" isDisabled={friendBusy || friendship?.status === "accepted" || (friendship?.status === "pending" && friendship.requester_id === viewerId)} onPress={() => void requestFriendship()}><UserPlus size={15} aria-hidden="true" /> {friendLabel}</Button>
+          <Button variant="outline" size="sm" className="feed-profile-message" onPress={() => { onClose(); onMessage(shown.id); }}><MessageCircle size={15} aria-hidden="true" /> Mensaje</Button>
+        </div>}
       </> : <p className="feed-profile-state" role="status">Cargando perfil…</p>}
     </Popover.Dialog>
   </Popover.Content>;

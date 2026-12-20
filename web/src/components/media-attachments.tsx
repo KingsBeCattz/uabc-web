@@ -91,7 +91,7 @@ function MediaLightbox({ images, index, onClose, onIndex }: { images: MediaItem[
   </div>, document.body);
 }
 
-export function MediaGallery({ json }: { json?: string | null }) {
+export function MediaGallery({ json, onImageOpen }: { json?: string | null; onImageOpen?: (index: number) => void }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   let items: MediaItem[] = [];
   try { items = JSON.parse(json || "[]") as MediaItem[]; } catch { return null; }
@@ -99,7 +99,7 @@ export function MediaGallery({ json }: { json?: string | null }) {
   const images = items.filter(item => item.mime.startsWith("image/"));
   const documents = items.filter(item => !item.mime.startsWith("image/"));
   return <div className="media-gallery">
-    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map((item, index) => <button type="button" onClick={() => setSelectedIndex(index)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
+    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map((item, index) => <button type="button" onClick={() => onImageOpen ? onImageOpen(index) : setSelectedIndex(index)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
     {documents.length > 0 && <div className="media-gallery-files">{documents.map(item => <a href={`/api/media/${encodeURIComponent(item.id)}`} key={item.id} download={item.filename}><FileText size={17} /><span>{item.filename}</span><small>{(item.size / 1024).toFixed(0)} KB</small></a>)}</div>}
     {selectedIndex !== null && <MediaLightbox images={images} index={selectedIndex} onClose={() => setSelectedIndex(null)} onIndex={setSelectedIndex} />}
   </div>;

@@ -488,7 +488,13 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-wall-post-body span,.profile-wall-post-body time { color: #748078; font-size: 12px; }
 .profile-wall-post-body p { margin: 0; color: #27342b; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .profile-wall-friend-list,.profile-wall-suggestion-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.profile-wall-suggestion-list { max-height: min(420px,52vh); overflow: auto; padding-right: 2px; }
+.profile-wall-suggestion-list { overflow: visible; }
+.profile-wall-refresh { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: #526057; cursor: pointer; }
+.profile-wall-refresh:hover { background: #f2f5f2; color: #00723f; }
+.profile-wall-refresh:disabled { opacity: .55; cursor: wait; }
+.profile-wall-refresh svg[data-spin] { animation: profile-wall-spin 700ms linear infinite; }
+@keyframes profile-wall-spin { to { transform: rotate(360deg); } }
+.profile-wall-suggestion-pfp-button { display: block; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .profile-wall-friend-list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .profile-wall-friend-list span { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .profile-wall-friend-list strong { overflow: hidden; color: #202420; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
@@ -496,7 +502,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-wall-suggestion { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 10px; align-items: start; min-width: 0; }
 .profile-wall-suggestion-pfp { display: block; width: 48px; height: 48px; border: 1px solid #d7e0d9; border-radius: 10px; object-fit: cover; object-position: center; background: #f4f7f4; image-rendering: auto; }
 .profile-wall-suggestion-body { display: grid; gap: 8px; min-width: 0; }
-.profile-wall-suggestion-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.profile-wall-suggestion-head { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .profile-wall-suggestion-head strong { flex: 1; min-width: 0; overflow: hidden; color: #202420; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .profile-wall-suggestion-head .level-badge { display: inline-flex; align-items: center; flex: none; min-height: 19px; padding: 1px 5px; border: 1px solid var(--level-border); border-radius: 6px; background: var(--level-bg); color: var(--level-ink); font-size: 10px; font-weight: 700; line-height: 14px; white-space: nowrap; }
 .profile-wall-suggestion-add { justify-self: start; }
@@ -732,6 +738,42 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-card-author .feed-card-handle { font-size: 14px; }
 .feed-profile-popover { z-index: 70; width: min(320px,calc(100vw - 24px)); overflow: hidden; border: 1px solid #dfe6e0; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(24,45,30,.12); }
 .feed-profile-panel { padding: 0; }
+.feed-profile-open { display: grid; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; color: inherit; cursor: pointer; }
+.feed-profile-hint { display: block; margin-top: 10px; color: #00723f; font-size: 12px; font-weight: 600; }
+.feed-profile-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.feed-card { cursor: pointer; }
+.feed-post-detail { position: fixed; z-index: 220; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(12,20,15,.52); }
+.feed-post-detail-dialog { display: grid; grid-template-rows: auto minmax(0,1fr); width: min(640px,100%); max-height: min(900px,calc(100dvh - 48px)); overflow: hidden; border: 1px solid #dce4dd; border-radius: 20px; background: #fff; box-shadow: 0 24px 64px rgba(20,35,26,.24); }
+.feed-post-detail-header { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-bottom: 1px solid #e3e8e4; }
+.feed-post-detail-header button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #202420; cursor: pointer; }
+.feed-post-detail-header button:hover { background: #f2f5f2; }
+.feed-post-detail-body { overflow: auto; padding: 20px; }
+.feed-post-detail-author { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.feed-post-detail-author time { display: block; color: #748078; font-size: 12px; }
+.feed-comments.is-detail { margin-top: 16px; border-top: 1px solid #e3e8e4; padding-top: 16px; }
+.user-profile-modal { position: fixed; z-index: 225; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(12,20,15,.52); }
+.user-profile-dialog { display: grid; grid-template-rows: auto minmax(0,1fr); width: min(640px,100%); max-height: min(900px,calc(100dvh - 48px)); overflow: hidden; border: 1px solid #dce4dd; border-radius: 20px; background: #fff; box-shadow: 0 24px 64px rgba(20,35,26,.24); }
+.user-profile-header { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-bottom: 1px solid #e3e8e4; }
+.user-profile-header strong { flex: 1; }
+.user-profile-header button,.user-profile-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #202420; cursor: pointer; }
+.user-profile-banner { height: 160px; background: #dfe8e2 center/cover no-repeat; }
+.user-profile-banner[data-empty="true"] { background-image: linear-gradient(120deg,#e8f2ec,#d5e5db 45%,#c7d9ce); }
+.user-profile-body { overflow: auto; padding: 0 18px 18px; }
+.user-profile-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: -36px; margin-bottom: 12px; }
+.user-profile-avatar.avatar,.avatar.user-profile-avatar { --avatar-size: 88px; width: 88px; height: 88px; border: 4px solid #fff; border-radius: 18px; overflow: hidden; background: #f4f7f4; }
+.user-profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.user-profile-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.user-profile-identity strong { color: #202420; font-size: 20px; }
+.user-profile-identity span { color: #68746a; font-size: 14px; }
+.user-profile-bio { margin: 8px 0; color: #27342b; font-size: 14px; line-height: 1.45; }
+.user-profile-meta { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; color: #526057; font-size: 13px; }
+.user-profile-meta li { display: flex; gap: 8px; align-items: center; }
+.user-profile-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid #e3e8e4; }
+.user-profile-tabs button { min-height: 42px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #68746a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.user-profile-tabs button[aria-pressed="true"] { border-bottom-color: #00723f; color: #00723f; }
+.user-profile-item { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid #eef2ef; }
+.user-profile-item time,.user-profile-state { color: #748078; font-size: 12px; }
+.user-profile-item small { color: #748078; }
 .feed-profile-banner { height: 72px; background: #eff4f0; overflow: hidden; }
 .feed-profile-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feed-profile-content { padding: 16px; }

@@ -2,10 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Avatar, Button, Card, Typography } from "@heroui/react";
-import { Check, FileText, MapPin, GraduationCap, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
+import { Check, FileText, MapPin, GraduationCap, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
+import { FeedProfilePreview } from "@/components/feed-profile-preview";
+import { UserProfileModal } from "@/components/user-profile-modal";
 
 export type ProfileFriend = {
   id: string;
@@ -118,12 +120,33 @@ export function ProfileWall({
   const [media, setMedia] = useState<ActivityMedia[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshingSuggestions, setRefreshingSuggestions] = useState(false);
+  const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
+  const [fullProfileId, setFullProfileId] = useState<string | null>(null);
+
+  async function loadSuggestions(exclude: string[] = []) {
+    const params = new URLSearchParams({ limit: "5" });
+    exclude.forEach((id) => params.append("exclude", id));
+    const response = await fetch(`/api/friends/suggestions?${params}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json() as { suggestions?: ProfileSuggestion[] };
+    setSuggestions((data.suggestions ?? []).slice(0, 5));
+  }
+
+  async function refreshSuggestions() {
+    if (refreshingSuggestions) return;
+    setRefreshingSuggestions(true);
+    try {
+      await loadSuggestions(suggestions.map((person) => person.id));
+    } finally {
+      setRefreshingSuggestions(false);
+    }
+  }
 
   async function loadSocial() {
     try {
-      const [friendsRes, suggestionsRes, postsRes, mediaRes] = await Promise.all([
+      const [friendsRes, postsRes, mediaRes] = await Promise.all([
         fetch("/api/friends", { cache: "no-store" }),
-        fetch("/api/friends/suggestions", { cache: "no-store" }),
         fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=posts`, { cache: "no-store" }),
         fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=media`, { cache: "no-store" }),
       ]);
@@ -132,10 +155,7 @@ export function ProfileWall({
         setFriends(data.friends ?? []);
         setIncoming(data.incoming ?? []);
       }
-      if (suggestionsRes.ok) {
-        const data = await suggestionsRes.json() as { suggestions?: ProfileSuggestion[] };
-        setSuggestions(data.suggestions ?? []);
-      }
+      await loadSuggestions();
       if (postsRes.ok) {
         const data = await postsRes.json() as { posts?: ActivityPost[] };
         setPosts(data.posts ?? []);
@@ -298,22 +318,29 @@ export function ProfileWall({
           </li>)}</ul>
         </Card>}
         <Card className="dashboard-info-card profile-wall-panel">
-          <Typography type="h3">Sugerencias</Typography>
-          {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.map((person) => <li key={person.id} className="profile-wall-suggestion">
-            <img
-              className="profile-wall-suggestion-pfp"
-              src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
-              alt=""
-              width={48}
-              height={48}
-              loading="lazy"
-              decoding="async"
-            />
+          <div className="profile-wall-panel-head">
+            <Typography type="h3">Sugerencias</Typography>
+            <button type="button" className="profile-wall-refresh" aria-label="Actualizar sugerencias" title="Actualizar" disabled={refreshingSuggestions} onClick={() => void refreshSuggestions()}>
+              <RefreshCw size={16} data-spin={refreshingSuggestions || undefined} />
+            </button>
+          </div>
+          {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.slice(0, 5).map((person) => <li key={person.id} className="profile-wall-suggestion">
+            <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver mini perfil de ${person.name}`} onClick={(event) => setProfileSelection({ userId: person.id, anchor: event.currentTarget })}>
+              <img
+                className="profile-wall-suggestion-pfp"
+                src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
+                alt=""
+                width={48}
+                height={48}
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
             <div className="profile-wall-suggestion-body">
-              <div className="profile-wall-suggestion-head">
+              <button type="button" className="profile-wall-suggestion-head" onClick={(event) => setProfileSelection({ userId: person.id, anchor: event.currentTarget })}>
                 <strong title={person.name}>{person.name}</strong>
                 <LevelBadge xp={person.xp ?? 0} />
-              </div>
+              </button>
               <Button size="sm" variant="outline" className="profile-wall-suggestion-add" onPress={() => void sendRequest(person.id)}><UserPlus size={14} />Agregar</Button>
             </div>
           </li>)}</ul> : <p className="profile-wall-empty">No hay sugerencias por ahora.</p>}
@@ -321,6 +348,15 @@ export function ProfileWall({
       </aside>
     </div>}
 
+    <FeedProfilePreview
+      userId={profileSelection?.userId ?? null}
+      anchor={profileSelection?.anchor ?? null}
+      viewerId={userId}
+      onClose={() => setProfileSelection(null)}
+      onMessage={() => setMessage("Abre Mensajes desde el feed para escribirle.")}
+      onOpenFullProfile={setFullProfileId}
+    />
+    <UserProfileModal userId={fullProfileId} viewerId={userId} onClose={() => setFullProfileId(null)} onMessage={() => setMessage("Abre Mensajes desde el feed para escribirle.")} />
     {message && <p role="status" className="dashboard-form-message">{message}</p>}
   </div>;
 }
