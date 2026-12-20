@@ -2,14 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Button, Popover } from "@heroui/react";
-import { MessageCircle, UserPlus, UserRound } from "lucide-react";
+import { BadgeCheck, GraduationCap, Link2, MapPin, MessageCircle, UserPlus, UserRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
   id: string;
   name: string;
   handle: string | null;
   bio: string | null;
+  website: string | null;
+  role?: string;
   has_avatar: number;
   has_banner: number;
   campus: string | null;
@@ -88,10 +91,12 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
             </div>
             <div className="feed-profile-identity"><strong>{shown.name}</strong>{shown.handle && <span>@{shown.handle}</span>}</div>
             {shown.bio && <p className="feed-profile-bio">{shown.bio}</p>}
-            {(shown.campus || shown.career) && <dl className="feed-profile-details">
-              {shown.campus && <div><dt>Ubicación</dt><dd>{shown.campus}</dd></div>}
-              {shown.career && <div><dt>Carrera</dt><dd>{shown.career}</dd></div>}
-            </dl>}
+            {(shown.campus || shown.career || showsStaffBadge(shown.role) || shown.website) && <ul className="feed-profile-meta">
+              {shown.campus && <li><MapPin size={14} aria-hidden="true" /><span>{shown.campus}</span></li>}
+              {shown.career && <li><GraduationCap size={14} aria-hidden="true" /><span>{shown.career}</span></li>}
+              {showsStaffBadge(shown.role) && <li className="feed-profile-staff"><BadgeCheck size={14} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
+              {shown.website && <li><Link2 size={14} aria-hidden="true" /><span>{shown.website.replace(/^https?:\/\//i, "")}</span></li>}
+            </ul>}
           </div>
         </button>
         {shown.id !== viewerId && <div className="feed-profile-actions feed-profile-actions-bar">

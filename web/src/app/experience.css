@@ -897,10 +897,12 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-profile-identity strong { color: #202420; font-size: 16px; line-height: 1.25; font-weight: 600; }
 .feed-profile-identity span { color: #778078; font-size: 13px; }
 .feed-profile-bio { margin: 12px 0 0; color: #28332b; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.feed-profile-details { display: grid; gap: 8px; margin: 16px 0 0; }
-.feed-profile-details div { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 12px; align-items: baseline; }
-.feed-profile-details dt { color: #778078; font-size: 12px; }
-.feed-profile-details dd { min-width: 0; margin: 0; color: #28332b; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.feed-profile-meta { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; color: #5f6b62; font-size: 13px; line-height: 1.35; }
+.feed-profile-meta li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.feed-profile-meta span { min-width: 0; overflow-wrap: anywhere; }
+.feed-profile-meta svg { flex: none; margin-top: 1px; color: var(--uabc-green); }
+.feed-profile-staff { color: var(--uabc-green); font-weight: 650; }
+.feed-profile-staff span { color: inherit; }
 .feed-profile-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .feed-profile-message { flex: none; gap: 6px; min-height: 32px; margin-top: 4px; background: #fff; }
 .feed-profile-state { min-height: 96px; margin: 0; padding: 24px; color: #778078; font-size: 13px; }

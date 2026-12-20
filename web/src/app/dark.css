@@ -171,7 +171,8 @@ html[data-app-theme="dark"] :is(.dashboard-profile-fields input,.dashboard-profi
 }
 html[data-app-theme="dark"] :is(input,textarea)::placeholder { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-composer-field textarea { color: var(--app-dark-text); }
-html[data-app-theme="dark"] :is(.feed-profile-identity span,.feed-profile-details dt,.feed-profile-state,.feed-profile-bio,.feed-profile-details dd,.feed-activity-detail,.feed-comment-state,.dashboard-notification-content .dashboard-notification-detail,.dashboard-ranking-card-header span,.dashboard-ranking-stars small) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.feed-profile-identity span,.feed-profile-state,.feed-profile-bio,.feed-profile-meta,.feed-activity-detail,.feed-comment-state,.dashboard-notification-content .dashboard-notification-detail,.dashboard-ranking-card-header span,.dashboard-ranking-stars small) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.feed-profile-meta svg,.feed-profile-staff) { color: var(--app-dark-green); }
 html[data-app-theme="dark"] :is(.feed-profile-message,.dashboard-profile-upload input[type="file"]::file-selector-button,.media-picker-preview,.media-gallery-files a,.save-schedule-option,.save-schedule-check) { background-color: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-schedules-empty { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-schedules-empty-icon { color: var(--app-dark-green); }
