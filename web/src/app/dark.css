@@ -196,7 +196,7 @@ html[data-app-theme="dark"] .feed-coverage h2,html[data-app-theme="dark"] .feed-
 html[data-app-theme="dark"] .feed-coverage-logo { filter: none; opacity: 1; }
 html[data-app-theme="dark"] .feed-coverage-panel { border-color: rgba(255,255,255,.22); }
 html[data-app-theme="dark"] .feed-coverage-track { background: rgba(255,255,255,.08); }
-html[data-app-theme="dark"] .feed-coverage-fill { background: #3db87a; }
+html[data-app-theme="dark"] .feed-coverage-fill { background: var(--app-dark-green); }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,
