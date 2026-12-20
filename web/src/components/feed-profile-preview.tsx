@@ -76,8 +76,8 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
 
   const shown = profile?.id === userId ? profile : null;
   const friendLabel = friendship?.status === "accepted" ? "Amigos" : friendship?.status === "pending" ? (friendship.requester_id === viewerId ? "Solicitud enviada" : "Responder en perfil") : "Agregar";
-  return <Popover.Content className="feed-profile-popover" isOpen={Boolean(userId && anchor)} onOpenChange={open => { if (!open) { onClose(); setProfile(null); setFriendship(null); setError(""); } }} triggerRef={triggerRef} placement="bottom start" offset={8}>
-    <Popover.Dialog className="feed-profile-panel">
+  return <Popover.Content className="feed-profile-popover" isOpen={Boolean(userId && anchor)} onOpenChange={open => { if (!open) { onClose(); setProfile(null); setFriendship(null); setError(""); } }} triggerRef={triggerRef} placement="bottom start" offset={10}>
+    <Popover.Dialog className="feed-profile-panel" key={userId ?? "closed"}>
       <Popover.Heading className="sr-only">Perfil de {shown?.name ?? "usuario"}</Popover.Heading>
       {error ? <p className="feed-profile-state" role="alert">{error}</p> : shown ? <>
         <button type="button" className="feed-profile-open" onClick={() => { onClose(); onOpenFullProfile(shown.id); }}>

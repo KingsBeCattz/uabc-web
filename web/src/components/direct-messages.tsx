@@ -5,6 +5,7 @@ import { Avatar, Button, Card } from "@heroui/react";
 import { ArrowLeft, ChevronDown, MessageCircle, Send, UserRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
+import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; message_id: string; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string; read_at: string | null };
@@ -44,26 +45,49 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
   const activeOpen = useRef(open);
   const onUnreadRef = useRef(onUnreadChange);
   const seen = useRef<Record<string, string>>({});
+  const notified = useRef<Record<string, string>>({});
+  const lastThreadMessage = useRef<string | null>(null);
   const initialized = useRef(false);
   activePeer.current = peer;
   activeOpen.current = open;
   onUnreadRef.current = onUnreadChange;
 
   function updateUnread(nextThreads: Thread[]) {
-    if (!initialized.current) {
+    const firstPass = !initialized.current;
+    if (firstPass) {
       const stored = window.localStorage.getItem(`uabc-messages-seen:${userId}`);
       try { seen.current = JSON.parse(stored ?? "{}"); }
       catch { seen.current = {}; }
       initialized.current = true;
       if (stored === null) for (const thread of nextThreads) seen.current[thread.id] = thread.message_id;
+      for (const thread of nextThreads) notified.current[thread.id] = thread.message_id;
     }
     let changed = false;
-    for (const thread of nextThreads) if ((activeOpen.current && activePeer.current === thread.id) || thread.sender_id === userId) {
-      if (seen.current[thread.id] !== thread.message_id) { seen.current[thread.id] = thread.message_id; changed = true; }
+    let shouldChime = false;
+    for (const thread of nextThreads) {
+      const viewing = activeOpen.current && activePeer.current === thread.id;
+      if (viewing || thread.sender_id === userId) {
+        if (seen.current[thread.id] !== thread.message_id) { seen.current[thread.id] = thread.message_id; changed = true; }
+      }
+      if (notified.current[thread.id] !== thread.message_id) {
+        if (!firstPass && thread.sender_id !== userId && !viewing) shouldChime = true;
+        notified.current[thread.id] = thread.message_id;
+      }
     }
     if (changed || initialized.current) window.localStorage.setItem(`uabc-messages-seen:${userId}`, JSON.stringify(seen.current));
     onUnreadRef.current(nextThreads.filter(thread => thread.sender_id !== userId && seen.current[thread.id] !== thread.message_id).length);
+    if (shouldChime) playMessageTone();
   }
+
+  useEffect(() => {
+    const unlock = () => unlockMessageTone();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -92,6 +116,7 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
     if (!peer) return;
     setPeerUser(null);
     setMessages([]);
+    lastThreadMessage.current = null;
     let current = true;
     const refresh = async () => {
       try {
@@ -105,6 +130,18 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
     const timer = window.setInterval(refresh, 10000);
     return () => { current = false; window.clearInterval(timer); };
   }, [peer]);
+
+  useEffect(() => {
+    if (!peer || !messages.length) return;
+    const last = messages[messages.length - 1];
+    if (lastThreadMessage.current === null) {
+      lastThreadMessage.current = last.id;
+      return;
+    }
+    if (last.id === lastThreadMessage.current) return;
+    lastThreadMessage.current = last.id;
+    if (last.sender_id !== userId) playMessageTone();
+  }, [messages, peer, userId]);
 
   useEffect(() => { if (threadScroll.current) threadScroll.current.scrollTop = threadScroll.current.scrollHeight; }, [messages]);
 
