@@ -8,6 +8,45 @@ import { gridPrograms } from "./engineering-catalog";
 import { careerName } from "./career-names";
 import type { Offering } from "./scheduler";
 
+/** Map a career to its published tronco común key so schedules merge both offerings. */
+export function resolveImportedCore(campus: string, faculty: string, name: string, key: string): string {
+  if (/^Tronco común/i.test(name) || /^TRONCO COMUN/i.test(name)) return key;
+
+  if (faculty === "Facultad de Ciencias") {
+    return name.startsWith("Biología")
+      ? "Tronco común de Ciencias Naturales · Ensenada"
+      : "Tronco común de Ciencias Exactas · Ensenada";
+  }
+
+  if (faculty === "Facultad de Pedagogía e Innovación Educativa") {
+    return "Tronco común de Pedagogía · Mexicali";
+  }
+
+  if (faculty === "Facultad de Ciencias Administrativas y Sociales") {
+    if (/Administración de Empresas|Contaduría|Inteligencia de Negocios/i.test(name)) {
+      return "Tronco común de Ciencias Administrativas · Ensenada";
+    }
+    return "Tronco común de Ciencias Sociales · Ensenada";
+  }
+
+  if (faculty === "Facultad de Ciencias Humanas") {
+    return "Tronco común de Ciencias Sociales · Mexicali";
+  }
+
+  if (faculty === "Facultad de Ciencias Químicas e Ingeniería") {
+    if (/Química|Químico/i.test(name)) {
+      return "Tronco común (Área de Ciencias Químicas) · Tijuana";
+    }
+    return "Tronco común (Área de Ingeniería) · Tijuana";
+  }
+
+  if (/Arquitectura|Diseño Gráfico|Diseño Industrial/i.test(name) && campus === "Tijuana") {
+    return "Tronco común de Arquitectura y Diseño · Tijuana";
+  }
+
+  return key;
+}
+
 const mergedExtra = new Map<string, { campus: string; faculty: string; name: string; rows: (typeof additional[number]["rows"][number])[]; urls: string[] }>();
 for (const program of [...additional, ...recent, ...sciences]) {
   const id = `${program.campus}:${program.faculty}:${program.name}`;
@@ -26,7 +65,7 @@ const extra = [...mergedExtra.values()].map(({ campus, faculty, name, rows, urls
     id: `${key}-${row.grupoPagina}-${row.control}-${row.clave}-${row.tipo}`,
     tipo: row.tipo as Offering["tipo"], sesiones: row.sesiones as Offering["sesiones"],
   }));
-  return { campus, faculty, key, name, urls, offerings, core: key };
+  return { campus, faculty, key, name, urls, offerings, core: resolveImportedCore(campus, faculty, name, key) };
 });
 
 export const importedPrograms = [
@@ -39,8 +78,9 @@ export const importedPrograms = [
       return { ...row, id, carrera: key, plan: "", control: id, tipo: "C",
         capacidad: null, salon: null, docente: "", sesiones: row.sesiones as Offering["sesiones"] };
     });
-    return { campus: "Tijuana", faculty: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
-      key, name: program.name, urls: [program.url], offerings, core: key };
+    const faculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
+    return { campus: "Tijuana", faculty, key, name: program.name, urls: [program.url], offerings,
+      core: resolveImportedCore("Tijuana", faculty, program.name, key) };
   }),
   ...gridPrograms.map(p => ({
     ...p, urls: [p.url],

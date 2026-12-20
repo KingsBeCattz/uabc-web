@@ -149,19 +149,19 @@ function cartesian<T>(groups: T[][]): T[][] {
 
 const catalogByCareer = new Map<string, Course[]>();
 
+/** Sibling tronco (or legacy common pool) whose offerings merge into this career's catalog. */
+export function coreForCareer(career: string): string {
+  return importedByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
+    ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
+    : commonCareer);
+}
+
 /** The PDF lists C/T/L/P separately; options combine one control per present type within a page group. */
 export function coursesForCareer(career: string): Course[] {
   const cached = catalogByCareer.get(career);
   if (cached) return cached;
   if (!programs.includes(career)) return [];
-  const sciences = importedByKey.get(career)?.faculty === "Facultad de Ciencias";
-  const pedagogy = importedByKey.get(career)?.faculty === "Facultad de Pedagogía e Innovación Educativa";
-  const core = sciences && !career.startsWith("Tronco común")
-    ? `${career.startsWith("Biología") ? "Tronco común de Ciencias Naturales" : "Tronco común de Ciencias Exactas"} · Ensenada`
-    : pedagogy && !career.startsWith("Tronco común") ? "Tronco común de Pedagogía · Mexicali"
-    : importedByKey.get(career)?.core ?? (career.startsWith("TRONCO COMUN") ? career : rawCatalog.carrerasEnsenada.includes(career)
-    ? (career === "BIOLOGO" ? "TRONCO COMUN DE CIENCIAS NATURALES" : "TRONCO COMUN DE CIENCIAS EXACTAS")
-    : commonCareer);
+  const core = coreForCareer(career);
   const groups = new Map<string, Offering[]>();
   for (const offering of allOfferings) {
     if (offering.carrera !== career && offering.carrera !== core) continue;

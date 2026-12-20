@@ -10,6 +10,7 @@ import currentAdditional from "../data/additional-curricula.json";
 import currentMexicali from "../data/mexicali-curricula.json";
 import currentDesign from "../data/design-curricula.json";
 import currentMissing from "../data/missing-curricula.json";
+import { importedByKey } from "./faculty-catalog";
 import { type Course } from "./scheduler";
 
 export type CourseStage = "basica" | "disciplinaria" | "terminal" | "sin-confirmar";
@@ -35,11 +36,12 @@ for (const dataset of [currentFpie.byCareer, currentSciences.byCareer, currentFc
   }
 }
 currentCurricula[quarterlyCareer] = quarterlyFirst;
-const pedagogyCore = currentFpie.byCareer["Tronco común de Pedagogía · Mexicali"] as Record<string, CurriculumEntry>;
 function currentEntry(career: string, key: string): CurriculumEntry | undefined {
-  return currentCurricula[career]?.[key] ??
-    (career.endsWith("· Mexicali") && career.startsWith("Licenciatura en Docencia") || career === "Licenciatura en Psicopedagogía · Mexicali"
-      ? pedagogyCore[key] : undefined);
+  const direct = currentCurricula[career]?.[key];
+  if (direct) return direct;
+  const core = importedByKey.get(career)?.core;
+  if (core && core !== career) return currentCurricula[core]?.[key];
+  return undefined;
 }
 const sharedSemesters = new Map<string, Set<number>>();
 for (const courses of Object.values(curricula)) {

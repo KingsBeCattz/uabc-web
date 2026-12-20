@@ -2,7 +2,7 @@ import { faculties } from "./faculty-catalog";
 import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { describe, expect, it } from "vitest";
-import { catalogMeta, programs, careers, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
+import { catalogMeta, programs, careers, coreForCareer, coursesForCareer, offeredGroupCount, overlaps, teachersForCourse, weekdays } from "./scheduler";
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
@@ -49,8 +49,8 @@ describe("catálogo 2027-1", () => {
       expect(programs).toContain(name);
       const bundles = coursesForCareer(name).flatMap(course => course.bundles);
       expect(bundles.some(group => group.carrera === name)).toBe(true);
-      const site = name.split(" \u00b7 ")[1];
-      if (site) expect(bundles.every(group => group.carrera.endsWith(site))).toBe(true);
+      const core = coreForCareer(name);
+      expect(bundles.every(group => group.carrera === name || group.carrera === core)).toBe(true);
     }
     for (const core of programs.filter(name => name.startsWith("TRONCO COMUN"))) {
       const bundles = coursesForCareer(core).flatMap(course => course.bundles);
@@ -58,6 +58,26 @@ describe("catálogo 2027-1", () => {
       expect(bundles.every(bundle => bundle.carrera === core)).toBe(true);
     }
     expect(coursesForCareer("desconocida")).toEqual([]);
+  });
+
+  it("mezcla el tronco común al elegir una carrera de facultad", () => {
+    const industrial = coursesForCareer("Ingeniería Industrial · Tijuana");
+    expect(industrial.some(course => course.bundles.some(b =>
+      b.carrera === "Tronco común (Área de Ingeniería) · Tijuana"))).toBe(true);
+    expect(industrial.some(course => course.bundles.some(b =>
+      b.carrera === "Ingeniería Industrial · Tijuana"))).toBe(true);
+
+    const psicologia = coursesForCareer("Psicología · Ensenada");
+    expect(psicologia.some(course => course.bundles.some(b =>
+      b.carrera === "Tronco común de Ciencias Sociales · Ensenada"))).toBe(true);
+
+    const quimica = coursesForCareer("Ingeniería Química · Tijuana");
+    expect(quimica.some(course => course.bundles.some(b =>
+      b.carrera === "Tronco común (Área de Ciencias Químicas) · Tijuana"))).toBe(true);
+
+    const diseno = coursesForCareer("Diseño Gráfico · Valle de las Palmas");
+    expect(diseno.some(course => course.bundles.some(b =>
+      b.carrera === "Tronco común de Arquitectura y Diseño · Tijuana"))).toBe(true);
   });
 
   it("incluye tronco común y carreras de los tres campus", () => {
