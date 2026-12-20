@@ -6,11 +6,16 @@ import { Button } from "@heroui/react";
 import { X } from "lucide-react";
 
 type CropKind = "avatar" | "banner";
+type Handle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+type CropRect = { x: number; y: number; width: number; height: number };
 
 const presets: Record<CropKind, { aspect: number; outWidth: number; outHeight: number; label: string }> = {
   avatar: { aspect: 1, outWidth: 512, outHeight: 512, label: "Recortar foto" },
   banner: { aspect: 3, outWidth: 1500, outHeight: 500, label: "Recortar banner" },
 };
+
+const handles: Handle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+const minCrop = 72;
 
 function loadImage(url: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -19,6 +24,88 @@ function loadImage(url: string) {
     image.onerror = () => reject(new Error("No pudimos cargar la imagen."));
     image.src = url;
   });
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function fitCrop(stage: { width: number; height: number }, aspect: number): CropRect {
+  const maxWidth = Math.max(minCrop, stage.width * 0.92);
+  const maxHeight = Math.max(minCrop / aspect, stage.height * 0.86);
+  let width = maxWidth;
+  let height = width / aspect;
+  if (height > maxHeight) {
+    height = maxHeight;
+    width = height * aspect;
+  }
+  return {
+    width,
+    height,
+    x: (stage.width - width) / 2,
+    y: (stage.height - height) / 2,
+  };
+}
+
+function resizeCrop(crop: CropRect, handle: Handle, dx: number, dy: number, aspect: number, stage: { width: number; height: number }): CropRect {
+  let { x, y, width, height } = crop;
+  const right = x + width;
+  const bottom = y + height;
+  const useX = handle.includes("e") || handle.includes("w");
+  const useY = handle.includes("n") || handle.includes("s");
+
+  if (handle === "e" || handle === "w") {
+    if (handle === "e") width = clamp(width + dx, minCrop, stage.width - x);
+    else {
+      const nextX = clamp(x + dx, 0, right - minCrop);
+      width = right - nextX;
+      x = nextX;
+    }
+    height = width / aspect;
+    y = clamp(y + (crop.height - height) / 2, 0, stage.height - height);
+  } else if (handle === "n" || handle === "s") {
+    if (handle === "s") height = clamp(height + dy, minCrop / aspect, stage.height - y);
+    else {
+      const nextY = clamp(y + dy, 0, bottom - minCrop / aspect);
+      height = bottom - nextY;
+      y = nextY;
+    }
+    width = height * aspect;
+    x = clamp(x + (crop.width - width) / 2, 0, stage.width - width);
+  } else {
+    if (useX && handle.includes("e")) width = width + dx;
+    if (useX && handle.includes("w")) {
+      x += dx;
+      width -= dx;
+    }
+    if (useY && handle.includes("s")) height = height + dy;
+    if (useY && handle.includes("n")) {
+      y += dy;
+      height -= dy;
+    }
+    if (Math.abs(dx) * aspect >= Math.abs(dy)) height = width / aspect;
+    else width = height * aspect;
+    if (handle.includes("w")) x = right - width;
+    if (handle.includes("n")) y = bottom - height;
+    width = clamp(width, minCrop, stage.width);
+    height = width / aspect;
+    if (height > stage.height) {
+      height = stage.height;
+      width = height * aspect;
+    }
+    x = clamp(handle.includes("w") ? right - width : x, 0, stage.width - width);
+    y = clamp(handle.includes("n") ? bottom - height : y, 0, stage.height - height);
+  }
+
+  width = clamp(width, minCrop, stage.width);
+  height = width / aspect;
+  if (height > stage.height) {
+    height = stage.height;
+    width = height * aspect;
+  }
+  x = clamp(x, 0, stage.width - width);
+  y = clamp(y, 0, stage.height - height);
+  return { x, y, width, height };
 }
 
 export function ImageCropDialog({
@@ -33,13 +120,19 @@ export function ImageCropDialog({
   onCropped: (file: File) => void;
 }) {
   const preset = presets[kind];
-  const frameRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const interaction = useRef<
+    | { type: "pan"; x: number; y: number; ox: number; oy: number }
+    | { type: "move"; x: number; y: number; crop: CropRect }
+    | { type: "resize"; x: number; y: number; crop: CropRect; handle: Handle }
+    | null
+  >(null);
   const [sourceUrl] = useState(() => URL.createObjectURL(file));
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [frame, setFrame] = useState({ width: 320, height: 320 / preset.aspect });
+  const [stage, setStage] = useState({ width: 520, height: 320 });
+  const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, width: 320, height: 320 / preset.aspect });
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
@@ -59,11 +152,14 @@ export function ImageCropDialog({
   }, [sourceUrl]);
 
   useEffect(() => {
-    const node = frameRef.current;
+    const node = stageRef.current;
     if (!node) return;
     const sync = () => {
-      const width = Math.min(node.clientWidth || 320, 520);
-      setFrame({ width, height: width / preset.aspect });
+      const width = Math.max(280, node.clientWidth || 520);
+      const height = Math.max(220, Math.min(380, Math.round(width * 0.62)));
+      const next = { width, height };
+      setStage(next);
+      setCrop(fitCrop(next, preset.aspect));
     };
     sync();
     const observer = new ResizeObserver(sync);
@@ -79,44 +175,74 @@ export function ImageCropDialog({
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
   }, [busy, onCancel]);
 
-  const minScale = useMemo(() => {
+  const coverScale = useMemo(() => {
     if (!image) return 1;
-    return Math.max(frame.width / image.naturalWidth, frame.height / image.naturalHeight);
-  }, [frame.height, frame.width, image]);
+    return Math.max(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
+  }, [image, stage.height, stage.width]);
 
-  const scale = minScale * zoom;
+  const scale = coverScale * zoom;
   const drawn = image ? { width: image.naturalWidth * scale, height: image.naturalHeight * scale } : { width: 0, height: 0 };
+  const imageLeft = (stage.width - drawn.width) / 2 + offset.x;
+  const imageTop = (stage.height - drawn.height) / 2 + offset.y;
 
   useEffect(() => {
     if (!image) return;
-    const maxX = Math.max(0, (drawn.width - frame.width) / 2);
-    const maxY = Math.max(0, (drawn.height - frame.height) / 2);
+    const maxX = Math.max(0, (drawn.width - stage.width) / 2);
+    const maxY = Math.max(0, (drawn.height - stage.height) / 2);
     setOffset((current) => ({
-      x: Math.min(maxX, Math.max(-maxX, current.x)),
-      y: Math.min(maxY, Math.max(-maxY, current.y)),
+      x: clamp(current.x, -maxX, maxX),
+      y: clamp(current.y, -maxY, maxY),
     }));
-  }, [drawn.height, drawn.width, frame.height, frame.width, image, zoom]);
+  }, [drawn.height, drawn.width, image, stage.height, stage.width, zoom]);
 
-  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!image) return;
+  function onStagePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!image || busy) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y };
+    interaction.current = { type: "pan", x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y };
   }
 
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const drag = dragRef.current;
-    if (!drag || !image) return;
-    const maxX = Math.max(0, (drawn.width - frame.width) / 2);
-    const maxY = Math.max(0, (drawn.height - frame.height) / 2);
-    setOffset({
-      x: Math.min(maxX, Math.max(-maxX, drag.ox + (event.clientX - drag.x))),
-      y: Math.min(maxY, Math.max(-maxY, drag.oy + (event.clientY - drag.y))),
-    });
+  function onCropPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!image || busy) return;
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    interaction.current = { type: "move", x: event.clientX, y: event.clientY, crop };
   }
 
-  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+  function onHandlePointerDown(handle: Handle, event: ReactPointerEvent<HTMLSpanElement>) {
+    if (!image || busy) return;
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    interaction.current = { type: "resize", x: event.clientX, y: event.clientY, crop, handle };
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLElement>) {
+    const active = interaction.current;
+    if (!active || !image) return;
+    const dx = event.clientX - active.x;
+    const dy = event.clientY - active.y;
+    if (active.type === "pan") {
+      const maxX = Math.max(0, (drawn.width - stage.width) / 2);
+      const maxY = Math.max(0, (drawn.height - stage.height) / 2);
+      setOffset({
+        x: clamp(active.ox + dx, -maxX, maxX),
+        y: clamp(active.oy + dy, -maxY, maxY),
+      });
+      return;
+    }
+    if (active.type === "move") {
+      setCrop({
+        ...active.crop,
+        x: clamp(active.crop.x + dx, 0, stage.width - active.crop.width),
+        y: clamp(active.crop.y + dy, 0, stage.height - active.crop.height),
+      });
+      return;
+    }
+    setCrop(resizeCrop(active.crop, active.handle, dx, dy, preset.aspect, stage));
+  }
+
+  function onPointerUp(event: ReactPointerEvent<HTMLElement>) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    dragRef.current = null;
+    interaction.current = null;
   }
 
   async function confirm() {
@@ -129,10 +255,10 @@ export function ImageCropDialog({
       canvas.height = preset.outHeight;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("No pudimos recortar la imagen.");
-      const sourceWidth = frame.width / scale;
-      const sourceHeight = frame.height / scale;
-      const sourceX = (image.naturalWidth - sourceWidth) / 2 - offset.x / scale;
-      const sourceY = (image.naturalHeight - sourceHeight) / 2 - offset.y / scale;
+      const sourceX = (crop.x - imageLeft) / scale;
+      const sourceY = (crop.y - imageTop) / scale;
+      const sourceWidth = crop.width / scale;
+      const sourceHeight = crop.height / scale;
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
@@ -154,33 +280,53 @@ export function ImageCropDialog({
         <Button type="button" size="sm" variant="primary" isDisabled={!image || busy} onPress={() => void confirm()}>{busy ? "Recortando…" : "Usar"}</Button>
       </header>
       <div className="image-crop-body">
-        <div className="image-crop-frame-wrap" ref={frameRef}>
+        <div
+          className="image-crop-stage"
+          ref={stageRef}
+          data-kind={kind}
+          style={{ height: stage.height }}
+          onPointerDown={onStagePointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          {image && <img
+            className="image-crop-source"
+            src={sourceUrl}
+            alt=""
+            draggable={false}
+            style={{
+              width: drawn.width,
+              height: drawn.height,
+              transform: `translate(${imageLeft}px, ${imageTop}px)`,
+            }}
+          />}
           <div
-            className="image-crop-frame"
+            className="image-crop-box"
             data-kind={kind}
-            style={{ width: frame.width, height: frame.height }}
-            onPointerDown={onPointerDown}
+            style={{ width: crop.width, height: crop.height, transform: `translate(${crop.x}px, ${crop.y}px)` }}
+            onPointerDown={onCropPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           >
-            {image && <img
-              src={sourceUrl}
-              alt=""
-              draggable={false}
-              style={{
-                width: drawn.width,
-                height: drawn.height,
-                transform: `translate(-50%, -50%) translate(${offset.x}px, ${offset.y}px)`,
-              }}
-            />}
+            <span className="image-crop-grid" aria-hidden="true" />
+            {handles.map((handle) => <span
+              key={handle}
+              className="image-crop-handle"
+              data-handle={handle}
+              onPointerDown={(event) => onHandlePointerDown(handle, event)}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            />)}
           </div>
         </div>
         <label className="image-crop-zoom">
           <span>Zoom</span>
           <input type="range" min={1} max={3} step={0.01} value={zoom} disabled={!image || busy} onChange={(event) => setZoom(Number(event.target.value))} />
         </label>
-        <p className="image-crop-hint">Arrastra para encuadrar. La foto se guarda recortada{kind === "avatar" ? " en cuadrado" : " al formato del banner"}.</p>
+        <p className="image-crop-hint">Arrastra la imagen o el recorte, usa las esquinas y lados para ajustar el tamaño.</p>
         {error && <p className="image-crop-error" role="alert">{error}</p>}
       </div>
     </div>

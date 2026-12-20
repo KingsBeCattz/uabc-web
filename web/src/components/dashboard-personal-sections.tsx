@@ -168,7 +168,10 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
             <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
             <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
             <label className="profile-edit-wide">
-              <span className="profile-edit-label-row">Usuario <small>Solo se puede cambiar cada 14 días</small></span>
+              <span className="profile-edit-label-row">
+                <span className="profile-edit-label-title">Usuario</span>
+                <span className="profile-edit-label-note">Solo se puede cambiar cada 14 días</span>
+              </span>
               <div className="profile-edit-username">
                 <span aria-hidden="true">@</span>
                 <Input value={user} onChange={(event) => setUser(event.target.value.replace(/^@/, "").toLowerCase())} required minLength={3} maxLength={24} disabled={usernameLocked} aria-describedby="username-change-hint" />
@@ -177,7 +180,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
             </label>
             <label className="profile-edit-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label>
             <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
-            <label className="profile-edit-wide">Sitio web<Input value={website} onChange={(event) => setWebsite(event.target.value)} placeholder="https://tu-sitio.com" maxLength={200} inputMode="url" /></label>
+            <label>Sitio web<Input value={website} onChange={(event) => setWebsite(event.target.value)} placeholder="https://tu-sitio.com" maxLength={200} inputMode="url" /></label>
             <Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Ubicación</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
             <Select className="profile-edit-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!campus} onChange={(value) => {
               const next = String(value ?? "");
