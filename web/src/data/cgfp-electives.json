@@ -216,6 +216,16 @@
       "plan": "published CGFP optional subjects"
     },
     {
+      "career": "Diseño Gráfico · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-diseno-grafico/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
+      "career": "Diseño Industrial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/licenciatura-en-diseno-industrial-2/",
+      "plan": "published CGFP optional subjects"
+    },
+    {
       "career": "BIOINGENIERO",
       "url": "https://cgfp.uabc.mx/bioingenieria-2/",
       "plan": "published CGFP optional subjects"
@@ -1339,6 +1349,70 @@
     },
     "Arquitectura · Ensenada": {
       "38905": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Diseño Gráfico · Valle de las Palmas": {
+      "40131": {
+        "semester": null,
+        "elective": true
+      },
+      "40132": {
+        "semester": null,
+        "elective": true
+      },
+      "40137": {
+        "semester": null,
+        "elective": true
+      },
+      "40135": {
+        "semester": null,
+        "elective": true
+      },
+      "40143": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Diseño Industrial · Valle de las Palmas": {
+      "40182": {
+        "semester": null,
+        "elective": true
+      },
+      "40181": {
+        "semester": null,
+        "elective": true
+      },
+      "40186": {
+        "semester": null,
+        "elective": true
+      },
+      "40185": {
+        "semester": null,
+        "elective": true
+      },
+      "40183": {
+        "semester": null,
+        "elective": true
+      },
+      "40138": {
+        "semester": null,
+        "elective": true
+      },
+      "40184": {
+        "semester": null,
+        "elective": true
+      },
+      "40193": {
+        "semester": null,
+        "elective": true
+      },
+      "40189": {
+        "semester": null,
+        "elective": true
+      },
+      "40188": {
         "semester": null,
         "elective": true
       }

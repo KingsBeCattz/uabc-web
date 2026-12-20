@@ -1,0 +1,248 @@
+{
+  "sources": [
+    {
+      "career": "Diseño Gráfico · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/05/Licenciatura-en-Diseno-Grafico.pdf",
+      "plan": "published CGFP curricular map"
+    },
+    {
+      "career": "Diseño Industrial · Valle de las Palmas",
+      "url": "https://cgfp.uabc.mx/wp-content/uploads/2024/07/Licenciatura-en-Diseno-Industrial.pdf",
+      "plan": "published CGFP curricular map"
+    }
+  ],
+  "byCareer": {
+    "Diseño Gráfico · Valle de las Palmas": {
+      "40093": {
+        "semester": 3,
+        "elective": false
+      },
+      "40094": {
+        "semester": 3,
+        "elective": false
+      },
+      "40095": {
+        "semester": 3,
+        "elective": false
+      },
+      "40096": {
+        "semester": 3,
+        "elective": false
+      },
+      "40098": {
+        "semester": 4,
+        "elective": false
+      },
+      "40100": {
+        "semester": 4,
+        "elective": false
+      },
+      "40101": {
+        "semester": 4,
+        "elective": false
+      },
+      "40102": {
+        "semester": 4,
+        "elective": false
+      },
+      "40104": {
+        "semester": 5,
+        "elective": false
+      },
+      "40105": {
+        "semester": 5,
+        "elective": false
+      },
+      "40106": {
+        "semester": 5,
+        "elective": false
+      },
+      "40107": {
+        "semester": 5,
+        "elective": false
+      },
+      "40108": {
+        "semester": 5,
+        "elective": false
+      },
+      "40110": {
+        "semester": 6,
+        "elective": false
+      },
+      "40111": {
+        "semester": 6,
+        "elective": false
+      },
+      "40112": {
+        "semester": 6,
+        "elective": false
+      },
+      "40113": {
+        "semester": 6,
+        "elective": false
+      },
+      "40114": {
+        "semester": 6,
+        "elective": false
+      },
+      "40115": {
+        "semester": 6,
+        "elective": false
+      },
+      "40117": {
+        "semester": 7,
+        "elective": false
+      },
+      "40118": {
+        "semester": 7,
+        "elective": false
+      },
+      "40119": {
+        "semester": 7,
+        "elective": false
+      },
+      "40120": {
+        "semester": 7,
+        "elective": false
+      },
+      "40121": {
+        "semester": 7,
+        "elective": false
+      },
+      "40123": {
+        "semester": 8,
+        "elective": false
+      },
+      "40124": {
+        "semester": 8,
+        "elective": false
+      },
+      "40125": {
+        "semester": 8,
+        "elective": false
+      },
+      "40126": {
+        "semester": 8,
+        "elective": false
+      },
+      "40091": {
+        "semester": 3,
+        "elective": false
+      },
+      "40092": {
+        "semester": 3,
+        "elective": false
+      }
+    },
+    "Diseño Industrial · Valle de las Palmas": {
+      "40149": {
+        "semester": 3,
+        "elective": false
+      },
+      "40150": {
+        "semester": 3,
+        "elective": false
+      },
+      "40151": {
+        "semester": 3,
+        "elective": false
+      },
+      "40152": {
+        "semester": 3,
+        "elective": false
+      },
+      "40153": {
+        "semester": 3,
+        "elective": false
+      },
+      "40155": {
+        "semester": 4,
+        "elective": false
+      },
+      "40156": {
+        "semester": 4,
+        "elective": false
+      },
+      "40157": {
+        "semester": 4,
+        "elective": false
+      },
+      "40158": {
+        "semester": 4,
+        "elective": false
+      },
+      "40159": {
+        "semester": 4,
+        "elective": false
+      },
+      "40160": {
+        "semester": 4,
+        "elective": false
+      },
+      "40162": {
+        "semester": 5,
+        "elective": false
+      },
+      "40163": {
+        "semester": 5,
+        "elective": false
+      },
+      "40164": {
+        "semester": 5,
+        "elective": false
+      },
+      "40165": {
+        "semester": 5,
+        "elective": false
+      },
+      "40166": {
+        "semester": 5,
+        "elective": false
+      },
+      "40167": {
+        "semester": 5,
+        "elective": false
+      },
+      "40169": {
+        "semester": 6,
+        "elective": false
+      },
+      "40170": {
+        "semester": 6,
+        "elective": false
+      },
+      "40171": {
+        "semester": 6,
+        "elective": false
+      },
+      "40172": {
+        "semester": 6,
+        "elective": false
+      },
+      "40173": {
+        "semester": 6,
+        "elective": false
+      },
+      "40174": {
+        "semester": 6,
+        "elective": false
+      },
+      "40176": {
+        "semester": 7,
+        "elective": false
+      },
+      "40177": {
+        "semester": 7,
+        "elective": false
+      },
+      "40178": {
+        "semester": 7,
+        "elective": false
+      },
+      "40180": {
+        "semester": 8,
+        "elective": false
+      }
+    }
+  }
+}

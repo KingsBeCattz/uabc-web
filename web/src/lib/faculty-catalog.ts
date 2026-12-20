@@ -1,6 +1,7 @@
 import additional from "../data/additional-2027-1.json";
 import recent from "../data/recent-2027-1.json";
 import sciences from "../data/sciences-2027-1.json";
+import design from "../data/design-2027-1.json";
 import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { gridPrograms } from "./engineering-catalog";
@@ -30,6 +31,17 @@ const extra = [...mergedExtra.values()].map(({ campus, faculty, name, rows, urls
 
 export const importedPrograms = [
   ...extra,
+  ...design.map(program => {
+    const site = "Valle de las Palmas";
+    const key = `${program.name} · ${site}`;
+    const offerings: Offering[] = program.rows.map(row => {
+      const id = `${site}-${row.grupoPagina}-${row.clave}`;
+      return { ...row, id, carrera: key, plan: "", control: id, tipo: "C",
+        capacidad: null, salon: null, docente: "", sesiones: row.sesiones as Offering["sesiones"] };
+    });
+    return { campus: "Tijuana", faculty: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+      key, name: program.name, urls: [program.url], offerings, core: key };
+  }),
   ...gridPrograms.map(p => ({
     ...p, urls: [p.url],
     campus: p.site === "Ensenada" ? "Ensenada" : "Tijuana",

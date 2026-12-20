@@ -61,12 +61,15 @@ def listed_electives(url):
 
 def build():
     programs = []
-    for filename in ("recent-2027-1.json", "engineering-2027-1.json", "sciences-2027-1.json", "additional-2027-1.json"):
+    for filename in ("recent-2027-1.json", "engineering-2027-1.json", "sciences-2027-1.json", "additional-2027-1.json", "design-2027-1.json"):
         entries = json.loads((DATA / filename).read_text(encoding="utf8"))
         if filename == "engineering-2027-1.json":
             for entry in entries:
                 site = "Valle de las Palmas" if entry["campus"] == "Tijuana" else "Ensenada"
                 entry["key"] = f"{entry['name']} · {site}"
+        if filename == "design-2027-1.json":
+            for entry in entries:
+                entry["key"] = f"{entry['name']} · Valle de las Palmas"
         programs.extend(entries)
     raw = json.loads((DATA / "oferta-2027-1.json").read_text(encoding="utf8"))
     for old_name, title in LEGACY_NAMES.items():

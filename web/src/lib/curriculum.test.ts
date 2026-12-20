@@ -52,6 +52,15 @@ describe("semester lookup", () => {
     expect(courseSemesterForCareer("Ingeniería en Software y Tecnologías Emergentes · Tijuana", course("40028"))).toBeNull();
   });
 
+  it("imports FCITEC design groups and identifies their optional subjects", () => {
+    const graphic = "Diseño Gráfico · Valle de las Palmas";
+    expect(coursesForCareer(graphic).some((item) => item.clave === "40091")).toBe(true);
+    expect(courseSemesterForCareer(graphic, course("40091"))).toBe(3);
+    expect(courseElectiveForCareer(graphic, { ...course("40129"), materia: "Caligrafía y Lettering (optativa)" })).toBe(true);
+    expect(courseElectiveForCareer(graphic, { ...course("40131"), materia: "Maquetación" })).toBe(true);
+    expect(courseSemesterForCareer("Diseño Industrial · Valle de las Palmas", course("40150"))).toBe(3);
+  });
+
   it("uses cuatrimestres for the online data and AI degree", () => {
     const career = "Ingeniería de Datos e Inteligencia Artificial";
     expect(coursePeriodUnitForCareer(career)).toBe("cuatrimestre");
