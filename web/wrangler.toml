@@ -1,0 +1,10 @@
+# Used by `wrangler d1 migrations apply` in CI. App deploy still goes through vinext/cf.
+name = "uabc-app"
+account_id = "5807b60399ca352c55a1780d3b5b8ec9"
+compatibility_date = "2026-12-16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uabc-app"
+database_id = "221b53b8-f13f-4923-bc2c-971bf7f5b47a"
+migrations_dir = "migrations"

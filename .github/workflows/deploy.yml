@@ -34,4 +34,6 @@ jobs:
       - run: npx next typegen
       - run: npm run typecheck
       - run: npm test
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply uabc-app --remote
       - run: npm run deploy:vinext

@@ -7,6 +7,28 @@ import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "
 
 export const runtime = "nodejs";
 
+let readAtReady: Promise<void> | undefined;
+
+async function ensureMessageReadAt() {
+  if (!readAtReady) {
+    readAtReady = (async () => {
+      const columns = await db().prepare("PRAGMA table_info(direct_messages)").all() as { name: string }[];
+      if (columns.some((column) => column.name === "read_at")) return;
+      try {
+        await db().prepare("ALTER TABLE direct_messages ADD COLUMN read_at TEXT").run();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/duplicate column/i.test(message)) throw error;
+      }
+      await db().prepare("CREATE INDEX IF NOT EXISTS direct_messages_unread ON direct_messages(recipient_id, read_at, created_at DESC)").run();
+    })().catch((error) => {
+      readAtReady = undefined;
+      throw error;
+    });
+  }
+  await readAtReady;
+}
+
 export async function GET(request: Request) {
   const account = await currentAccount();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
@@ -14,6 +36,7 @@ export async function GET(request: Request) {
   if (peer) {
     const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+    await ensureMessageReadAt();
     await db().prepare("UPDATE direct_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL").run(account.id, peer);
     const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at, read_at,
       ${mediaJsonSelect("message", "direct_messages.id")} FROM direct_messages
