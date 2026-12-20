@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, ButtonGroup, Card, Chip, Description, Drawer, Dropdown, Input, Label, ListBox, Modal, ScrollShadow, Select, Slider, Switch, Tag, TagGroup, Tabs, Toast, toast, Toolbar, Tooltip, Typography, useOverlayState } from "@heroui/react";
 import { campuses, faculties } from "@/lib/faculty-catalog";
 import { careerName } from "@/lib/career-names";
@@ -276,6 +277,7 @@ function Calendar({ plan, preview = false, preferences, relaxed = false, onGroup
 }
 
 export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
+  const router = useRouter();
   const [stage, setStage] = useState<Stage>(initialCareer ? "setup" : "career");
   const [setupStep, setSetupStep] = useState<SetupStep>("courses");
   const [setupTransition, setSetupTransition] = useState<SetupTransition>("idle");
@@ -663,7 +665,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       }
       setSaveChoices(previous => previous?.filter(value => value !== index) ?? []);
     }
-    window.location.assign("/dashboard?section=horarios");
+    router.push("/dashboard?section=horarios");
   }
 
   async function savePlan(plan: Plan, option: number, share: boolean) {

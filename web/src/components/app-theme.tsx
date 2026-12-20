@@ -21,11 +21,18 @@ export function AppTheme() {
   useLayoutEffect(() => {
     const sync = () => {
       if (pathname.startsWith("/dashboard")) setAppTheme(getAppTheme());
-      else { delete document.documentElement.dataset.appTheme; delete document.documentElement.dataset.theme; }
+      else {
+        delete document.documentElement.dataset.appTheme;
+        delete document.documentElement.dataset.theme;
+      }
     };
     sync();
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
   }, [pathname]);
   return null;
 }
