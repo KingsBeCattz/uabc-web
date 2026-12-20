@@ -191,32 +191,20 @@ export function ProfileWall({
     : null;
 
   return <div className="profile-wall">
-    <Card className="dashboard-profile-card profile-wall-header">
-      <div className="dashboard-profile-banner" style={account.hasBanner ? { backgroundImage: 'url("/api/auth/banner")' } : undefined} />
-      <div className="profile-wall-header-row">
-        <Avatar size="lg" className="dashboard-profile-avatar profile-wall-header-avatar">
-          {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
-          <Avatar.Fallback><UserRound size={28} /></Avatar.Fallback>
-        </Avatar>
-        <div className="profile-wall-header-copy">
-          <Typography type="h2">{account.name}</Typography>
-          <Typography type="body-sm" color="muted">@{username}</Typography>
-        </div>
-        <div className="profile-wall-header-actions">
-          <Button variant="outline" size="sm" onPress={onEdit}><Pencil size={15} />{editing ? "Cerrar" : "Personalizar"}</Button>
-        </div>
-      </div>
-      <nav className="profile-wall-tabs" aria-label="Secciones del perfil">
-        <button type="button" aria-pressed={tab === "muro"} onClick={() => setTab("muro")}>Muro</button>
-        <button type="button" aria-pressed={tab === "amigos"} onClick={() => setTab("amigos")}>Amigos{friends.length ? ` · ${friends.length}` : ""}</button>
-        <button type="button" aria-pressed={tab === "solicitudes"} onClick={() => setTab("solicitudes")}>Solicitudes{incoming.length ? ` · ${incoming.length}` : ""}</button>
-      </nav>
-    </Card>
+    <div className="profile-wall-banner" data-empty={!account.hasBanner || undefined} style={account.hasBanner ? { backgroundImage: 'url("/api/auth/banner")' } : undefined} aria-hidden="true" />
 
-    {editing ? editForm : <div className="profile-wall-grid">
+    {editing ? <>
+      <div className="profile-wall-edit-bar"><Button variant="outline" size="sm" onPress={onEdit}>Cerrar</Button></div>
+      {editForm}
+    </> : <div className="profile-wall-grid">
       <aside className="profile-wall-sidebar">
-        <Card className="dashboard-info-card profile-wall-panel">
-          <Typography type="h3">Info</Typography>
+        <Avatar className="profile-wall-pfp">
+          {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
+          <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
+        </Avatar>
+        <div className="profile-wall-identity">
+          <strong className="profile-wall-name">{account.name}</strong>
+          <span className="profile-wall-handle">@{username}</span>
           {account.bio && <p className="profile-wall-bio">{account.bio}</p>}
           <ul className="profile-wall-meta">
             {account.campus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
@@ -225,10 +213,10 @@ export function ProfileWall({
             {birthday && <li><CalendarDays size={15} aria-hidden="true" /><span>{birthday}</span></li>}
             <li><CalendarDays size={15} aria-hidden="true" /><span>{account.savedPlans} horarios guardados</span></li>
           </ul>
-        </Card>
-        <Card className="dashboard-info-card profile-wall-panel">
+        </div>
+        <div className="profile-wall-friends-block">
           <div className="profile-wall-panel-head">
-            <Typography type="h3">Amigos</Typography>
+            <span className="profile-wall-friends-label">Amigos</span>
             <button type="button" className="profile-wall-text-button" onClick={() => setTab("amigos")}>{friends.length}</button>
           </div>
           {friends.length ? <div className="profile-wall-friends-grid" aria-label="Amigos">
@@ -237,10 +225,22 @@ export function ProfileWall({
               <span>{friend.name.split(" ")[0]}</span>
             </div>)}
           </div> : <p className="profile-wall-empty">Aún no tienes amigos. Envía solicitudes desde las sugerencias.</p>}
-        </Card>
+        </div>
       </aside>
 
       <section className="profile-wall-main" aria-label="Muro">
+        <div className="profile-wall-stats">
+          <div><span>Publicaciones</span><strong>{posts.length}</strong></div>
+          <div><span>Amigos</span><strong>{friends.length}</strong></div>
+          <div><span>Solicitudes</span><strong>{incoming.length}</strong></div>
+          <Button variant="outline" size="sm" className="profile-wall-customize" onPress={onEdit}><Pencil size={15} />Personalizar</Button>
+        </div>
+        <nav className="profile-wall-tabs" aria-label="Secciones del perfil">
+          <button type="button" aria-pressed={tab === "muro"} onClick={() => setTab("muro")}>Muro</button>
+          <button type="button" aria-pressed={tab === "amigos"} onClick={() => setTab("amigos")}>Amigos</button>
+          <button type="button" aria-pressed={tab === "solicitudes"} onClick={() => setTab("solicitudes")}>Solicitudes</button>
+        </nav>
+
         {tab === "muro" && <>
           <Card className="dashboard-info-card profile-wall-composer">
             <form onSubmit={(event) => void publish(event)}>
@@ -256,22 +256,20 @@ export function ProfileWall({
             <div className="profile-wall-post-body">
               <header><strong>{post.author.name}</strong>{post.author.username && <span>@{post.author.username}</span>}<time dateTime={post.created_at}>{timeAgo(post.created_at)}</time></header>
               <p>{post.body}</p>
-              {(post.author.id === userId) && <button type="button" className="profile-wall-text-button" onClick={() => void removePost(post.id)}>Eliminar</button>}
+              {post.author.id === userId && <button type="button" className="profile-wall-text-button" onClick={() => void removePost(post.id)}>Eliminar</button>}
             </div>
-          </article>) : <Card className="dashboard-info-card profile-wall-empty-card"><Users size={22} /><strong>Tu muro está vacío</strong><span>Publica la primera actualización para tus amigos.</span></Card>}
+          </article>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Tu muro está vacío</strong><span>Publica la primera actualización para tus amigos.</span></div>}
         </>}
 
-        {tab === "amigos" && <Card className="dashboard-info-card profile-wall-panel">
-          <Typography type="h3">Amigos</Typography>
+        {tab === "amigos" && <div className="profile-wall-panel">
           {friends.length ? <ul className="profile-wall-friend-list">{friends.map((friend) => <li key={friend.id}>
             <PersonAvatar name={friend.name} avatarId={friend.avatar_id} size="md" />
             <span><strong>{friend.name}</strong>{friend.username && <small>@{friend.username}</small>}</span>
             <Button size="sm" variant="outline" onPress={() => void unfriend(friend.friendship_id)}>Eliminar</Button>
           </li>)}</ul> : <p className="profile-wall-empty">Todavía no tienes amigos aceptados.</p>}
-        </Card>}
+        </div>}
 
-        {tab === "solicitudes" && <Card className="dashboard-info-card profile-wall-panel">
-          <Typography type="h3">Solicitudes</Typography>
+        {tab === "solicitudes" && <div className="profile-wall-panel">
           {incoming.length ? <ul className="profile-wall-friend-list">{incoming.map((request) => <li key={request.friendship_id}>
             <PersonAvatar name={request.name} avatarId={request.avatar_id} size="md" />
             <span><strong>{request.name}</strong>{request.username && <small>@{request.username}</small>}</span>
@@ -280,7 +278,7 @@ export function ProfileWall({
               <Button size="sm" variant="outline" isIconOnly aria-label="Rechazar" onPress={() => void respondRequest(request.friendship_id, "decline")}><X size={16} /></Button>
             </div>
           </li>)}</ul> : <p className="profile-wall-empty">No tienes solicitudes pendientes.</p>}
-        </Card>}
+        </div>}
       </section>
 
       <aside className="profile-wall-suggestions">

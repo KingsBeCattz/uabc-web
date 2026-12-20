@@ -27,12 +27,17 @@ html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color:
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-feed-badge { border-color: var(--app-dark-bg); color: #fff; }
-html[data-app-theme="dark"] .profile-wall-tabs { border-top-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .profile-wall-banner[data-empty="true"] { background-image: linear-gradient(120deg,#1a2a22,#24352c 45%,#1e2f26); }
+html[data-app-theme="dark"] .profile-wall-pfp { border-color: var(--app-dark-bg); background: var(--app-dark-raised); box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+html[data-app-theme="dark"] :is(.profile-wall-name,.profile-wall-friends-label,.profile-wall-stats strong,.profile-wall-post-body strong,.profile-wall-friend-list strong,.profile-wall-suggestion-list strong,.profile-wall-empty-card strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-wall-handle,.profile-wall-stats span) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .profile-wall-friends-block { border-top-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .profile-wall-tabs { border-bottom-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .profile-wall-tabs button { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .profile-wall-tabs button[aria-pressed="true"] { color: var(--app-dark-green); border-bottom-color: var(--app-dark-green); }
 html[data-app-theme="dark"] .profile-wall-post { background: var(--app-dark-card); border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .profile-wall-composer textarea { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
-html[data-app-theme="dark"] :is(.profile-wall-bio,.profile-wall-post-body p,.profile-wall-friend-list strong,.profile-wall-suggestion-list strong,.profile-wall-empty-card strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-wall-bio,.profile-wall-post-body p,.profile-wall-friend-tile) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.profile-wall-meta li,.profile-wall-empty,.profile-wall-post-body span,.profile-wall-post-body time,.profile-wall-friend-list small,.profile-wall-suggestion-list small,.profile-wall-composer-actions) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .dashboard-notification-badge { border-color: var(--app-dark-bg); }
 html[data-app-theme="dark"] .dashboard-size-options { border-color: var(--app-dark-line); background: var(--app-dark-raised); }
