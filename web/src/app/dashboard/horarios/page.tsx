@@ -34,7 +34,7 @@ const initialPreferences: Preferences = {
   start: "08:00", end: "15:00", blockedDay: "ninguno",
   freeStart: "13:00", freeEnd: "14:00", requireFreeBlock: false,
 };
-const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+const days: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const dayLabels: Record<Day, string> = {
   lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves",

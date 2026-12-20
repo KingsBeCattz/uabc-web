@@ -72,6 +72,7 @@ describe("semester lookup", () => {
     for (const career of ["Ciencias de la Educación · Ensenada", "Ciencias de la Educación · Mexicali"]) {
       expect(coursesForCareer(career).some((item) => item.clave === "40419")).toBe(true);
       expect(courseSemesterForCareer(career, course("40419"))).toBe(5);
+      expect(courseSemesterForCareer(career, course("40416"))).toBe(5);
       expect(courseSemesterForCareer(career, course("40427"))).toBe(6);
       expect(courseSemesterForCareer(career, course("40433"))).toBe(7);
     }

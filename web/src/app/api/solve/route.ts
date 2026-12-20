@@ -24,7 +24,7 @@ function validBody(value: unknown): value is RequestBody {
   if (!value || typeof value !== "object") return false;
   const body = value as Partial<RequestBody>;
   const p = body.preferences;
-  const days = ["ninguno", "lunes", "martes", "miercoles", "jueves", "viernes"];
+  const days = ["ninguno", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
   if (body.teacherPreferences !== undefined) {
     if (!body.teacherPreferences || typeof body.teacherPreferences !== "object" || Array.isArray(body.teacherPreferences)) return false;
     const entries = Object.entries(body.teacherPreferences);

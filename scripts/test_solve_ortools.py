@@ -81,10 +81,15 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(result["plans"][0]["bundleIds"], ["remaining"])
         self.assertEqual(result["plans"][0]["deviation"]["lateMinutes"], 60)
 
-    def test_weekend_groups_never_enter_a_calendar(self):
-        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [option("saturday", "M1", "sabado", "10:00", "11:00")]}]
+    def test_sunday_groups_never_enter_a_calendar(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [option("sunday", "M1", "domingo", "10:00", "11:00")]}]
         result = optimize(self.request(courses))
         self.assertEqual(result["plans"], [])
+
+    def test_saturday_groups_can_enter_a_calendar(self):
+        courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [option("saturday", "M1", "sabado", "10:00", "11:00")]}]
+        result = optimize(self.request(courses))
+        self.assertEqual(result["plans"][0]["bundleIds"], ["saturday"])
 
     def test_preferred_teacher_wins_equal_schedule(self):
         courses = [{"clave": "M1", "materia": "Materia 1", "bundles": [

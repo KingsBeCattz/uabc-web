@@ -285,7 +285,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .preview-panel .calendar-frame { height: 518px; flex: none; }
 .calendar-scroll { height: 100%; overflow: auto; scroll-behavior: smooth; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ccc transparent; }
 .calendar-scroll:focus-visible { outline: 2px solid #555; outline-offset: -2px; }
-.calendar-grid { display: grid; grid-template-columns: 76px repeat(5,minmax(110px,1fr)); grid-template-rows: 44px minmax(0,1fr); min-width: 636px; height: 100%; }
+.calendar-grid { display: grid; grid-template-columns: 76px repeat(6,minmax(96px,1fr)); grid-template-rows: 44px minmax(0,1fr); min-width: 700px; height: 100%; }
 .calendar-corner,.calendar-day-head { height: 44px; position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #e5e8ef; background: #f9fafc; }
 .calendar-corner { color: #8b93a3; }
 .calendar-corner p { font-size: 9px; font-weight: 700; letter-spacing: .08em; }

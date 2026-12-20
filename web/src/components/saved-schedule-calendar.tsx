@@ -6,7 +6,7 @@ import type { Bundle, Day } from "@/lib/scheduler";
 const weekdays: { key: Day; label: string }[] = [
   { key: "lunes", label: "Lunes" }, { key: "martes", label: "Martes" },
   { key: "miercoles", label: "Miércoles" }, { key: "jueves", label: "Jueves" },
-  { key: "viernes", label: "Viernes" },
+  { key: "viernes", label: "Viernes" }, { key: "sabado", label: "Sábado" },
 ];
 
 function minutes(value: string) {

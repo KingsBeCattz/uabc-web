@@ -66,7 +66,7 @@ export const catalogMeta = {
   rawRows: rawCatalog.filasExtraidas,
   offerings: rawCatalog.ofertas.length + importedPrograms.reduce((count, p) => count + p.offerings.length, 0),
 };
-export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+export const weekdays: Day[] = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const allOfferings = [...rawCatalog.ofertas as Offering[], ...importedPrograms.flatMap(p => p.offerings)];
 
 function groupIdentity(bundle: Bundle): string {

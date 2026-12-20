@@ -15,7 +15,7 @@ from typing import Any
 from ortools.sat.python import cp_model
 
 
-DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes")
+DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado")
 
 
 def minutes(value: str) -> int:
