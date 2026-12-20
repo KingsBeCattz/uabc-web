@@ -107,8 +107,11 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble.is-mine { align-self: flex-end; }
 .direct-messages-bubble p { margin: 0; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: #f1f4f2; color: #253128; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .direct-messages-bubble.is-mine p { border-radius: 14px 14px 4px 14px; background: #00723f; color: #fff; }
-.direct-messages-bubble time { display: block; margin: 4px 4px 0; color: #7d8980; font-size: 10px; }
-.direct-messages-bubble.is-mine time { text-align: right; }
+.direct-messages-meta { display: flex; align-items: center; gap: 6px; margin: 4px 4px 0; color: #7d8980; font-size: 10px; }
+.direct-messages-bubble.is-mine .direct-messages-meta { justify-content: flex-end; }
+.direct-messages-bubble time { display: block; }
+.direct-messages-status { font-weight: 600; letter-spacing: 0.01em; }
+.direct-messages-status[data-seen="true"] { color: #00723f; }
 .direct-messages-chat form { position: relative; display: grid; flex: none; padding: 10px 12px 12px; border-top: 1px solid #e3e8e4; }
 .direct-messages-compose-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .direct-messages-compose-row input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #dce5df; border-radius: 20px; outline-color: #00723f; font: inherit; font-size: 13px; }

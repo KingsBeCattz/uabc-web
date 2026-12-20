@@ -7,7 +7,7 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; message_id: string; body: string; created_at: string };
-type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string };
+type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string; read_at: string | null };
 type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
 
 function dateOf(value: string): Date {
@@ -149,7 +149,7 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
-        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time></div>
+        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}</div></div>
       </Fragment>)}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
       <form onSubmit={event => void send(event)}><div className="direct-messages-compose-row"><MediaFilesPicker files={files} onChange={setFiles} compact inline onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 2000))} /><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={(!draft.trim() && !files.length) || sending}><Send size={17} /></Button></div></form>

@@ -59,10 +59,12 @@ export function db() {
       recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
       item_id TEXT REFERENCES marketplace_items(id) ON DELETE SET NULL,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      read_at TEXT
     );
     CREATE INDEX IF NOT EXISTS direct_messages_sender ON direct_messages(sender_id, recipient_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS direct_messages_recipient ON direct_messages(recipient_id, sender_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS direct_messages_unread ON direct_messages(recipient_id, read_at, created_at DESC);
     CREATE TABLE IF NOT EXISTS media_attachments (
       id TEXT PRIMARY KEY,
       owner_type TEXT NOT NULL CHECK (owner_type IN ('post', 'comment', 'message')),
@@ -200,6 +202,10 @@ export function db() {
   if (!commentColumns.has("parent_id")) database.exec("ALTER TABLE feed_comments ADD COLUMN parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE");
   database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
+  if (!(database.pragma("table_info(direct_messages)") as { name: string }[]).some((column) => column.name === "read_at")) {
+    database.exec("ALTER TABLE direct_messages ADD COLUMN read_at TEXT");
+  }
+  database.exec("CREATE INDEX IF NOT EXISTS direct_messages_unread ON direct_messages(recipient_id, read_at, created_at DESC)");
   connection = database;
   return database;
 }

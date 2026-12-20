@@ -14,7 +14,8 @@ export async function GET(request: Request) {
   if (peer) {
     const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
-    const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at,
+    await db().prepare("UPDATE direct_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL").run(account.id, peer);
+    const messages = await db().prepare(`SELECT id, sender_id, recipient_id, body, item_id, created_at, read_at,
       ${mediaJsonSelect("message", "direct_messages.id")} FROM direct_messages
       WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
       ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
