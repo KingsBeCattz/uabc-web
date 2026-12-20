@@ -34,3 +34,11 @@ export async function nextTicketNumber() {
   const row = await db().prepare("SELECT COALESCE(MAX(ticket_number), 0) + 1 AS next FROM support_tickets").get() as { next: number };
   return Number(row.next);
 }
+
+/** Ensure legacy tickets have an opener message so they show in Mensajes. */
+export async function ensureTicketOpenerMessage(ticket: Pick<SupportTicketAccess, "id" | "user_id" | "body" | "created_at">) {
+  const existing = await db().prepare("SELECT id FROM support_ticket_messages WHERE ticket_id = ? LIMIT 1").get(ticket.id);
+  if (existing) return;
+  await db().prepare("INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body, created_at) VALUES (?, ?, ?, ?, ?)")
+    .run(`${ticket.id}:opener`, ticket.id, ticket.user_id, ticket.body, ticket.created_at);
+}

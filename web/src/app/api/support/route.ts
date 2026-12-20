@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const messageId = randomUUID();
   const ticketNumber = await nextTicketNumber();
-  batch([
+  await batch([
     ["INSERT INTO support_tickets (id, user_id, ticket_number, subject, body) VALUES (?, ?, ?, ?, ?)", id, account.id, ticketNumber, subject, body],
     ["INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body) VALUES (?, ?, ?, ?)", messageId, id, account.id, body],
     ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?)", id, account.id, messageId],

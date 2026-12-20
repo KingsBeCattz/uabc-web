@@ -6,7 +6,7 @@ import { MediaError, readFormSubmission, saveMedia } from "@/lib/media";
 import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { batch } from "@/lib/platform";
 import { canManageTickets } from "@/lib/staff";
-import { canAccessTicket, parseTicketPeer, supportTicketById, ticketPeerId, ticketPeerPrefix } from "@/lib/support-tickets";
+import { canAccessTicket, ensureTicketOpenerMessage, parseTicketPeer, supportTicketById, ticketPeerId, ticketPeerPrefix } from "@/lib/support-tickets";
 
 export const runtime = "nodejs";
 
@@ -47,7 +47,17 @@ type ThreadRow = {
   media_json?: string;
 };
 
+async function ensureMissingTicketOpeners() {
+  await db().prepare(`INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body, created_at)
+    SELECT support_tickets.id || ':opener', support_tickets.id, support_tickets.user_id, support_tickets.body, support_tickets.created_at
+    FROM support_tickets
+    WHERE NOT EXISTS (
+      SELECT 1 FROM support_ticket_messages WHERE support_ticket_messages.ticket_id = support_tickets.id
+    )`).run();
+}
+
 async function ticketThreadsFor(accountId: string, staff: boolean): Promise<ThreadRow[]> {
+  await ensureMissingTicketOpeners();
   return await db().prepare(`SELECT ? || support_tickets.id AS id,
     'Ticket #' || support_tickets.ticket_number AS name,
     CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
@@ -63,11 +73,13 @@ async function ticketThreadsFor(accountId: string, staff: boolean): Promise<Thre
     JOIN users ON users.id = support_tickets.user_id
     JOIN support_ticket_messages AS messages ON messages.ticket_id = support_tickets.id
     WHERE (? = 1 OR support_tickets.user_id = ?)
-      AND messages.rowid = (
-        SELECT MAX(latest.rowid) FROM support_ticket_messages AS latest
+      AND messages.id = (
+        SELECT latest.id FROM support_ticket_messages AS latest
         WHERE latest.ticket_id = support_tickets.id
+        ORDER BY latest.created_at DESC, latest.id DESC
+        LIMIT 1
       )
-    ORDER BY messages.created_at DESC, messages.rowid DESC
+    ORDER BY messages.created_at DESC, messages.id DESC
     LIMIT 50`).all(ticketPeerPrefix, staff ? 1 : 0, accountId) as ThreadRow[];
 }
 
@@ -82,10 +94,11 @@ export async function GET(request: Request) {
     if (!ticket || !canAccessTicket(ticket, account.id, account.role)) {
       return NextResponse.json({ error: "Ticket no encontrado." }, { status: 404 });
     }
-    const latest = await db().prepare("SELECT id FROM support_ticket_messages WHERE ticket_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1")
+    await ensureTicketOpenerMessage(ticket);
+    const latest = await db().prepare("SELECT id FROM support_ticket_messages WHERE ticket_id = ? ORDER BY created_at DESC, id DESC LIMIT 1")
       .get(ticketId) as { id: string } | undefined;
     if (latest) {
-      batch([
+      await batch([
         ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?) ON CONFLICT(ticket_id, user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id", ticketId, account.id, latest.id],
       ]);
     }
@@ -96,7 +109,7 @@ export async function GET(request: Request) {
       FROM support_ticket_messages
       JOIN users ON users.id = support_ticket_messages.sender_id
       WHERE support_ticket_messages.ticket_id = ?
-      ORDER BY support_ticket_messages.created_at ASC, support_ticket_messages.rowid ASC
+      ORDER BY support_ticket_messages.created_at ASC, support_ticket_messages.id ASC
       LIMIT 200`).all(ticketId);
     return NextResponse.json({
       ticket: {
@@ -185,8 +198,9 @@ export async function POST(request: Request) {
     if (ticket.status === "closed") {
       return NextResponse.json({ error: "Este ticket está cerrado." }, { status: 400 });
     }
+    await ensureTicketOpenerMessage(ticket);
     const id = randomUUID();
-    batch([
+    await batch([
       ["INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body) VALUES (?, ?, ?, ?)", id, ticketId, account.id, body],
       ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?) ON CONFLICT(ticket_id, user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id", ticketId, account.id, id],
     ]);

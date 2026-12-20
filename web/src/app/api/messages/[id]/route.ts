@@ -31,7 +31,7 @@ export async function DELETE(request: Request, context: Context) {
     if (!staff && ticketMessage.sender_id !== account.id) {
       return NextResponse.json({ error: "Solo puedes eliminar tus mensajes." }, { status: 403 });
     }
-    batch([
+    await batch([
       staff
         ? ["DELETE FROM support_ticket_messages WHERE id = ?", id]
         : ["DELETE FROM support_ticket_messages WHERE id = ? AND sender_id = ?", id, account.id],
@@ -52,7 +52,7 @@ export async function DELETE(request: Request, context: Context) {
     return NextResponse.json({ error: "Mensaje no encontrado." }, { status: 404 });
   }
 
-  batch([
+  await batch([
     ["DELETE FROM media_attachments WHERE owner_type = 'message' AND owner_id = ?", id],
     moderator
       ? ["DELETE FROM direct_messages WHERE id = ?", id]

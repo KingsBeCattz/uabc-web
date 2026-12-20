@@ -1,5 +1,4 @@
 import Database from "better-sqlite3";
-import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
@@ -273,12 +272,12 @@ export function db() {
     last_read_message_id TEXT,
     PRIMARY KEY (ticket_id, user_id)
   )`);
-  const orphanTickets = database.prepare(`SELECT id, user_id, body, created_at FROM support_tickets
-    WHERE NOT EXISTS (SELECT 1 FROM support_ticket_messages WHERE ticket_id = support_tickets.id)`).all() as { id: string; user_id: string; body: string; created_at: string }[];
-  for (const ticket of orphanTickets) {
-    database.prepare("INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body, created_at) VALUES (?, ?, ?, ?, ?)")
-      .run(randomUUID(), ticket.id, ticket.user_id, ticket.body, ticket.created_at);
-  }
+  database.exec(`INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body, created_at)
+    SELECT support_tickets.id || ':opener', support_tickets.id, support_tickets.user_id, support_tickets.body, support_tickets.created_at
+    FROM support_tickets
+    WHERE NOT EXISTS (
+      SELECT 1 FROM support_ticket_messages WHERE support_ticket_messages.ticket_id = support_tickets.id
+    )`);
   connection = database;
   return database;
 }
