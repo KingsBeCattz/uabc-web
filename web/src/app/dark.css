@@ -191,6 +191,12 @@ html[data-app-theme="dark"] .feed-composer-edit textarea.has-mention { color: tr
 html[data-app-theme="dark"] .feed-updates ol::before { background: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-updates li::before { border-color: var(--app-dark-card); background: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-updates li:first-child::before { background: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-coverage { background: #3d443f; border-color: #505750; color: #fff; }
+html[data-app-theme="dark"] .feed-coverage h2,html[data-app-theme="dark"] .feed-coverage-meta span,html[data-app-theme="dark"] .feed-coverage-meta strong { color: #fff; }
+html[data-app-theme="dark"] .feed-coverage-logo { filter: none; opacity: 1; }
+html[data-app-theme="dark"] .feed-coverage-panel { border-color: rgba(255,255,255,.22); }
+html[data-app-theme="dark"] .feed-coverage-track { background: rgba(255,255,255,.08); }
+html[data-app-theme="dark"] .feed-coverage-fill { background: #3db87a; }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-app-theme="dark"] .dashboard-page,
