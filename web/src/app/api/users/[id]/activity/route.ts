@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
-import { db, feedMediaByAuthor, feedPostsByAuthor, feedRepliesByAuthor } from "@/lib/db";
+import { db, feedMediaByAuthor, feedPostsByAuthor, feedRepliesByAuthor, profileStatsFor } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -14,8 +14,12 @@ export async function GET(request: Request, context: Context) {
   if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
 
   const tab = new URL(request.url).searchParams.get("tab") ?? "posts";
+  if (tab === "stats") {
+    const stats = await profileStatsFor(id);
+    return NextResponse.json({ stats }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   if (tab === "replies") {
-    const replies = await feedRepliesByAuthor(id);
+    const replies = await feedRepliesByAuthor(id, account.id);
     return NextResponse.json({ replies }, { headers: { "Cache-Control": "private, no-store" } });
   }
   if (tab === "media") {

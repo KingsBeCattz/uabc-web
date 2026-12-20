@@ -60,17 +60,47 @@ export type ProfileReplyRow = {
   created_at: string;
   media_json: string;
   post_preview: string;
+  post_body: string;
+  post_media_json: string;
+  post_created_at: string;
+  post_author: string;
+  post_handle: string | null;
+  post_avatar_id: string | null;
+  post_author_xp: number;
+  post_likes: number;
+  post_comments: number;
+  post_views: number;
 };
 
-export async function feedRepliesByAuthor(authorId: string, limit = 40): Promise<ProfileReplyRow[]> {
+export async function feedRepliesByAuthor(authorId: string, viewerId: string, limit = 40): Promise<ProfileReplyRow[]> {
   return await db().prepare(`SELECT feed_comments.id, feed_comments.post_id, feed_comments.body, feed_comments.created_at,
     ${mediaJsonSelect("comment", "feed_comments.id")},
-    substr(feed_posts.body, 1, 120) AS post_preview
+    substr(feed_posts.body, 1, 120) AS post_preview,
+    feed_posts.body AS post_body,
+    ${mediaJsonSelect("post", "feed_posts.id").replace(" AS media_json", " AS post_media_json")},
+    feed_posts.created_at AS post_created_at,
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS post_author,
+    users.username AS post_handle,
+    CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS post_avatar_id,
+    (${userXpSql("users.id")}) AS post_author_xp,
+    (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS post_likes,
+    (SELECT COUNT(*) FROM feed_comments AS all_comments WHERE all_comments.post_id = feed_posts.id) AS post_comments,
+    feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS post_views
     FROM feed_comments
     JOIN feed_posts ON feed_posts.id = feed_comments.post_id
+    JOIN users ON users.id = feed_posts.user_id
     WHERE feed_comments.user_id = ?
     ORDER BY feed_comments.created_at DESC, feed_comments.rowid DESC
     LIMIT ?`).all(authorId, limit) as ProfileReplyRow[];
+}
+
+export async function profileStatsFor(userId: string): Promise<{ replies: number; reviews: number; likesReceived: number }> {
+  const replies = await db().prepare("SELECT COUNT(*) AS count FROM feed_comments WHERE user_id = ?").get(userId) as { count: number };
+  const reviews = await db().prepare("SELECT COUNT(*) AS count FROM reviews WHERE user_id = ?").get(userId) as { count: number };
+  const likesReceived = await db().prepare(`SELECT COUNT(*) AS count FROM feed_likes
+    JOIN feed_posts ON feed_posts.id = feed_likes.post_id
+    WHERE feed_posts.user_id = ? AND feed_likes.user_id != ?`).get(userId, userId) as { count: number };
+  return { replies: Number(replies?.count ?? 0), reviews: Number(reviews?.count ?? 0), likesReceived: Number(likesReceived?.count ?? 0) };
 }
 
 export type ProfileMediaRow = {

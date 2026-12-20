@@ -17,6 +17,7 @@ export type FriendListItem = {
   username: string | null;
   avatar_id: string | null;
   friendship_id: string;
+  xp: number;
 };
 
 export type FriendRequestItem = FriendListItem & {
@@ -54,12 +55,13 @@ export async function friendshipBetween(a: string, b: string): Promise<Friendshi
 
 export async function listFriends(userId: string): Promise<FriendListItem[]> {
   return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username,
-    ${avatarId} AS avatar_id, friendships.id AS friendship_id
+    ${avatarId} AS avatar_id, friendships.id AS friendship_id,
+    (${userXpSql("users.id")}) AS xp
     FROM friendships
     JOIN users ON users.id = CASE WHEN friendships.requester_id = ? THEN friendships.addressee_id ELSE friendships.requester_id END
     WHERE friendships.status = 'accepted'
       AND (friendships.requester_id = ? OR friendships.addressee_id = ?)
-    ORDER BY name COLLATE NOCASE ASC`).all(userId, userId, userId) as FriendListItem[];
+    ORDER BY xp DESC, name COLLATE NOCASE ASC`).all(userId, userId, userId) as FriendListItem[];
 }
 
 export async function listFriendRequests(userId: string): Promise<FriendRequestItem[]> {

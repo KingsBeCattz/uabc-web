@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, Button } from "@heroui/react";
-import { ArrowLeft, MapPin, GraduationCap, MessageCircle, UserPlus, UserRound, X } from "lucide-react";
+import { ArrowLeft, MapPin, GraduationCap, MessageCircle, UserMinus, UserPlus, UserRound, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
@@ -52,6 +52,7 @@ export function UserProfileModal({
   const [media, setMedia] = useState<ActivityMedia[]>([]);
   const [friendBusy, setFriendBusy] = useState(false);
   const [friendLabel, setFriendLabel] = useState("Agregar");
+  const [friendshipId, setFriendshipId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -70,14 +71,15 @@ export function UserProfileModal({
       .catch((cause) => {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No pudimos cargar el perfil.");
       });
+    setFriendshipId(null);
     void fetch(`/api/users/${encodeURIComponent(userId)}/wall`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) return;
-        const result = await response.json() as { friendship?: { status: string; requester_id: string } | null };
+        const result = await response.json() as { friendship?: { id: string; status: string; requester_id: string } | null };
         const friendship = result.friendship;
-        if (!friendship) setFriendLabel("Agregar");
-        else if (friendship.status === "accepted") setFriendLabel("Amigos");
-        else setFriendLabel(friendship.requester_id === viewerId ? "Solicitud enviada" : "Pendiente");
+        if (!friendship) { setFriendLabel("Agregar"); setFriendshipId(null); }
+        else if (friendship.status === "accepted") { setFriendLabel("Eliminar amigo"); setFriendshipId(friendship.id); }
+        else { setFriendLabel(friendship.requester_id === viewerId ? "Solicitud enviada" : "Pendiente"); setFriendshipId(friendship.id); }
       })
       .catch(() => {});
     return () => controller.abort();
@@ -131,6 +133,25 @@ export function UserProfileModal({
     }
   }
 
+  async function removeFriendship() {
+    if (!friendshipId || friendBusy || friendLabel !== "Eliminar amigo") return;
+    setFriendBusy(true);
+    try {
+      const response = await fetch(`/api/friends/${encodeURIComponent(friendshipId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "unfriend" }),
+      });
+      if (!response.ok) throw new Error("No pudimos eliminar la amistad.");
+      setFriendLabel("Agregar");
+      setFriendshipId(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No pudimos eliminar la amistad.");
+    } finally {
+      setFriendBusy(false);
+    }
+  }
+
   if (!userId) return null;
   const images = media.filter((item) => item.mime.startsWith("image/"));
 
@@ -150,7 +171,9 @@ export function UserProfileModal({
               <Avatar.Fallback><UserRound size={28} /></Avatar.Fallback>
             </Avatar>
             {profile.id !== viewerId && <div className="user-profile-actions">
-              <Button variant="outline" size="sm" isDisabled={friendBusy || friendLabel !== "Agregar"} onPress={() => void requestFriendship()}><UserPlus size={14} />{friendLabel}</Button>
+              {friendLabel === "Eliminar amigo"
+                ? <Button variant="outline" size="sm" isDisabled={friendBusy} onPress={() => void removeFriendship()}><UserMinus size={14} />Eliminar amigo</Button>
+                : <Button variant="outline" size="sm" isDisabled={friendBusy || friendLabel !== "Agregar"} onPress={() => void requestFriendship()}><UserPlus size={14} />{friendLabel}</Button>}
               <Button variant="outline" size="sm" onPress={() => { onClose(); onMessage(profile.id); }}><MessageCircle size={14} />Mensaje</Button>
             </div>}
           </div>
