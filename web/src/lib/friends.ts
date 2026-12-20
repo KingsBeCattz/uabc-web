@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/platform";
+import { userXpSql } from "@/lib/levels";
 
 export type FriendshipRow = {
   id: string;
@@ -31,6 +32,7 @@ export type FriendSuggestion = {
   avatar_id: string | null;
   campus: string | null;
   faculty: string | null;
+  xp: number;
 };
 
 export type WallPostItem = {
@@ -83,7 +85,8 @@ export async function listOutgoingFriendRequests(userId: string): Promise<Friend
 export async function listFriendSuggestions(userId: string, limit = 8): Promise<FriendSuggestion[]> {
   const capped = Math.min(Math.max(1, Math.floor(limit) || 8), 24);
   return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username,
-    ${avatarId} AS avatar_id, users.campus, users.faculty
+    ${avatarId} AS avatar_id, users.campus, users.faculty,
+    (${userXpSql("users.id")}) AS xp
     FROM users
     LEFT JOIN users AS me ON me.id = ?
     WHERE users.id != ?

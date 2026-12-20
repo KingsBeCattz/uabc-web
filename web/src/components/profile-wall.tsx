@@ -5,6 +5,7 @@ import { Avatar, Button, Card, Typography } from "@heroui/react";
 import { Check, FileText, MapPin, GraduationCap, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaGallery } from "@/components/media-attachments";
+import { LevelBadge } from "@/components/level-badge";
 
 export type ProfileFriend = {
   id: string;
@@ -21,6 +22,7 @@ export type ProfileSuggestion = {
   avatar_id: string | null;
   campus: string | null;
   faculty: string | null;
+  xp: number;
 };
 
 type IncomingRequest = {
@@ -297,10 +299,23 @@ export function ProfileWall({
         </Card>}
         <Card className="dashboard-info-card profile-wall-panel">
           <Typography type="h3">Sugerencias</Typography>
-          {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.map((person) => <li key={person.id}>
-            <PersonAvatar name={person.name} avatarId={person.avatar_id} />
-            <span><strong>{person.name}</strong><small>{[person.campus, person.faculty].filter(Boolean).join(" · ") || (person.username ? `@${person.username}` : "En UABC.app")}</small></span>
-            <Button size="sm" variant="outline" onPress={() => void sendRequest(person.id)}><UserPlus size={14} />Agregar</Button>
+          {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.map((person) => <li key={person.id} className="profile-wall-suggestion">
+            <img
+              className="profile-wall-suggestion-pfp"
+              src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
+              alt=""
+              width={48}
+              height={48}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="profile-wall-suggestion-body">
+              <div className="profile-wall-suggestion-head">
+                <strong title={person.name}>{person.name}</strong>
+                <LevelBadge xp={person.xp ?? 0} />
+              </div>
+              <Button size="sm" variant="outline" className="profile-wall-suggestion-add" onPress={() => void sendRequest(person.id)}><UserPlus size={14} />Agregar</Button>
+            </div>
           </li>)}</ul> : <p className="profile-wall-empty">No hay sugerencias por ahora.</p>}
         </Card>
       </aside>
