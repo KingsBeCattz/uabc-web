@@ -131,19 +131,19 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         if (!response.ok) return;
         const result = await response.json() as { latest: number; unread: number };
         if (cancelled) return;
-        if (stored === null || active === "feed") {
+        if (stored === null) {
           window.localStorage.setItem(storageKey, String(result.latest));
           setUnreadFeed(0);
-        } else {
-          setUnreadFeed(result.unread);
+          return;
         }
+        setUnreadFeed(result.unread);
       } catch { /* Retry on the next poll or when the tab becomes visible. */ }
     };
     void refreshUnreadFeed();
     const timer = window.setInterval(() => void refreshUnreadFeed(), 30_000);
     document.addEventListener("visibilitychange", refreshUnreadFeed);
     return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", refreshUnreadFeed); };
-  }, [active, account.id]);
+  }, [account.id]);
   useEffect(() => {
     const heartbeat = () => {
       if (document.visibilityState === "visible") void fetch("/api/messages/presence", { method: "POST", cache: "no-store" }).catch(() => {});
@@ -153,6 +153,33 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     document.addEventListener("visibilitychange", heartbeat);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", heartbeat); };
   }, []);
+
+  const markFeedSeen = async () => {
+    const storageKey = `uabc-feed-seen:${account.id}`;
+    try {
+      const response = await fetch("/api/feed/unread?after=0", { cache: "no-store" });
+      if (!response.ok) return;
+      const result = await response.json() as { latest: number };
+      window.localStorage.setItem(storageKey, String(result.latest));
+      setUnreadFeed(0);
+    } catch { /* Keep the refresh pill available for a retry. */ }
+  };
+
+  const refreshNewPosts = async () => {
+    try {
+      const response = await fetch("/api/feed", { cache: "no-store" });
+      if (!response.ok) return;
+      const fresh = await response.json() as { posts: FeedPost[]; hasMore: boolean };
+      setPosts((current) => {
+        const ids = new Set(fresh.posts.map((post) => post.id));
+        return [...fresh.posts, ...current.filter((post) => !ids.has(post.id))];
+      });
+      setFeedHasMore((current) => current || fresh.hasMore);
+      await markFeedSeen();
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    } catch { /* Keep the refresh pill available for a retry. */ }
+  };
+
   useEffect(() => {
     if (active !== "feed") return;
     const controller = new AbortController();
@@ -295,6 +322,11 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         )}
       </nav>
     </header>
+    {active === "feed" && unreadFeed > 0 && <div className="dashboard-feed-refresh">
+      <button type="button" className="dashboard-feed-refresh-pill" onClick={() => void refreshNewPosts()}>
+        {unreadFeed === 1 ? "1 publicación nueva" : `${unreadFeed > 9 ? "9+" : unreadFeed} publicaciones nuevas`}
+      </button>
+    </div>}
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar" aria-label="Tu espacio">
         <nav className="dashboard-sidebar-links" aria-label="Secciones de la cuenta">
