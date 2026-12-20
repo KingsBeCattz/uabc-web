@@ -75,9 +75,9 @@ export function ImageLightbox({ src, alt, onClose }: { src: string; alt: string;
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
   }, [onClose]);
   return createPortal(<div className="media-lightbox" role="presentation" onClick={onClose}>
-    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={onClose}><X size={24} /></button>
-    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={alt} onClick={(event) => event.stopPropagation()}>
-      <img src={src} alt={alt} />
+    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={(event) => { event.stopPropagation(); onClose(); }}><X size={24} /></button>
+    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={alt}>
+      <img src={src} alt={alt} onClick={(event) => event.stopPropagation()} />
     </div>
   </div>, document.body);
 }
@@ -97,13 +97,13 @@ function MediaLightbox({ images, index, onClose, onIndex }: { images: MediaItem[
   }, [images.length, index, onClose, onIndex]);
   if (!current) return null;
   return createPortal(<div className="media-lightbox" role="presentation" onClick={onClose}>
-    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={onClose}><X size={24} /></button>
+    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={(event) => { event.stopPropagation(); onClose(); }}><X size={24} /></button>
     {index > 0 && <button type="button" className="media-lightbox-nav is-prev" aria-label="Imagen anterior" onClick={(event) => { event.stopPropagation(); onIndex(index - 1); }}><ChevronLeft size={28} /></button>}
     {index < images.length - 1 && <button type="button" className="media-lightbox-nav is-next" aria-label="Imagen siguiente" onClick={(event) => { event.stopPropagation(); onIndex(index + 1); }}><ChevronRight size={28} /></button>}
-    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={current.filename} onClick={(event) => event.stopPropagation()}>
-      <img src={`/api/media/${encodeURIComponent(current.id)}`} alt={current.filename} />
+    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={current.filename}>
+      <img src={`/api/media/${encodeURIComponent(current.id)}`} alt={current.filename} onClick={(event) => event.stopPropagation()} />
     </div>
-    {images.length > 1 && <p className="media-lightbox-count">{index + 1} / {images.length}</p>}
+    {images.length > 1 && <p className="media-lightbox-count" onClick={(event) => event.stopPropagation()}>{index + 1} / {images.length}</p>}
   </div>, document.body);
 }
 
