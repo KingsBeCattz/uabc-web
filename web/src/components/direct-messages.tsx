@@ -2,10 +2,11 @@
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Card } from "@heroui/react";
-import { ArrowLeft, ChevronDown, MessageCircle, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, MessageCircle, Send, Trash2, UserRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
+import { isTechnicalStaff } from "@/lib/staff";
 
 type Thread = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; sender_id: string; message_id: string; body: string; created_at: string };
 type Message = { id: string; sender_id: string; body: string; media_json: string; created_at: string; read_at: string | null };
@@ -29,9 +30,10 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0 }: {
-  userId: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number;
+export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0 }: {
+  userId: string; viewerRole?: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number;
 }) {
+  const staff = isTechnicalStaff(viewerRole);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [peerUser, setPeerUser] = useState<Peer | null>(null);
@@ -186,7 +188,16 @@ export function DirectMessages({ userId, peer, onPeerChange, onUnreadChange, ope
     {peer ? <section className="direct-messages-chat" aria-label={peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
-        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}</div></div>
+        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}><p>{message.body}</p><MediaGallery json={message.media_json} /><div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(staff || message.sender_id === userId) && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
+          if (!window.confirm("¿Eliminar este mensaje?")) return;
+          const response = await fetch(`/api/messages/${encodeURIComponent(message.id)}`, { method: "DELETE" });
+          if (!response.ok) {
+            const result = await response.json().catch(() => null) as { error?: string } | null;
+            setError(result?.error ?? "No pudimos eliminar el mensaje.");
+            return;
+          }
+          setMessages((current) => current.filter((item) => item.id !== message.id));
+        })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>
       </Fragment>)}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
       <form onSubmit={event => void send(event)}><div className="direct-messages-compose-row"><MediaFilesPicker files={files} onChange={setFiles} compact inline onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 2000))} /><input aria-label="Mensaje" value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} placeholder="Escribe un mensaje" /><Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={(!draft.trim() && !files.length) || sending}><Send size={17} /></Button></div></form>

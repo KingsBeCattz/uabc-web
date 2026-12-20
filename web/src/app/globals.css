@@ -111,6 +111,8 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble.is-mine p { border-radius: 14px 14px 4px 14px; background: var(--uabc-green); color: #fff; }
 .direct-messages-meta { display: flex; align-items: center; gap: 6px; margin: 4px 4px 0; color: #7d8980; font-size: 10px; }
 .direct-messages-bubble.is-mine .direct-messages-meta { justify-content: flex-end; }
+.direct-messages-delete { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #9aa69d; cursor: pointer; }
+.direct-messages-delete:hover { background: #f2f5f2; color: #b42318; }
 .direct-messages-bubble time { display: block; }
 .direct-messages-status { font-weight: 600; letter-spacing: 0.01em; }
 .direct-messages-status[data-seen="true"] { color: var(--uabc-green); }

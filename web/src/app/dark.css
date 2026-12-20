@@ -46,7 +46,9 @@ html[data-app-theme="dark"] .profile-edit-fields input,.profile-edit-fields text
 html[data-app-theme="dark"] .profile-edit-fields :is([data-slot="label"],.label) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .profile-edit-fields :is([data-slot="trigger"],.select__trigger) { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .profile-wall-tab-active { background: var(--app-dark-green); }
-html[data-app-theme="dark"] :is(.profile-wall-meta svg,.profile-wall-meta a,.profile-wall-text-button,.feed-pinned-badge) { color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.profile-wall-meta svg,.profile-wall-meta a,.profile-wall-text-button,.profile-wall-staff,.feed-pinned-badge) { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .direct-messages-delete { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .direct-messages-delete:hover { background: var(--app-dark-raised); color: #ff928b; }
 html[data-app-theme="dark"] :is(.profile-wall-refresh,.feed-suggestions-refresh) { color: var(--app-dark-green); }
 html[data-app-theme="dark"] :is(.profile-wall-refresh:hover,.feed-suggestions-refresh:hover) { background: var(--app-dark-raised); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-post-detail { background: rgba(8,10,12,.72); }

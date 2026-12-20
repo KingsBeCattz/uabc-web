@@ -67,6 +67,13 @@ export async function currentAccount() {
   return await accountForToken(token);
 }
 
+export async function currentAccountWithRole() {
+  const account = await currentAccount();
+  if (!account) return null;
+  const row = await db().prepare("SELECT role FROM users WHERE id = ?").get(account.id) as { role: string } | undefined;
+  return { ...account, role: row?.role ?? "user" };
+}
+
 export const sessionOptions = {
   httpOnly: true,
   sameSite: "lax" as const,

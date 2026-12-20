@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { FileText, GraduationCap, Link2, MapPin, MessageCircle, RefreshCw, UserCheck, UserPlus, UserRound, Users } from "lucide-react";
+import { BadgeCheck, FileText, GraduationCap, Link2, MapPin, MessageCircle, RefreshCw, UserCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import type { ProfileSuggestion } from "@/components/profile-wall";
+import { isTechnicalStaff, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
   id: string;
@@ -23,6 +24,7 @@ type Profile = {
   has_banner: number;
   campus: string | null;
   career: string | null;
+  role?: string;
 };
 
 type ActivityReply = { id: string; created_at: string; post: FeedPost };
@@ -41,6 +43,7 @@ const profileTabs: { id: ProfileTab; label: string }[] = [
 export function PublicProfilePage({
   userId,
   viewerId,
+  viewerRole,
   viewerUsername,
   viewerHasAvatar,
   onBack,
@@ -49,6 +52,7 @@ export function PublicProfilePage({
 }: {
   userId: string;
   viewerId: string;
+  viewerRole?: string;
   viewerUsername: string;
   viewerHasAvatar: boolean;
   onBack: () => void;
@@ -282,6 +286,7 @@ export function PublicProfilePage({
             <ul className="profile-wall-meta">
               {profile.campus && <li><MapPin size={15} aria-hidden="true" /><span>{profile.campus}</span></li>}
               {profile.career && <li><GraduationCap size={15} aria-hidden="true" /><span>{profile.career}</span></li>}
+              {isTechnicalStaff(profile.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
               {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
             </ul>
           </div>
@@ -360,6 +365,7 @@ export function PublicProfilePage({
                   username={viewerUsername}
                   hasAvatar={viewerHasAvatar}
                   viewerId={viewerId}
+                  viewerRole={viewerRole}
                   onUpdate={updatePost}
                   onRemove={removePost}
                   onOpenProfile={openPerson}
@@ -373,6 +379,7 @@ export function PublicProfilePage({
                   username={viewerUsername}
                   hasAvatar={viewerHasAvatar}
                   viewerId={viewerId}
+                  viewerRole={viewerRole}
                   startOpen
                   onUpdate={updatePost}
                   onRemove={removePost}

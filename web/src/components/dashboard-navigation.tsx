@@ -370,17 +370,23 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         {viewedUserId ? <PublicProfilePage
           userId={viewedUserId}
           viewerId={account.id}
+          viewerRole={account.role}
           viewerUsername={username}
           viewerHasAvatar={hasAvatar}
           onBack={() => setViewedUserId(null)}
           onMessage={userId => { setMessagePeer(userId); openMessages(); }}
           onOpenFullProfile={openFullProfile}
         /> :
-        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => {
-          if (post.id === id) return { ...post, ...changes };
-          if (changes.pinned === 1 && post.user_id === account.id) return { ...post, pinned: 0 };
-          return post;
-        }))} onRemove={(id) => setPosts((current) => current.filter((post) => post.id !== id))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
+        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} viewerRole={account.role} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => {
+          const next = current.map((post) => {
+            if (post.id === id) return { ...post, ...changes };
+            if (changes.pinned === 1 && post.user_id === account.id) return { ...post, pinned: 0 };
+            if (changes.staff_pinned === 1) return { ...post, staff_pinned: 0, staff_pinned_until: null };
+            return post;
+          });
+          if (changes.staff_pinned === 1) return [...next].sort((a, b) => Number(b.staff_pinned ?? 0) - Number(a.staff_pinned ?? 0));
+          return next;
+        })} onRemove={(id) => setPosts((current) => current.filter((post) => post.id !== id))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} /> :
@@ -410,7 +416,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     </div>
     <div className="dashboard-message-dock" data-open={messagesOpen} data-dock-size={messageDockSize}>
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
-        <DirectMessages userId={account.id} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} />
+        <DirectMessages userId={account.id} viewerRole={account.role} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} />
       </div>
       {unreadMessages > 0 && !messagesOpen && messageDockSize === "compact" && <span className="dashboard-message-badge" aria-label={`${unreadMessages} conversaciones sin leer`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
     </div>

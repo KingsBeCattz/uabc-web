@@ -3,12 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, FileText, GraduationCap, Link2, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
+import { BadgeCheck, Check, FileText, GraduationCap, Link2, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
+import { isTechnicalStaff, technicalStaffLabel } from "@/lib/staff";
 
 export type ProfileFriend = {
   id: string;
@@ -88,6 +89,7 @@ export function ProfileWall({
     showCampus?: boolean;
     showCareer?: boolean;
     xp?: number;
+    role?: string;
   };
   username: string;
   hasAvatar: boolean;
@@ -270,6 +272,7 @@ export function ProfileWall({
           <ul className="profile-wall-meta">
             {showCampus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
             {showCareer && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}
+            {isTechnicalStaff(account.role) && <li className="profile-wall-staff"><BadgeCheck size={15} aria-hidden="true" /><span>{technicalStaffLabel}</span></li>}
             {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
           </ul>
         </div>
@@ -343,6 +346,7 @@ export function ProfileWall({
                 username={username}
                 hasAvatar={hasAvatar}
                 viewerId={userId}
+                viewerRole={account.role}
                 onUpdate={updatePost}
                 onRemove={removePost}
                 onOpenProfile={openPerson}
@@ -356,6 +360,7 @@ export function ProfileWall({
                 username={username}
                 hasAvatar={hasAvatar}
                 viewerId={userId}
+                viewerRole={account.role}
                 startOpen
                 onUpdate={updatePost}
                 onRemove={removePost}

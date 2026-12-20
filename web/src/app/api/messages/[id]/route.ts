@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { currentAccountWithRole } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { batch } from "@/lib/platform";
+import { isTechnicalStaff } from "@/lib/staff";
+
+export const runtime = "nodejs";
+type Context = { params: Promise<{ id: string }> };
+
+function refuseCrossSite(request: Request) {
+  const site = request.headers.get("sec-fetch-site");
+  return Boolean(site && site !== "same-origin" && site !== "none");
+}
+
+export async function DELETE(request: Request, context: Context) {
+  if (refuseCrossSite(request)) return NextResponse.json({ error: "Solicitud no permitida." }, { status: 403 });
+  const account = await currentAccountWithRole();
+  if (!account) return NextResponse.json({ error: "Inicia sesión para eliminar el mensaje." }, { status: 401 });
+  const { id } = await context.params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Mensaje inválido." }, { status: 400 });
+
+  const existing = await db().prepare("SELECT id, sender_id, recipient_id FROM direct_messages WHERE id = ?")
+    .get(id) as { id: string; sender_id: string; recipient_id: string } | undefined;
+  if (!existing) return NextResponse.json({ error: "Mensaje no encontrado." }, { status: 404 });
+
+  const staff = isTechnicalStaff(account.role);
+  const participant = existing.sender_id === account.id || existing.recipient_id === account.id;
+  if (!staff && existing.sender_id !== account.id) {
+    return NextResponse.json({ error: "Solo puedes eliminar tus mensajes." }, { status: 403 });
+  }
+  if (!staff && !participant) {
+    return NextResponse.json({ error: "Mensaje no encontrado." }, { status: 404 });
+  }
+
+  batch([
+    ["DELETE FROM media_attachments WHERE owner_type = 'message' AND owner_id = ?", id],
+    staff
+      ? ["DELETE FROM direct_messages WHERE id = ?", id]
+      : ["DELETE FROM direct_messages WHERE id = ? AND sender_id = ?", id, account.id],
+  ]);
+
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+}
