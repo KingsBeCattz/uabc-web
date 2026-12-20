@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar, Button, Card, Typography } from "@heroui/react";
+import { Avatar, Button } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, FileText, GraduationCap, MapPin, MessageCircle, UserMinus, UserPlus, UserRound, Users } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaGallery } from "@/components/media-attachments";
-import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 
@@ -190,10 +189,6 @@ export function PublicProfilePage({
   const files = media.filter((item) => !item.mime.startsWith("image/"));
 
   return <div className="profile-wall public-profile-page">
-    <button type="button" className="public-profile-back" onClick={onBack}>
-      <ArrowLeft size={18} />Volver
-    </button>
-
     {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <p className="profile-wall-empty" role="status">Cargando perfil…</p> : <>
       <div
         className="profile-wall-banner"
@@ -201,6 +196,9 @@ export function PublicProfilePage({
         style={profile.has_banner ? { backgroundImage: `url("/api/auth/banner?user=${encodeURIComponent(profile.id)}")` } : undefined}
         aria-hidden="true"
       />
+      <button type="button" className="public-profile-back" onClick={onBack}>
+        <ArrowLeft size={18} />Volver
+      </button>
       <div className="profile-wall-grid">
         <aside className="profile-wall-sidebar">
           <Avatar className="profile-wall-pfp">
@@ -209,7 +207,6 @@ export function PublicProfilePage({
           </Avatar>
           <div className="profile-wall-identity">
             <strong className="profile-wall-name">{profile.name}</strong>
-            {typeof profile.xp === "number" && <LevelBadge xp={profile.xp} />}
             {profile.handle && <span className="profile-wall-handle">@{profile.handle}</span>}
             {profile.bio && <p className="profile-wall-bio">{profile.bio}</p>}
             <ul className="profile-wall-meta">
@@ -269,7 +266,7 @@ export function PublicProfilePage({
             >
               {label}
               {tab === id && <motion.span
-                layoutId="public-profile-tab-active"
+                layoutId="profile-wall-tab-active"
                 className="profile-wall-tab-active"
                 transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
               />}
@@ -319,12 +316,7 @@ export function PublicProfilePage({
           </AnimatePresence>
         </section>
 
-        <aside className="profile-wall-suggestions">
-          <Card className="dashboard-info-card profile-wall-panel">
-            <Typography type="h3">Perfil</Typography>
-            <p className="profile-wall-empty">Estás viendo el perfil de {profile.handle ? `@${profile.handle}` : profile.name}.</p>
-          </Card>
-        </aside>
+        <aside className="profile-wall-suggestions" aria-hidden="true" />
       </div>
     </>}
 
