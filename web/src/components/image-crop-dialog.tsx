@@ -175,25 +175,46 @@ export function ImageCropDialog({
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
   }, [busy, onCancel]);
 
-  const coverScale = useMemo(() => {
+  // Cover the crop frame (not the whole stage) so zoom=1 is not over-zoomed.
+  const coverCropScale = useMemo(() => {
     if (!image) return 1;
-    return Math.max(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
+    const fitted = fitCrop(stage, preset.aspect);
+    return Math.max(fitted.width / image.naturalWidth, fitted.height / image.naturalHeight);
+  }, [image, preset.aspect, stage]);
+
+  // Allow zooming out until the full image fits in the stage.
+  const containStageScale = useMemo(() => {
+    if (!image) return 1;
+    return Math.min(stage.width / image.naturalWidth, stage.height / image.naturalHeight);
   }, [image, stage.height, stage.width]);
 
-  const scale = coverScale * zoom;
+  const minZoom = Math.min(1, containStageScale / Math.max(coverCropScale, 1e-6));
+  const scale = coverCropScale * zoom;
   const drawn = image ? { width: image.naturalWidth * scale, height: image.naturalHeight * scale } : { width: 0, height: 0 };
   const imageLeft = (stage.width - drawn.width) / 2 + offset.x;
   const imageTop = (stage.height - drawn.height) / 2 + offset.y;
 
+  function clampOffset(next: { x: number; y: number }, nextCrop = crop, size = drawn) {
+    const baseLeft = (stage.width - size.width) / 2;
+    const baseTop = (stage.height - size.height) / 2;
+    const minX = nextCrop.x + nextCrop.width - baseLeft - size.width;
+    const maxX = nextCrop.x - baseLeft;
+    const minY = nextCrop.y + nextCrop.height - baseTop - size.height;
+    const maxY = nextCrop.y - baseTop;
+    return {
+      x: size.width <= nextCrop.width ? (nextCrop.x + nextCrop.width / 2 - baseLeft - size.width / 2) : clamp(next.x, minX, maxX),
+      y: size.height <= nextCrop.height ? (nextCrop.y + nextCrop.height / 2 - baseTop - size.height / 2) : clamp(next.y, minY, maxY),
+    };
+  }
+
+  useEffect(() => {
+    setZoom((current) => clamp(current, minZoom, 3));
+  }, [minZoom]);
+
   useEffect(() => {
     if (!image) return;
-    const maxX = Math.max(0, (drawn.width - stage.width) / 2);
-    const maxY = Math.max(0, (drawn.height - stage.height) / 2);
-    setOffset((current) => ({
-      x: clamp(current.x, -maxX, maxX),
-      y: clamp(current.y, -maxY, maxY),
-    }));
-  }, [drawn.height, drawn.width, image, stage.height, stage.width, zoom]);
+    setOffset((current) => clampOffset(current, crop, drawn));
+  }, [crop, drawn.height, drawn.width, image, stage.height, stage.width]);
 
   function onStagePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!image || busy) return;
@@ -221,12 +242,7 @@ export function ImageCropDialog({
     const dx = event.clientX - active.x;
     const dy = event.clientY - active.y;
     if (active.type === "pan") {
-      const maxX = Math.max(0, (drawn.width - stage.width) / 2);
-      const maxY = Math.max(0, (drawn.height - stage.height) / 2);
-      setOffset({
-        x: clamp(active.ox + dx, -maxX, maxX),
-        y: clamp(active.oy + dy, -maxY, maxY),
-      });
+      setOffset(clampOffset({ x: active.ox + dx, y: active.oy + dy }));
       return;
     }
     if (active.type === "move") {
@@ -324,7 +340,7 @@ export function ImageCropDialog({
         </div>
         <label className="image-crop-zoom">
           <span>Zoom</span>
-          <input type="range" min={1} max={3} step={0.01} value={zoom} disabled={!image || busy} onChange={(event) => setZoom(Number(event.target.value))} />
+          <input type="range" min={minZoom} max={3} step={0.01} value={zoom} disabled={!image || busy} onChange={(event) => setZoom(Number(event.target.value))} />
         </label>
         <p className="image-crop-hint">Arrastra la imagen o el recorte, usa las esquinas y lados para ajustar el tamaño.</p>
         {error && <p className="image-crop-error" role="alert">{error}</p>}
