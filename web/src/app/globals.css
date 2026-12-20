@@ -3,9 +3,9 @@
 
 :root {
   color-scheme: light;
+  --uabc-green: #00723f;
   --accent: var(--uabc-green);
   --accent-foreground: #fff;
-  --uabc-green: var(--uabc-green);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
