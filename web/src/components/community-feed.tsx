@@ -188,16 +188,24 @@ function FeedAvatar({ name, avatarId, own = false, hasAvatar = false }: { name: 
 function PostText({ body, onOpenProfile }: { body: string; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
   return <>{splitRichText(body).map((part, index) => {
     if (part.type === "mention") {
-      return <button type="button" className="feed-mention" key={index} onClick={async event => {
-        const response = await fetch(`/api/users/search?q=${encodeURIComponent(part.value.slice(1))}`);
-        if (!response.ok) return;
-        const result = await response.json() as { users: { id: string; handle: string }[] };
-        const user = result.users.find(entry => entry.handle.toLowerCase() === part.value.slice(1).toLowerCase());
-        if (user) onOpenProfile(user.id, event.currentTarget);
+      return <button type="button" className="feed-mention" key={index} aria-label={`Ver perfil de ${part.value}`} onClick={async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const anchor = event.currentTarget;
+        const handle = part.value.slice(1);
+        try {
+          const response = await fetch(`/api/users/search?q=${encodeURIComponent(handle)}&exact=1`);
+          if (!response.ok) return;
+          const result = await response.json() as { users: { id: string; handle: string | null }[] };
+          const user = result.users.find(entry => entry.handle?.toLowerCase() === handle.toLowerCase()) ?? result.users[0];
+          if (user) onOpenProfile(user.id, anchor);
+        } catch {
+          /* ignore lookup failures */
+        }
       }}>{part.value}</button>;
     }
     if (part.type === "url") {
-      return <a key={index} className="feed-link" href={part.href} target="_blank" rel="noopener noreferrer">{part.value}</a>;
+      return <a key={index} className="feed-link" href={part.href} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{part.value}</a>;
     }
     return <Fragment key={index}>{part.value}</Fragment>;
   })}</>;
