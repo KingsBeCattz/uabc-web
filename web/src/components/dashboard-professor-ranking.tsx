@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Avatar, Breadcrumbs, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
@@ -62,6 +62,8 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [selectedKey, setSelectedKey] = useState("");
+  const [detailMode, setDetailMode] = useState<"inline" | "fullscreen" | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const chipRail = useRef<HTMLDivElement>(null);
   const chipDrag = useRef({ active: false, moved: false, pointerId: -1, startX: 0, scrollLeft: 0 });
   const [draggingChips, setDraggingChips] = useState(false);
@@ -236,33 +238,60 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     event.stopPropagation();
   }
 
+  function clearProfessorSelection() {
+    setSelectedKey("");
+    setDetailMode(null);
+  }
+
   function choosePhaseOption(key: string) {
     if (phase === 0) { setCampus(key); setFaculty(""); setSubject(""); }
     if (phase === 1) { setFaculty(key); setSubject(""); }
     if (phase === 2) setSubject(key);
-    setSelectedKey(""); setQuery("");
+    clearProfessorSelection(); setQuery("");
   }
 
   function goBack() {
     if (phase === 3) setSubject("");
     else if (phase === 2) setFaculty("");
     else if (phase === 1) setCampus("");
-    setSelectedKey(""); setQuery("");
+    clearProfessorSelection(); setQuery("");
   }
 
   function resetRanking() {
-    setCampus(""); setFaculty(""); setSubject(""); setSelectedKey(""); setQuery("");
+    setCampus(""); setFaculty(""); setSubject(""); clearProfessorSelection(); setQuery("");
   }
 
   function returnToFaculty() {
-    setFaculty(""); setSubject(""); setSelectedKey(""); setQuery("");
+    setFaculty(""); setSubject(""); clearProfessorSelection(); setQuery("");
   }
 
-  function selectProfessor(professor: Professor) {
+  function selectProfessor(professor: Professor, mode: "inline" | "fullscreen") {
     setSelectedKey(professor.key);
+    setDetailMode(mode);
     setQuery(professor.name);
     setFocused(false);
   }
+
+  useEffect(() => {
+    if (!selectedKey || detailMode !== "inline") return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = window.requestAnimationFrame(() => {
+      detailRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selectedKey, detailMode]);
+
+  useEffect(() => {
+    if (detailMode !== "fullscreen") return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") clearProfessorSelection(); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [detailMode]);
 
   return <div className="dashboard-ranking">
     <div className="dashboard-ranking-heading"><Typography type="h2">{heading}</Typography></div>
@@ -298,7 +327,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
             {entries.map(({ professor, rating, count }, index) => {
               const previous = previousPositions[`${key}:${professor.key}`];
               const movement = !campus && previous && previous !== index + 1 && rating !== null ? previous - (index + 1) : 0;
-              return <ListBox.Item id={`${key}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" onAction={() => selectProfessor(professor)}>
+              return <ListBox.Item id={`${key}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" data-selected={selectedKey === professor.key || undefined} onAction={() => selectProfessor(professor, "inline")}>
               <span className="dashboard-ranking-place" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
               <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(professor.name)} alt="" /><Avatar.Fallback>{professor.name.slice(0, 1)}</Avatar.Fallback></Avatar>
               <span className="dashboard-ranking-name">{professor.name}<span className="dashboard-ranking-stars" aria-label={rating === null ? "Sin calificación" : `${rating.toFixed(1)} de 5, ${count} valoraciones${professor.key.startsWith("misprofesores:") ? " en MisProfesores" : " en UABC.app"}`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={rating !== null && star < Math.round(rating) ? "currentColor" : "none"} />)}{rating !== null && <small>{rating.toFixed(1)}</small>}</span></span>
@@ -312,11 +341,20 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     </motion.div></AnimatePresence>
     <div className="dashboard-ranking-search-area">
       <Typography type="h3">Buscar profesor</Typography>
-      <div className="dashboard-ranking-search"><Search size={18} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Nombre del profesor o materia" value={query} onChange={(event) => { setQuery(event.target.value); setSelectedKey(""); }} onFocus={() => setFocused(true)} onBlur={() => window.setTimeout(() => setFocused(false), 150)} data-cuelume-type="" /></div>
+      <div className="dashboard-ranking-search"><Search size={18} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Nombre del profesor o materia" value={query} onChange={(event) => { setQuery(event.target.value); clearProfessorSelection(); }} onFocus={() => setFocused(true)} onBlur={() => window.setTimeout(() => setFocused(false), 150)} data-cuelume-type="" /></div>
       {focused && query.trim() && <div className="dashboard-ranking-suggestions" role="listbox" aria-label="Sugerencias de profesores">
-        {suggestions.length ? suggestions.map((professor) => <button key={professor.key} type="button" role="option" aria-selected={false} onMouseDown={(event) => event.preventDefault()} onClick={() => selectProfessor(professor)}>{professor.name}<small>{professor.courses[0]}</small></button>) : <p>No encontramos profesores.</p>}
+        {suggestions.length ? suggestions.map((professor) => <button key={professor.key} type="button" role="option" aria-selected={false} onMouseDown={(event) => event.preventDefault()} onClick={() => selectProfessor(professor, "fullscreen")}>{professor.name}<small>{professor.courses[0]}</small></button>) : <p>No encontramos profesores.</p>}
       </div>}
     </div>
-    {selectedKey && <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />}
+    {selectedKey && detailMode === "inline" && <div className="dashboard-ranking-detail" ref={detailRef}>
+      <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
+    </div>}
+    {selectedKey && detailMode === "fullscreen" && <div className="professor-detail-fullscreen" role="dialog" aria-modal="true" aria-label={`Perfil de ${selectedPublic?.name ?? professorByKey.get(selectedKey)?.name ?? "profesor"}`}>
+      <div className="professor-detail-fullscreen-backdrop" onClick={clearProfessorSelection} aria-hidden="true" />
+      <div className="professor-detail-fullscreen-panel">
+        <button type="button" className="professor-detail-fullscreen-close" aria-label="Cerrar perfil" onClick={clearProfessorSelection}><X size={20} strokeWidth={1.8} aria-hidden="true" /></button>
+        <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
+      </div>
+    </div>}
   </div>;
 }
