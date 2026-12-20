@@ -219,9 +219,11 @@ export function db() {
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username) WHERE username IS NOT NULL");
   const feedColumns = new Set((database.prepare("PRAGMA table_info(feed_posts)").all() as { name: string }[]).map(column => column.name));
   if (!feedColumns.has("schedule_id")) database.exec("ALTER TABLE feed_posts ADD COLUMN schedule_id TEXT");
+  if (!feedColumns.has("pinned_at")) database.exec("ALTER TABLE feed_posts ADD COLUMN pinned_at TEXT");
   const commentColumns = new Set((database.prepare("PRAGMA table_info(feed_comments)").all() as { name: string }[]).map(column => column.name));
   if (!commentColumns.has("parent_id")) database.exec("ALTER TABLE feed_comments ADD COLUMN parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE");
   database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
+  database.exec("CREATE INDEX IF NOT EXISTS feed_posts_author_pinned ON feed_posts(user_id, pinned_at DESC, created_at DESC)");
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
   if (!(database.pragma("table_info(direct_messages)") as { name: string }[]).some((column) => column.name === "read_at")) {
     database.exec("ALTER TABLE direct_messages ADD COLUMN read_at TEXT");

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Avatar, Button, Dropdown } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
-import { ArrowLeft, BarChart3, Ellipsis, Flag, Heart, MessageCircle, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, BarChart3, Ellipsis, Flag, Heart, MessageCircle, Pin, PinOff, RefreshCw, Send, Trash2, UserPlus, UserRound, X } from "lucide-react";
 import type { FeedPostRow } from "@/lib/db";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
@@ -62,6 +62,92 @@ function CampusCoverageCard() {
         </li>)}
       </ul>
     </div>
+  </section>;
+}
+
+type FeedSuggestion = {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar_id: string | null;
+  xp: number;
+};
+
+function FeedSuggestionsCard({ onOpenProfile }: { onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
+  const [suggestions, setSuggestions] = useState<FeedSuggestion[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+
+  async function loadSuggestions(exclude: string[] = []) {
+    const params = new URLSearchParams({ limit: "5" });
+    exclude.forEach((id) => params.append("exclude", id));
+    const response = await fetch(`/api/friends/suggestions?${params}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json() as { suggestions?: FeedSuggestion[] };
+    setSuggestions((data.suggestions ?? []).slice(0, 5));
+  }
+
+  useEffect(() => {
+    void loadSuggestions().finally(() => setLoading(false));
+  }, []);
+
+  async function refresh() {
+    if (refreshing) return;
+    setRefreshing(true);
+    setMessage("");
+    try {
+      await loadSuggestions(suggestions.map((person) => person.id));
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function sendRequest(targetId: string) {
+    const response = await fetch("/api/friends", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: targetId }),
+    }).catch(() => null);
+    if (!response?.ok) {
+      const result = await response?.json().catch(() => null) as { error?: string } | null;
+      setMessage(result?.error ?? "No pudimos enviar la solicitud.");
+      return;
+    }
+    setSuggestions((current) => current.filter((item) => item.id !== targetId));
+    setMessage("Solicitud enviada.");
+  }
+
+  return <section className="feed-suggestions" aria-label="Sugerencias de amigos">
+    <div className="feed-suggestions-head">
+      <h2>Sugerencias</h2>
+      <button type="button" className="feed-suggestions-refresh" aria-label="Actualizar sugerencias" title="Actualizar" disabled={refreshing} onClick={() => void refresh()}>
+        <RefreshCw size={16} data-spin={refreshing || undefined} />
+      </button>
+    </div>
+    {loading ? <p className="feed-suggestions-empty">Cargando sugerencias…</p> : suggestions.length ? <ul className="profile-wall-suggestion-list">
+      {suggestions.map((person) => <li key={person.id} className="profile-wall-suggestion">
+        <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver perfil de ${person.name}`} onClick={(event) => onOpenProfile(person.id, event.currentTarget)}>
+          <img
+            className="profile-wall-suggestion-pfp"
+            src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
+            alt=""
+            width={48}
+            height={48}
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+        <div className="profile-wall-suggestion-body">
+          <button type="button" className="profile-wall-suggestion-head" onClick={(event) => onOpenProfile(person.id, event.currentTarget)}>
+            <strong title={person.name}>{person.name}</strong>
+            <LevelBadge xp={person.xp ?? 0} />
+          </button>
+          <Button size="sm" variant="outline" className="profile-wall-suggestion-add" onPress={() => void sendRequest(person.id)}><UserPlus size={14} />Agregar</Button>
+        </div>
+      </li>)}
+    </ul> : <p className="feed-suggestions-empty">No hay sugerencias por ahora.</p>}
+    {message && <p className="feed-suggestions-message" role="status">{message}</p>}
   </section>;
 }
 
@@ -165,10 +251,12 @@ function timeAgo(value: string) {
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(date);
 }
 
-export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile, startOpen = false }: {
+export function FeedPostCard({ post, username, hasAvatar, viewerId, focus, onUpdate, onRemove, onOpenProfile, startOpen = false }: {
   post: FeedPost; username: string; hasAvatar: boolean;
+  viewerId?: string;
   focus?: FeedFocus;
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
+  onRemove?: (id: string) => void;
   onOpenProfile: (userId: string, anchor: HTMLElement) => void;
   startOpen?: boolean;
 }) {
@@ -185,10 +273,12 @@ export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpe
   const [sendingComment, setSendingComment] = useState(false);
   const [commentError, setCommentError] = useState("");
   const [liking, setLiking] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState<"success" | "error">("success");
   const [detailOpen, setDetailOpen] = useState(false);
   const previewUrl = firstHttpUrl(post.body);
+  const isOwn = Boolean(viewerId && post.user_id === viewerId);
 
   function openDetail() {
     setDetailOpen(true);
@@ -214,6 +304,50 @@ export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpe
       setReportStatus("error");
       setReportMessage(cause instanceof Error ? cause.message : "No pudimos registrar el reporte.");
       play("error", { theme: "bubble", emphasis: "subtle" });
+    }
+  }
+
+  async function togglePin() {
+    if (!isOwn || managing) return;
+    setManaging(true);
+    setReportMessage("");
+    try {
+      const response = await fetch("/api/feed/" + encodeURIComponent(post.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pinned: !post.pinned }),
+      });
+      const result = await response.json().catch(() => null) as { post?: FeedPost; error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos actualizar el pin.");
+      onUpdate(post.id, { pinned: result?.post?.pinned ?? (post.pinned ? 0 : 1) });
+      setReportStatus("success");
+      setReportMessage(result?.post?.pinned ? "Publicación fijada en tu perfil." : "Publicación desfijada.");
+      play("success", { theme: "bubble", emphasis: "subtle" });
+    } catch (cause) {
+      setReportStatus("error");
+      setReportMessage(cause instanceof Error ? cause.message : "No pudimos actualizar el pin.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+    } finally {
+      setManaging(false);
+    }
+  }
+
+  async function deletePost() {
+    if (!isOwn || managing) return;
+    if (!window.confirm("¿Eliminar esta publicación? Esta acción no se puede deshacer.")) return;
+    setManaging(true);
+    setReportMessage("");
+    try {
+      const response = await fetch("/api/feed/" + encodeURIComponent(post.id), { method: "DELETE" });
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos eliminar la publicación.");
+      onRemove?.(post.id);
+      play("success", { theme: "bubble", emphasis: "subtle" });
+    } catch (cause) {
+      setReportStatus("error");
+      setReportMessage(cause instanceof Error ? cause.message : "No pudimos eliminar la publicación.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+      setManaging(false);
     }
   }
 
@@ -387,7 +521,7 @@ export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpe
   return <article className={post.schedule_data ? "feed-card feed-schedule-card" : "feed-card"} ref={cardRef} id={`post-${post.id}`} onClick={onCardActivate}>
     <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
     <div className="feed-card-main">
-      <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open=""><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={() => void reportPost()}><Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item></Dropdown.Menu></Dropdown.Popover></Dropdown></header>
+      <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button>{Boolean(post.pinned) && <span className="feed-pinned-badge" title="Fijada en el perfil"><Pin size={13} aria-hidden="true" />Fijada</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open="" isDisabled={managing}><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={(key) => { if (key === "report") void reportPost(); if (key === "pin") void togglePin(); if (key === "delete") void deletePost(); }}>{isOwn ? <><Dropdown.Item id="pin">{post.pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{post.pinned ? "Desfijar del perfil" : "Fijar en el perfil"}</Dropdown.Item><Dropdown.Item id="delete" className="feed-delete-item" textValue="Eliminar publicación"><Trash2 size={16} aria-hidden="true" />Eliminar publicación</Dropdown.Item></> : <Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item>}</Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
     {previewUrl && <LinkPreviewCard url={previewUrl} />}
     <MediaGallery json={post.media_json} onImageOpen={() => openDetail()} />
@@ -432,13 +566,14 @@ export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpe
   </article>;
 }
 
-export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, loadingMore, onLoadMore, focus, recentChanges, onCreated, onUpdate, onMessage, onOpenFullProfile }: {
+export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, loadingMore, onLoadMore, focus, recentChanges, onCreated, onUpdate, onRemove, onMessage, onOpenFullProfile }: {
   username: string; viewerId: string; hasAvatar: boolean; posts: FeedPost[];
   hasMore: boolean; loadingMore: boolean; onLoadMore: () => void;
   focus?: FeedFocus | null;
   recentChanges: RecentChange[];
   onCreated: (post: FeedPost) => void;
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
+  onRemove?: (id: string) => void;
   onNavigate: (destination: Destination) => void;
   onMessage: (userId: string) => void;
   onOpenFullProfile: (userId: string) => void;
@@ -492,5 +627,5 @@ export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, l
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><FeedSuggestionsCard onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} viewerId={viewerId} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onRemove={onRemove} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
 }

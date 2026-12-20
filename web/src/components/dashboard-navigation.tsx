@@ -376,7 +376,11 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
           onMessage={userId => { setMessagePeer(userId); openMessages(); }}
           onOpenFullProfile={openFullProfile}
         /> :
-        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
+        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => {
+          if (post.id === id) return { ...post, ...changes };
+          if (changes.pinned === 1 && post.user_id === account.id) return { ...post, pinned: 0 };
+          return post;
+        }))} onRemove={(id) => setPosts((current) => current.filter((post) => post.id !== id))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} /> :

@@ -206,8 +206,23 @@ export function ProfileWall({
   }
 
   function updatePost(id: string, changes: Partial<FeedPost>) {
-    setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post));
+    setPosts((current) => {
+      const next = current.map((post) => {
+        if (post.id === id) return { ...post, ...changes };
+        if (changes.pinned === 1) return { ...post, pinned: 0 };
+        return post;
+      });
+      if (changes.pinned === 1) {
+        return [...next].sort((a, b) => Number(b.pinned ?? 0) - Number(a.pinned ?? 0));
+      }
+      return next;
+    });
     setReplies((current) => current.map((reply) => reply.post.id === id ? { ...reply, post: { ...reply.post, ...changes } } : reply));
+  }
+
+  function removePost(id: string) {
+    setPosts((current) => current.filter((post) => post.id !== id));
+    setReplies((current) => current.filter((reply) => reply.post.id !== id));
   }
 
   function openPerson(targetId: string, anchor: HTMLElement) {
@@ -327,7 +342,9 @@ export function ProfileWall({
                 post={post}
                 username={username}
                 hasAvatar={hasAvatar}
+                viewerId={userId}
                 onUpdate={updatePost}
+                onRemove={removePost}
                 onOpenProfile={openPerson}
               />)}
             </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts todavía</strong><span>Lo que publiques en el feed aparecerá aquí.</span></div>)}
@@ -338,8 +355,10 @@ export function ProfileWall({
                 post={reply.post}
                 username={username}
                 hasAvatar={hasAvatar}
+                viewerId={userId}
                 startOpen
                 onUpdate={updatePost}
+                onRemove={removePost}
                 onOpenProfile={openPerson}
               />)}
             </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>Tus comentarios del feed se listan aquí.</span></div>)}

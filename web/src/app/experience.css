@@ -715,8 +715,17 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-column > .feed-composer { grid-area: composer; }
 .feed-column > .feed-list { grid-area: posts; }
 .feed-sidebar { grid-area: sidebar; display: grid; align-self: start; gap: 16px; min-width: 0; }
-.feed-periods,.feed-updates { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
-.feed-periods h2,.feed-updates h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
+.feed-periods,.feed-updates,.feed-suggestions { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
+.feed-periods h2,.feed-updates h2,.feed-suggestions h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
+.feed-suggestions-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.feed-suggestions-refresh { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: #526057; cursor: pointer; }
+.feed-suggestions-refresh:hover { background: #f2f5f2; color: #00723f; }
+.feed-suggestions-refresh:disabled { opacity: .55; cursor: wait; }
+.feed-suggestions-refresh svg[data-spin] { animation: profile-wall-spin 700ms linear infinite; }
+.feed-suggestions-empty,.feed-suggestions-message { margin: 0; color: #68746a; font-size: 13px; line-height: 1.45; }
+.feed-suggestions-message { margin-top: 10px; color: #326a49; }
+.feed-pinned-badge { display: inline-flex; align-items: center; gap: 4px; color: #00723f; font-size: 12px; font-weight: 650; }
+.feed-delete-item { color: #a5281d; }
 .feed-coverage { display: flex; flex-direction: column; min-width: 0; min-height: 312px; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; color: #202420; }
 .feed-coverage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .feed-coverage h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }

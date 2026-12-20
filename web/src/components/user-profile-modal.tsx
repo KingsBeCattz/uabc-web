@@ -217,8 +217,21 @@ export function PublicProfilePage({
   }
 
   function updatePost(id: string, changes: Partial<FeedPost>) {
-    setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post));
+    setPosts((current) => {
+      const next = current.map((post) => {
+        if (post.id === id) return { ...post, ...changes };
+        if (changes.pinned === 1 && post.user_id === viewerId) return { ...post, pinned: 0 };
+        return post;
+      });
+      if (changes.pinned === 1) return [...next].sort((a, b) => Number(b.pinned ?? 0) - Number(a.pinned ?? 0));
+      return next;
+    });
     setReplies((current) => current.map((reply) => reply.post.id === id ? { ...reply, post: { ...reply.post, ...changes } } : reply));
+  }
+
+  function removePost(id: string) {
+    setPosts((current) => current.filter((post) => post.id !== id));
+    setReplies((current) => current.filter((reply) => reply.post.id !== id));
   }
 
   function openPerson(targetId: string, anchor: HTMLElement) {
@@ -346,7 +359,9 @@ export function PublicProfilePage({
                   post={post}
                   username={viewerUsername}
                   hasAvatar={viewerHasAvatar}
+                  viewerId={viewerId}
                   onUpdate={updatePost}
+                  onRemove={removePost}
                   onOpenProfile={openPerson}
                 />)}
               </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts</strong><span>Esta persona aún no ha publicado.</span></div>)}
@@ -357,8 +372,10 @@ export function PublicProfilePage({
                   post={reply.post}
                   username={viewerUsername}
                   hasAvatar={viewerHasAvatar}
+                  viewerId={viewerId}
                   startOpen
                   onUpdate={updatePost}
+                  onRemove={removePost}
                   onOpenProfile={openPerson}
                 />)}
               </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>No hay comentarios públicos todavía.</span></div>)}

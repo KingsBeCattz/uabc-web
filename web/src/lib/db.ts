@@ -4,7 +4,7 @@ export { db };
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
-export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; allow_post_likes: number; allow_post_comments: number };
+export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
@@ -15,6 +15,7 @@ export const mediaJsonSelect = (ownerType: "post" | "comment" | "message", idCol
 const feedSelect = `SELECT feed_posts.id, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
   ${mediaJsonSelect("post", "feed_posts.id")},
   CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
+  CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 1 ELSE 0 END AS pinned,
   COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
   (${userXpSql("users.id")}) AS author_xp,
   users.allow_post_likes, users.allow_post_comments,
@@ -48,7 +49,7 @@ export async function feedPostFor(postId: string, userId: string): Promise<FeedP
 }
 
 export async function feedPostsByAuthor(authorId: string, viewerId: string, limit = 40): Promise<FeedPostRow[]> {
-  const rows = await db().prepare(`${feedSelect} WHERE feed_posts.user_id = ? ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT ?`)
+  const rows = await db().prepare(`${feedSelect} WHERE feed_posts.user_id = ? ORDER BY CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 0 ELSE 1 END, feed_posts.pinned_at DESC, feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT ?`)
     .all(viewerId, authorId, limit) as FeedPostRow[];
   return rows.map(normalizeSchedulePost);
 }
@@ -64,6 +65,7 @@ export async function feedRepliesByAuthor(authorId: string, viewerId: string, li
     feed_posts.id, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
     ${mediaJsonSelect("post", "feed_posts.id")},
     CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
+    CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 1 ELSE 0 END AS pinned,
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
     (${userXpSql("users.id")}) AS author_xp,
     users.allow_post_likes, users.allow_post_comments,

@@ -17,7 +17,7 @@ html[data-app-theme="dark"] body,
 html[data-app-theme="dark"] .dashboard-page,
 html[data-app-theme="dark"] .app-shell { background: var(--app-dark-bg); color: var(--app-dark-text); }
 
-html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand,.dashboard-account-menu,.dashboard-version,.dashboard-ranking-card,.dashboard-ranking-suggestions,.marketplace-product,.marketplace-empty,.feed-composer,.feed-card,.feed-activity,.feed-periods,.feed-updates,.feed-profile-popover,.dashboard-notification-card,.dashboard-profile-card,.dashboard-info-card,.support-ticket,.saved-calendar,.direct-messages,.dashboard-message-window .direct-messages,.media-emoji-grid,.setup-bento,.setup-bento-motion,.catalog-view,.course-tile,.calendar-frame,.result-calendar-header,.teacher-list-item,.save-schedule-dialog) {
+html[data-app-theme="dark"] :is(.dashboard-header[data-feed="true"],.dashboard-brand,.dashboard-account-menu,.dashboard-version,.dashboard-ranking-card,.dashboard-ranking-suggestions,.marketplace-product,.marketplace-empty,.feed-composer,.feed-card,.feed-activity,.feed-periods,.feed-suggestions,.feed-updates,.feed-profile-popover,.dashboard-notification-card,.dashboard-profile-card,.dashboard-info-card,.support-ticket,.saved-calendar,.direct-messages,.dashboard-message-window .direct-messages,.media-emoji-grid,.setup-bento,.setup-bento-motion,.catalog-view,.course-tile,.calendar-frame,.result-calendar-header,.teacher-list-item,.save-schedule-dialog) {
   background-color: var(--app-dark-card);
   border-color: var(--app-dark-line);
   color: var(--app-dark-text);
@@ -196,7 +196,9 @@ html[data-app-theme="dark"] .dashboard-ranking-path [data-slot="breadcrumbs-item
 html[data-app-theme="dark"] .dashboard-ranking-path [data-slot="breadcrumbs-item"]:last-child a { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .dashboard-ranking-navigation button { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-ranking-navigation button:hover { background: var(--app-dark-raised); border-color: var(--app-dark-green); }
-html[data-app-theme="dark"] .feed-periods h2,html[data-app-theme="dark"] .feed-periods strong,html[data-app-theme="dark"] .feed-updates h2,html[data-app-theme="dark"] .feed-updates p { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-periods h2,html[data-app-theme="dark"] .feed-periods strong,html[data-app-theme="dark"] .feed-suggestions h2,html[data-app-theme="dark"] .feed-updates h2,html[data-app-theme="dark"] .feed-updates p { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .feed-suggestions-empty,html[data-app-theme="dark"] .feed-suggestions-refresh { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-suggestions-refresh:hover { background: var(--app-dark-raised); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-periods li > span,html[data-app-theme="dark"] .feed-periods small { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-periods li[data-state="current"] strong { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-periods-path path { stroke: var(--app-dark-line); }
