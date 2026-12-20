@@ -92,7 +92,6 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
               {shown.campus && <div><dt>Ubicación</dt><dd>{shown.campus}</dd></div>}
               {shown.career && <div><dt>Carrera</dt><dd>{shown.career}</dd></div>}
             </dl>}
-            <span className="feed-profile-hint">Ver perfil completo</span>
           </div>
         </button>
         {shown.id !== viewerId && <div className="feed-profile-actions feed-profile-actions-bar">

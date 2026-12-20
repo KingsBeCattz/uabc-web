@@ -2,12 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Avatar, Button, Card, Typography } from "@heroui/react";
-import { BarChart3, Check, FileText, Heart, MapPin, GraduationCap, MessageCircle, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, FileText, GraduationCap, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
-import { UserProfileModal } from "@/components/user-profile-modal";
+import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 
 export type ProfileFriend = {
   id: string;
@@ -38,37 +39,10 @@ type IncomingRequest = {
   created_at: string;
 };
 
-type ActivityPost = {
-  id: string;
-  body: string;
-  created_at: string;
-  media_json: string;
-  likes: number;
-  comments: number;
-  views: number;
-  author?: string;
-  handle?: string | null;
-  avatar_id?: string | null;
-  author_xp?: number;
-};
-
 type ActivityReply = {
   id: string;
-  post_id: string;
-  body: string;
   created_at: string;
-  media_json: string;
-  post_preview: string;
-  post_body: string;
-  post_media_json: string;
-  post_created_at: string;
-  post_author: string;
-  post_handle: string | null;
-  post_avatar_id: string | null;
-  post_author_xp: number;
-  post_likes: number;
-  post_comments: number;
-  post_views: number;
+  post: FeedPost;
 };
 
 type ActivityMedia = {
@@ -79,16 +53,13 @@ type ActivityMedia = {
   post_id: string;
 };
 
-function timeAgo(value: string) {
-  const stamp = new Date(value.includes("T") ? value : `${value.replace(" ", "T")}Z`).getTime();
-  const minutes = Math.max(0, Math.floor((Date.now() - stamp) / 60_000));
-  if (!Number.isFinite(minutes)) return "";
-  if (minutes < 1) return "ahora";
-  if (minutes < 60) return `hace ${minutes} min`;
-  if (minutes < 1440) return `hace ${Math.floor(minutes / 60)} h`;
-  const days = Math.floor(minutes / 1440);
-  return `hace ${days} ${days === 1 ? "día" : "días"}`;
-}
+type ProfileTab = "posts" | "replies" | "media";
+
+const profileTabs: { id: ProfileTab; label: string }[] = [
+  { id: "posts", label: "Posts" },
+  { id: "replies", label: "Respuestas" },
+  { id: "media", label: "Media" },
+];
 
 function PersonAvatar({ name, avatarId, size = "sm" }: { name: string; avatarId: string | null; size?: "sm" | "md" }) {
   return <Avatar size={size} className="profile-wall-avatar">
@@ -105,6 +76,8 @@ export function ProfileWall({
   editing,
   onEdit,
   editForm,
+  onOpenFullProfile,
+  onMessage,
 }: {
   userId: string;
   account: {
@@ -125,12 +98,15 @@ export function ProfileWall({
   editing: boolean;
   onEdit: () => void;
   editForm: ReactNode;
+  onOpenFullProfile: (userId: string) => void;
+  onMessage?: (userId: string) => void;
 }) {
-  const [tab, setTab] = useState<"posts" | "replies" | "media">("posts");
+  const reducedMotion = useReducedMotion();
+  const [tab, setTab] = useState<ProfileTab>("posts");
   const [friends, setFriends] = useState<ProfileFriend[]>([]);
   const [incoming, setIncoming] = useState<IncomingRequest[]>([]);
   const [suggestions, setSuggestions] = useState<ProfileSuggestion[]>([]);
-  const [posts, setPosts] = useState<ActivityPost[]>([]);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
   const [replies, setReplies] = useState<ActivityReply[]>([]);
   const [media, setMedia] = useState<ActivityMedia[]>([]);
   const [stats, setStats] = useState({ replies: 0, reviews: 0, likesReceived: 0 });
@@ -138,7 +114,7 @@ export function ProfileWall({
   const [loading, setLoading] = useState(true);
   const [refreshingSuggestions, setRefreshingSuggestions] = useState(false);
   const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
-  const [fullProfileId, setFullProfileId] = useState<string | null>(null);
+  const [replyFocusToken, setReplyFocusToken] = useState(0);
 
   async function loadSuggestions(exclude: string[] = []) {
     const params = new URLSearchParams({ limit: "5" });
@@ -174,7 +150,7 @@ export function ProfileWall({
       }
       await loadSuggestions();
       if (postsRes.ok) {
-        const data = await postsRes.json() as { posts?: ActivityPost[] };
+        const data = await postsRes.json() as { posts?: FeedPost[] };
         setPosts(data.posts ?? []);
       }
       if (mediaRes.ok) {
@@ -190,7 +166,7 @@ export function ProfileWall({
     }
   }
 
-  async function loadActivity(nextTab: typeof tab) {
+  async function loadActivity(nextTab: ProfileTab) {
     if (nextTab !== "replies") return;
     setLoading(true);
     try {
@@ -198,6 +174,7 @@ export function ProfileWall({
       if (!response.ok) throw new Error("No pudimos cargar tu actividad.");
       const data = await response.json() as { replies?: ActivityReply[] };
       setReplies(data.replies ?? []);
+      setReplyFocusToken(Date.now());
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "No pudimos cargar tu actividad.");
     } finally {
@@ -231,6 +208,16 @@ export function ProfileWall({
     }
     setSuggestions((current) => current.filter((item) => item.id !== targetId));
     setMessage("Solicitud enviada.");
+  }
+
+  function updatePost(id: string, changes: Partial<FeedPost>) {
+    setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post));
+    setReplies((current) => current.map((reply) => reply.post.id === id ? { ...reply, post: { ...reply.post, ...changes } } : reply));
+  }
+
+  function openPerson(targetId: string, anchor: HTMLElement) {
+    if (targetId === userId) return;
+    setProfileSelection({ userId: targetId, anchor });
   }
 
   const showCampus = account.showCampus !== false && account.campus;
@@ -267,11 +254,18 @@ export function ProfileWall({
               key={friend.id}
               className="profile-wall-friend-tile"
               title={friend.name}
-              onClick={(event) => setProfileSelection({ userId: friend.id, anchor: event.currentTarget })}
+              aria-label={`Ver perfil de ${friend.name}`}
+              onClick={(event) => openPerson(friend.id, event.currentTarget)}
             >
-              <PersonAvatar name={friend.name} avatarId={friend.avatar_id} />
-              <span>{friend.name.split(" ")[0]}</span>
-              <LevelBadge xp={friend.xp ?? 0} />
+              <img
+                className="profile-wall-friend-photo"
+                src={friend.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(friend.avatar_id)}` : defaultAvatarFor(friend.name)}
+                alt=""
+                width={72}
+                height={72}
+                loading="lazy"
+                decoding="async"
+              />
             </button>)}
           </div> : <p className="profile-wall-empty">Aún no tienes amigos. Envía solicitudes desde las sugerencias.</p>}
         </div>
@@ -285,57 +279,65 @@ export function ProfileWall({
           <div><span>Likes recibidos</span><strong>{stats.likesReceived}</strong></div>
           <Button variant="outline" size="sm" className="profile-wall-customize" onPress={onEdit}><Pencil size={15} />Editar perfil</Button>
         </div>
-        <nav className="profile-wall-tabs" aria-label="Secciones del perfil">
-          <button type="button" aria-pressed={tab === "posts"} onClick={() => setTab("posts")}>Posts</button>
-          <button type="button" aria-pressed={tab === "replies"} onClick={() => setTab("replies")}>Respuestas</button>
-          <button type="button" aria-pressed={tab === "media"} onClick={() => setTab("media")}>Media</button>
+        <nav className="profile-wall-tabs" aria-label="Secciones del perfil" role="tablist">
+          {profileTabs.map(({ id, label }) => <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            aria-pressed={tab === id}
+            onClick={() => setTab(id)}
+          >
+            {label}
+            {tab === id && <motion.span
+              layoutId="profile-wall-tab-active"
+              className="profile-wall-tab-active"
+              transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+            />}
+          </button>)}
         </nav>
 
-        {tab === "posts" && (loading ? <p className="profile-wall-empty">Cargando posts…</p> : posts.length ? posts.map((post) => <article key={post.id} className="profile-wall-feed-card">
-          <PersonAvatar name={account.name} avatarId={hasAvatar ? userId : null} size="md" />
-          <div className="feed-card-main">
-            <header className="feed-card-head"><div className="feed-card-author"><strong>{account.name}</strong><LevelBadge xp={post.author_xp ?? 0} /><span className="feed-card-handle">@{username}</span><span>· {timeAgo(post.created_at)}</span></div></header>
-            <p className="feed-card-body">{post.body}</p>
-            <MediaGallery json={post.media_json} />
-            <div className="feed-card-actions" aria-label="Interacciones de la publicación">
-              <span className="feed-action"><Heart size={18} /><span>{post.likes}</span></span>
-              <span className="feed-action"><MessageCircle size={18} /><span>{post.comments}</span></span>
-              <span className="feed-views"><BarChart3 size={19} /><span>{post.views}</span></span>
-            </div>
-          </div>
-        </article>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts todavía</strong><span>Lo que publiques en el feed aparecerá aquí.</span></div>)}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={tab}
+            className="profile-wall-tab-panel"
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {tab === "posts" && (loading ? <p className="profile-wall-empty">Cargando posts…</p> : posts.length ? <div className="profile-wall-feed">
+              {posts.map((post) => <FeedPostCard
+                key={post.id}
+                post={post}
+                username={username}
+                hasAvatar={hasAvatar}
+                onUpdate={updatePost}
+                onOpenProfile={openPerson}
+              />)}
+            </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts todavía</strong><span>Lo que publiques en el feed aparecerá aquí.</span></div>)}
 
-        {tab === "replies" && (loading ? <p className="profile-wall-empty">Cargando respuestas…</p> : replies.length ? replies.map((reply) => <div key={reply.id} className="profile-wall-reply-stack">
-          <article className="profile-wall-feed-card">
-            <PersonAvatar name={reply.post_author} avatarId={reply.post_avatar_id} size="md" />
-            <div className="feed-card-main">
-              <header className="feed-card-head"><div className="feed-card-author"><strong>{reply.post_author}</strong><LevelBadge xp={reply.post_author_xp ?? 0} />{reply.post_handle && <span className="feed-card-handle">@{reply.post_handle}</span>}<span>· {timeAgo(reply.post_created_at)}</span></div></header>
-              <p className="feed-card-body">{reply.post_body}</p>
-              <MediaGallery json={reply.post_media_json} />
-              <div className="feed-card-actions" aria-label="Interacciones de la publicación">
-                <span className="feed-action"><Heart size={18} /><span>{reply.post_likes}</span></span>
-                <span className="feed-action"><MessageCircle size={18} /><span>{reply.post_comments}</span></span>
-                <span className="feed-views"><BarChart3 size={19} /><span>{reply.post_views}</span></span>
-              </div>
-            </div>
-          </article>
-          <p className="profile-wall-reply-note">Tu respuesta · {timeAgo(reply.created_at)}</p>
-          <article className="profile-wall-feed-card">
-            <PersonAvatar name={account.name} avatarId={hasAvatar ? userId : null} size="md" />
-            <div className="feed-card-main">
-              <header className="feed-card-head"><div className="feed-card-author"><strong>{account.name}</strong><span className="feed-card-handle">@{username}</span><span>· {timeAgo(reply.created_at)}</span></div></header>
-              <p className="feed-card-body">{reply.body}</p>
-              <MediaGallery json={reply.media_json} />
-            </div>
-          </article>
-        </div>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>Tus comentarios del feed se listan aquí.</span></div>)}
+            {tab === "replies" && (loading ? <p className="profile-wall-empty">Cargando respuestas…</p> : replies.length ? <div className="profile-wall-feed">
+              {replies.map((reply) => <FeedPostCard
+                key={reply.id}
+                post={reply.post}
+                username={username}
+                hasAvatar={hasAvatar}
+                startOpen
+                focus={{ postId: reply.post.id, commentId: reply.id, token: replyFocusToken }}
+                onUpdate={updatePost}
+                onOpenProfile={openPerson}
+              />)}
+            </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>Tus comentarios del feed se listan aquí.</span></div>)}
 
-        {tab === "media" && (loading ? <p className="profile-wall-empty">Cargando media…</p> : media.length ? <div className="profile-wall-media">
-          {images.length > 0 && <MediaGallery json={JSON.stringify(images.map(({ id, filename, mime, size }) => ({ id, filename, mime, size })))} />}
-          {files.length > 0 && <div className="profile-wall-media-files">{files.map((file) => <a key={file.id} href={`/api/media/${encodeURIComponent(file.id)}`} download={file.filename}>
-            <FileText size={17} /><span>{file.filename}</span><small>{(file.size / 1024).toFixed(0)} KB</small>
-          </a>)}</div>}
-        </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin media</strong><span>Fotos, videos y archivos que compartas aparecerán aquí.</span></div>)}
+            {tab === "media" && (loading ? <p className="profile-wall-empty">Cargando media…</p> : media.length ? <div className="profile-wall-media">
+              {images.length > 0 && <MediaGallery json={JSON.stringify(images.map(({ id, filename, mime, size }) => ({ id, filename, mime, size })))} />}
+              {files.length > 0 && <div className="profile-wall-media-files">{files.map((file) => <a key={file.id} href={`/api/media/${encodeURIComponent(file.id)}`} download={file.filename}>
+                <FileText size={17} /><span>{file.filename}</span><small>{(file.size / 1024).toFixed(0)} KB</small>
+              </a>)}</div>}
+            </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin media</strong><span>Fotos, videos y archivos que compartas aparecerán aquí.</span></div>)}
+          </motion.div>
+        </AnimatePresence>
       </section>
 
       <aside className="profile-wall-suggestions">
@@ -358,7 +360,7 @@ export function ProfileWall({
             </button>
           </div>
           {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.slice(0, 5).map((person) => <li key={person.id} className="profile-wall-suggestion">
-            <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver mini perfil de ${person.name}`} onClick={(event) => setProfileSelection({ userId: person.id, anchor: event.currentTarget })}>
+            <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver perfil de ${person.name}`} onClick={(event) => openPerson(person.id, event.currentTarget)}>
               <img
                 className="profile-wall-suggestion-pfp"
                 src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
@@ -370,7 +372,7 @@ export function ProfileWall({
               />
             </button>
             <div className="profile-wall-suggestion-body">
-              <button type="button" className="profile-wall-suggestion-head" onClick={(event) => setProfileSelection({ userId: person.id, anchor: event.currentTarget })}>
+              <button type="button" className="profile-wall-suggestion-head" onClick={(event) => openPerson(person.id, event.currentTarget)}>
                 <strong title={person.name}>{person.name}</strong>
                 <LevelBadge xp={person.xp ?? 0} />
               </button>
@@ -386,10 +388,16 @@ export function ProfileWall({
       anchor={profileSelection?.anchor ?? null}
       viewerId={userId}
       onClose={() => setProfileSelection(null)}
-      onMessage={() => setMessage("Abre Mensajes desde el feed para escribirle.")}
-      onOpenFullProfile={setFullProfileId}
+      onMessage={(id) => {
+        setProfileSelection(null);
+        if (onMessage) onMessage(id);
+        else setMessage("Abre Mensajes desde el feed para escribirle.");
+      }}
+      onOpenFullProfile={(id) => {
+        setProfileSelection(null);
+        onOpenFullProfile(id);
+      }}
     />
-    <UserProfileModal userId={fullProfileId} viewerId={userId} onClose={() => setFullProfileId(null)} onMessage={() => setMessage("Abre Mensajes desde el feed para escribirle.")} />
     {message && <p role="status" className="dashboard-form-message">{message}</p>}
   </div>;
 }

@@ -28,7 +28,13 @@ async function responseMessage(response: Response, fallback: string) {
   return result?.error ?? fallback;
 }
 
-export function ProfileSection({ account, username, hasAvatar }: { account: DashboardAccount; username: string; hasAvatar: boolean }) {
+export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile, onMessage }: {
+  account: DashboardAccount;
+  username: string;
+  hasAvatar: boolean;
+  onOpenFullProfile: (userId: string) => void;
+  onMessage?: (userId: string) => void;
+}) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [user, setUser] = useState(username);
@@ -137,6 +143,8 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     editing={editing}
     onEdit={() => { setEditing((value) => !value); setMessage(""); }}
     editForm={editForm}
+    onOpenFullProfile={onOpenFullProfile}
+    onMessage={onMessage}
   />;
 }
 

@@ -11,7 +11,6 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
-import { UserProfileModal } from "@/components/user-profile-modal";
 import { campuses, faculties } from "@/lib/faculty-catalog";
 import { firstHttpUrl, splitRichText } from "@/lib/feed-links";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
@@ -166,16 +165,17 @@ function timeAgo(value: string) {
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(date);
 }
 
-function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }: {
+export function FeedPostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile, startOpen = false }: {
   post: FeedPost; username: string; hasAvatar: boolean;
   focus?: FeedFocus;
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
   onOpenProfile: (userId: string, anchor: HTMLElement) => void;
+  startOpen?: boolean;
 }) {
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
-  const [commentOpen, setCommentOpen] = useState(false);
+  const [commentOpen, setCommentOpen] = useState(startOpen);
   const [comments, setComments] = useState<FeedComment[]>([]);
   const [commentText, setCommentText] = useState("");
   const [replyTo, setReplyTo] = useState<{ id: string; author: string } | null>(null);
@@ -270,6 +270,10 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }:
     } catch (cause) { setCommentError(cause instanceof Error ? cause.message : "No pudimos cargar los comentarios."); }
     finally { setLoadingComments(false); }
   }
+
+  useEffect(() => {
+    if (startOpen) void toggleComments(true);
+  }, [startOpen, post.id]);
 
   useEffect(() => {
     if (!detailOpen) return;
@@ -407,25 +411,28 @@ function PostCard({ post, username, hasAvatar, focus, onUpdate, onOpenProfile }:
           <strong>Publicación</strong>
         </header>
         <div className="feed-post-detail-body">
-          <div className="feed-post-detail-author">
+          <article className={post.schedule_data ? "feed-card feed-schedule-card" : "feed-card"} data-detail="true">
             <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
-            <div><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span>@{post.handle}</span>}</button><time dateTime={post.created_at}>{timeAgo(post.created_at)}</time></div>
-          </div>
-          <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
-          <MediaGallery json={post.media_json} />
-          <div className="feed-card-actions" aria-label="Interacciones de la publicación">
-            {Boolean(post.allow_post_likes) && <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()}><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>}
-            <span className="feed-action"><MessageCircle size={18} /><span>{post.comments}</span></span>
-            <span className="feed-views" aria-label={post.views + " vistas"}><BarChart3 size={19} /><span>{post.views}</span></span>
-          </div>
-          <div className="feed-comments is-detail">{commentsBlock}</div>
+            <div className="feed-card-main">
+              <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div></header>
+              <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
+              <MediaGallery json={post.media_json} />
+              {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
+              <div className="feed-card-actions" aria-label="Interacciones de la publicación">
+                {Boolean(post.allow_post_likes) && <Button variant="ghost" size="sm" className="feed-action" aria-label={"Me gusta: " + post.likes} aria-pressed={Boolean(post.liked)} isDisabled={liking} onPress={() => void toggleLike()} data-cuelume-toggle=""><Heart size={18} fill={post.liked ? "currentColor" : "none"} /><span>{post.likes}</span></Button>}
+                <Button variant="ghost" size="sm" className="feed-action" aria-label={"Comentarios: " + post.comments} aria-expanded={true}><MessageCircle size={18} /><span>{post.comments}</span></Button>
+                <span className="feed-views" aria-label={post.views + " vistas"}><BarChart3 size={19} /><span>{post.views}</span></span>
+              </div>
+              <div className="feed-comments is-detail">{commentsBlock}</div>
+            </div>
+          </article>
         </div>
       </div>
     </div>, document.body)}
   </article>;
 }
 
-export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, loadingMore, onLoadMore, focus, recentChanges, onCreated, onUpdate, onMessage }: {
+export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, loadingMore, onLoadMore, focus, recentChanges, onCreated, onUpdate, onMessage, onOpenFullProfile }: {
   username: string; viewerId: string; hasAvatar: boolean; posts: FeedPost[];
   hasMore: boolean; loadingMore: boolean; onLoadMore: () => void;
   focus?: FeedFocus | null;
@@ -434,6 +441,7 @@ export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, l
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
   onNavigate: (destination: Destination) => void;
   onMessage: (userId: string) => void;
+  onOpenFullProfile: (userId: string) => void;
 }) {
   const [draft, setDraft] = useState("");
   const [mentionUsers, setMentionUsers] = useState<{ id: string; handle: string; name: string; avatar_id: string | null; xp: number }[]>([]);
@@ -441,7 +449,6 @@ export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
-  const [fullProfileId, setFullProfileId] = useState<string | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -485,5 +492,5 @@ export function CommunityFeed({ username, viewerId, hasAvatar, posts, hasMore, l
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <PostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={setFullProfileId} /><UserProfileModal userId={fullProfileId} viewerId={viewerId} onClose={() => setFullProfileId(null)} onMessage={onMessage} /></div>;
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación"><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))} /><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={(!draft.trim() && !files.length) || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
 }

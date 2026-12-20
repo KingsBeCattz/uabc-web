@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import {
   createWallPost,
   friendshipBetween,
+  listFriends,
   listWallPosts,
 } from "@/lib/friends";
 
@@ -28,11 +29,15 @@ export async function GET(_request: Request, context: Context) {
 
   const friendship = id === account.id ? null : await friendshipBetween(account.id, id) ?? null;
   const canPost = id === account.id || friendship?.status === "accepted";
-  const posts = await listWallPosts(id, account.id);
+  const [posts, friends] = await Promise.all([
+    listWallPosts(id, account.id),
+    listFriends(id),
+  ]);
   return NextResponse.json({
     posts,
     canPost,
     friendship,
+    friends,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 

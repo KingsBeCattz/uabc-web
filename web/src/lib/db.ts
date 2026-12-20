@@ -55,43 +55,35 @@ export async function feedPostsByAuthor(authorId: string, viewerId: string, limi
 
 export type ProfileReplyRow = {
   id: string;
-  post_id: string;
-  body: string;
   created_at: string;
-  media_json: string;
-  post_preview: string;
-  post_body: string;
-  post_media_json: string;
-  post_created_at: string;
-  post_author: string;
-  post_handle: string | null;
-  post_avatar_id: string | null;
-  post_author_xp: number;
-  post_likes: number;
-  post_comments: number;
-  post_views: number;
+  post: FeedPostRow;
 };
 
 export async function feedRepliesByAuthor(authorId: string, viewerId: string, limit = 40): Promise<ProfileReplyRow[]> {
-  return await db().prepare(`SELECT feed_comments.id, feed_comments.post_id, feed_comments.body, feed_comments.created_at,
-    ${mediaJsonSelect("comment", "feed_comments.id")},
-    substr(feed_posts.body, 1, 120) AS post_preview,
-    feed_posts.body AS post_body,
-    ${mediaJsonSelect("post", "feed_posts.id").replace(" AS media_json", " AS post_media_json")},
-    feed_posts.created_at AS post_created_at,
-    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS post_author,
-    users.username AS post_handle,
-    CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS post_avatar_id,
-    (${userXpSql("users.id")}) AS post_author_xp,
-    (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS post_likes,
-    (SELECT COUNT(*) FROM feed_comments AS all_comments WHERE all_comments.post_id = feed_posts.id) AS post_comments,
-    feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS post_views
+  const rows = await db().prepare(`SELECT feed_comments.id AS reply_id, feed_comments.created_at AS reply_created_at,
+    feed_posts.id, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
+    ${mediaJsonSelect("post", "feed_posts.id")},
+    CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
+    COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
+    (${userXpSql("users.id")}) AS author_xp,
+    users.allow_post_likes, users.allow_post_comments,
+    feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
+    (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
+    (SELECT COUNT(*) FROM feed_comments WHERE post_id = feed_posts.id) AS comments,
+    EXISTS(SELECT 1 FROM feed_likes WHERE post_id = feed_posts.id AND user_id = ?) AS liked
     FROM feed_comments
     JOIN feed_posts ON feed_posts.id = feed_comments.post_id
     JOIN users ON users.id = feed_posts.user_id
+    LEFT JOIN saved_plans ON saved_plans.id = feed_posts.schedule_id
     WHERE feed_comments.user_id = ?
     ORDER BY feed_comments.created_at DESC, feed_comments.rowid DESC
-    LIMIT ?`).all(authorId, limit) as ProfileReplyRow[];
+    LIMIT ?`).all(viewerId, authorId, limit) as Array<FeedPostRow & { reply_id: string; reply_created_at: string }>;
+
+  return rows.map(({ reply_id, reply_created_at, ...post }) => ({
+    id: reply_id,
+    created_at: reply_created_at,
+    post: normalizeSchedulePost(post),
+  }));
 }
 
 export async function profileStatsFor(userId: string): Promise<{ replies: number; reviews: number; likesReceived: number }> {

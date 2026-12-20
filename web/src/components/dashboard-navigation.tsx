@@ -10,6 +10,7 @@ import { CommunityFeed, type FeedFocus, type FeedPost, type RecentChange } from 
 import { MarketplacePreview } from "@/components/marketplace-preview";
 import { FoodSection, SupportSection } from "@/components/dashboard-sections";
 import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
+import { PublicProfilePage } from "@/components/user-profile-modal";
 import { DashboardProfessorRanking } from "@/components/dashboard-professor-ranking";
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
 import type { Professor, RankingSubject } from "@/lib/professors";
@@ -77,6 +78,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const [feedLoading, setFeedLoading] = useState(false);
   const feedLoadingRef = useRef(false);
   const [feedFocus, setFeedFocus] = useState<FeedFocus | null>(null);
+  const [viewedUserId, setViewedUserId] = useState<string | null>(null);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
@@ -269,12 +271,26 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     }, reducedMotion ? 0 : 360);
   };
 
+  const openFullProfile = (userId: string) => {
+    window.scrollTo(0, 0);
+    if (userId === account.id) {
+      setViewedUserId(null);
+      setSectionChange({ source: "sidebar", direction: 1 });
+      setActive("perfil");
+      return;
+    }
+    setViewedUserId(userId);
+    setSectionChange({ source: "sidebar", direction: 1 });
+    setActive("perfil");
+  };
+
   const selectNav = (id: Destination) => {
-    if (id === active) return;
+    if (id === active && !viewedUserId) return;
     const nextIndex = destinations.findIndex((destination) => destination.id === id);
     setSectionChange({ source: "navbar", direction: nextIndex >= lastNavIndex.current ? 1 : -1 });
     lastNavIndex.current = nextIndex;
     setNavVisible(true);
+    setViewedUserId(null);
     window.scrollTo(0, 0);
     setActive(id);
   };
@@ -296,9 +312,10 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const selectSidebar = (id: SidebarSection) => {
     setAccountOpen(false);
     if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
-    if (id === active) return;
+    if (id === active && !viewedUserId) return;
     setSectionChange({ source: "sidebar", direction: 1 });
     setNavVisible(true);
+    setViewedUserId(null);
     window.scrollTo(0, 0);
     setActive(id);
   };
@@ -345,16 +362,25 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         </nav>
       </aside>
     <AnimatePresence mode="wait" custom={sectionChange}>
-      <motion.section key={active} className="dashboard-content" aria-labelledby="dashboard-section-title"
+      <motion.section key={viewedUserId ? `user-${viewedUserId}` : active} className="dashboard-content" aria-labelledby="dashboard-section-title"
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
-        <h1 id="dashboard-section-title">{section.title}</h1>
-        {active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
+        <h1 id="dashboard-section-title">{viewedUserId ? "Perfil" : section.title}</h1>
+        {viewedUserId ? <PublicProfilePage
+          userId={viewedUserId}
+          viewerId={account.id}
+          viewerUsername={username}
+          viewerHasAvatar={hasAvatar}
+          onBack={() => setViewedUserId(null)}
+          onMessage={userId => { setMessagePeer(userId); openMessages(); }}
+          onOpenFullProfile={openFullProfile}
+        /> :
+        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...changes } : post))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} /> :
         active === "comida" ? <FoodSection /> :
-        active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} /> :
+        active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onProfile={() => selectSidebar("perfil")} /> :
         active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
