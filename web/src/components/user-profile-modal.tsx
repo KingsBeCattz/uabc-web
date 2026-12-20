@@ -245,7 +245,7 @@ export function PublicProfilePage({
   const website = profile?.website?.trim() || "";
 
   return <div className="profile-wall public-profile-page">
-    {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <p className="profile-wall-empty" role="status">Cargando perfil…</p> : <>
+    {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <div className="profile-wall-loading" aria-busy="true" aria-label="Cargando perfil" /> : <>
       <button
         type="button"
         className="profile-wall-banner"
@@ -353,7 +353,7 @@ export function PublicProfilePage({
               exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
-              {tab === "posts" && (loading ? <p className="profile-wall-empty">Cargando posts…</p> : posts.length ? <div className="profile-wall-feed">
+              {tab === "posts" && (loading ? <div className="profile-wall-tab-loading" aria-busy="true" aria-label="Cargando posts" /> : posts.length ? <div className="profile-wall-feed">
                 {posts.map((post) => <FeedPostCard
                   key={post.id}
                   post={post}
@@ -366,7 +366,7 @@ export function PublicProfilePage({
                 />)}
               </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts</strong><span>Esta persona aún no ha publicado.</span></div>)}
 
-              {tab === "replies" && (loading ? <p className="profile-wall-empty">Cargando respuestas…</p> : replies.length ? <div className="profile-wall-feed">
+              {tab === "replies" && (loading ? <div className="profile-wall-tab-loading" aria-busy="true" aria-label="Cargando respuestas" /> : replies.length ? <div className="profile-wall-feed">
                 {replies.map((reply) => <FeedPostCard
                   key={reply.id}
                   post={reply.post}
@@ -380,7 +380,7 @@ export function PublicProfilePage({
                 />)}
               </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>No hay comentarios públicos todavía.</span></div>)}
 
-              {tab === "media" && (loading ? <p className="profile-wall-empty">Cargando media…</p> : media.length ? <div className="profile-wall-media">
+              {tab === "media" && (loading ? <div className="profile-wall-tab-loading" aria-busy="true" aria-label="Cargando media" /> : media.length ? <div className="profile-wall-media">
                 {images.length > 0 && <MediaGallery json={JSON.stringify(images.map(({ id, filename, mime, size }) => ({ id, filename, mime, size })))} />}
                 {files.length > 0 && <div className="profile-wall-media-files">{files.map((file) => <a key={file.id} href={`/api/media/${encodeURIComponent(file.id)}`} download={file.filename}>
                   <FileText size={17} /><span>{file.filename}</span><small>{(file.size / 1024).toFixed(0)} KB</small>

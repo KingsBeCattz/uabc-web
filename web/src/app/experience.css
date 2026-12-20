@@ -526,6 +526,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .profile-wall-tab-panel { display: grid; gap: 12px; min-width: 0; }
 .public-profile-page { position: relative; }
 .public-profile-page > .profile-wall-banner { margin-top: 0; }
+.profile-wall-loading { min-height: 420px; }
+.profile-wall-tab-loading { min-height: 120px; }
 .profile-wall-tabs { display: flex; gap: 4px; margin-bottom: 8px; border-bottom: 1px solid #e3e8e4; }
 .profile-wall-tabs button { position: relative; isolation: isolate; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: #68746a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 160ms ease; }
 .profile-wall-tabs button[aria-pressed="true"],.profile-wall-tabs button[aria-selected="true"] { color: #00723f; }

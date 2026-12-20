@@ -98,7 +98,7 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
           <Button variant="outline" size="sm" className="feed-profile-message" isDisabled={friendBusy || friendship?.status === "accepted" || (friendship?.status === "pending" && friendship.requester_id === viewerId)} onPress={() => void requestFriendship()}><UserPlus size={15} aria-hidden="true" /> {friendLabel}</Button>
           <Button variant="outline" size="sm" className="feed-profile-message" onPress={() => { onClose(); onMessage(shown.id); }}><MessageCircle size={15} aria-hidden="true" /> Mensaje</Button>
         </div>}
-      </> : <p className="feed-profile-state" role="status">Cargando perfil…</p>}
+      </> : <div className="feed-profile-state" aria-busy="true" aria-label="Cargando perfil" />}
     </Popover.Dialog>
   </Popover.Content>;
 }
