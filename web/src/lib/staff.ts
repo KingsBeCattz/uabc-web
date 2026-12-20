@@ -12,6 +12,11 @@ export function canModerateMessages(role: string | null | undefined) {
   return role === "mod" || isTechnicalStaff(role);
 }
 
+/** Mod / staff / admin can view and reply to support tickets. */
+export function canManageTickets(role: string | null | undefined) {
+  return canModerateMessages(role);
+}
+
 /** Profile badge for mod / staff / admin. */
 export function showsStaffBadge(role: string | null | undefined) {
   return canModerateMessages(role);

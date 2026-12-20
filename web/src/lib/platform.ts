@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
@@ -155,9 +156,24 @@ export function db() {
       subject TEXT NOT NULL CHECK (length(subject) BETWEEN 4 AND 100),
       body TEXT NOT NULL CHECK (length(body) BETWEEN 10 AND 2000),
       status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      ticket_number INTEGER
     );
     CREATE INDEX IF NOT EXISTS support_tickets_user ON support_tickets(user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS support_ticket_messages (
+      id TEXT PRIMARY KEY,
+      ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+      sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS support_ticket_messages_ticket ON support_ticket_messages(ticket_id, created_at, rowid);
+    CREATE TABLE IF NOT EXISTS support_ticket_reads (
+      ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      last_read_message_id TEXT,
+      PRIMARY KEY (ticket_id, user_id)
+    );
     CREATE TABLE IF NOT EXISTS discord_levels (
       discord_id TEXT PRIMARY KEY, guild_id TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0,
       last_awarded_at INTEGER NOT NULL DEFAULT 0, counting_numbers INTEGER NOT NULL DEFAULT 0
@@ -233,6 +249,35 @@ export function db() {
     database.exec("ALTER TABLE direct_messages ADD COLUMN read_at TEXT");
   }
   database.exec("CREATE INDEX IF NOT EXISTS direct_messages_unread ON direct_messages(recipient_id, read_at, created_at DESC)");
+  const ticketColumns = new Set((database.pragma("table_info(support_tickets)") as { name: string }[]).map((column) => column.name));
+  if (!ticketColumns.has("ticket_number")) database.exec("ALTER TABLE support_tickets ADD COLUMN ticket_number INTEGER");
+  database.exec(`UPDATE support_tickets
+    SET ticket_number = (
+      SELECT COUNT(*) FROM support_tickets AS earlier
+      WHERE earlier.rowid <= support_tickets.rowid
+    )
+    WHERE ticket_number IS NULL`);
+  database.exec("CREATE UNIQUE INDEX IF NOT EXISTS support_tickets_number ON support_tickets(ticket_number)");
+  database.exec(`CREATE TABLE IF NOT EXISTS support_ticket_messages (
+    id TEXT PRIMARY KEY,
+    ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+    sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
+  database.exec("CREATE INDEX IF NOT EXISTS support_ticket_messages_ticket ON support_ticket_messages(ticket_id, created_at, rowid)");
+  database.exec(`CREATE TABLE IF NOT EXISTS support_ticket_reads (
+    ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    last_read_message_id TEXT,
+    PRIMARY KEY (ticket_id, user_id)
+  )`);
+  const orphanTickets = database.prepare(`SELECT id, user_id, body, created_at FROM support_tickets
+    WHERE NOT EXISTS (SELECT 1 FROM support_ticket_messages WHERE ticket_id = support_tickets.id)`).all() as { id: string; user_id: string; body: string; created_at: string }[];
+  for (const ticket of orphanTickets) {
+    database.prepare("INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body, created_at) VALUES (?, ?, ?, ?, ?)")
+      .run(randomUUID(), ticket.id, ticket.user_id, ticket.body, ticket.created_at);
+  }
   connection = database;
   return database;
 }

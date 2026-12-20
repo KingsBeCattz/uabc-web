@@ -394,7 +394,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onProfile={() => selectSidebar("perfil")} /> :
-        active === "soporte" ? <SupportSection isAdmin={account.role === "admin"} /> :
+        active === "soporte" ? <SupportSection canManage={["admin", "staff", "mod"].includes(account.role)} onOpenTicket={(peer) => { setMessagePeer(peer); openMessages(); }} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>
     </AnimatePresence>

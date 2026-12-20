@@ -32,33 +32,38 @@ export function FoodSection() {
   return <div className="dashboard-section-stack"><EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><Utensils size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Próximamente</Typography><Typography type="body-sm" color="muted">Pronto podrás descubrir lugares para comer cerca de tu campus.</Typography></EmptyState></div>;
 }
 
-export function SupportSection({ isAdmin }: { isAdmin: boolean }) {
+export function SupportSection({ canManage, onOpenTicket }: { canManage: boolean; onOpenTicket: (peer: string) => void }) {
   const [tickets, setTickets] = useState<SupportTicketRow[]>([]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    if (!canManage) return;
     const controller = new AbortController();
     fetch("/api/support", { signal: controller.signal }).then((response) => response.ok ? response.json() : null)
       .then((result) => { if (result?.tickets) setTickets(result.tickets); })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [canManage]);
 
   async function createTicket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       const response = await fetch("/api/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject, body }) });
-      const result = await response.json();
+      const result = await response.json() as { ticket?: SupportTicketRow; peer?: string; notice?: string; error?: string };
       if (!response.ok) throw new Error(result.error ?? "No pudimos crear el ticket.");
-      setTickets((current) => [result.ticket, ...current]);
+      if (canManage && result.ticket) setTickets((current) => [result.ticket!, ...current]);
       setSubject("");
       setBody("");
+      setNotice(result.notice ?? "Ticket creado. Sigue la conversación en Mensajes.");
+      if (result.peer) onOpenTicket(result.peer);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No pudimos crear el ticket."); }
     finally { setBusy(false); }
   }
@@ -76,16 +81,21 @@ export function SupportSection({ isAdmin }: { isAdmin: boolean }) {
   return <div className="dashboard-section-stack">
     <Card className="dashboard-info-card support-card">
       <Typography type="h3">Nuevo ticket</Typography>
+      <Typography type="body-sm" color="muted">Al crear un ticket se abre un hilo en Mensajes como Ticket #N. El staff responde ahí.</Typography>
       <form className="support-form" onSubmit={(event) => void createTicket(event)}>
         <label>Asunto<input value={subject} onChange={(event) => setSubject(event.target.value)} required minLength={4} maxLength={100} placeholder="¿En qué necesitas ayuda?" /></label>
         <label>Cuéntanos qué pasó<textarea value={body} onChange={(event) => setBody(event.target.value)} required minLength={10} maxLength={2000} rows={4} placeholder="Incluye los detalles que nos ayuden a entenderlo" /></label>
         {error && <p className="marketplace-form-error" role="alert">{error}</p>}
+        {notice && <p className="support-ticket-notice" role="status">{notice}</p>}
         <Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Enviando…" : "Crear ticket"}</Button>
       </form>
     </Card>
-    <Card className="dashboard-info-card support-card">
-      <Typography type="h3">{isAdmin ? "Tickets recibidos" : "Tus tickets"}</Typography>
-      {tickets.length ? <div className="support-ticket-list">{tickets.map((ticket) => <article key={ticket.id} className="support-ticket"><div><strong>{ticket.subject}</strong><span className="support-ticket-status">{ticket.status === "open" ? "Abierto" : "Cerrado"}</span></div>{ticket.requester && <small>De {ticket.requester}</small>}<p>{ticket.body}</p><div className="support-ticket-meta"><small>#{ticket.id.slice(0, 8)} · {new Date(`${ticket.created_at.replace(" ", "T")}Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}</small>{isAdmin && <Button size="sm" variant="outline" onPress={() => void changeStatus(ticket)}>{ticket.status === "open" ? "Marcar como cerrado" : "Reabrir"}</Button>}</div></article>)}</div> : <div className="dashboard-empty-state"><LifeBuoy size={24} /><Typography type="body-sm" color="muted">{isAdmin ? "Todavía no hay tickets." : "Todavía no has creado ningún ticket."}</Typography></div>}
-    </Card>
+    {canManage ? <Card className="dashboard-info-card support-card">
+      <Typography type="h3">Tickets recibidos</Typography>
+      {tickets.length ? <div className="support-ticket-list">{tickets.map((ticket) => <article key={ticket.id} className="support-ticket"><div><strong>Ticket #{ticket.ticket_number} · {ticket.subject}</strong><span className="support-ticket-status">{ticket.status === "open" ? "Abierto" : "Cerrado"}</span></div>{ticket.requester && <small>De {ticket.requester}</small>}<p>{ticket.body}</p><div className="support-ticket-meta"><small>{new Date(`${ticket.created_at.replace(" ", "T")}Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}</small><div className="support-ticket-actions"><Button size="sm" variant="outline" onPress={() => onOpenTicket(`ticket:${ticket.id}`)}>Abrir en mensajes</Button><Button size="sm" variant="outline" onPress={() => void changeStatus(ticket)}>{ticket.status === "open" ? "Cerrar" : "Reabrir"}</Button></div></div></article>)}</div> : <div className="dashboard-empty-state"><LifeBuoy size={24} /><Typography type="body-sm" color="muted">Todavía no hay tickets.</Typography></div>}
+    </Card> : <Card className="dashboard-info-card support-card">
+      <Typography type="h3">Tus conversaciones</Typography>
+      <Typography type="body-sm" color="muted">Los tickets no se listan aquí. Ábrelos en Mensajes; aparecen como Ticket #1, Ticket #2, etc.</Typography>
+    </Card>}
   </div>;
 }

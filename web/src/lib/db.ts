@@ -7,7 +7,16 @@ export type SavedPlanRow = { id: string; name: string; career: string; period: s
 export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
-export type SupportTicketRow = { id: string; subject: string; body: string; status: "open" | "closed"; created_at: string; requester?: string };
+export type SupportTicketRow = {
+  id: string;
+  ticket_number: number;
+  subject: string;
+  body: string;
+  status: "open" | "closed";
+  created_at: string;
+  requester?: string;
+  requester_id?: string;
+};
 
 export const mediaJsonSelect = (ownerType: "post" | "comment" | "message", idColumn: string) =>
   `(SELECT COALESCE(json_group_array(json_object('id', id, 'filename', filename, 'mime', mime, 'size', size)), '[]') FROM media_attachments WHERE owner_type = '${ownerType}' AND owner_id = ${idColumn} ORDER BY position) AS media_json`;
@@ -153,12 +162,15 @@ export async function marketplaceItems(): Promise<MarketplaceItemRow[]> {
 }
 
 export async function supportTicketsFor(userId: string): Promise<SupportTicketRow[]> {
-  return await db().prepare("SELECT id, subject, body, status, created_at FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50").all(userId) as SupportTicketRow[];
+  return await db().prepare(`SELECT id, ticket_number, subject, body, status, created_at, user_id AS requester_id
+    FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 50`).all(userId) as SupportTicketRow[];
 }
 
 export async function allSupportTickets(): Promise<SupportTicketRow[]> {
-  return await db().prepare(`SELECT support_tickets.id, subject, body, status, support_tickets.created_at,
-    COALESCE(users.username, users.name) AS requester FROM support_tickets JOIN users ON users.id = support_tickets.user_id
+  return await db().prepare(`SELECT support_tickets.id, support_tickets.ticket_number, subject, body, status, support_tickets.created_at,
+    support_tickets.user_id AS requester_id,
+    COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS requester
+    FROM support_tickets JOIN users ON users.id = support_tickets.user_id
     ORDER BY support_tickets.created_at DESC, support_tickets.rowid DESC LIMIT 100`).all() as SupportTicketRow[];
 }
 

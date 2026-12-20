@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { currentAccount } from "@/lib/auth";
+import { currentAccountWithRole } from "@/lib/auth";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { MediaError, readFormSubmission, saveMedia } from "@/lib/media";
 import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
+import { batch } from "@/lib/platform";
+import { canManageTickets } from "@/lib/staff";
+import { canAccessTicket, parseTicketPeer, supportTicketById, ticketPeerId, ticketPeerPrefix } from "@/lib/support-tickets";
 
 export const runtime = "nodejs";
 
@@ -29,10 +32,93 @@ async function ensureMessageReadAt() {
   await readAtReady;
 }
 
+type ThreadRow = {
+  id: string;
+  name: string;
+  avatar_id: string | null;
+  last_active_at: string | null;
+  sender_id: string;
+  message_id: string;
+  body: string;
+  created_at: string;
+  kind: "dm" | "ticket";
+  ticket_number?: number;
+  ticket_status?: "open" | "closed";
+  media_json?: string;
+};
+
+async function ticketThreadsFor(accountId: string, staff: boolean): Promise<ThreadRow[]> {
+  return await db().prepare(`SELECT ? || support_tickets.id AS id,
+    'Ticket #' || support_tickets.ticket_number AS name,
+    CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
+    users.last_active_at,
+    messages.sender_id,
+    messages.id AS message_id,
+    messages.body,
+    messages.created_at,
+    'ticket' AS kind,
+    support_tickets.ticket_number,
+    support_tickets.status AS ticket_status
+    FROM support_tickets
+    JOIN users ON users.id = support_tickets.user_id
+    JOIN support_ticket_messages AS messages ON messages.ticket_id = support_tickets.id
+    WHERE (? = 1 OR support_tickets.user_id = ?)
+      AND messages.rowid = (
+        SELECT MAX(latest.rowid) FROM support_ticket_messages AS latest
+        WHERE latest.ticket_id = support_tickets.id
+      )
+    ORDER BY messages.created_at DESC, messages.rowid DESC
+    LIMIT 50`).all(ticketPeerPrefix, staff ? 1 : 0, accountId) as ThreadRow[];
+}
+
 export async function GET(request: Request) {
-  const account = await currentAccount();
+  const account = await currentAccountWithRole();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
   const peer = new URL(request.url).searchParams.get("peer");
+  const ticketId = parseTicketPeer(peer);
+
+  if (ticketId) {
+    const ticket = await supportTicketById(ticketId);
+    if (!ticket || !canAccessTicket(ticket, account.id, account.role)) {
+      return NextResponse.json({ error: "Ticket no encontrado." }, { status: 404 });
+    }
+    const latest = await db().prepare("SELECT id FROM support_ticket_messages WHERE ticket_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1")
+      .get(ticketId) as { id: string } | undefined;
+    if (latest) {
+      batch([
+        ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?) ON CONFLICT(ticket_id, user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id", ticketId, account.id, latest.id],
+      ]);
+    }
+    const messages = await db().prepare(`SELECT support_ticket_messages.id, support_ticket_messages.sender_id, support_ticket_messages.body,
+      support_ticket_messages.created_at, NULL AS read_at, '[]' AS media_json,
+      COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS sender_name,
+      CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id
+      FROM support_ticket_messages
+      JOIN users ON users.id = support_ticket_messages.sender_id
+      WHERE support_ticket_messages.ticket_id = ?
+      ORDER BY support_ticket_messages.created_at ASC, support_ticket_messages.rowid ASC
+      LIMIT 200`).all(ticketId);
+    return NextResponse.json({
+      ticket: {
+        id: ticket.id,
+        peer: ticketPeerId(ticket.id),
+        ticket_number: ticket.ticket_number,
+        subject: ticket.subject,
+        status: ticket.status,
+        requester: ticket.requester,
+        requester_handle: ticket.requester_handle,
+        requester_id: ticket.user_id,
+      },
+      user: {
+        id: ticketPeerId(ticket.id),
+        name: `Ticket #${ticket.ticket_number}`,
+        avatar_id: ticket.requester_avatar_id,
+        last_active_at: null,
+      },
+      messages,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   if (peer) {
     const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
@@ -44,20 +130,27 @@ export async function GET(request: Request) {
       ORDER BY created_at ASC, rowid ASC LIMIT 200`).all(account.id, peer, peer, account.id);
     return NextResponse.json({ user, messages }, { headers: { "Cache-Control": "private, no-store" } });
   }
-  const threads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.last_active_at, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
+
+  const dmThreads = await db().prepare(`SELECT users.id, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id, users.last_active_at, COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS name,
     messages.id AS message_id, messages.body, messages.sender_id, messages.created_at,
-    ${mediaJsonSelect("message", "messages.id")} FROM users JOIN direct_messages AS messages
+    ${mediaJsonSelect("message", "messages.id")}, 'dm' AS kind FROM users JOIN direct_messages AS messages
     ON users.id = CASE WHEN messages.sender_id = ? THEN messages.recipient_id ELSE messages.sender_id END
     WHERE (messages.sender_id = ? OR messages.recipient_id = ?)
     AND messages.rowid = (SELECT MAX(latest.rowid) FROM direct_messages AS latest
       WHERE (latest.sender_id = ? AND latest.recipient_id = users.id)
          OR (latest.recipient_id = ? AND latest.sender_id = users.id))
-    ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 50`).all(account.id, account.id, account.id, account.id, account.id);
+    ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 50`).all(account.id, account.id, account.id, account.id, account.id) as ThreadRow[];
+
+  const tickets = await ticketThreadsFor(account.id, canManageTickets(account.role));
+  const threads = [...dmThreads, ...tickets]
+    .sort((left, right) => right.created_at.localeCompare(left.created_at) || right.message_id.localeCompare(left.message_id))
+    .slice(0, 50);
+
   return NextResponse.json({ threads }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request) {
-  const account = await currentAccount();
+  const account = await currentAccountWithRole();
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
   let recipient = "";
   let body = "";
@@ -80,6 +173,26 @@ export async function POST(request: Request) {
     body = typeof input?.body === "string" ? input.body.trim() : "";
     itemId = typeof input?.itemId === "string" ? input.itemId : null;
   }
+
+  const ticketId = parseTicketPeer(recipient);
+  if (ticketId) {
+    if (!body || body.length > 2000) return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
+    if (media.length) return NextResponse.json({ error: "Los tickets solo aceptan texto por ahora." }, { status: 400 });
+    const ticket = await supportTicketById(ticketId);
+    if (!ticket || !canAccessTicket(ticket, account.id, account.role)) {
+      return NextResponse.json({ error: "Ticket no encontrado." }, { status: 404 });
+    }
+    if (ticket.status === "closed") {
+      return NextResponse.json({ error: "Este ticket está cerrado." }, { status: 400 });
+    }
+    const id = randomUUID();
+    batch([
+      ["INSERT INTO support_ticket_messages (id, ticket_id, sender_id, body) VALUES (?, ?, ?, ?)", id, ticketId, account.id, body],
+      ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?) ON CONFLICT(ticket_id, user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id", ticketId, account.id, id],
+    ]);
+    return NextResponse.json({ id, peer: ticketPeerId(ticketId) }, { status: 201 });
+  }
+
   if (!recipient || recipient === account.id || !body || body.length > 2000)
     return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
   if (!await db().prepare("SELECT id FROM users WHERE id = ?").get(recipient))

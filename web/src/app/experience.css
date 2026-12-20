@@ -697,8 +697,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .support-ticket strong { font-size: 14px; font-weight: 600; }
 .support-ticket p { margin: 8px 0; color: #526057; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-ticket small { color: #778078; font-size: 12px; }
-.support-ticket-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.support-ticket-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.support-ticket-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .support-ticket-status { padding: 4px 8px; border: 1px solid #c9dfd0; border-radius: 12px; color: var(--uabc-green); font-size: 12px; }
+.support-ticket-notice { margin: 0; color: var(--uabc-green); font-size: 13px; }
 .dashboard-bento[data-slot="1"] { grid-area: a; }
 .dashboard-bento[data-slot="2"] { grid-area: b; }
 .dashboard-bento[data-slot="3"] { grid-area: c; }
