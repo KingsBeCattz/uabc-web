@@ -212,6 +212,7 @@ export function db() {
     show_campus: "INTEGER NOT NULL DEFAULT 1", show_faculty: "INTEGER NOT NULL DEFAULT 1",
     show_career: "INTEGER NOT NULL DEFAULT 1", allow_post_likes: "INTEGER NOT NULL DEFAULT 1",
     allow_post_comments: "INTEGER NOT NULL DEFAULT 1",
+    website: "TEXT", username_changed_at: "TEXT",
   })) {
     if (!userColumns.has(column)) database.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
   }

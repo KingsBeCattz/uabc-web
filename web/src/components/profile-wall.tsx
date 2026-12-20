@@ -3,9 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Avatar, Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, FileText, GraduationCap, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
+import { Check, FileText, GraduationCap, Link2, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { MediaGallery } from "@/components/media-attachments";
+import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
@@ -88,6 +88,7 @@ export function ProfileWall({
     faculty: string | null;
     career: string | null;
     birthDate: string | null;
+    website?: string | null;
     hasBanner: boolean;
     savedPlans: number;
     showCampus?: boolean;
@@ -114,7 +115,7 @@ export function ProfileWall({
   const [loading, setLoading] = useState(true);
   const [refreshingSuggestions, setRefreshingSuggestions] = useState(false);
   const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
-  const [replyFocusToken, setReplyFocusToken] = useState(0);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
   async function loadSuggestions(exclude: string[] = []) {
     const params = new URLSearchParams({ limit: "5" });
@@ -174,7 +175,6 @@ export function ProfileWall({
       if (!response.ok) throw new Error("No pudimos cargar tu actividad.");
       const data = await response.json() as { replies?: ActivityReply[] };
       setReplies(data.replies ?? []);
-      setReplyFocusToken(Date.now());
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "No pudimos cargar tu actividad.");
     } finally {
@@ -222,18 +222,35 @@ export function ProfileWall({
 
   const showCampus = account.showCampus !== false && account.campus;
   const showCareer = account.showCareer !== false && account.career;
+  const website = account.website?.trim() || "";
   const images = media.filter((item) => item.mime.startsWith("image/"));
   const files = media.filter((item) => !item.mime.startsWith("image/"));
 
   return <div className="profile-wall">
-    <div className="profile-wall-banner" data-empty={!account.hasBanner || undefined} style={account.hasBanner ? { backgroundImage: 'url("/api/auth/banner")' } : undefined} aria-hidden="true" />
+    <button
+      type="button"
+      className="profile-wall-banner"
+      data-empty={!account.hasBanner || undefined}
+      style={account.hasBanner ? { backgroundImage: 'url("/api/auth/banner")' } : undefined}
+      aria-label={account.hasBanner ? "Ver banner" : undefined}
+      disabled={!account.hasBanner}
+      onClick={() => { if (account.hasBanner) setLightbox({ src: "/api/auth/banner", alt: "Banner" }); }}
+    />
 
-    {editing ? editForm : <div className="profile-wall-grid">
+    <div className="profile-wall-grid">
       <aside className="profile-wall-sidebar">
-        <Avatar className="profile-wall-pfp">
-          {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
-          <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
-        </Avatar>
+        <button
+          type="button"
+          className="profile-wall-pfp-button"
+          aria-label={hasAvatar ? "Ver foto de perfil" : "Foto de perfil"}
+          disabled={!hasAvatar}
+          onClick={() => { if (hasAvatar) setLightbox({ src: "/api/auth/avatar", alt: account.name }); }}
+        >
+          <Avatar className="profile-wall-pfp">
+            {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
+            <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
+          </Avatar>
+        </button>
         <div className="profile-wall-identity">
           <strong className="profile-wall-name">{account.name}</strong>
           <span className="profile-wall-handle">@{username}</span>
@@ -241,6 +258,7 @@ export function ProfileWall({
           <ul className="profile-wall-meta">
             {showCampus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
             {showCareer && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}
+            {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
           </ul>
         </div>
         <div className="profile-wall-friends-block">
@@ -324,7 +342,6 @@ export function ProfileWall({
                 username={username}
                 hasAvatar={hasAvatar}
                 startOpen
-                focus={{ postId: reply.post.id, commentId: reply.id, token: replyFocusToken }}
                 onUpdate={updatePost}
                 onOpenProfile={openPerson}
               />)}
@@ -381,8 +398,10 @@ export function ProfileWall({
           </li>)}</ul> : <p className="profile-wall-empty">No hay sugerencias por ahora.</p>}
         </Card>
       </aside>
-    </div>}
+    </div>
 
+    {editForm}
+    {lightbox && <ImageLightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
     <FeedProfilePreview
       userId={profileSelection?.userId ?? null}
       anchor={profileSelection?.anchor ?? null}

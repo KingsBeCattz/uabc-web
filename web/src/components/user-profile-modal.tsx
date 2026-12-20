@@ -1,24 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar, Button } from "@heroui/react";
+import { createPortal } from "react-dom";
+import { Avatar, Button, Card, Typography } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, FileText, GraduationCap, MapPin, MessageCircle, UserMinus, UserPlus, UserRound, Users } from "lucide-react";
+import { FileText, GraduationCap, Link2, MapPin, MessageCircle, RefreshCw, UserCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { MediaGallery } from "@/components/media-attachments";
+import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
+import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
+import type { ProfileSuggestion } from "@/components/profile-wall";
 
 type Profile = {
   id: string;
   name: string;
   handle: string | null;
   bio: string | null;
+  website: string | null;
   has_avatar: number;
   has_banner: number;
   campus: string | null;
   career: string | null;
-  xp?: number;
 };
 
 type ActivityReply = { id: string; created_at: string; post: FeedPost };
@@ -58,14 +61,26 @@ export function PublicProfilePage({
   const [replies, setReplies] = useState<ActivityReply[]>([]);
   const [media, setMedia] = useState<ActivityMedia[]>([]);
   const [friends, setFriends] = useState<FriendTile[]>([]);
+  const [suggestions, setSuggestions] = useState<ProfileSuggestion[]>([]);
   const [stats, setStats] = useState({ replies: 0, reviews: 0, likesReceived: 0 });
   const [friendBusy, setFriendBusy] = useState(false);
   const [friendLabel, setFriendLabel] = useState("Agregar");
   const [friendshipId, setFriendshipId] = useState<string | null>(null);
+  const [confirmUnfriend, setConfirmUnfriend] = useState(false);
+  const [refreshingSuggestions, setRefreshingSuggestions] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [replyFocusToken, setReplyFocusToken] = useState(0);
   const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+
+  async function loadSuggestions(exclude: string[] = []) {
+    const params = new URLSearchParams({ limit: "5" });
+    exclude.forEach((id) => params.append("exclude", id));
+    const response = await fetch(`/api/friends/suggestions?${params}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json() as { suggestions?: ProfileSuggestion[] };
+    setSuggestions((data.suggestions ?? []).slice(0, 5));
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -73,13 +88,15 @@ export function PublicProfilePage({
     setProfile(null);
     setTab("posts");
     setLoading(true);
+    setConfirmUnfriend(false);
     void Promise.all([
       fetch(`/api/users/${encodeURIComponent(userId)}`, { cache: "no-store", signal: controller.signal }),
       fetch(`/api/users/${encodeURIComponent(userId)}/wall`, { cache: "no-store", signal: controller.signal }),
       fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=stats`, { cache: "no-store", signal: controller.signal }),
       fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=posts`, { cache: "no-store", signal: controller.signal }),
       fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=media`, { cache: "no-store", signal: controller.signal }),
-    ]).then(async ([profileRes, wallRes, statsRes, postsRes, mediaRes]) => {
+      fetch("/api/friends/suggestions?limit=5", { cache: "no-store", signal: controller.signal }),
+    ]).then(async ([profileRes, wallRes, statsRes, postsRes, mediaRes, suggestionsRes]) => {
       const profileJson = await profileRes.json();
       if (!profileRes.ok) throw new Error(profileJson.error ?? "No pudimos cargar el perfil.");
       setProfile(profileJson.profile);
@@ -92,7 +109,7 @@ export function PublicProfilePage({
         const friendship = wall.friendship;
         setFriends((wall.friends ?? []).slice(0, 9));
         if (!friendship) { setFriendLabel("Agregar"); setFriendshipId(null); }
-        else if (friendship.status === "accepted") { setFriendLabel("Eliminar amigo"); setFriendshipId(friendship.id); }
+        else if (friendship.status === "accepted") { setFriendLabel("Amigos"); setFriendshipId(friendship.id); }
         else { setFriendLabel(friendship.requester_id === viewerId ? "Solicitud enviada" : "Pendiente"); setFriendshipId(friendship.id); }
       }
 
@@ -107,6 +124,10 @@ export function PublicProfilePage({
       if (mediaRes.ok) {
         const data = await mediaRes.json() as { media?: ActivityMedia[] };
         setMedia(data.media ?? []);
+      }
+      if (suggestionsRes.ok) {
+        const data = await suggestionsRes.json() as { suggestions?: ProfileSuggestion[] };
+        setSuggestions((data.suggestions ?? []).filter((person) => person.id !== userId).slice(0, 5));
       }
     }).catch((cause) => {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No pudimos cargar el perfil.");
@@ -125,7 +146,6 @@ export function PublicProfilePage({
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "No pudimos cargar las respuestas.");
         setReplies(result.replies ?? []);
-        setReplyFocusToken(Date.now());
       })
       .catch((cause) => {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No pudimos cargar las respuestas.");
@@ -133,6 +153,16 @@ export function PublicProfilePage({
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [userId, tab]);
+
+  async function refreshSuggestions() {
+    if (refreshingSuggestions) return;
+    setRefreshingSuggestions(true);
+    try {
+      await loadSuggestions([userId, ...suggestions.map((person) => person.id)]);
+    } finally {
+      setRefreshingSuggestions(false);
+    }
+  }
 
   async function requestFriendship() {
     if (friendBusy || friendLabel !== "Agregar") return;
@@ -156,7 +186,7 @@ export function PublicProfilePage({
   }
 
   async function removeFriendship() {
-    if (!friendshipId || friendBusy || friendLabel !== "Eliminar amigo") return;
+    if (!friendshipId || friendBusy) return;
     setFriendBusy(true);
     try {
       const response = await fetch(`/api/friends/${encodeURIComponent(friendshipId)}`, {
@@ -167,11 +197,22 @@ export function PublicProfilePage({
       if (!response.ok) throw new Error("No pudimos eliminar la amistad.");
       setFriendLabel("Agregar");
       setFriendshipId(null);
+      setConfirmUnfriend(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No pudimos eliminar la amistad.");
     } finally {
       setFriendBusy(false);
     }
+  }
+
+  async function sendRequest(targetId: string) {
+    const response = await fetch("/api/friends", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: targetId }),
+    }).catch(() => null);
+    if (!response?.ok) return;
+    setSuggestions((current) => current.filter((item) => item.id !== targetId));
   }
 
   function updatePost(id: string, changes: Partial<FeedPost>) {
@@ -187,24 +228,37 @@ export function PublicProfilePage({
 
   const images = media.filter((item) => item.mime.startsWith("image/"));
   const files = media.filter((item) => !item.mime.startsWith("image/"));
+  const website = profile?.website?.trim() || "";
 
   return <div className="profile-wall public-profile-page">
     {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <p className="profile-wall-empty" role="status">Cargando perfil…</p> : <>
-      <div
+      <button
+        type="button"
         className="profile-wall-banner"
         data-empty={!profile.has_banner || undefined}
         style={profile.has_banner ? { backgroundImage: `url("/api/auth/banner?user=${encodeURIComponent(profile.id)}")` } : undefined}
-        aria-hidden="true"
+        aria-label={profile.has_banner ? "Ver banner" : undefined}
+        disabled={!profile.has_banner}
+        onClick={() => {
+          if (profile.has_banner) setLightbox({ src: `/api/auth/banner?user=${encodeURIComponent(profile.id)}`, alt: "Banner" });
+        }}
       />
-      <button type="button" className="public-profile-back" onClick={onBack}>
-        <ArrowLeft size={18} />Volver
-      </button>
       <div className="profile-wall-grid">
         <aside className="profile-wall-sidebar">
-          <Avatar className="profile-wall-pfp">
-            <Avatar.Image src={profile.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(profile.id)}` : defaultAvatarFor(profile.name)} alt="" />
-            <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
-          </Avatar>
+          <button
+            type="button"
+            className="profile-wall-pfp-button"
+            aria-label={profile.has_avatar ? "Ver foto de perfil" : "Foto de perfil"}
+            disabled={!profile.has_avatar}
+            onClick={() => {
+              if (profile.has_avatar) setLightbox({ src: `/api/auth/avatar?user=${encodeURIComponent(profile.id)}`, alt: profile.name });
+            }}
+          >
+            <Avatar className="profile-wall-pfp">
+              <Avatar.Image src={profile.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(profile.id)}` : defaultAvatarFor(profile.name)} alt="" />
+              <Avatar.Fallback><UserRound size={48} /></Avatar.Fallback>
+            </Avatar>
+          </button>
           <div className="profile-wall-identity">
             <strong className="profile-wall-name">{profile.name}</strong>
             {profile.handle && <span className="profile-wall-handle">@{profile.handle}</span>}
@@ -212,11 +266,12 @@ export function PublicProfilePage({
             <ul className="profile-wall-meta">
               {profile.campus && <li><MapPin size={15} aria-hidden="true" /><span>{profile.campus}</span></li>}
               {profile.career && <li><GraduationCap size={15} aria-hidden="true" /><span>{profile.career}</span></li>}
+              {website && <li><Link2 size={15} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">{website.replace(/^https?:\/\//i, "")}</a></li>}
             </ul>
           </div>
           {profile.id !== viewerId && <div className="profile-wall-friend-manage">
-            {friendLabel === "Eliminar amigo"
-              ? <Button variant="outline" size="sm" isDisabled={friendBusy} onPress={() => void removeFriendship()}><UserMinus size={14} />Eliminar amigo</Button>
+            {friendLabel === "Amigos"
+              ? <Button variant="outline" size="sm" isDisabled={friendBusy} onPress={() => setConfirmUnfriend(true)}><UserCheck size={14} />Amigos</Button>
               : <Button variant="outline" size="sm" isDisabled={friendBusy || friendLabel !== "Agregar"} onPress={() => void requestFriendship()}><UserPlus size={14} />{friendLabel}</Button>}
             <Button variant="outline" size="sm" onPress={() => onMessage(profile.id)}><MessageCircle size={14} />Mensaje</Button>
           </div>}
@@ -300,7 +355,6 @@ export function PublicProfilePage({
                   username={viewerUsername}
                   hasAvatar={viewerHasAvatar}
                   startOpen
-                  focus={{ postId: reply.post.id, commentId: reply.id, token: replyFocusToken }}
                   onUpdate={updatePost}
                   onOpenProfile={openPerson}
                 />)}
@@ -316,10 +370,51 @@ export function PublicProfilePage({
           </AnimatePresence>
         </section>
 
-        <aside className="profile-wall-suggestions" aria-hidden="true" />
+        <aside className="profile-wall-suggestions">
+          <Card className="dashboard-info-card profile-wall-panel">
+            <div className="profile-wall-panel-head">
+              <Typography type="h3">Sugerencias</Typography>
+              <button type="button" className="profile-wall-refresh" aria-label="Actualizar sugerencias" title="Actualizar" disabled={refreshingSuggestions} onClick={() => void refreshSuggestions()}>
+                <RefreshCw size={16} data-spin={refreshingSuggestions || undefined} />
+              </button>
+            </div>
+            {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.slice(0, 5).map((person) => <li key={person.id} className="profile-wall-suggestion">
+              <button type="button" className="profile-wall-suggestion-pfp-button" aria-label={`Ver perfil de ${person.name}`} onClick={(event) => openPerson(person.id, event.currentTarget)}>
+                <img
+                  className="profile-wall-suggestion-pfp"
+                  src={person.avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(person.avatar_id)}` : defaultAvatarFor(person.name)}
+                  alt=""
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+              <div className="profile-wall-suggestion-body">
+                <button type="button" className="profile-wall-suggestion-head" onClick={(event) => openPerson(person.id, event.currentTarget)}>
+                  <strong title={person.name}>{person.name}</strong>
+                  <LevelBadge xp={person.xp ?? 0} />
+                </button>
+                <Button size="sm" variant="outline" className="profile-wall-suggestion-add" onPress={() => void sendRequest(person.id)}><UserPlus size={14} />Agregar</Button>
+              </div>
+            </li>)}</ul> : <p className="profile-wall-empty">No hay sugerencias por ahora.</p>}
+          </Card>
+        </aside>
       </div>
     </>}
 
+    {confirmUnfriend && createPortal(<div className="profile-confirm-overlay" role="presentation" onClick={() => setConfirmUnfriend(false)}>
+      <div className="profile-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="unfriend-title" onClick={(event) => event.stopPropagation()}>
+        <strong id="unfriend-title">¿Quitar de amigos?</strong>
+        <p>¿Quieres quitar a {profile?.name ?? "esta persona"} de tus amigos?</p>
+        <div className="profile-confirm-actions">
+          <Button variant="outline" size="sm" onPress={() => setConfirmUnfriend(false)}>No</Button>
+          <Button variant="primary" size="sm" isDisabled={friendBusy} onPress={() => void removeFriendship()}>Sí, quitar</Button>
+        </div>
+      </div>
+    </div>, document.body)}
+
+    {lightbox && <ImageLightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
     <FeedProfilePreview
       userId={profileSelection?.userId ?? null}
       anchor={profileSelection?.anchor ?? null}

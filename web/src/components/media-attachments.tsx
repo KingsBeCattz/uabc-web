@@ -66,6 +66,22 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
   </div>;
 }
 
+export function ImageLightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
+  }, [onClose]);
+  return createPortal(<div className="media-lightbox" role="presentation" onClick={onClose}>
+    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={onClose}><X size={24} /></button>
+    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={alt} onClick={(event) => event.stopPropagation()}>
+      <img src={src} alt={alt} />
+    </div>
+  </div>, document.body);
+}
+
 function MediaLightbox({ images, index, onClose, onIndex }: { images: MediaItem[]; index: number; onClose: () => void; onIndex: (index: number) => void }) {
   const current = images[index];
   useEffect(() => {

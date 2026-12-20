@@ -229,7 +229,8 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   };
 
   useEffect(() => {
-    if (active !== "feed") { setNavVisible(true); return; }
+    const hideable = active === "feed" || active === "perfil" || Boolean(viewedUserId);
+    if (!hideable) { setNavVisible(true); return; }
     let lastY = window.scrollY;
     let direction = 0;
     let distance = 0;
@@ -246,7 +247,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [active]);
+  }, [active, viewedUserId]);
 
   useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current); }, []);
 
@@ -332,7 +333,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
     <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
     <LevelStatus initial={initialLevel} />
-    <header className="dashboard-header" data-feed={active === "feed"} data-visible={navVisible}>
+    <header className="dashboard-header" data-feed={active === "feed"} data-scroll-nav={active === "feed" || active === "perfil" || Boolean(viewedUserId) || undefined} data-visible={navVisible}>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
         {destinations.map(({ id, label, icon: Icon }) =>
