@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Avatar, Button, Card, TextArea, Typography } from "@heroui/react";
-import { CalendarDays, MapPin, GraduationCap, UserPlus, UserRound, Users, Pencil, Check, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Avatar, Button, Card, Typography } from "@heroui/react";
+import { Check, FileText, MapPin, GraduationCap, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { MediaGallery } from "@/components/media-attachments";
 
 export type ProfileFriend = {
   id: string;
@@ -22,13 +23,6 @@ export type ProfileSuggestion = {
   faculty: string | null;
 };
 
-export type WallPost = {
-  id: string;
-  body: string;
-  created_at: string;
-  author: { id: string; name: string; username: string | null; avatar_id: string | null };
-};
-
 type IncomingRequest = {
   id: string;
   friendship_id: string;
@@ -37,6 +31,33 @@ type IncomingRequest = {
   username: string | null;
   avatar_id: string | null;
   created_at: string;
+};
+
+type ActivityPost = {
+  id: string;
+  body: string;
+  created_at: string;
+  media_json: string;
+  likes: number;
+  comments: number;
+  views: number;
+};
+
+type ActivityReply = {
+  id: string;
+  post_id: string;
+  body: string;
+  created_at: string;
+  media_json: string;
+  post_preview: string;
+};
+
+type ActivityMedia = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  post_id: string;
 };
 
 function timeAgo(value: string) {
@@ -77,6 +98,8 @@ export function ProfileWall({
     birthDate: string | null;
     hasBanner: boolean;
     savedPlans: number;
+    showCampus?: boolean;
+    showCareer?: boolean;
   };
   username: string;
   hasAvatar: boolean;
@@ -84,23 +107,23 @@ export function ProfileWall({
   onEdit: () => void;
   editForm: ReactNode;
 }) {
-  const [tab, setTab] = useState<"muro" | "amigos" | "solicitudes">("muro");
+  const [tab, setTab] = useState<"posts" | "replies" | "media">("posts");
   const [friends, setFriends] = useState<ProfileFriend[]>([]);
   const [incoming, setIncoming] = useState<IncomingRequest[]>([]);
   const [suggestions, setSuggestions] = useState<ProfileSuggestion[]>([]);
-  const [posts, setPosts] = useState<WallPost[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [posts, setPosts] = useState<ActivityPost[]>([]);
+  const [replies, setReplies] = useState<ActivityReply[]>([]);
+  const [media, setMedia] = useState<ActivityMedia[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function loadSocial() {
-    setLoading(true);
     try {
-      const [friendsRes, suggestionsRes, wallRes] = await Promise.all([
+      const [friendsRes, suggestionsRes, postsRes, mediaRes] = await Promise.all([
         fetch("/api/friends", { cache: "no-store" }),
         fetch("/api/friends/suggestions", { cache: "no-store" }),
-        fetch(`/api/users/${encodeURIComponent(userId)}/wall`, { cache: "no-store" }),
+        fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=posts`, { cache: "no-store" }),
+        fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=media`, { cache: "no-store" }),
       ]);
       if (friendsRes.ok) {
         const data = await friendsRes.json() as { friends?: ProfileFriend[]; incoming?: IncomingRequest[] };
@@ -111,45 +134,36 @@ export function ProfileWall({
         const data = await suggestionsRes.json() as { suggestions?: ProfileSuggestion[] };
         setSuggestions(data.suggestions ?? []);
       }
-      if (wallRes.ok) {
-        const data = await wallRes.json() as { posts?: WallPost[] };
+      if (postsRes.ok) {
+        const data = await postsRes.json() as { posts?: ActivityPost[] };
         setPosts(data.posts ?? []);
       }
+      if (mediaRes.ok) {
+        const data = await mediaRes.json() as { media?: ActivityMedia[] };
+        setMedia(data.media ?? []);
+      }
     } catch {
-      setMessage("No pudimos cargar tu muro.");
+      setMessage("No pudimos cargar tu perfil.");
+    }
+  }
+
+  async function loadActivity(nextTab: typeof tab) {
+    if (nextTab !== "replies") return;
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/users/${encodeURIComponent(userId)}/activity?tab=replies`, { cache: "no-store" });
+      if (!response.ok) throw new Error("No pudimos cargar tu actividad.");
+      const data = await response.json() as { replies?: ActivityReply[] };
+      setReplies(data.replies ?? []);
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : "No pudimos cargar tu actividad.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { void loadSocial(); }, [userId]);
-
-  async function publish(event: FormEvent) {
-    event.preventDefault();
-    if (busy || !draft.trim()) return;
-    setBusy(true); setMessage("");
-    try {
-      const response = await fetch(`/api/users/${encodeURIComponent(userId)}/wall`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: draft.trim() }),
-      });
-      const result = await response.json().catch(() => null) as { error?: string; post?: WallPost } | null;
-      if (!response.ok) throw new Error(result?.error ?? "No pudimos publicar.");
-      if (result?.post) setPosts((current) => [result.post!, ...current]);
-      setDraft("");
-    } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : "No pudimos publicar.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function removePost(id: string) {
-    const response = await fetch(`/api/wall/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => null);
-    if (!response?.ok) return;
-    setPosts((current) => current.filter((post) => post.id !== id));
-  }
+  useEffect(() => { void loadSocial().finally(() => setLoading(false)); }, [userId]);
+  useEffect(() => { void loadActivity(tab); }, [userId, tab]);
 
   async function respondRequest(friendshipId: string, action: "accept" | "decline") {
     const response = await fetch(`/api/friends/${encodeURIComponent(friendshipId)}`, {
@@ -186,17 +200,15 @@ export function ProfileWall({
     await loadSocial();
   }
 
-  const birthday = account.birthDate
-    ? new Date(`${account.birthDate}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "long" })
-    : null;
+  const showCampus = account.showCampus !== false && account.campus;
+  const showCareer = account.showCareer !== false && account.career;
+  const images = media.filter((item) => item.mime.startsWith("image/"));
+  const files = media.filter((item) => !item.mime.startsWith("image/"));
 
   return <div className="profile-wall">
     <div className="profile-wall-banner" data-empty={!account.hasBanner || undefined} style={account.hasBanner ? { backgroundImage: 'url("/api/auth/banner")' } : undefined} aria-hidden="true" />
 
-    {editing ? <>
-      <div className="profile-wall-edit-bar"><Button variant="outline" size="sm" onPress={onEdit}>Cerrar</Button></div>
-      {editForm}
-    </> : <div className="profile-wall-grid">
+    {editing ? editForm : <div className="profile-wall-grid">
       <aside className="profile-wall-sidebar">
         <Avatar className="profile-wall-pfp">
           {hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}
@@ -207,17 +219,14 @@ export function ProfileWall({
           <span className="profile-wall-handle">@{username}</span>
           {account.bio && <p className="profile-wall-bio">{account.bio}</p>}
           <ul className="profile-wall-meta">
-            {account.campus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
-            {account.faculty && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.faculty}</span></li>}
-            {account.career && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}
-            {birthday && <li><CalendarDays size={15} aria-hidden="true" /><span>{birthday}</span></li>}
-            <li><CalendarDays size={15} aria-hidden="true" /><span>{account.savedPlans} horarios guardados</span></li>
+            {showCampus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
+            {showCareer && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}
           </ul>
         </div>
         <div className="profile-wall-friends-block">
           <div className="profile-wall-panel-head">
             <span className="profile-wall-friends-label">Amigos</span>
-            <button type="button" className="profile-wall-text-button" onClick={() => setTab("amigos")}>{friends.length}</button>
+            <span className="profile-wall-friends-count">{friends.length}</span>
           </div>
           {friends.length ? <div className="profile-wall-friends-grid" aria-label="Amigos">
             {friends.slice(0, 6).map((friend) => <div key={friend.id} className="profile-wall-friend-tile" title={friend.name}>
@@ -225,63 +234,67 @@ export function ProfileWall({
               <span>{friend.name.split(" ")[0]}</span>
             </div>)}
           </div> : <p className="profile-wall-empty">Aún no tienes amigos. Envía solicitudes desde las sugerencias.</p>}
+          {friends.length > 0 && <ul className="profile-wall-friend-list profile-wall-friend-manage">{friends.slice(0, 4).map((friend) => <li key={friend.id}>
+            <PersonAvatar name={friend.name} avatarId={friend.avatar_id} />
+            <span><strong>{friend.name}</strong>{friend.username && <small>@{friend.username}</small>}</span>
+            <Button size="sm" variant="outline" onPress={() => void unfriend(friend.friendship_id)}>Eliminar</Button>
+          </li>)}</ul>}
         </div>
       </aside>
 
-      <section className="profile-wall-main" aria-label="Muro">
+      <section className="profile-wall-main" aria-label="Perfil">
         <div className="profile-wall-stats">
-          <div><span>Publicaciones</span><strong>{posts.length}</strong></div>
+          <div><span>Posts</span><strong>{posts.length}</strong></div>
           <div><span>Amigos</span><strong>{friends.length}</strong></div>
-          <div><span>Solicitudes</span><strong>{incoming.length}</strong></div>
-          <Button variant="outline" size="sm" className="profile-wall-customize" onPress={onEdit}><Pencil size={15} />Personalizar</Button>
+          <div><span>Media</span><strong>{media.length || images.length + files.length}</strong></div>
+          <Button variant="outline" size="sm" className="profile-wall-customize" onPress={onEdit}><Pencil size={15} />Editar perfil</Button>
         </div>
         <nav className="profile-wall-tabs" aria-label="Secciones del perfil">
-          <button type="button" aria-pressed={tab === "muro"} onClick={() => setTab("muro")}>Muro</button>
-          <button type="button" aria-pressed={tab === "amigos"} onClick={() => setTab("amigos")}>Amigos</button>
-          <button type="button" aria-pressed={tab === "solicitudes"} onClick={() => setTab("solicitudes")}>Solicitudes</button>
+          <button type="button" aria-pressed={tab === "posts"} onClick={() => setTab("posts")}>Posts</button>
+          <button type="button" aria-pressed={tab === "replies"} onClick={() => setTab("replies")}>Respuestas</button>
+          <button type="button" aria-pressed={tab === "media"} onClick={() => setTab("media")}>Media</button>
         </nav>
 
-        {tab === "muro" && <>
-          <Card className="dashboard-info-card profile-wall-composer">
-            <form onSubmit={(event) => void publish(event)}>
-              <TextArea aria-label="Publicar en tu muro" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} rows={3} placeholder="Escribe algo en tu muro…" />
-              <div className="profile-wall-composer-actions">
-                <span>{draft.length}/1000</span>
-                <Button type="submit" variant="primary" isDisabled={busy || !draft.trim()}>{busy ? "Publicando…" : "Publicar"}</Button>
-              </div>
-            </form>
-          </Card>
-          {loading ? <p className="profile-wall-empty">Cargando publicaciones…</p> : posts.length ? posts.map((post) => <article key={post.id} className="profile-wall-post">
-            <PersonAvatar name={post.author.name} avatarId={post.author.avatar_id} size="md" />
-            <div className="profile-wall-post-body">
-              <header><strong>{post.author.name}</strong>{post.author.username && <span>@{post.author.username}</span>}<time dateTime={post.created_at}>{timeAgo(post.created_at)}</time></header>
-              <p>{post.body}</p>
-              {post.author.id === userId && <button type="button" className="profile-wall-text-button" onClick={() => void removePost(post.id)}>Eliminar</button>}
-            </div>
-          </article>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Tu muro está vacío</strong><span>Publica la primera actualización para tus amigos.</span></div>}
-        </>}
+        {tab === "posts" && (loading ? <p className="profile-wall-empty">Cargando posts…</p> : posts.length ? posts.map((post) => <article key={post.id} className="profile-wall-post">
+          <PersonAvatar name={account.name} avatarId={hasAvatar ? userId : null} size="md" />
+          <div className="profile-wall-post-body">
+            <header><strong>{account.name}</strong><span>@{username}</span><time dateTime={post.created_at}>{timeAgo(post.created_at)}</time></header>
+            <p>{post.body}</p>
+            <MediaGallery json={post.media_json} />
+            <div className="profile-wall-post-meta"><span>{post.likes} me gusta</span><span>{post.comments} respuestas</span></div>
+          </div>
+        </article>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin posts todavía</strong><span>Lo que publiques en el feed aparecerá aquí.</span></div>)}
 
-        {tab === "amigos" && <div className="profile-wall-panel">
-          {friends.length ? <ul className="profile-wall-friend-list">{friends.map((friend) => <li key={friend.id}>
-            <PersonAvatar name={friend.name} avatarId={friend.avatar_id} size="md" />
-            <span><strong>{friend.name}</strong>{friend.username && <small>@{friend.username}</small>}</span>
-            <Button size="sm" variant="outline" onPress={() => void unfriend(friend.friendship_id)}>Eliminar</Button>
-          </li>)}</ul> : <p className="profile-wall-empty">Todavía no tienes amigos aceptados.</p>}
-        </div>}
+        {tab === "replies" && (loading ? <p className="profile-wall-empty">Cargando respuestas…</p> : replies.length ? replies.map((reply) => <article key={reply.id} className="profile-wall-post">
+          <PersonAvatar name={account.name} avatarId={hasAvatar ? userId : null} size="md" />
+          <div className="profile-wall-post-body">
+            <header><strong>{account.name}</strong><span>@{username}</span><time dateTime={reply.created_at}>{timeAgo(reply.created_at)}</time></header>
+            {reply.post_preview && <p className="profile-wall-reply-context">En respuesta a: {reply.post_preview}</p>}
+            <p>{reply.body}</p>
+            <MediaGallery json={reply.media_json} />
+          </div>
+        </article>) : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin respuestas</strong><span>Tus comentarios del feed se listan aquí.</span></div>)}
 
-        {tab === "solicitudes" && <div className="profile-wall-panel">
-          {incoming.length ? <ul className="profile-wall-friend-list">{incoming.map((request) => <li key={request.friendship_id}>
+        {tab === "media" && (loading ? <p className="profile-wall-empty">Cargando media…</p> : media.length ? <div className="profile-wall-media">
+          {images.length > 0 && <MediaGallery json={JSON.stringify(images.map(({ id, filename, mime, size }) => ({ id, filename, mime, size })))} />}
+          {files.length > 0 && <div className="profile-wall-media-files">{files.map((file) => <a key={file.id} href={`/api/media/${encodeURIComponent(file.id)}`} download={file.filename}>
+            <FileText size={17} /><span>{file.filename}</span><small>{(file.size / 1024).toFixed(0)} KB</small>
+          </a>)}</div>}
+        </div> : <div className="profile-wall-empty-card"><Users size={22} /><strong>Sin media</strong><span>Fotos, videos y archivos que compartas aparecerán aquí.</span></div>)}
+      </section>
+
+      <aside className="profile-wall-suggestions">
+        {incoming.length > 0 && <Card className="dashboard-info-card profile-wall-panel">
+          <Typography type="h3">Solicitudes</Typography>
+          <ul className="profile-wall-friend-list">{incoming.map((request) => <li key={request.friendship_id}>
             <PersonAvatar name={request.name} avatarId={request.avatar_id} size="md" />
             <span><strong>{request.name}</strong>{request.username && <small>@{request.username}</small>}</span>
             <div className="profile-wall-request-actions">
               <Button size="sm" variant="primary" isIconOnly aria-label="Aceptar" onPress={() => void respondRequest(request.friendship_id, "accept")}><Check size={16} /></Button>
               <Button size="sm" variant="outline" isIconOnly aria-label="Rechazar" onPress={() => void respondRequest(request.friendship_id, "decline")}><X size={16} /></Button>
             </div>
-          </li>)}</ul> : <p className="profile-wall-empty">No tienes solicitudes pendientes.</p>}
-        </div>}
-      </section>
-
-      <aside className="profile-wall-suggestions">
+          </li>)}</ul>
+        </Card>}
         <Card className="dashboard-info-card profile-wall-panel">
           <Typography type="h3">Sugerencias</Typography>
           {suggestions.length ? <ul className="profile-wall-suggestion-list">{suggestions.map((person) => <li key={person.id}>

@@ -47,6 +47,58 @@ export async function feedPostFor(postId: string, userId: string): Promise<FeedP
   return post && normalizeSchedulePost(post);
 }
 
+export async function feedPostsByAuthor(authorId: string, viewerId: string, limit = 40): Promise<FeedPostRow[]> {
+  const rows = await db().prepare(`${feedSelect} WHERE feed_posts.user_id = ? ORDER BY feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT ?`)
+    .all(viewerId, authorId, limit) as FeedPostRow[];
+  return rows.map(normalizeSchedulePost);
+}
+
+export type ProfileReplyRow = {
+  id: string;
+  post_id: string;
+  body: string;
+  created_at: string;
+  media_json: string;
+  post_preview: string;
+};
+
+export async function feedRepliesByAuthor(authorId: string, limit = 40): Promise<ProfileReplyRow[]> {
+  return await db().prepare(`SELECT feed_comments.id, feed_comments.post_id, feed_comments.body, feed_comments.created_at,
+    ${mediaJsonSelect("comment", "feed_comments.id")},
+    substr(feed_posts.body, 1, 120) AS post_preview
+    FROM feed_comments
+    JOIN feed_posts ON feed_posts.id = feed_comments.post_id
+    WHERE feed_comments.user_id = ?
+    ORDER BY feed_comments.created_at DESC, feed_comments.rowid DESC
+    LIMIT ?`).all(authorId, limit) as ProfileReplyRow[];
+}
+
+export type ProfileMediaRow = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  owner_type: "post" | "comment";
+  owner_id: string;
+  post_id: string;
+  created_at: string;
+};
+
+export async function feedMediaByAuthor(authorId: string, limit = 60): Promise<ProfileMediaRow[]> {
+  return await db().prepare(`SELECT media_attachments.id, media_attachments.filename, media_attachments.mime, media_attachments.size,
+    media_attachments.owner_type, media_attachments.owner_id,
+    CASE WHEN media_attachments.owner_type = 'post' THEN media_attachments.owner_id ELSE feed_comments.post_id END AS post_id,
+    media_attachments.created_at
+    FROM media_attachments
+    LEFT JOIN feed_comments ON media_attachments.owner_type = 'comment' AND feed_comments.id = media_attachments.owner_id
+    LEFT JOIN feed_posts AS post_owner ON media_attachments.owner_type = 'post' AND post_owner.id = media_attachments.owner_id
+    LEFT JOIN feed_posts AS comment_post ON feed_comments.post_id = comment_post.id
+    WHERE (media_attachments.owner_type = 'post' AND post_owner.user_id = ?)
+       OR (media_attachments.owner_type = 'comment' AND feed_comments.user_id = ?)
+    ORDER BY media_attachments.created_at DESC, media_attachments.rowid DESC
+    LIMIT ?`).all(authorId, authorId, limit) as ProfileMediaRow[];
+}
+
 export async function allReviews(): Promise<ReviewRow[]> {
   return await db().prepare(`SELECT reviews.id, teacher_key, rating, body, tags, reviews.created_at, users.name AS author, users.campus
     FROM reviews JOIN users ON users.id = reviews.user_id ORDER BY reviews.created_at DESC`).all() as ReviewRow[];

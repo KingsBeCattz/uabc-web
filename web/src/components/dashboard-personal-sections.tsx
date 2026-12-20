@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
-import { ArrowUpRight, Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { ArrowUpRight, Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { getMessageDockSize, setMessageDockSize, type MessageDockSize } from "@/components/message-dock-size";
@@ -66,6 +66,13 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     return () => URL.revokeObjectURL(url);
   }, [banner]);
 
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setEditing(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [editing, busy]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -83,30 +90,44 @@ export function ProfileSection({ account, username, hasAvatar }: { account: Dash
     finally { setBusy(false); }
   }
 
-  const editForm = <form className="dashboard-profile-form" onSubmit={(event) => void save(event)}>
-    <Card className="dashboard-info-card"><Typography type="h3">Tu perfil</Typography>
-      <div className="dashboard-profile-fields"><label className="dashboard-profile-upload"><span><Camera size={16} /> Avatar</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label>
-        <label className="dashboard-profile-upload"><span><Camera size={16} /> Banner</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
-        {(avatarPreview || bannerPreview) && <div className="dashboard-profile-wide profile-wall-edit-preview">
-          <div className="dashboard-profile-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined} />
-          <Avatar size="lg" className="dashboard-profile-avatar">{(avatarPreview || hasAvatar) && <Avatar.Image src={avatarPreview ?? "/api/auth/avatar"} alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar>
-        </div>}
-        <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
-        <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
-        <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
-        <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
-        <label className="dashboard-profile-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label></div>
-    </Card>
-    <Card className="dashboard-info-card"><Typography type="h3">Universidad</Typography>
-      <div className="dashboard-profile-fields"><Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Campus</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
-        <Select value={faculty || null} placeholder="Elige tu unidad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Unidad académica</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
-        <Select className="dashboard-profile-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careers.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select></div>
-    </Card>
-    <Card className="dashboard-info-card"><Typography type="h3">Qué muestras en tu perfil</Typography>
-      <div className="dashboard-toggle-list">{[["Mostrar campus", showCampus, setShowCampus], ["Mostrar unidad académica", showFaculty, setShowFaculty], ["Mostrar carrera", showCareer, setShowCareer]].map(([label, selected, setter]) => <div key={label as string}><span>{label as string}</span><Switch aria-label={label as string} isSelected={selected as boolean} onChange={setter as (value: boolean) => void}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>)}</div>
-    </Card>
-    <div className="dashboard-form-actions">{message && <p role="alert" className="dashboard-form-message">{message}</p>}<Button type="submit" variant="primary" isDisabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</Button></div>
-  </form>;
+  const editForm = <div className="profile-edit-overlay" role="presentation" onClick={() => { if (!busy) setEditing(false); }}>
+    <form className="profile-edit-modal" role="dialog" aria-modal="true" aria-label="Editar perfil" onClick={(event) => event.stopPropagation()} onSubmit={(event) => void save(event)}>
+      <header className="profile-edit-header">
+        <button type="button" className="profile-edit-close" aria-label="Cerrar" onClick={() => setEditing(false)}><X size={20} /></button>
+        <strong>Editar perfil</strong>
+        <Button type="submit" variant="primary" size="sm" isDisabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
+      </header>
+      <div className="profile-edit-scroll">
+        <div className="profile-edit-media">
+          <div className="profile-edit-banner" style={bannerPreview || account.hasBanner ? { backgroundImage: `url("${bannerPreview ?? "/api/auth/banner"}")` } : undefined}>
+            <label className="profile-edit-camera" title="Cambiar banner"><Camera size={18} /><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar banner" onChange={(event) => setBanner(event.target.files?.[0] ?? null)} /></label>
+          </div>
+          <label className="profile-edit-avatar" title="Cambiar foto">
+            <Avatar size="lg" className="profile-edit-avatar-image">
+              {(avatarPreview || hasAvatar) && <Avatar.Image src={avatarPreview ?? "/api/auth/avatar"} alt="" />}
+              <Avatar.Fallback><UserRound size={32} /></Avatar.Fallback>
+            </Avatar>
+            <span className="profile-edit-camera is-avatar"><Camera size={16} /></span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Cambiar foto" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} />
+          </label>
+        </div>
+        <div className="profile-edit-fields">
+          <label>Nombre<Input value={firstName} onChange={(event) => setFirstName(event.target.value)} required minLength={2} maxLength={80} /></label>
+          <label>Apellido<Input value={lastName} onChange={(event) => setLastName(event.target.value)} required minLength={2} maxLength={80} /></label>
+          <label>Usuario<Input value={user} onChange={(event) => setUser(event.target.value)} required minLength={3} maxLength={24} /></label>
+          <label className="profile-edit-wide">Bio<TextArea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={240} rows={3} /></label>
+          <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
+          <Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Ubicación</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+          <Select value={faculty || null} placeholder="Elige tu unidad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Unidad</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+          <Select className="profile-edit-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careers.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+          <div className="profile-edit-toggles profile-edit-wide">
+            {([["Mostrar ubicación", showCampus, setShowCampus], ["Mostrar carrera", showCareer, setShowCareer]] as const).map(([label, selected, setter]) => <div key={label}><span>{label}</span><Switch aria-label={label} isSelected={selected} onChange={setter}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>)}
+          </div>
+          {message && <p role="alert" className="dashboard-form-message profile-edit-wide">{message}</p>}
+        </div>
+      </div>
+    </form>
+  </div>;
 
   return <ProfileWall
     userId={account.id}

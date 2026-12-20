@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
 import { Button } from "@heroui/react";
 import type { MediaItem } from "@/lib/media";
 
@@ -57,7 +57,7 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
   };
   return <div className={`media-picker${compact ? " is-compact" : ""}${inline ? " is-inline" : ""}`}>
     <div className="media-picker-actions">
-      <label className="media-picker-button" title="Adjuntar foto"><ImagePlus size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar foto" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
+    <label className="media-picker-button" title="Adjuntar foto"><ImagePlus size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar foto" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       <label className="media-picker-button" title="Adjuntar archivo"><Paperclip size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar archivo" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       {onEmojiSelect && <EmojiPicker onSelect={onEmojiSelect} />}
     </div>
@@ -66,16 +66,41 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
   </div>;
 }
 
+function MediaLightbox({ images, index, onClose, onIndex }: { images: MediaItem[]; index: number; onClose: () => void; onIndex: (index: number) => void }) {
+  const current = images[index];
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft" && index > 0) onIndex(index - 1);
+      if (event.key === "ArrowRight" && index < images.length - 1) onIndex(index + 1);
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKey); };
+  }, [images.length, index, onClose, onIndex]);
+  if (!current) return null;
+  return createPortal(<div className="media-lightbox" role="presentation" onClick={onClose}>
+    <button type="button" className="media-lightbox-close" aria-label="Cerrar imagen" onClick={onClose}><X size={24} /></button>
+    {index > 0 && <button type="button" className="media-lightbox-nav is-prev" aria-label="Imagen anterior" onClick={(event) => { event.stopPropagation(); onIndex(index - 1); }}><ChevronLeft size={28} /></button>}
+    {index < images.length - 1 && <button type="button" className="media-lightbox-nav is-next" aria-label="Imagen siguiente" onClick={(event) => { event.stopPropagation(); onIndex(index + 1); }}><ChevronRight size={28} /></button>}
+    <div className="media-lightbox-stage" role="dialog" aria-modal="true" aria-label={current.filename} onClick={(event) => event.stopPropagation()}>
+      <img src={`/api/media/${encodeURIComponent(current.id)}`} alt={current.filename} />
+    </div>
+    {images.length > 1 && <p className="media-lightbox-count">{index + 1} / {images.length}</p>}
+  </div>, document.body);
+}
+
 export function MediaGallery({ json }: { json?: string | null }) {
-  const [selected, setSelected] = useState<MediaItem | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   let items: MediaItem[] = [];
   try { items = JSON.parse(json || "[]") as MediaItem[]; } catch { return null; }
   if (!items.length) return null;
   const images = items.filter(item => item.mime.startsWith("image/"));
   const documents = items.filter(item => !item.mime.startsWith("image/"));
   return <div className="media-gallery">
-    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map(item => <button type="button" onClick={() => setSelected(item)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
+    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map((item, index) => <button type="button" onClick={() => setSelectedIndex(index)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
     {documents.length > 0 && <div className="media-gallery-files">{documents.map(item => <a href={`/api/media/${encodeURIComponent(item.id)}`} key={item.id} download={item.filename}><FileText size={17} /><span>{item.filename}</span><small>{(item.size / 1024).toFixed(0)} KB</small></a>)}</div>}
-    {selected && createPortal(<div className="media-lightbox" role="presentation" onClick={() => setSelected(null)}><div role="dialog" aria-modal="true" aria-label={selected.filename} onClick={event => event.stopPropagation()}><button type="button" aria-label="Cerrar imagen" onClick={() => setSelected(null)}><X size={24} /></button><img src={`/api/media/${encodeURIComponent(selected.id)}`} alt={selected.filename} /></div></div>, document.body)}
+    {selectedIndex !== null && <MediaLightbox images={images} index={selectedIndex} onClose={() => setSelectedIndex(null)} onIndex={setSelectedIndex} />}
   </div>;
 }
