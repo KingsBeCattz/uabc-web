@@ -1,5 +1,5 @@
-export const technicalStaffLabel = "Member of Technical Staff";
-export const technicalStaffPinLabel = "Pinned by a Member of Technical Staff";
+export const technicalStaffLabel = "Miembro del Staff Técnico";
+export const technicalStaffPinLabel = "Fijado por un Miembro del Staff Técnico";
 export const staffFeedPinDurationMs = 7 * 24 * 60 * 60 * 1000;
 
 export function isTechnicalStaff(role: string | null | undefined) {
