@@ -68,8 +68,8 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const campuses = [...new Set(academicOptions.map((option) => option.campus))];
-  const campusCareers = academicOptions.filter((option) => option.campus === campus);
-  const careerOptions = [...new Map(campusCareers.map((option) => [option.career, option])).values()];
+  const faculties = [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))];
+  const careerOptions = [...new Set(academicOptions.filter((option) => option.campus === campus && option.faculty === faculty).map((option) => option.career))];
   const usernameUnlock = usernameLockedUntil(account.usernameChangedAt);
   const usernameLocked = Boolean(usernameUnlock);
 
@@ -182,12 +182,8 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
             <label>Fecha de nacimiento<Input type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setBirthDate(event.target.value)} /></label>
             <label>Sitio web<Input value={website} onChange={(event) => setWebsite(event.target.value)} placeholder="https://tu-sitio.com" maxLength={200} inputMode="url" /></label>
             <Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Ubicación</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
-            <Select className="profile-edit-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!campus} onChange={(value) => {
-              const next = String(value ?? "");
-              const match = campusCareers.find((option) => option.career === next);
-              setCareer(next);
-              setFaculty(match?.faculty ?? "");
-            }}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careerOptions.map((option) => <ListBox.Item id={option.career} key={`${option.faculty}-${option.career}`} textValue={option.career}>{option.career}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+            <Select value={faculty || null} placeholder="Elige tu facultad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Facultad</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+            <Select className="profile-edit-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careerOptions.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
             {message && <p role="alert" className="dashboard-form-message profile-edit-wide">{message}</p>}
           </div>
         </div>
