@@ -19,12 +19,18 @@ function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
-const publicProfessors = publicProfessorIndex.map((entry) => ({
-  ...entry,
-  key: `misprofesores:${entry.id}`,
-  rating: entry.rating_10 / 2,
-  courses: cleanProfessorCourses(entry.subjects),
-}));
+const publicProfessors = publicProfessorIndex.map((entry) => {
+  const courses = cleanProfessorCourses(entry.subjects);
+  const mentionByName = new Map(entry.subjects.map((subject) => [subject.name, subject.mentions ?? 1]));
+  return {
+    ...entry,
+    // Always expose catalog titles on subjects so ranking profiles never show raw MisProfesores junk.
+    subjects: courses.map((name) => ({ name, mentions: mentionByName.get(name) ?? 1 })),
+    key: `misprofesores:${entry.id}`,
+    rating: entry.rating_10 / 2,
+    courses,
+  };
+});
 const publicCatalogKeys = new Set(publicProfessors.map((entry) => normalizedName(entry.catalog_key)));
 type BoardEntry = { professor: Professor; rating: number | null; count: number };
 type Board = { key: string; title: string; entries: BoardEntry[]; reviewedCount: number; score: number };
