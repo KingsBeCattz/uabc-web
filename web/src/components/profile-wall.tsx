@@ -10,7 +10,7 @@ import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
-import { isProfileAccent } from "@/lib/profile-accents";
+import { accentCssVars } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 export type ProfileFriend = {
@@ -241,8 +241,7 @@ export function ProfileWall({
   const images = media.filter((item) => item.mime.startsWith("image/"));
   const files = media.filter((item) => !item.mime.startsWith("image/"));
 
-  const accent = isProfileAccent(account.favoriteColor) ? account.favoriteColor.toLowerCase() : undefined;
-  return <div className="profile-wall" style={accent ? { ["--profile-accent" as string]: accent } : undefined}>
+  return <div className="profile-wall" style={accentCssVars("profile", account.favoriteColor)}>
     <button
       type="button"
       className="profile-wall-banner"

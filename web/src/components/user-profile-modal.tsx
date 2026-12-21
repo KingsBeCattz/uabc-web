@@ -12,7 +12,7 @@ import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import type { ProfileSuggestion } from "@/components/profile-wall";
-import { isProfileAccent } from "@/lib/profile-accents";
+import { accentCssVars } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
@@ -251,8 +251,7 @@ export function PublicProfilePage({
   const files = media.filter((item) => !item.mime.startsWith("image/"));
   const website = profile?.website?.trim() || "";
 
-  const accent = isProfileAccent(profile?.favorite_color) ? profile!.favorite_color!.toLowerCase() : undefined;
-  return <div className="profile-wall public-profile-page" style={accent ? { ["--profile-accent" as string]: accent } : undefined}>
+  return <div className="profile-wall public-profile-page" style={accentCssVars("profile", profile?.favorite_color)}>
     {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <div className="profile-wall-loading" aria-busy="true" aria-label="Cargando perfil" /> : <>
       <button
         type="button"

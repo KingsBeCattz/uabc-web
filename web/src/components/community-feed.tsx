@@ -14,7 +14,7 @@ import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { campuses, faculties } from "@/lib/faculty-catalog";
 import { firstHttpUrl } from "@/lib/feed-links";
 import { FeedMarkdown } from "@/components/feed-markdown";
-import { normalizeProfileAccent } from "@/lib/profile-accents";
+import { accentCssVars } from "@/lib/profile-accents";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
@@ -337,8 +337,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const canModerate = canModerateMessages(viewerRole);
   const canDeletePost = isOwn || staff || canModerate;
   const staffPinned = Boolean(post.staff_pinned);
-  const postAccent = normalizeProfileAccent(post.favorite_color);
-  const accentStyle = { ["--post-accent" as string]: postAccent };
+  const accentStyle = accentCssVars("post", post.favorite_color);
 
   function closeDetail() {
     ignoreCardClickUntil.current = Date.now() + 450;
@@ -644,8 +643,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const commentRow = (comment: FeedComment, depth: number) => {
     const text = visiblePostBody(comment.body, comment.media_json);
     const parent = comment.parent_id ? commentsById.get(comment.parent_id) : undefined;
-    const commentAccent = normalizeProfileAccent(comment.favorite_color);
-    return <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`} style={{ ["--post-accent" as string]: commentAccent }}>
+    return <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`} style={accentCssVars("post", comment.favorite_color)}>
       <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button>
       <div className="feed-comment-content">
         <div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>
@@ -752,7 +750,7 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
   onMessage: (userId: string) => void;
   onOpenFullProfile: (userId: string) => void;
 }) {
-  const composerAccent = normalizeProfileAccent(viewerAccent);
+  const composerAccentStyle = accentCssVars("post", viewerAccent);
   const [draft, setDraft] = useState("");
   const [mentionUsers, setMentionUsers] = useState<{ id: string; handle: string; name: string; avatar_id: string | null; xp: number }[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -824,7 +822,7 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación" style={{ ["--post-accent" as string]: composerAccent }}><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea ref={draftRef} className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} onPaste={(event) => { const pasteError = pasteAttachedImages(event, files, setFiles); if (pasteError) setError(pasteError); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{pollOpen && <div className="feed-poll-composer" aria-label="Opciones de encuesta">
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación" style={composerAccentStyle}><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea ref={draftRef} className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} onPaste={(event) => { const pasteError = pasteAttachedImages(event, files, setFiles); if (pasteError) setError(pasteError); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{pollOpen && <div className="feed-poll-composer" aria-label="Opciones de encuesta">
       {pollOptions.map((option, index) => <label key={index} className="feed-poll-composer-row">
         <span className="sr-only">Opción {index + 1}</span>
         <input value={option} maxLength={80} placeholder={`Opción ${index + 1}`} onChange={(event) => setPollOptions((current) => current.map((value, i) => i === index ? event.target.value : value))} />

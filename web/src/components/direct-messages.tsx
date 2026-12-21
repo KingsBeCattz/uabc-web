@@ -11,7 +11,7 @@ import { parseTicketPeer } from "@/lib/ticket-peer";
 import { parseGroupPeer } from "@/lib/group-peer";
 import { LevelBadge } from "@/components/level-badge";
 import { isEmojiOnlyText } from "@/lib/emoji-text";
-import { normalizeProfileAccent } from "@/lib/profile-accents";
+import { accentCssVars } from "@/lib/profile-accents";
 
 type Thread = {
   id: string;
@@ -90,7 +90,7 @@ function GroupAvatar({ groupId, name, hasAvatar, large = false }: { groupId: str
 export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0, onOpenFullProfile }: {
   userId: string; viewerRole?: string; viewerAccent?: string | null; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number; onOpenFullProfile?: (userId: string) => void;
 }) {
-  const mineAccent = normalizeProfileAccent(viewerAccent);
+  const mineAccentStyle = accentCssVars("dm-mine", viewerAccent);
   const canModerate = canModerateMessages(viewerRole);
   const staffTickets = canManageTickets(viewerRole);
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -522,19 +522,19 @@ export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerC
           <Button variant="outline" size="sm" className="direct-messages-leave-group" isDisabled={groupBusy} onPress={() => void leaveGroup()}><LogOut size={14} aria-hidden="true" />Salir del grupo</Button>
         </div>
       </div> : <>
-      <div className="direct-messages-thread" ref={threadScroll} style={{ ["--dm-mine-accent" as string]: mineAccent }}>{messages.map((message, index) => {
+      <div className="direct-messages-thread" ref={threadScroll} style={mineAccentStyle}>{messages.map((message, index) => {
         const bodyText = message.body.trim();
         const emojiOnly = Boolean(bodyText) && isEmojiOnlyText(bodyText);
         const mine = message.sender_id === userId;
         const theirName = message.sender_name?.trim() || (!ticket && !group && !mine ? peerUser?.name : "") || "";
         const theirAvatar = message.sender_avatar_id ?? (!ticket && !group && !mine ? peerUser?.avatar_id ?? null : null);
-        const theirAccent = normalizeProfileAccent(message.sender_favorite_color ?? (!ticket && !group && !mine ? peerUser?.favorite_color : null));
+        const theirAccentStyle = !mine ? accentCssVars("dm", message.sender_favorite_color ?? (!ticket && !group ? peerUser?.favorite_color : null)) : undefined;
         const showTheirIdentity = !mine && !message.is_system && Boolean(theirName || theirAvatar);
         return <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         {message.is_system ? <div className="direct-messages-announcement" role="status">
           <span>{groupAnnouncementText(message)}</span>
-        </div> : <div className={`direct-messages-entry${mine ? " is-mine" : " is-theirs"}`} style={!mine ? { ["--dm-accent" as string]: theirAccent } : undefined}>
+        </div> : <div className={`direct-messages-entry${mine ? " is-mine" : " is-theirs"}`} style={theirAccentStyle}>
           {showTheirIdentity && <PersonAvatar name={theirName || "Usuario"} avatarId={theirAvatar} />}
           <div className={`direct-messages-bubble${mine ? " is-mine" : ""}${emojiOnly ? " is-emoji-only" : ""}`}>
           {showTheirIdentity && theirName && (

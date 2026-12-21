@@ -462,7 +462,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-profile-avatar { flex: none; width: 72px; height: 72px; margin-top: -28px; border: 4px solid #fff; background: #f4f7f4; }
 .dashboard-profile-identity > div:nth-child(2) { flex: 1; min-width: 0; padding-top: 16px; }
 .dashboard-profile-identity > button { flex: none; margin-top: 16px; }
-.profile-wall { --profile-accent: var(--uabc-green); display: grid; gap: 0; width: min(1240px,100%); margin-inline: auto; }
+.profile-wall { --profile-accent: var(--profile-accent-base, var(--uabc-green)); display: grid; gap: 0; width: min(1240px,100%); margin-inline: auto; }
+.feed-card,.feed-comment,.feed-composer { --post-accent: var(--post-accent-base, var(--uabc-green)); }
+.direct-messages-thread { --dm-mine-accent: var(--dm-mine-accent-base, var(--uabc-green)); }
+.direct-messages-entry.is-theirs { --dm-accent: var(--dm-accent-base, var(--uabc-green)); }
 .profile-accent-picker { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
 .profile-accent-picker legend { color: #48554c; font-size: 13px; }
 .profile-accent-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -975,7 +978,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-profile-identity { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
 .feed-profile-identity strong { color: var(--profile-accent, #202420); font-size: 16px; line-height: 1.25; font-weight: 600; }
 .feed-profile-identity span { color: #778078; font-size: 13px; }
-.feed-profile-panel { --profile-accent: var(--uabc-green); }
+.feed-profile-panel { --profile-accent: var(--profile-accent-base, var(--uabc-green)); }
 .feed-profile-meta svg,.feed-profile-staff { color: var(--profile-accent); }
 .feed-profile-staff { font-weight: 650; }
 .feed-profile-bio { margin: 12px 0 0; color: #28332b; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
