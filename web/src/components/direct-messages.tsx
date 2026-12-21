@@ -10,6 +10,7 @@ import { canManageTickets, canModerateMessages } from "@/lib/staff";
 import { parseTicketPeer } from "@/lib/ticket-peer";
 import { parseGroupPeer } from "@/lib/group-peer";
 import { LevelBadge } from "@/components/level-badge";
+import { isEmojiOnlyText } from "@/lib/emoji-text";
 
 type Thread = {
   id: string;
@@ -518,17 +519,20 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           <Button variant="outline" size="sm" className="direct-messages-leave-group" isDisabled={groupBusy} onPress={() => void leaveGroup()}><LogOut size={14} aria-hidden="true" />Salir del grupo</Button>
         </div>
       </div> : <>
-      <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
+      <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => {
+        const bodyText = message.body.trim();
+        const emojiOnly = Boolean(bodyText) && isEmojiOnlyText(bodyText);
+        return <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         {message.is_system ? <div className="direct-messages-announcement" role="status">
           <span>{groupAnnouncementText(message)}</span>
-        </div> : <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
+        </div> : <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}${emojiOnly ? " is-emoji-only" : ""}`}>
           {(ticket || group) && message.sender_id !== userId && message.sender_name && (
             group && onOpenFullProfile
               ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(message.sender_id)}>{message.sender_name}</button>
               : <strong className="direct-messages-sender">{message.sender_name}</strong>
           )}
-          {message.body.trim() ? <p>{message.body.trim()}</p> : null}
+          {bodyText ? <p className={emojiOnly ? "is-emoji-only" : undefined}>{bodyText}</p> : null}
           {!ticketPeer && <MediaGallery json={message.media_json} />}
           <div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{!ticket && !group && message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || message.sender_id === userId) && !group && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
           if (!window.confirm("¿Eliminar este mensaje?")) return;
@@ -540,7 +544,8 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           }
           setMessages((current) => current.filter((item) => item.id !== message.id));
         })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>}
-      </Fragment>)}</div>
+      </Fragment>;
+      })}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
       {ticket?.status === "closed" ? (
         <p className="direct-messages-closed">Este ticket está cerrado.</p>

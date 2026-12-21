@@ -209,8 +209,9 @@ html[data-app-theme="dark"] :is(.feed-profile-message,.dashboard-profile-upload 
 html[data-app-theme="dark"] .dashboard-schedules-empty { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-schedules-empty-icon { color: var(--app-dark-green); }
 
-html[data-app-theme="dark"] :is(.direct-messages-bubble p,.media-picker-preview,.media-gallery-files a,.media-emoji-grid button:hover,.media-emoji-grid button:focus-visible,.dashboard-ranking-search input,.dashboard-ranking-suggestions button) { background-color: var(--app-dark-raised); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .direct-messages-bubble.is-mine p { background: color-mix(in srgb, var(--app-dark-green) 42%, #1b2a20); color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.direct-messages-bubble p:not(.is-emoji-only),.media-picker-preview,.media-gallery-files a,.media-emoji-grid button:hover,.media-emoji-grid button:focus-visible,.dashboard-ranking-search input,.dashboard-ranking-suggestions button) { background-color: var(--app-dark-raised); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .direct-messages-bubble.is-mine p:not(.is-emoji-only) { background: color-mix(in srgb, var(--app-dark-green) 42%, #1b2a20); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .direct-messages-bubble p.is-emoji-only { background: transparent; color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-status[data-seen="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .direct-messages-heading i[data-online="true"] { background: var(--app-dark-green); }
 html[data-app-theme="dark"] .direct-messages-ticket-banner { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
