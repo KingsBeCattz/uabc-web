@@ -173,8 +173,30 @@
 }
 
 .ab-digits span {
-  display: inline-block;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 64px;
+  border: 1px solid #dfe6e1;
+  border-radius: 12px;
+  background: #f4f6f4;
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ab-digits span[data-on="true"] {
   animation: ab-digit 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ab-digits span[data-caret="true"]::after {
+  content: "";
+  width: 2px;
+  height: 28px;
+  background: #181719;
+  animation: ab-caret 900ms steps(1) infinite;
 }
 
 .ab-pass {
@@ -212,13 +234,9 @@
 .ab-digits {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
   color: #181719;
-  font-size: clamp(48px, 6vw, 72px);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
 }
 
 .ab-visual-note {
@@ -316,12 +334,27 @@
 }
 
 .ab-closer {
+  display: grid;
+  gap: 20px;
   width: min(720px, calc(100% - 48px));
   margin: 0 auto;
   padding: 8px 0 64px;
+}
+
+.ab-closer p {
+  margin: 0;
   color: #2b342f;
   font-size: 17px;
   line-height: 1.7;
+}
+
+.ab-closer a {
+  color: #00723f;
+  text-decoration: none;
+}
+
+.ab-closer a:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 800px) {
@@ -349,6 +382,21 @@
 
   .ab-rail-labels button {
     font-size: 13px;
+  }
+
+  .ab-digits {
+    gap: 6px;
+  }
+
+  .ab-digits span {
+    width: 40px;
+    height: 48px;
+    border-radius: 10px;
+    font-size: 22px;
+  }
+
+  .ab-digits span[data-caret="true"]::after {
+    height: 20px;
   }
 }
 
