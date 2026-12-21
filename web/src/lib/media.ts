@@ -33,7 +33,8 @@ export async function readSubmission(request: Request, maxBody: number): Promise
       if (error instanceof RequestBodyTooLargeError) throw error;
       return null;
     });
-    return { body: typeof input?.body === "string" ? input.body.trim() : "", media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null };
+    const body = typeof input?.body === "string" ? input.body.trim() : "";
+    return { body, media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null };
   }
   const form = await readBoundedFormData(request, 31_000_000);
   if (!form) throw new MediaError("No pudimos leer los archivos.");
@@ -41,7 +42,7 @@ export async function readSubmission(request: Request, maxBody: number): Promise
 }
 
 export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
-  const body = String(form.get("body") ?? "").trim();
+  let body = String(form.get("body") ?? "").trim();
   const parentValue = form.get("parent_id");
   const parentId = typeof parentValue === "string" && parentValue ? parentValue : null;
   const entries = form.getAll("media");
@@ -57,6 +58,8 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
     media.push({ filename: entry.name.replace(/[\\/\r\n]/g, "_").slice(0, 120) || "archivo", mime: entry.type, data });
   }
   if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
+  // DB CHECKs require length(body) >= 1; keep media-only rows as a single space (hidden by trim in the UI).
+  if (!body && media.length) body = " ";
   return { body, media, parentId };
 }
 

@@ -21,7 +21,7 @@ describe("adjuntos", () => {
   it("permite una foto sin texto", async () => {
     const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], "foto.jpg", { type: "image/jpeg" });
     const result = await readSubmission(requestWith(file), 1000);
-    expect(result.body).toBe("");
+    expect(result.body).toBe(" ");
     expect(result.media).toHaveLength(1);
   });
 
@@ -34,7 +34,7 @@ describe("adjuntos", () => {
     db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run("c-photo", "p-photo", "u-photo", body);
     await saveMedia("comment", "c-photo", "u-photo", media);
     const row = await db().prepare("SELECT body FROM feed_comments WHERE id = ?").get("c-photo") as { body: string };
-    expect(row.body).toBe("");
+    expect(row.body).toBe(" ");
     const attachments = await db().prepare("SELECT filename FROM media_attachments WHERE owner_id = ?").all("c-photo") as { filename: string }[];
     expect(attachments).toMatchObject([{ filename: "foto.jpg" }]);
   });
