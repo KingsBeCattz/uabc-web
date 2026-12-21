@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
-import { Avatar, Button, Card } from "@heroui/react";
-import { ArrowLeft, ChevronDown, LifeBuoy, LogOut, MessageCircle, Plus, Send, Settings2, Trash2, UserRound, UsersRound, X } from "lucide-react";
+import { Button, Card } from "@heroui/react";
+import { ArrowLeft, Camera, Check, ChevronDown, LifeBuoy, LogOut, MessageCircle, Plus, Send, Settings2, Trash2, UsersRound, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
@@ -65,14 +65,14 @@ function timeAgo(value: string, now: number): string {
 }
 
 function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarId: string | null; large?: boolean }) {
-  return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
+  return <span className={`direct-message-avatar${large ? " is-large" : ""}`} aria-hidden="true"><img src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /></span>;
 }
 
 function GroupAvatar({ groupId, name, hasAvatar, large = false }: { groupId: string; name: string; hasAvatar?: boolean; large?: boolean }) {
   if (hasAvatar) {
-    return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={`/api/messages/groups/${encodeURIComponent(groupId)}/avatar`} alt="" /><Avatar.Fallback><UsersRound size={18} /></Avatar.Fallback></Avatar>;
+    return <span className={`direct-message-avatar${large ? " is-large" : ""}`} aria-hidden="true"><img src={`/api/messages/groups/${encodeURIComponent(groupId)}/avatar`} alt="" /></span>;
   }
-  return <span className={`direct-messages-group-avatar${large ? " is-large" : ""}`} aria-hidden="true"><UsersRound size={large ? 18 : 16} /></span>;
+  return <span className={`direct-messages-group-avatar${large ? " is-large" : ""}`} aria-hidden="true"><UsersRound size={large ? 20 : 16} /></span>;
 }
 
 export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0, onOpenFullProfile }: {
@@ -457,61 +457,59 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
     </header>
     {peer ? <section className="direct-messages-chat" aria-label={ticket ? `Ticket #${ticket.ticket_number}` : group ? `Grupo ${group.name}` : peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       {ticket && <div className="direct-messages-ticket-banner"><LifeBuoy size={14} aria-hidden="true" /><span>Ticket #{ticket.ticket_number} · {ticket.subject}</span></div>}
-      {group && !managingGroup && <button type="button" className="direct-messages-ticket-banner is-button" onClick={() => void openGroupSettings()}><UsersRound size={14} aria-hidden="true" /><span>{group.member_count} {group.member_count === 1 ? "miembro" : "miembros"} · Ajustes</span></button>}
-      {group && managingGroup && <div className="direct-messages-group-composer direct-messages-group-settings-panel">
+      {group && managingGroup ? <div className="direct-messages-group-settings-panel">
         <div className="direct-messages-group-settings-head">
-          <strong>Ajustes del grupo</strong>
+          <div>
+            <strong>Ajustes del grupo</strong>
+            <small>{group.member_count} {group.member_count === 1 ? "miembro" : "miembros"}</small>
+          </div>
           <Button variant="ghost" size="sm" isIconOnly aria-label="Cerrar ajustes" onPress={() => setManagingGroup(false)}><X size={16} /></Button>
         </div>
-        <div className="direct-messages-group-photo-row">
-          <GroupAvatar groupId={group.id} name={group.name} hasAvatar={Boolean(group.has_avatar)} large />
-          {isGroupOwner && <>
-            <label className="direct-messages-group-photo-upload">
-              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Cambiar foto del grupo" disabled={groupBusy} onChange={(event) => { const file = event.target.files?.[0] ?? null; event.target.value = ""; if (file) void uploadGroupAvatar(file); }} />
-              Cambiar foto
-            </label>
-            {Boolean(group.has_avatar) && <Button variant="outline" size="sm" isDisabled={groupBusy} onPress={() => void uploadGroupAvatar(null, true)}>Quitar</Button>}
-          </>}
-        </div>
-        {isGroupOwner ? <>
-          <label className="sr-only" htmlFor="direct-messages-group-edit-name">Nombre del grupo</label>
-          <input id="direct-messages-group-edit-name" value={editGroupName} maxLength={60} placeholder="Nombre del grupo" onChange={(event) => setEditGroupName(event.target.value)} />
-          <div className="direct-messages-group-actions">
-            <Button variant="primary" size="sm" isDisabled={groupBusy || !editGroupName.trim() || editGroupName.trim() === group.name} onPress={() => void patchGroup({ name: editGroupName })}>Guardar nombre</Button>
+        <div className="direct-messages-group-settings-scroll">
+          <div className="direct-messages-group-identity">
+            <div className="direct-messages-group-photo">
+              <GroupAvatar groupId={group.id} name={group.name} hasAvatar={Boolean(group.has_avatar)} large />
+              {isGroupOwner && <label className="direct-messages-group-photo-upload" title="Cambiar foto">
+                <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Cambiar foto del grupo" disabled={groupBusy} onChange={(event) => { const file = event.target.files?.[0] ?? null; event.target.value = ""; if (file) void uploadGroupAvatar(file); }} />
+                <Camera size={14} aria-hidden="true" />
+              </label>}
+            </div>
+            {isGroupOwner ? <div className="direct-messages-group-name-row">
+              <label className="sr-only" htmlFor="direct-messages-group-edit-name">Nombre del grupo</label>
+              <input id="direct-messages-group-edit-name" value={editGroupName} maxLength={60} placeholder="Nombre del grupo" onChange={(event) => setEditGroupName(event.target.value)} />
+              <Button variant="primary" size="sm" isIconOnly aria-label="Guardar nombre" isDisabled={groupBusy || !editGroupName.trim() || editGroupName.trim() === group.name} onPress={() => void patchGroup({ name: editGroupName })}><Check size={16} /></Button>
+            </div> : <p className="direct-messages-group-readonly-name">{group.name}</p>}
+            {isGroupOwner && Boolean(group.has_avatar) && <button type="button" className="direct-messages-group-clear-photo" disabled={groupBusy} onClick={() => void uploadGroupAvatar(null, true)}>Quitar foto</button>}
           </div>
-          <strong className="direct-messages-group-section">Miembros</strong>
-          <div className="direct-messages-friend-picker" role="list" aria-label="Miembros del grupo">
-            {groupMembers.map((member) => <div key={member.id} className="direct-messages-friend-option is-static" role="listitem">
-              <PersonAvatar name={member.name} avatarId={member.avatar_id} />
-              <span><strong>{member.name}{member.is_owner ? <small> · Creador</small> : null}</strong>{member.username ? <small>@{member.username}</small> : null}</span>
-              {member.id !== userId && <Button variant="outline" size="sm" isDisabled={groupBusy} aria-label={`Eliminar a ${member.name}`} onPress={() => void patchGroup({ removeMemberId: member.id })}><Trash2 size={14} /></Button>}
-            </div>)}
-          </div>
-          {addableFriends.length > 0 && <>
-            <strong className="direct-messages-group-section">Agregar amigos</strong>
-            <div className="direct-messages-friend-picker" role="group" aria-label="Amigos para agregar">
+          <section className="direct-messages-group-block">
+            <h3>Miembros</h3>
+            <ul className="direct-messages-group-people" aria-label="Miembros del grupo">
+              {groupMembers.map((member) => <li key={member.id}>
+                <PersonAvatar name={member.name} avatarId={member.avatar_id} />
+                <span><strong>{member.name}</strong><small>{member.is_owner ? "Creador" : member.username ? `@${member.username}` : "Miembro"}</small></span>
+                {isGroupOwner && member.id !== userId && <button type="button" className="direct-messages-group-remove" disabled={groupBusy} aria-label={`Eliminar a ${member.name}`} onClick={() => void patchGroup({ removeMemberId: member.id })}><Trash2 size={14} /></button>}
+              </li>)}
+            </ul>
+          </section>
+          {isGroupOwner && addableFriends.length > 0 && <section className="direct-messages-group-block">
+            <h3>Agregar amigos</h3>
+            <div className="direct-messages-group-people is-picker" role="group" aria-label="Amigos para agregar">
               {addableFriends.map((friend) => {
                 const selected = selectedFriends.includes(friend.id);
-                return <button type="button" key={friend.id} className="direct-messages-friend-option" data-selected={selected || undefined} aria-pressed={selected} onClick={() => setSelectedFriends((current) => selected ? current.filter((id) => id !== friend.id) : [...current, friend.id])}>
+                return <button type="button" key={friend.id} data-selected={selected || undefined} aria-pressed={selected} onClick={() => setSelectedFriends((current) => selected ? current.filter((id) => id !== friend.id) : [...current, friend.id])}>
                   <PersonAvatar name={friend.name} avatarId={friend.avatar_id} />
                   <span><strong>{friend.name}<LevelBadge xp={friend.xp ?? 0} /></strong>{friend.username ? <small>@{friend.username}</small> : null}</span>
                 </button>;
               })}
             </div>
-            <div className="direct-messages-group-actions">
-              <Button variant="primary" size="sm" isDisabled={groupBusy || selectedFriends.length < 1} onPress={() => void patchGroup({ addMemberIds: selectedFriends })}>{groupBusy ? "Agregando…" : "Agregar"}</Button>
-            </div>
-          </>}
-        </> : <div className="direct-messages-friend-picker" role="list" aria-label="Miembros del grupo">
-          {groupMembers.map((member) => <div key={member.id} className="direct-messages-friend-option is-static" role="listitem">
-            <PersonAvatar name={member.name} avatarId={member.avatar_id} />
-            <span><strong>{member.name}{member.is_owner ? <small> · Creador</small> : null}</strong>{member.username ? <small>@{member.username}</small> : null}</span>
-          </div>)}
-        </div>}
-        <div className="direct-messages-group-actions">
+            <Button variant="primary" size="sm" className="direct-messages-group-add" isDisabled={groupBusy || selectedFriends.length < 1} onPress={() => void patchGroup({ addMemberIds: selectedFriends })}>{groupBusy ? "Agregando…" : selectedFriends.length ? `Agregar (${selectedFriends.length})` : "Agregar"}</Button>
+          </section>}
+        </div>
+        <div className="direct-messages-group-settings-foot">
           <Button variant="outline" size="sm" className="direct-messages-leave-group" isDisabled={groupBusy} onPress={() => void leaveGroup()}><LogOut size={14} aria-hidden="true" />Salir del grupo</Button>
         </div>
-      </div>}
+      </div> : <>
+      {group && <button type="button" className="direct-messages-ticket-banner is-button" onClick={() => void openGroupSettings()}><UsersRound size={14} aria-hidden="true" /><span>{group.member_count} {group.member_count === 1 ? "miembro" : "miembros"} · Ajustes</span></button>}
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
@@ -561,6 +559,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           </div>
         </form>
       )}
+      </>}
     </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
       {creatingGroup && <div className="direct-messages-group-composer">
         <strong>Nuevo grupo con amigos</strong>
