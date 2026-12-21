@@ -78,6 +78,13 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     faccienciasquimicaseing: "Facultad de Ciencias Químicas e Ingeniería",
     facultadcienciasquimicaseingenieria: "Facultad de Ciencias Químicas e Ingeniería",
     facutaddehumanidesycienciassociales: "Facultad de Humanidades y Ciencias Sociales",
+    cisalud: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    facisalud: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    fasisalud: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    facultadcienciasdelasalud: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    cienciasdelasalud: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    psicologiavalle: "Facultad de Ciencias de la Salud, Valle de las Palmas",
+    psicologiavalledelaspalmas: "Facultad de Ciencias de la Salud, Valle de las Palmas",
   },
   Mexicali: {
     fca: "Facultad de Ciencias Administrativas",

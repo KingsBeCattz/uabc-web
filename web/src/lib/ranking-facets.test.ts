@@ -13,6 +13,14 @@ describe("ranking facets", () => {
     expect(facultyNamesForProfile(["Fiad"], "Ensenada")).toEqual(["Facultad de Ingeniería, Arquitectura y Diseño"]);
   });
 
+  it("maps Valle de las Palmas health aliases to the Salud faculty in Tijuana", () => {
+    const salud = "Facultad de Ciencias de la Salud, Valle de las Palmas";
+    expect(facultyNamesForProfile(["Cisalud"], "Tijuana")).toEqual([salud]);
+    expect(facultyNamesForProfile(["Facisalud"], "Tijuana")).toEqual([salud]);
+    expect(facultyNamesForProfile(["Fasisalud"], "Tijuana")).toEqual([salud]);
+    expect(facultyNamesForProfile(["Psicologia Valle"], "Tijuana")).toEqual([salud]);
+  });
+
   it("lists every faculty confirmed by the schedule for one teacher", () => {
     expect(facultyNamesWithSchedule(["Fca"], "Mexicali", [
       { campus: "Mexicali", faculty: "Facultad de Ingeniería" },
