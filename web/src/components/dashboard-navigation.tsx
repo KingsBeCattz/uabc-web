@@ -381,7 +381,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
           onMessage={userId => { setMessagePeer(userId); openMessages(); }}
           onOpenFullProfile={openFullProfile}
         /> :
-        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} viewerRole={account.role} hasAvatar={hasAvatar} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => {
+        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} viewerRole={account.role} hasAvatar={hasAvatar} viewerAccent={account.favoriteColor} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => {
           const next = current.map((post) => {
             if (post.id === id) return { ...post, ...changes };
             if (changes.pinned === 1 && post.user_id === account.id) return { ...post, pinned: 0 };

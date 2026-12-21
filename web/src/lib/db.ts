@@ -6,7 +6,7 @@ export type ReviewRow = { id: string; teacher_key: string; rating: number; body:
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPollOption = { id: string; label: string; position: number; votes: number };
 export type FeedPoll = { options: FeedPollOption[]; totalVotes: number; votedOptionId: string | null };
-export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number; poll?: FeedPoll | null };
+export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; favorite_color: string | null; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number; poll?: FeedPoll | null };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; preview_media_id: string | null; actor_id: string | null; actor_avatar_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = {
@@ -31,6 +31,7 @@ const feedSelect = `SELECT feed_posts.id, feed_posts.user_id, feed_posts.body, f
   CASE WHEN feed_posts.staff_pinned_until IS NOT NULL AND feed_posts.staff_pinned_until > ? THEN feed_posts.staff_pinned_until ELSE NULL END AS staff_pinned_until,
   COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
   (${userXpSql("users.id")}) AS author_xp,
+  users.favorite_color,
   users.allow_post_likes, users.allow_post_comments,
   feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
   (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,
@@ -136,6 +137,7 @@ export async function feedRepliesByAuthor(authorId: string, viewerId: string, li
     CASE WHEN feed_posts.staff_pinned_until IS NOT NULL AND feed_posts.staff_pinned_until > ? THEN feed_posts.staff_pinned_until ELSE NULL END AS staff_pinned_until,
     COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name) AS author, users.username AS handle, CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS avatar_id,
     (${userXpSql("users.id")}) AS author_xp,
+    users.favorite_color,
     users.allow_post_likes, users.allow_post_comments,
     feed_posts.base_views + (SELECT COUNT(*) FROM feed_views WHERE post_id = feed_posts.id) AS views,
     (SELECT COUNT(*) FROM feed_likes WHERE post_id = feed_posts.id) AS likes,

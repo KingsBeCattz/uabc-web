@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
 import { Button } from "@heroui/react";
@@ -81,7 +81,7 @@ export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChang
   </div>)}</div>;
 }
 
-export function MediaFilesPicker({ files, onChange, compact = false, inline = false, showPreviews = true, onEmojiSelect }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; showPreviews?: boolean; onEmojiSelect?: (emoji: string) => void }) {
+export function MediaFilesPicker({ files, onChange, compact = false, inline = false, showPreviews = true, onEmojiSelect, children }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; showPreviews?: boolean; onEmojiSelect?: (emoji: string) => void; children?: ReactNode }) {
   const [error, setError] = useState("");
   const add = (selected: FileList | null) => {
     if (!selected) return;
@@ -95,6 +95,7 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
     <label className="media-picker-button" title="Adjuntar foto"><ImagePlus size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar foto" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       <label className="media-picker-button" title="Adjuntar archivo"><Paperclip size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar archivo" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       {onEmojiSelect && <EmojiPicker onSelect={onEmojiSelect} />}
+      {children}
     </div>
     {showPreviews && <MediaFilesPreviews files={files} onChange={onChange} />}
     {error && <p className="media-picker-error" role="alert">{error}</p>}
