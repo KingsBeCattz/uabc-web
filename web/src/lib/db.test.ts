@@ -53,4 +53,17 @@ describe("notificaciones personales", () => {
     expect(notifications.find((item) => item.id === "photo-post:other:like")?.preview_media_id).toBe("post-media");
     expect(notifications.find((item) => item.id === "photo-comment")?.preview_media_id).toBe("comment-media");
   });
+
+  it("incluye avatar del solicitante en solicitudes de amistad", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    vi.resetModules();
+    const { db, personalNotificationsFor } = await import("./db");
+    const database = db();
+    const user = database.prepare("INSERT INTO users (id, name, email, password_hash, salt, avatar_data, avatar_mime) VALUES (?, ?, ?, 'x', 'x', ?, ?)");
+    user.run("me", "Diane", "diane@test.invalid", null, null);
+    user.run("other", "Alex", "alex@test.invalid", Buffer.from([0xff, 0xd8, 0xff, 0xd9]), "image/jpeg");
+    database.prepare("INSERT INTO friendships (id, requester_id, addressee_id, status) VALUES (?, ?, ?, 'pending')").run("friend-1", "other", "me");
+    const notification = (await personalNotificationsFor("me")).find((item) => item.id === "friend-1:friend_request");
+    expect(notification).toMatchObject({ kind: "friend_request", actor_id: "other", actor_avatar_id: "other", post_id: "friend-1" });
+  });
 });

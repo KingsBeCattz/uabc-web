@@ -336,7 +336,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
       <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
       <LevelStatus initial={initialLevel} />
     </div>
-    <ProfileSearch onSelect={openFullProfile} />
+    <ProfileSearch onSelect={openFullProfile} visible={navVisible} />
     <header className="dashboard-header" data-feed={active === "feed"} data-scroll-nav={active === "feed" || active === "perfil" || Boolean(viewedUserId) || undefined} data-visible={navVisible}>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
@@ -397,7 +397,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         active === "comida" ? <FoodSection /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
-        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onProfile={() => selectSidebar("perfil")} /> :
+        active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onOpenProfile={openFullProfile} onFriendResponded={(id) => setPersonalNotifications((current) => current.filter((item) => item.id !== id))} /> :
         active === "soporte" ? <SupportSection canManage={["admin", "staff", "mod"].includes(account.role)} onOpenTicket={(peer) => { setMessagePeer(peer); openMessages(); }} /> :
         <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
       </motion.section>

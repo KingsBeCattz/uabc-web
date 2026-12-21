@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
+import { Bell, Camera, Check, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
+import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SiDiscord } from "react-icons/si";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
@@ -216,15 +217,40 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
   </>;
 }
 
-export function NotificationsSection({ notifications, onFeed, onProfile }: { notifications: PersonalNotification[]; onFeed: (postId: string, commentId: string | null) => void; onProfile?: () => void }) {
+export function NotificationsSection({ notifications, onFeed, onOpenProfile, onFriendResponded }: {
+  notifications: PersonalNotification[];
+  onFeed: (postId: string, commentId: string | null) => void;
+  onOpenProfile?: (userId: string) => void;
+  onFriendResponded?: (notificationId: string) => void;
+}) {
+  const [busyId, setBusyId] = useState<string | null>(null);
   const openNotification = (item: PersonalNotification) => {
-    if (item.kind === "friend_request") onProfile?.();
-    else onFeed(item.post_id, item.comment_id);
+    if (item.kind === "friend_request") {
+      if (item.actor_id) onOpenProfile?.(item.actor_id);
+      return;
+    }
+    onFeed(item.post_id, item.comment_id);
+  };
+  const respondFriend = async (item: PersonalNotification, action: "accept" | "decline") => {
+    if (busyId || item.kind !== "friend_request") return;
+    setBusyId(item.id);
+    try {
+      const response = await fetch(`/api/friends/${encodeURIComponent(item.post_id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (!response.ok) return;
+      onFriendResponded?.(item.id);
+    } finally {
+      setBusyId(null);
+    }
   };
   return <div className="dashboard-section-stack dashboard-notifications">
     {notifications.length ? notifications.map((item) => <article
       key={item.id}
       className="dashboard-notification-card"
+      data-kind={item.kind}
       role="button"
       tabIndex={0}
       onClick={() => openNotification(item)}
@@ -236,8 +262,16 @@ export function NotificationsSection({ notifications, onFeed, onProfile }: { not
       }}
     >
       <span className="dashboard-notification-icon" data-kind={item.kind === "like" ? "like" : item.kind === "friend_request" ? "friend" : "comment"} aria-hidden="true">{item.kind === "like" ? <Heart size={18} strokeWidth={1.8} fill="currentColor" /> : item.kind === "friend_request" ? <UserRound size={18} strokeWidth={1.8} fill="currentColor" /> : <MessageCircle size={18} strokeWidth={1.8} fill="currentColor" />}</span>
-      <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : item.kind === "friend_request" ? "te envió una solicitud de amistad" : "comentó una publicación relacionada contigo"}</p>{item.kind !== "friend_request" && <p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p>}</div>
-      {item.preview_media_id ? <span className="dashboard-notification-preview" aria-hidden="true"><img src={`/api/media/${encodeURIComponent(item.preview_media_id)}`} alt="" loading="lazy" /></span> : null}
+      <div className="dashboard-notification-content">
+        <p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : item.kind === "friend_request" ? "te envió una solicitud de amistad" : "comentó una publicación relacionada contigo"}</p>
+        {item.kind !== "friend_request" && <p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p>}
+        {item.kind === "friend_request" && <div className="dashboard-notification-friend-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+          <Button size="sm" variant="primary" className="dashboard-notification-friend-accept" isDisabled={busyId === item.id} onPress={() => void respondFriend(item, "accept")}><Check size={14} aria-hidden="true" />Aceptar</Button>
+          <Button size="sm" variant="outline" className="dashboard-notification-friend-decline" aria-label={`Rechazar solicitud de ${item.actor}`} isDisabled={busyId === item.id} onPress={() => void respondFriend(item, "decline")}><X size={14} aria-hidden="true" /></Button>
+        </div>}
+      </div>
+      {item.kind === "friend_request" ? <span className="dashboard-notification-preview dashboard-notification-preview-avatar" aria-hidden="true"><img src={item.actor_avatar_id ? `/api/auth/avatar?user=${encodeURIComponent(item.actor_avatar_id)}` : defaultAvatarFor(item.actor)} alt="" loading="lazy" /></span>
+        : item.preview_media_id ? <span className="dashboard-notification-preview" aria-hidden="true"><img src={`/api/media/${encodeURIComponent(item.preview_media_id)}`} alt="" loading="lazy" /></span> : null}
     </article>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
   </div>;
 }

@@ -15,7 +15,7 @@ type SearchUser = {
   xp: number;
 };
 
-export function ProfileSearch({ onSelect }: { onSelect: (userId: string) => void }) {
+export function ProfileSearch({ onSelect, visible = true }: { onSelect: (userId: string) => void; visible?: boolean }) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +89,7 @@ export function ProfileSearch({ onSelect }: { onSelect: (userId: string) => void
   };
 
   return (
-    <div className="dashboard-profile-search" ref={rootRef} data-expanded={expanded || undefined}>
+    <div className="dashboard-profile-search" ref={rootRef} data-expanded={expanded || undefined} data-visible={visible || expanded ? "true" : "false"}>
       <motion.div
         className="dashboard-profile-search-shell"
         layout
