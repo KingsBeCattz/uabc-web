@@ -44,12 +44,18 @@ export async function POST(request: Request, context: Context) {
       return NextResponse.json({ error: "El comentario al que respondes ya no está disponible." }, { status: 400 });
   }
   const commentId = randomUUID();
-  await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(commentId, id, account.id, parentId, body);
+  try {
+    await db().prepare("INSERT INTO feed_comments (id, post_id, user_id, parent_id, body) VALUES (?, ?, ?, ?, ?)").run(commentId, id, account.id, parentId, body);
+  } catch (error) {
+    console.error("Comment insert failed", error);
+    return NextResponse.json({ error: "No pudimos publicar el comentario." }, { status: 500 });
+  }
   try { await saveMedia("comment", commentId, account.id, media); }
   catch (error) {
     await db().prepare("DELETE FROM feed_comments WHERE id = ? AND user_id = ?").run(commentId, account.id);
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
-    throw error;
+    console.error("Comment media save failed", error);
+    return NextResponse.json({ error: "No pudimos guardar la imagen." }, { status: 500 });
   }
   await awardAppXp(account.id, `comment:${commentId}`, XP.comment).catch((error) => console.error("Comment XP award failed", error));
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,

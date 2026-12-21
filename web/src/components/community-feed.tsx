@@ -544,9 +544,10 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
       if (replyTo) form.set("parent_id", replyTo.id);
       commentFiles.forEach(file => form.append("media", file));
       const response = await fetch("/api/feed/" + encodeURIComponent(post.id) + "/comments", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "No pudimos publicar el comentario.");
-      setComments((current) => [...current, result.comment]);
+      const result = await response.json().catch(() => null) as { comment?: FeedComment; error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos publicar el comentario.");
+      if (!result?.comment) throw new Error("No pudimos publicar el comentario.");
+      setComments((current) => [...current, result.comment!]);
       setCommentText("");
       setCommentFiles([]);
       setReplyTo(null);
@@ -569,30 +570,44 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
     replies.set(parent, siblings);
   }
 
-  // Stop pushing content right after a few levels; deeper replies stay aligned and name the parent.
+  // Cap visual indent; deeper replies stay as siblings on the last rail and name their parent.
   const maxCommentIndent = 3;
+
+  const commentRow = (comment: FeedComment, depth: number) => {
+    const text = visiblePostBody(comment.body, comment.media_json);
+    const parent = comment.parent_id ? commentsById.get(comment.parent_id) : undefined;
+    return <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`}>
+      <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button>
+      <div className="feed-comment-content">
+        <div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>
+        {depth > maxCommentIndent && parent ? <p className="feed-comment-reply-to">Respondiendo a <button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(parent.user_id, event.currentTarget)}><strong>{parent.author}</strong></button></p> : null}
+        {text ? <p><PostText body={text} onOpenProfile={onOpenProfile} /></p> : null}
+        <MediaGallery json={comment.media_json} />
+        <div className="feed-comment-actions">
+          <button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={"Me gusta: " + comment.likes} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={16} fill={comment.liked ? "currentColor" : "none"} /><span>{comment.likes}</span></button>
+          {Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}
+        </div>
+      </div>
+    </div>;
+  };
+
+  const flattenThreads = (comment: FeedComment, depth: number): ReactNode[] => {
+    const nodes: ReactNode[] = [
+      <div className="feed-comment-thread" data-depth={maxCommentIndent} key={comment.id}>{commentRow(comment, depth)}</div>,
+    ];
+    for (const child of replies.get(comment.id) ?? []) nodes.push(...flattenThreads(child, depth + 1));
+    return nodes;
+  };
 
   const renderComment = (comment: FeedComment, depth: number): ReactNode => {
     const children = replies.get(comment.id) ?? [];
-    const text = visiblePostBody(comment.body, comment.media_json);
-    const parent = comment.parent_id ? commentsById.get(comment.parent_id) : undefined;
-    const indentDepth = Math.min(depth, maxCommentIndent);
-    const capped = depth >= maxCommentIndent;
-    return <div className="feed-comment-thread" data-depth={indentDepth} key={comment.id}>
-      <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`}>
-        <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button>
-        <div className="feed-comment-content">
-          <div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>
-          {depth > maxCommentIndent && parent ? <p className="feed-comment-reply-to">Respondiendo a <button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(parent.user_id, event.currentTarget)}><strong>{parent.author}</strong></button></p> : null}
-          {text ? <p><PostText body={text} onOpenProfile={onOpenProfile} /></p> : null}
-          <MediaGallery json={comment.media_json} />
-          <div className="feed-comment-actions">
-            <button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={"Me gusta: " + comment.likes} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={16} fill={comment.liked ? "currentColor" : "none"} /><span>{comment.likes}</span></button>
-            {Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}
-          </div>
-        </div>
-      </div>
-      {children.length > 0 && <div className="feed-comment-replies" data-capped={capped || undefined}>{children.map(child => renderComment(child, depth + 1))}</div>}
+    return <div className="feed-comment-thread" data-depth={depth} key={comment.id}>
+      {commentRow(comment, depth)}
+      {children.length > 0 && <div className="feed-comment-replies">
+        {depth + 1 >= maxCommentIndent
+          ? children.flatMap(child => flattenThreads(child, depth + 1))
+          : children.map(child => renderComment(child, depth + 1))}
+      </div>}
     </div>;
   };
 
@@ -709,9 +724,10 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, posts
       form.set("body", body);
       files.forEach(file => form.append("media", file));
       const response = await fetch("/api/feed", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "No pudimos publicar.");
-      onCreated(result.post as FeedPost);
+      const result = await response.json().catch(() => null) as { post?: FeedPost; error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos publicar.");
+      if (!result?.post) throw new Error("No pudimos publicar.");
+      onCreated(result.post);
       window.dispatchEvent(new Event("uabc:xp-updated"));
       setDraft("");
       setFiles([]);

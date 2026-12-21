@@ -30,12 +30,18 @@ export async function POST(request: Request) {
   }
 
   const id = randomUUID();
-  await db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
+  try {
+    await db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run(id, account.id, body);
+  } catch (error) {
+    console.error("Post insert failed", error);
+    return NextResponse.json({ error: "No pudimos publicar." }, { status: 500 });
+  }
   try { await saveMedia("post", id, account.id, media); }
   catch (error) {
     await db().prepare("DELETE FROM feed_posts WHERE id = ? AND user_id = ?").run(id, account.id);
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
-    throw error;
+    console.error("Post media save failed", error);
+    return NextResponse.json({ error: "No pudimos guardar la imagen." }, { status: 500 });
   }
   await awardAppXp(account.id, `post:${id}`, XP.post).catch((error) => console.error("Post XP award failed", error));
   const handles = [...new Set([...body.matchAll(/(?:^|\s)@([\w.-]{1,32})\b/g)].map(match => match[1].toLowerCase()))].slice(0, 20);

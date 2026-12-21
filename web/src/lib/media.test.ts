@@ -25,6 +25,20 @@ describe("adjuntos", () => {
     expect(result.media).toHaveLength(1);
   });
 
+  it("guarda un comentario solo con foto", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    db().prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)").run("u-photo", "Ana", "photo@example.test", "hash", "salt");
+    db().prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run("p-photo", "u-photo", "Hola");
+    const photo = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], "foto.jpg", { type: "image/jpeg" });
+    const { body, media } = await readSubmission(requestWith(photo), 500);
+    db().prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES (?, ?, ?, ?)").run("c-photo", "p-photo", "u-photo", body);
+    await saveMedia("comment", "c-photo", "u-photo", media);
+    const row = await db().prepare("SELECT body FROM feed_comments WHERE id = ?").get("c-photo") as { body: string };
+    expect(row.body).toBe("");
+    const attachments = await db().prepare("SELECT filename FROM media_attachments WHERE owner_id = ?").all("c-photo") as { filename: string }[];
+    expect(attachments).toMatchObject([{ filename: "foto.jpg" }]);
+  });
+
   it("rechaza contenido que finge ser una foto y no admite GIF", async () => {
     const fake = new File(["texto"], "foto.jpg", { type: "image/jpeg" });
     await expect(readSubmission(requestWith(fake), 1000)).rejects.toBeInstanceOf(MediaError);

@@ -57,7 +57,7 @@ export function db() {
       id TEXT PRIMARY KEY,
       sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 2000),
       item_id TEXT REFERENCES marketplace_items(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       read_at TEXT
@@ -84,7 +84,7 @@ export function db() {
     CREATE TABLE IF NOT EXISTS feed_posts (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 1000),
       schedule_id TEXT,
       author_label TEXT,
       base_views INTEGER NOT NULL DEFAULT 0,
@@ -107,7 +107,7 @@ export function db() {
       post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE,
-      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 500),
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS feed_comments_post ON feed_comments(post_id, created_at);
@@ -241,6 +241,69 @@ export function db() {
   const commentColumns = new Set((database.prepare("PRAGMA table_info(feed_comments)").all() as { name: string }[]).map(column => column.name));
   if (!commentColumns.has("parent_id")) database.exec("ALTER TABLE feed_comments ADD COLUMN parent_id TEXT REFERENCES feed_comments(id) ON DELETE CASCADE");
   database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
+  // Media-only posts/comments/messages need empty bodies; rebuild if the old CHECK still blocks them.
+  const needsEmptyBodies = ["feed_posts", "feed_comments", "direct_messages"].some((table) => {
+    const row = database.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) as { sql?: string } | undefined;
+    return Boolean(row?.sql && /length\(body\) BETWEEN 1 AND/i.test(row.sql));
+  });
+  if (needsEmptyBodies) {
+    database.exec("PRAGMA foreign_keys = OFF");
+    database.exec(`CREATE TABLE feed_posts_new (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 1000),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      author_label TEXT,
+      base_views INTEGER NOT NULL DEFAULT 0,
+      schedule_id TEXT,
+      pinned_at TEXT,
+      staff_pinned_at TEXT,
+      staff_pinned_by TEXT REFERENCES users(id),
+      staff_pinned_until TEXT
+    )`);
+    database.exec(`INSERT INTO feed_posts_new (
+      id, user_id, body, created_at, author_label, base_views, schedule_id,
+      pinned_at, staff_pinned_at, staff_pinned_by, staff_pinned_until
+    ) SELECT id, user_id, body, created_at, author_label, base_views, schedule_id,
+      pinned_at, staff_pinned_at, staff_pinned_by, staff_pinned_until FROM feed_posts`);
+    database.exec("DROP TABLE feed_posts");
+    database.exec("ALTER TABLE feed_posts_new RENAME TO feed_posts");
+    database.exec(`CREATE TABLE feed_comments_new (
+      id TEXT PRIMARY KEY,
+      post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      parent_id TEXT REFERENCES feed_comments_new(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 500),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`);
+    database.exec(`INSERT INTO feed_comments_new (id, post_id, user_id, parent_id, body, created_at)
+      SELECT id, post_id, user_id, parent_id, body, created_at FROM feed_comments`);
+    database.exec("DROP TABLE feed_comments");
+    database.exec("ALTER TABLE feed_comments_new RENAME TO feed_comments");
+    database.exec(`CREATE TABLE direct_messages_new (
+      id TEXT PRIMARY KEY,
+      sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 0 AND 2000),
+      item_id TEXT REFERENCES marketplace_items(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      read_at TEXT
+    )`);
+    database.exec(`INSERT INTO direct_messages_new (id, sender_id, recipient_id, body, item_id, created_at, read_at)
+      SELECT id, sender_id, recipient_id, body, item_id, created_at, read_at FROM direct_messages`);
+    database.exec("DROP TABLE direct_messages");
+    database.exec("ALTER TABLE direct_messages_new RENAME TO direct_messages");
+    database.exec("CREATE INDEX IF NOT EXISTS feed_posts_recent ON feed_posts(created_at DESC)");
+    database.exec("CREATE INDEX IF NOT EXISTS feed_comments_post ON feed_comments(post_id, created_at)");
+    database.exec("CREATE INDEX IF NOT EXISTS feed_comments_parent ON feed_comments(parent_id, created_at)");
+    database.exec("CREATE INDEX IF NOT EXISTS direct_messages_sender ON direct_messages(sender_id, recipient_id, created_at DESC)");
+    database.exec("CREATE INDEX IF NOT EXISTS direct_messages_recipient ON direct_messages(recipient_id, sender_id, created_at DESC)");
+    database.exec("CREATE INDEX IF NOT EXISTS direct_messages_unread ON direct_messages(recipient_id, read_at, created_at DESC)");
+    database.exec("CREATE INDEX IF NOT EXISTS feed_posts_author_pinned ON feed_posts(user_id, pinned_at DESC, created_at DESC)");
+    database.exec("CREATE INDEX IF NOT EXISTS feed_posts_staff_pinned ON feed_posts(staff_pinned_until DESC, staff_pinned_at DESC, created_at DESC)");
+    database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
+    database.exec("PRAGMA foreign_keys = ON");
+  }
   database.exec("CREATE INDEX IF NOT EXISTS feed_posts_author_pinned ON feed_posts(user_id, pinned_at DESC, created_at DESC)");
   database.exec("CREATE INDEX IF NOT EXISTS feed_posts_staff_pinned ON feed_posts(staff_pinned_until DESC, staff_pinned_at DESC, created_at DESC)");
   database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");

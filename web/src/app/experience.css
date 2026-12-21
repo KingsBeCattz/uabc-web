@@ -956,19 +956,18 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-activity-link:hover { border-color: var(--uabc-green); }
 .feed-comments { overflow: hidden; }
 .feed-comment-list { display: grid; gap: 10px; margin: 20px 0; }
-.feed-comment-thread { --thread-line: #c9d2cb; display: grid; min-width: 0; }
+.feed-comment-thread { --thread-line: #c9d2cb; --thread-rail: 24px; display: grid; min-width: 0; }
 .feed-comment { position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 8px; border-radius: 12px; scroll-margin-top: 96px; transition: background-color 180ms ease; }
-.feed-comment-replies { position: relative; display: grid; gap: 0; margin-left: 20px; }
-.feed-comment-replies > .feed-comment-thread { position: relative; padding-left: 24px; }
-/* Past the indent cap, keep replies on the same rail so the thread never collapses. */
-.feed-comment-replies[data-capped="true"] { margin-left: 0; }
+/* Rail sits under the parent avatar; each reply draws one L into that rail. */
+.feed-comment-replies { position: relative; display: grid; gap: 0; margin-left: var(--thread-rail); padding-left: var(--thread-rail); }
+.feed-comment-replies > .feed-comment-thread { position: relative; min-width: 0; }
 /* Spine continues below each non-final sibling so the line grows with nested replies. */
 .feed-comment-replies > .feed-comment-thread:not(:last-child)::before {
   content: "";
   position: absolute;
   top: 24px;
   bottom: 0;
-  left: 0;
+  left: calc(var(--thread-rail) * -1);
   width: 2px;
   background: var(--thread-line);
   border-radius: 1px;
@@ -979,15 +978,15 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   content: "";
   position: absolute;
   top: 0;
-  left: -24px;
-  width: 32px;
+  left: calc(var(--thread-rail) * -1);
+  width: var(--thread-rail);
   height: 24px;
   border-left: 2px solid var(--thread-line);
   border-bottom: 2px solid var(--thread-line);
   border-bottom-left-radius: 12px;
   pointer-events: none;
 }
-/* Drop a stub from the parent avatar down to its replies rail. */
+/* Stub from the parent avatar down to the replies rail. */
 .feed-comment-thread:has(> .feed-comment-replies) > .feed-comment::after {
   content: "";
   position: absolute;
@@ -1032,10 +1031,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   .feed-activity-link { margin-left: auto; }
   .feed-schedule-grid { min-width: 440px; }
   .feed-schedule-preview { overflow-x: auto; }
-  .feed-comment-replies { margin-left: 12px; }
-  .feed-comment-replies > .feed-comment-thread { padding-left: 18px; }
-  .feed-comment-replies > .feed-comment-thread > .feed-comment::before { left: -18px; width: 26px; }
-  .feed-comment-replies[data-capped="true"] { margin-left: 0; }
+  .feed-comment-thread { --thread-rail: 18px; }
 }
 @media (max-width: 1100px) {
   .dashboard-header { height: 120px; }
