@@ -224,6 +224,7 @@ html[data-app-theme="dark"] .direct-messages-group-block h3,
 html[data-app-theme="dark"] .direct-messages-group-people small,
 html[data-app-theme="dark"] .direct-messages-group-clear-photo { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .direct-messages-group-photo-upload { border-color: var(--app-dark-card); background: var(--app-dark-green); color: #fff; }
+html[data-app-theme="dark"] .direct-messages-announcement span { background: var(--app-dark-raised); color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .direct-messages-group-name-row input,
 html[data-app-theme="dark"] .direct-messages-group-composer > input { border-color: var(--app-dark-line); background: var(--app-dark-raised); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-group-people.is-picker > button:hover,

@@ -1,0 +1,1 @@
+ALTER TABLE chat_group_messages ADD COLUMN is_system INTEGER NOT NULL DEFAULT 0;

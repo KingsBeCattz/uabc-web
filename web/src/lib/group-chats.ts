@@ -49,6 +49,13 @@ export async function ensureGroupTables() {
   const columns = new Set((await db().prepare("PRAGMA table_info(chat_groups)").all() as { name: string }[]).map((column) => column.name));
   if (!columns.has("avatar_data")) await db().prepare("ALTER TABLE chat_groups ADD COLUMN avatar_data BLOB").run();
   if (!columns.has("avatar_mime")) await db().prepare("ALTER TABLE chat_groups ADD COLUMN avatar_mime TEXT").run();
+  const messageColumns = new Set((await db().prepare("PRAGMA table_info(chat_group_messages)").all() as { name: string }[]).map((column) => column.name));
+  if (!messageColumns.has("is_system")) await db().prepare("ALTER TABLE chat_group_messages ADD COLUMN is_system INTEGER NOT NULL DEFAULT 0").run();
+}
+
+async function postSystemMessage(groupId: string, senderId: string, body: string) {
+  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body, is_system) VALUES (?, ?, ?, ?, 1)")
+    .run(randomUUID(), groupId, senderId, body);
 }
 
 export async function isGroupMember(groupId: string, userId: string) {
@@ -94,9 +101,7 @@ export async function createGroupChat(creatorId: string, name: string, memberIds
   for (const memberId of members) {
     await db().prepare("INSERT INTO chat_group_members (group_id, user_id) VALUES (?, ?)").run(id, memberId);
   }
-  const openerId = randomUUID();
-  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-    .run(openerId, id, creatorId, `Creó el grupo “${trimmed}”`);
+  await postSystemMessage(id, creatorId, `Creó el grupo “${trimmed}”`);
   return groupInfoFor(id, creatorId);
 }
 
@@ -116,8 +121,7 @@ export async function renameGroupChat(groupId: string, userId: string, name: str
   if (trimmed.length < 1 || trimmed.length > 60) throw new Error("El nombre del grupo debe tener entre 1 y 60 caracteres.");
   if (trimmed === group.name) return groupInfoFor(groupId, userId);
   await db().prepare("UPDATE chat_groups SET name = ? WHERE id = ?").run(trimmed, groupId);
-  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-    .run(randomUUID(), groupId, userId, `Cambió el nombre del grupo a “${trimmed}”`);
+  await postSystemMessage(groupId, userId, `Cambió el nombre del grupo a “${trimmed}”`);
   return groupInfoFor(groupId, userId);
 }
 
@@ -132,8 +136,7 @@ export async function setGroupAvatar(groupId: string, userId: string, data: Buff
   const stored = await storeMedia(data);
   await db().prepare("UPDATE chat_groups SET avatar_data = ?, avatar_mime = ? WHERE id = ?").run(stored, mime, groupId);
   await deleteMedia(old?.avatar_data ?? null);
-  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-    .run(randomUUID(), groupId, userId, "Actualizó la foto del grupo");
+  await postSystemMessage(groupId, userId, "Actualizó la foto del grupo");
   return groupInfoFor(groupId, userId);
 }
 
@@ -161,8 +164,7 @@ export async function addGroupMembers(groupId: string, userId: string, memberIds
     added.push(memberId);
   }
   if (added.length) {
-    await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-      .run(randomUUID(), groupId, userId, added.length === 1 ? "Agregó a un miembro al grupo" : `Agregó a ${added.length} miembros al grupo`);
+    await postSystemMessage(groupId, userId, added.length === 1 ? "Agregó a un miembro al grupo" : `Agregó a ${added.length} miembros al grupo`);
   }
   return groupInfoFor(groupId, userId);
 }
@@ -173,8 +175,7 @@ export async function removeGroupMember(groupId: string, userId: string, memberI
   if (memberId === userId) throw new Error("Usa salir del grupo para irte tú.");
   if (!await isGroupMember(groupId, memberId)) throw new Error("Esa persona no está en el grupo.");
   await db().prepare("DELETE FROM chat_group_members WHERE group_id = ? AND user_id = ?").run(groupId, memberId);
-  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-    .run(randomUUID(), groupId, userId, "Eliminó a un miembro del grupo");
+  await postSystemMessage(groupId, userId, "Eliminó a un miembro del grupo");
   return groupInfoFor(groupId, userId);
 }
 
@@ -196,8 +197,7 @@ export async function leaveGroupChat(groupId: string, userId: string) {
       .get(groupId) as { user_id: string };
     await db().prepare("UPDATE chat_groups SET created_by = ? WHERE id = ?").run(nextOwner.user_id, groupId);
   }
-  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
-    .run(randomUUID(), groupId, userId, "Salió del grupo");
+  await postSystemMessage(groupId, userId, "Salió del grupo");
   return { left: true, deleted: false };
 }
 
@@ -245,7 +245,15 @@ export async function groupMessagesFor(groupId: string, userId: string) {
     chat_group_messages.created_at, NULL AS read_at,
     ${mediaJsonSelect("message", "chat_group_messages.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS sender_name,
-    CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id
+    CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id,
+    CASE WHEN COALESCE(chat_group_messages.is_system, 0) = 1
+      OR chat_group_messages.body GLOB 'Creó el grupo *'
+      OR chat_group_messages.body GLOB 'Cambió el nombre del grupo *'
+      OR chat_group_messages.body = 'Actualizó la foto del grupo'
+      OR chat_group_messages.body GLOB 'Agregó a * miembro* al grupo'
+      OR chat_group_messages.body = 'Eliminó a un miembro del grupo'
+      OR chat_group_messages.body = 'Salió del grupo'
+      THEN 1 ELSE 0 END AS is_system
     FROM chat_group_messages
     JOIN users ON users.id = chat_group_messages.sender_id
     WHERE chat_group_messages.group_id = ?

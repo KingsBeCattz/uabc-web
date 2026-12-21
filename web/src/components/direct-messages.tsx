@@ -34,7 +34,16 @@ type Message = {
   read_at: string | null;
   sender_name?: string;
   sender_avatar_id?: string | null;
+  is_system?: number;
 };
+
+function groupAnnouncementText(message: Message) {
+  const body = message.body.trim();
+  const actor = message.sender_name?.trim();
+  if (!actor) return body;
+  const lowered = body.replace(/^(\p{L})/u, (character) => character.toLocaleLowerCase("es-MX"));
+  return `${actor} ${lowered}`;
+}
 type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
 type TicketInfo = {
   id: string;
@@ -511,7 +520,9 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
       </div> : <>
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
-        <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
+        {message.is_system ? <div className="direct-messages-announcement" role="status">
+          <span>{groupAnnouncementText(message)}</span>
+        </div> : <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
           {(ticket || group) && message.sender_id !== userId && message.sender_name && (
             group && onOpenFullProfile
               ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(message.sender_id)}>{message.sender_name}</button>
@@ -528,7 +539,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
             return;
           }
           setMessages((current) => current.filter((item) => item.id !== message.id));
-        })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>
+        })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>}
       </Fragment>)}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
       {ticket?.status === "closed" ? (
