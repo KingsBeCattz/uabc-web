@@ -44,6 +44,7 @@ type ThreadRow = {
   body: string;
   created_at: string;
   kind: "dm" | "ticket" | "group";
+  sender_name?: string | null;
   ticket_number?: number;
   ticket_status?: "open" | "closed";
   media_json?: string;

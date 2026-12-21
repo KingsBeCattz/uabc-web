@@ -206,16 +206,18 @@ export async function groupThreadsForUser(userId: string) {
   return await db().prepare(`SELECT ? || chat_groups.id AS id,
     chat_groups.name AS name,
     CASE WHEN chat_groups.avatar_data IS NOT NULL THEN chat_groups.id END AS avatar_id,
-    NULL AS last_active_at,
+    sender.last_active_at AS last_active_at,
     messages.sender_id,
     messages.id AS message_id,
     messages.body,
     messages.created_at,
     'group' AS kind,
+    ${displayName.replaceAll("users.", "sender.")} AS sender_name,
     ${mediaJsonSelect("message", "messages.id")}
     FROM chat_group_members AS mine
     JOIN chat_groups ON chat_groups.id = mine.group_id
     JOIN chat_group_messages AS messages ON messages.group_id = chat_groups.id
+    JOIN users AS sender ON sender.id = messages.sender_id
     WHERE mine.user_id = ?
       AND messages.id = (
         SELECT latest.id FROM chat_group_messages AS latest
@@ -234,6 +236,7 @@ export async function groupThreadsForUser(userId: string) {
     body: string;
     created_at: string;
     kind: "group";
+    sender_name: string | null;
     media_json?: string;
   }[];
 }

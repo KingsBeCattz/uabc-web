@@ -23,10 +23,27 @@ type Thread = {
   body: string;
   created_at: string;
   kind?: "dm" | "ticket" | "group";
+  sender_name?: string | null;
   ticket_number?: number;
   ticket_status?: "open" | "closed";
   media_json?: string;
 };
+
+type PresenceState = "active" | "away" | "offline";
+
+function presenceFromLastActive(lastActiveAt: string | null | undefined, now: number): PresenceState {
+  if (!lastActiveAt) return "offline";
+  const age = now - dateOf(lastActiveAt).getTime();
+  if (!Number.isFinite(age) || age < 0) return "offline";
+  if (age < 120_000) return "active";
+  if (age < 900_000) return "away";
+  return "offline";
+}
+
+function PresenceDot({ state }: { state: PresenceState }) {
+  const label = state === "active" ? "Activo" : state === "away" ? "Ausente" : "Desconectado";
+  return <i className="direct-messages-presence" data-state={state} aria-label={label} title={label} />;
+}
 type Message = {
   id: string;
   sender_id: string;
@@ -613,15 +630,25 @@ export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerC
         </div>
       </div>}
       {threads.length ? threads.map(thread => {
+        const isTicketThread = thread.kind === "ticket" || thread.id.startsWith("ticket:");
         const isGroupThread = thread.kind === "group" || thread.id.startsWith("group:");
         const groupId = isGroupThread ? thread.id.slice("group:".length) : "";
-        return <button key={thread.id} type="button" className={thread.kind === "ticket" || thread.id.startsWith("ticket:") ? "is-ticket" : isGroupThread ? "is-group" : undefined} onClick={() => { setNow(Date.now()); setManagingGroup(false); onPeerChange(thread.id); }}>
-          {thread.kind === "ticket" || thread.id.startsWith("ticket:")
-            ? <span className="direct-messages-ticket-avatar" aria-hidden="true"><LifeBuoy size={18} /></span>
-            : isGroupThread
-              ? <GroupAvatar groupId={groupId} name={thread.name} hasAvatar={Boolean(thread.avatar_id)} large />
-              : <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />}
-          <span className="direct-messages-row-main"><strong>{thread.name}</strong><small>{thread.sender_id === userId && <b>Tú:</b>}<span className="direct-messages-preview">{thread.body.trim() || (thread.media_json && thread.media_json !== "[]" ? "Foto" : "Mensaje")}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
+        const preview = thread.body.trim() || (thread.media_json && thread.media_json !== "[]" ? "Foto" : "Mensaje");
+        const senderLabel = thread.sender_id === userId
+          ? "Tú"
+          : (thread.sender_name?.trim() || (isGroupThread ? "Alguien" : ""));
+        const showSender = isGroupThread || thread.sender_id === userId;
+        const presence = isTicketThread ? null : presenceFromLastActive(thread.last_active_at, now);
+        return <button key={thread.id} type="button" className={isTicketThread ? "is-ticket" : isGroupThread ? "is-group" : undefined} onClick={() => { setNow(Date.now()); setManagingGroup(false); onPeerChange(thread.id); }}>
+          <span className="direct-messages-avatar-wrap">
+            {isTicketThread
+              ? <span className="direct-messages-ticket-avatar" aria-hidden="true"><LifeBuoy size={18} /></span>
+              : isGroupThread
+                ? <GroupAvatar groupId={groupId} name={thread.name} hasAvatar={Boolean(thread.avatar_id)} large />
+                : <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />}
+            {presence && <PresenceDot state={presence} />}
+          </span>
+          <span className="direct-messages-row-main"><strong>{thread.name}</strong><small>{showSender && senderLabel && <b>{senderLabel}:</b>}<span className="direct-messages-preview">{preview}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
         </button>;
       }) : <div className="direct-messages-empty"><MessageCircle size={24} strokeWidth={1.6} /><strong>Aún no tienes conversaciones</strong><span>Cuando escribas a alguien, su chat aparecerá aquí.</span></div>}
       {error && <p role="alert" className="direct-messages-error">{error}</p>}

@@ -27,6 +27,7 @@ html[data-app-theme="dark"] .dashboard-page .dashboard-brand { background-color:
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible { outline: none; }
 html[data-app-theme="dark"] .dashboard-nav-item:focus-visible svg { outline: 2px solid var(--app-dark-green); outline-offset: 6px; border-radius: 4px; }
 html[data-app-theme="dark"] .dashboard-feed-badge { border-color: var(--app-dark-bg); color: #fff; }
+html[data-app-theme="dark"] .direct-messages-presence { border-color: var(--app-dark-card); }
 html[data-app-theme="dark"] .profile-wall-banner[data-empty="true"] { background-image: linear-gradient(120deg,#1a2a22,#24352c 45%,#1e2f26); }
 html[data-app-theme="dark"] .profile-wall-pfp { border-color: var(--app-dark-bg); background: var(--app-dark-raised); box-shadow: 0 10px 28px rgba(0,0,0,.35); }
 html[data-app-theme="dark"] .profile-wall { --profile-accent: var(--profile-accent-dark, var(--app-dark-green)); }
