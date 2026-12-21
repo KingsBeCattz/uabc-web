@@ -39,6 +39,16 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function pinTravel(pin: HTMLElement) {
+  const step = window.innerHeight;
+  const total = Math.max(pin.offsetHeight - step, 0);
+  const lead = Math.max(total - (phases.length - 1) * step, 0);
+  const scrolled = Math.min(Math.max(-pin.getBoundingClientRect().top, 0), total);
+  const travel = Math.max(total - lead, 1);
+  const progress = Math.min(Math.max(scrolled - lead, 0) / travel, 1);
+  return { lead, total, scrolled, travel, progress, exact: progress * (phases.length - 1) };
+}
+
 function useTicks(play: boolean, count: number, ms: number) {
   const [tick, setTick] = useState(count);
 
@@ -137,8 +147,9 @@ export function AccountSystemBlog() {
     activeRef.current = next;
     animatingRef.current = true;
     setActive(next);
-    const total = Math.max(pin.offsetHeight - window.innerHeight, 0);
-    const top = window.scrollY + pin.getBoundingClientRect().top + (total * next) / (phases.length - 1);
+    const { lead, travel } = pinTravel(pin);
+    const offset = next === 0 ? 0 : lead + (travel * next) / (phases.length - 1);
+    const top = window.scrollY + pin.getBoundingClientRect().top + offset;
     window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => {
       animatingRef.current = false;
@@ -156,12 +167,7 @@ export function AccountSystemBlog() {
     const phaseCount = phases.length;
     let frame = 0;
 
-    const metrics = () => {
-      const total = Math.max(pin.offsetHeight - window.innerHeight, 0);
-      const scrolled = Math.min(Math.max(-pin.getBoundingClientRect().top, 0), total);
-      const progress = total > 0 ? scrolled / total : 0;
-      return { total, progress, exact: progress * (phaseCount - 1) };
-    };
+    const metrics = () => pinTravel(pin);
 
     const update = () => {
       frame = 0;
@@ -192,8 +198,9 @@ export function AccountSystemBlog() {
       const delta = dominantY ? event.deltaY : event.deltaX;
       if (Math.abs(delta) < 8) return;
       const down = delta > 0;
-      const { exact } = metrics();
+      const { exact, scrolled, lead } = metrics();
       const current = activeRef.current;
+      if (down && current === 0 && scrolled < lead * 0.9) return;
       const next = down
         ? Math.min(phaseCount - 1, Math.floor(exact + 0.08) + 1)
         : Math.max(0, Math.ceil(exact - 0.08) - 1);
@@ -226,7 +233,9 @@ export function AccountSystemBlog() {
       const delta = touchStart - y;
       if (Math.abs(delta) < 28) return;
       const down = delta > 0;
+      const { scrolled, lead } = metrics();
       const current = activeRef.current;
+      if (down && current === 0 && scrolled < lead * 0.9) return;
       const next = down ? current + 1 : current - 1;
       if (next < 0 || next > phaseCount - 1) return;
       goRef.current(next);
@@ -234,7 +243,8 @@ export function AccountSystemBlog() {
 
     const onScrollEnd = () => {
       if (animatingRef.current || !stuck()) return;
-      const { exact } = metrics();
+      const { exact, scrolled, lead } = metrics();
+      if (scrolled < lead) return;
       const nearest = Math.round(exact);
       if (Math.abs(exact - nearest) > 0.04) goRef.current(nearest);
     };
@@ -268,9 +278,9 @@ export function AccountSystemBlog() {
       <article className="ab-essay">
         <header>
           <p className="ab-meta"><time dateTime="2026-12-21">21 dic 2026</time><span>Cuentas</span></p>
-          <h1>Qué pedimos al crear tu cuenta</h1>
+          <h1>¿Qué pedimos al crear tu cuenta?</h1>
           <p className="ab-lede">
-            En un grupo de UABC que no es oficial apareció un comentario. Preguntaba si la universidad avala la app y decía que aquí se comparten el correo y la contraseña.
+            En un grupo no oficial de UABC apareció un comentario. Preguntaba si la universidad avala la app y difundía información que no es verídica: que aquí se piden o se comparten datos como la contraseña de tu cuenta estudiantil.
           </p>
         </header>
 
@@ -278,25 +288,28 @@ export function AccountSystemBlog() {
           <figure className="ab-comment">
             <img
               src="/blog/comentario-cuentas.png"
-              alt="Comentario con el nombre oculto. Pregunta si UABC avala la app y advierte sobre compartir correo y contraseña en un servidor sin certificación."
+              alt="Comentario con el nombre oculto. Pregunta si UABC avala la app y dice que se comparte el correo y la contraseña."
               onError={() => setShowShot(false)}
             />
-            <figcaption>Comentario en un grupo de UABC que no es oficial, diciembre de 2026. El nombre está oculto.</figcaption>
+            <figcaption>Comentario en un grupo no oficial de UABC, diciembre de 2026. El nombre está oculto.</figcaption>
           </figure>
         )}
 
         <div className="ab-prose">
           <p>
-            Ese grupo no pertenece a la universidad, y la coordinación de Servicios Estudiantiles tampoco avala UABC.app. No somos un sistema de la UABC, no entramos al portal escolar y no tenemos un certificado de la universidad que mostrar.
+            Después advierte sobre compartir el correo y la contraseña en un servidor sin certificación.
           </p>
           <p>
-            Sí pedimos dos cosas: un correo @uabc.edu.mx y una contraseña. No son las del portal. El correo comprueba que la dirección es de la universidad. Te llega un código de seis dígitos y, si lo escribes, sabemos que el buzón es tuyo. No abrimos el correo ni pedimos su contraseña.
+            La Coordinación de Servicios Estudiantiles no avala UABC.app. No somos un sistema de la UABC, no entramos al portal escolar y no tenemos un certificado de la universidad que mostrar.
+          </p>
+          <p>
+            Sí pedimos dos cosas: un correo @uabc.edu.mx y una contraseña. No son las del portal. El correo comprueba que la dirección es de la universidad, así solo las personas afiliadas a la organización pueden hacerse una cuenta. Después te llega un código de seis dígitos y, si lo escribes, sabemos que el buzón es tuyo. No abrimos el correo ni tenemos acceso a esa cuenta.
           </p>
           <p>
             La contraseña la inventas en esta página, de al menos ocho caracteres, y solo abre UABC.app. Se guarda como un hash scrypt con una sal distinta por cuenta, no como la escribiste. La sesión es una cookie de este sitio: dura catorce días, el JavaScript no la lee y en producción va por HTTPS.
           </p>
           <p>
-            El servidor no está certificado por UABC. Lo que sí podemos decir es qué entra y qué no. Si sigues bajando, cada fase entra por la derecha. El detalle está en <Link href="/privacy">Privacidad</Link>.
+            El servidor no está certificado por UABC.
           </p>
         </div>
       </article>

@@ -13,8 +13,8 @@ const posts = [
     href: "/blog/cuentas",
     date: "21 dic 2026",
     dateTime: "2026-12-21",
-    title: "Qué pedimos al crear tu cuenta",
-    summary: "El comentario salió en un grupo de UABC que no es oficial. Qué pedimos, qué no, y cómo queda guardada la contraseña.",
+    title: "¿Qué pedimos al crear tu cuenta?",
+    summary: "El comentario salió en un grupo no oficial de UABC. Qué pedimos, qué no, y cómo queda guardada la contraseña.",
   },
 ];
 

@@ -77,8 +77,9 @@
 
 .ab-pin {
   --ab-count: 4;
+  --ab-lead: 1;
   position: relative;
-  height: calc(var(--ab-count) * 100svh);
+  height: calc((var(--ab-count) + var(--ab-lead)) * 100svh);
 }
 
 .ab-stage {
