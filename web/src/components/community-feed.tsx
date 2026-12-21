@@ -560,6 +560,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   }
 
   const commentIds = new Set(comments.map(comment => comment.id));
+  const commentsById = new Map(comments.map(comment => [comment.id, comment]));
   const replies = new Map<string, FeedComment[]>();
   for (const comment of comments) {
     const parent = comment.parent_id && commentIds.has(comment.parent_id) ? comment.parent_id : "";
@@ -568,14 +569,21 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
     replies.set(parent, siblings);
   }
 
+  // Stop pushing content right after a few levels; deeper replies stay aligned and name the parent.
+  const maxCommentIndent = 3;
+
   const renderComment = (comment: FeedComment, depth: number): ReactNode => {
     const children = replies.get(comment.id) ?? [];
     const text = visiblePostBody(comment.body, comment.media_json);
-    return <div className="feed-comment-thread" key={comment.id}>
+    const parent = comment.parent_id ? commentsById.get(comment.parent_id) : undefined;
+    const indentDepth = Math.min(depth, maxCommentIndent);
+    const capped = depth >= maxCommentIndent;
+    return <div className="feed-comment-thread" data-depth={indentDepth} key={comment.id}>
       <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`}>
         <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button>
         <div className="feed-comment-content">
           <div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>
+          {depth > maxCommentIndent && parent ? <p className="feed-comment-reply-to">Respondiendo a <button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(parent.user_id, event.currentTarget)}><strong>{parent.author}</strong></button></p> : null}
           {text ? <p><PostText body={text} onOpenProfile={onOpenProfile} /></p> : null}
           <MediaGallery json={comment.media_json} />
           <div className="feed-comment-actions">
@@ -584,7 +592,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
           </div>
         </div>
       </div>
-      {children.length > 0 && <div className="feed-comment-replies">{children.map(child => renderComment(child, depth + 1))}</div>}
+      {children.length > 0 && <div className="feed-comment-replies" data-capped={capped || undefined}>{children.map(child => renderComment(child, depth + 1))}</div>}
     </div>;
   };
 

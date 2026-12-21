@@ -160,6 +160,7 @@ html[data-app-theme="dark"] .feed-comment-like { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-comment-like[data-liked="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment-like:hover { background: var(--app-dark-raised); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #303b33; box-shadow: inset 0 0 0 1px #5b9470; }
+html[data-app-theme="dark"] .feed-comment-reply-to { color: var(--app-dark-muted); }
 
 html[data-app-theme="dark"] :is(.dashboard-profile-banner,.feed-profile-banner,.marketplace-collage-photo,.dashboard-schedules-empty,.dashboard-schedules-empty-icon,.marketplace-tab-active,.dashboard-profile-avatar,.dashboard-account-avatar) { background-color: var(--app-dark-raised); }
 html[data-app-theme="dark"] .dashboard-profile-identity { background: var(--app-dark-card); }

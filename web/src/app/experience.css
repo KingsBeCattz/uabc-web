@@ -958,8 +958,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-comment-list { display: grid; gap: 10px; margin: 20px 0; }
 .feed-comment-thread { --thread-line: #c9d2cb; display: grid; min-width: 0; }
 .feed-comment { position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 8px; border-radius: 12px; scroll-margin-top: 96px; transition: background-color 180ms ease; }
-.feed-comment-replies { position: relative; display: grid; gap: 0; margin-left: 24px; }
-.feed-comment-replies > .feed-comment-thread { position: relative; padding-left: 28px; }
+.feed-comment-replies { position: relative; display: grid; gap: 0; margin-left: 20px; }
+.feed-comment-replies > .feed-comment-thread { position: relative; padding-left: 24px; }
+/* Past the indent cap, keep replies on the same rail so the thread never collapses. */
+.feed-comment-replies[data-capped="true"] { margin-left: 0; }
 /* Spine continues below each non-final sibling so the line grows with nested replies. */
 .feed-comment-replies > .feed-comment-thread:not(:last-child)::before {
   content: "";
@@ -977,8 +979,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   content: "";
   position: absolute;
   top: 0;
-  left: -28px;
-  width: 36px;
+  left: -24px;
+  width: 32px;
   height: 24px;
   border-left: 2px solid var(--thread-line);
   border-bottom: 2px solid var(--thread-line);
@@ -1000,9 +1002,13 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-comment[data-highlighted="true"] { background: #dbf2e3; box-shadow: inset 0 0 0 1px #b9dfc7; }
 .feed-comment .feed-avatar { width: 32px; height: 32px; }
 .feed-comment-content { min-width: 0; }
+.feed-comment-content .media-gallery { max-width: 100%; }
 .feed-comment-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
 .feed-comment strong { color: #202420; font-size: 13px; }
 .feed-comment-meta span { color: #778078; font-size: 11px; }
+.feed-comment-reply-to { margin: 2px 0 0; color: #748078; font-size: 12px; line-height: 1.4; }
+.feed-comment-reply-to .feed-person-trigger { display: inline; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.feed-comment-reply-to .feed-person-trigger:hover strong { color: var(--uabc-green); text-decoration: underline; }
 .feed-comment p { margin: 3px 0 0; color: #303b32; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .feed-comment-reply { margin-top: 4px; padding: 0; border: 0; background: transparent; color: #607167; font: inherit; font-size: 12px; cursor: pointer; }
 .feed-comment-reply:hover { color: var(--uabc-green); text-decoration: underline; }
@@ -1019,7 +1025,18 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-comment-compose button:hover { transform: translateY(-2px); }
 .feed-comment-compose button:disabled { border-color: #dce4dd; background: #f4f7f4; color: #87918a; cursor: default; }
 .feed-composer button:focus-visible,.feed-card button:focus-visible,.feed-activity button:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 3px; }
-@media (max-width: 600px) { .feed-composer,.feed-card,.feed-activity { padding: 16px; } .feed-composer-bottom { margin-left: 0; } .feed-activity-content { flex-wrap: wrap; } .feed-activity-link { margin-left: auto; } .feed-schedule-grid { min-width: 440px; } .feed-schedule-preview { overflow-x: auto; } }
+@media (max-width: 600px) {
+  .feed-composer,.feed-card,.feed-activity { padding: 16px; }
+  .feed-composer-bottom { margin-left: 0; }
+  .feed-activity-content { flex-wrap: wrap; }
+  .feed-activity-link { margin-left: auto; }
+  .feed-schedule-grid { min-width: 440px; }
+  .feed-schedule-preview { overflow-x: auto; }
+  .feed-comment-replies { margin-left: 12px; }
+  .feed-comment-replies > .feed-comment-thread { padding-left: 18px; }
+  .feed-comment-replies > .feed-comment-thread > .feed-comment::before { left: -18px; width: 26px; }
+  .feed-comment-replies[data-capped="true"] { margin-left: 0; }
+}
 @media (max-width: 1100px) {
   .dashboard-header { height: 120px; }
   .dashboard-top-navigation { position: absolute; top: 56px; left: 0; width: 100%; height: 64px; }
