@@ -40,10 +40,13 @@ describe("subjects catalog", () => {
     expect(normalizeSubjectKey(name!)).toBe(normalizeSubjectKey("Cálculo Diferencial"));
   });
 
-  it("maps curated abbreviations and drops unknown labels", () => {
+  it("maps curated abbreviations to complete official titles", () => {
     expect(canonicalSubjectName("Esem")).toBe("Estructura Socioeconómica de México");
     expect(canonicalSubjectName("Coe")).toBe("Comunicación Oral y Escrita");
     expect(canonicalSubjectName("Introducción a la admi")).toBe("Introducción a la Administración");
+    expect(canonicalSubjectName("Etica")).toBe("Ética");
+    expect(canonicalSubjectName("Metodos Numericos")).toBe("Métodos Numéricos");
+    expect(canonicalSubjectName("Calculo")).toBe("Cálculo");
     expect(canonicalSubjectName("Todas")).toBeNull();
     expect(canonicalSubjectName("Facultad de medicina")).toBeNull();
   });

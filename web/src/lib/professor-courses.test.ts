@@ -46,7 +46,7 @@ describe("cleanProfessorCourses", () => {
     expect(cleaned).toContain("Desarrollo Humano");
     expect(cleaned).toContain("Comunicación Oral y Escrita");
     expect(cleaned).toContain("Introducción a la Administración");
-    expect(cleaned).toContain("Etica");
-    expect(cleaned.every((name) => !/,/.test(name))).toBe(true);
+    expect(cleaned).toContain("Ética");
+    expect(cleaned.every((name) => !/,/.test(name) && !/^(Esem|Coe|Conta)$/i.test(name))).toBe(true);
   });
 });

@@ -173,6 +173,40 @@ function resolveSubject(part: string): CatalogSubject | null {
   return prefixSubject(key) ?? fuzzySubject(key) ?? wordSubject(part);
 }
 
+/** Official schedule PDFs often omit accents; prefer the complete Spanish title. */
+const COMPLETE_DISPLAY_NAMES: Record<string, string> = {
+  calculo: "Cálculo",
+  calculoavanzado: "Cálculo Avanzado",
+  calculointegral: "Cálculo Integral",
+  calculovectorial: "Cálculo Vectorial",
+  calculodiferencial: "Cálculo Diferencial",
+  calculomultivariable: "Cálculo Multivariable",
+  etica: "Ética",
+  metodosnumericos: "Métodos Numéricos",
+  algebra: "Álgebra",
+  algebralineal: "Álgebra Lineal",
+  algebrasuperior: "Álgebra Superior",
+  fisica: "Física",
+  quimica: "Química",
+  quimicageneral: "Química General",
+  estadistica: "Estadística",
+  logica: "Lógica",
+  genetica: "Genética",
+  biologia: "Biología",
+  microbiologia: "Microbiología",
+  bioquimica: "Bioquímica",
+  inglesi: "Inglés I",
+  inglesii: "Inglés II",
+  estructurasocioeconomicademexico: "Estructura Socioeconómica de México",
+  comunicacionoralyescrita: "Comunicación Oral y Escrita",
+  introduccionalaadministracion: "Introducción a la Administración",
+  desarrollohumano: "Desarrollo Humano",
+};
+
+export function completeSubjectDisplayName(subject: CatalogSubject) {
+  return COMPLETE_DISPLAY_NAMES[subject.nameKey] ?? subject.name;
+}
+
 /**
  * Map a raw MisProfesores subject string (including slash-/comma-joined titles) to the
  * best canonical catalog names. Returns null when nothing matches.
@@ -180,14 +214,17 @@ function resolveSubject(part: string): CatalogSubject | null {
 export function canonicalSubjectName(raw: string): string | null {
   const parts = splitSubjectAliases(raw);
   if (!parts.length) return null;
-  const resolved = parts.map((part) => resolveSubject(part)?.name ?? null);
+  const resolved = parts.map((part) => {
+    const subject = resolveSubject(part);
+    return subject ? completeSubjectDisplayName(subject) : null;
+  });
   if (resolved.every((name) => name == null)) return null;
   if (parts.length === 1) return resolved[0];
   const matched = resolved.filter((name): name is string => Boolean(name));
   return matched.length ? matched.join(" / ") : null;
 }
 
-/** Only catalog titles — unmatched raw fragments are dropped. */
+/** Only complete catalog titles — unmatched raw fragments are dropped. */
 export function resolveCanonicalSubjectNames(raw: string): string[] {
   const names: string[] = [];
   const seen = new Set<string>();
@@ -195,7 +232,7 @@ export function resolveCanonicalSubjectNames(raw: string): string[] {
     const subject = resolveSubject(part);
     if (!subject || seen.has(subject.id)) continue;
     seen.add(subject.id);
-    names.push(subject.name);
+    names.push(completeSubjectDisplayName(subject));
   }
   return names;
 }
