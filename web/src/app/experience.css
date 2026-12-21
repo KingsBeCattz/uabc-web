@@ -955,18 +955,46 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-activity-link { flex: none; gap: 6px; min-height: 32px; }
 .feed-activity-link:hover { border-color: var(--uabc-green); }
 .feed-comments { overflow: hidden; }
-.feed-comment-list { display: grid; gap: 8px; margin: 20px 0; }
-.feed-comment { position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; margin-left: calc(var(--reply-depth, 0) * 28px); padding: 8px; border-radius: 12px; scroll-margin-top: 96px; transition: background-color 180ms ease; }
-.feed-comment[data-reply="true"]::before {
+.feed-comment-list { display: grid; gap: 10px; margin: 20px 0; }
+.feed-comment-thread { --thread-line: #c9d2cb; display: grid; min-width: 0; }
+.feed-comment { position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 8px; border-radius: 12px; scroll-margin-top: 96px; transition: background-color 180ms ease; }
+.feed-comment-replies { position: relative; display: grid; gap: 0; margin-left: 24px; }
+.feed-comment-replies > .feed-comment-thread { position: relative; padding-left: 28px; }
+/* Spine continues below each non-final sibling so the line grows with nested replies. */
+.feed-comment-replies > .feed-comment-thread:not(:last-child)::before {
   content: "";
   position: absolute;
-  top: -6px;
-  left: -18px;
-  width: 16px;
-  height: 22px;
-  border-left: 2px solid #c9d2cb;
-  border-bottom: 2px solid #c9d2cb;
+  top: 24px;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--thread-line);
+  border-radius: 1px;
+  pointer-events: none;
+}
+/* Bottom-bracket from the parent rail into this reply's avatar. */
+.feed-comment-replies > .feed-comment-thread > .feed-comment::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -28px;
+  width: 36px;
+  height: 24px;
+  border-left: 2px solid var(--thread-line);
+  border-bottom: 2px solid var(--thread-line);
   border-bottom-left-radius: 12px;
+  pointer-events: none;
+}
+/* Drop a stub from the parent avatar down to its replies rail. */
+.feed-comment-thread:has(> .feed-comment-replies) > .feed-comment::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 23px;
+  width: 2px;
+  background: var(--thread-line);
+  border-radius: 1px;
   pointer-events: none;
 }
 .feed-comment[data-highlighted="true"] { background: #dbf2e3; box-shadow: inset 0 0 0 1px #b9dfc7; }
