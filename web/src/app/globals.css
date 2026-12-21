@@ -97,10 +97,10 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-message-avatar.is-large { width: 44px; height: 44px; min-width: 44px; max-width: 44px; }
 .direct-message-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .direct-messages-avatar-wrap { position: relative; display: grid; flex: none; place-items: center; }
-.direct-messages-presence { position: absolute; right: -1px; bottom: -1px; z-index: 1; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 999px; pointer-events: none; }
+.direct-messages-presence { position: absolute; right: -2px; bottom: -2px; z-index: 1; width: 15px; height: 15px; border: 2.5px solid #fff; border-radius: 999px; pointer-events: none; }
 .direct-messages-presence[data-state="active"] { background: #22a06b; }
 .direct-messages-presence[data-state="away"] { background: #e2a336; }
-.direct-messages-presence[data-state="offline"] { background: #d92d36; }
+.direct-messages-presence[data-state="offline"] { background: #9aa39c; }
 .direct-messages-heading { display: flex; flex: 1; flex-direction: column; justify-content: center; align-self: stretch; min-width: 0; gap: 2px; }
 .direct-messages-heading.is-button { border: 0; padding: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .direct-messages-heading.is-button:hover strong { color: var(--uabc-green); }
