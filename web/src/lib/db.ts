@@ -5,7 +5,7 @@ export type Account = { id: string; name: string; email: string; created_at: str
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number };
-export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; created_at: string };
+export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; preview_media_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = {
   id: string;
@@ -174,17 +174,25 @@ export async function allSupportTickets(): Promise<SupportTicketRow[]> {
     ORDER BY support_tickets.created_at DESC, support_tickets.rowid DESC LIMIT 100`).all() as SupportTicketRow[];
 }
 
+const notificationPostPreview = `(SELECT id FROM media_attachments WHERE owner_type = 'post' AND owner_id = feed_posts.id AND mime LIKE 'image/%' ORDER BY position LIMIT 1)`;
+const notificationCommentPreview = `COALESCE(
+  (SELECT id FROM media_attachments WHERE owner_type = 'comment' AND owner_id = feed_comments.id AND mime LIKE 'image/%' ORDER BY position LIMIT 1),
+  ${notificationPostPreview}
+)`;
+
 export async function personalNotificationsFor(userId: string): Promise<PersonalNotification[]> {
   return await db().prepare(`
     SELECT feed_likes.post_id || ':' || feed_likes.user_id || ':like' AS id, 'like' AS kind,
       COALESCE(actor.username, actor.name) AS actor, substr(feed_posts.body, 1, 110) AS detail,
-      feed_posts.id AS post_id, NULL AS comment_id, feed_likes.created_at AS created_at
+      feed_posts.id AS post_id, NULL AS comment_id, ${notificationPostPreview} AS preview_media_id,
+      feed_likes.created_at AS created_at
     FROM feed_likes JOIN feed_posts ON feed_posts.id = feed_likes.post_id
       JOIN users AS actor ON actor.id = feed_likes.user_id
     WHERE feed_posts.user_id = ? AND feed_likes.user_id != ? AND feed_likes.created_at IS NOT NULL
     UNION ALL
     SELECT feed_mentions.post_id || ':' || feed_mentions.user_id || ':mention', 'mention',
-      COALESCE(actor.username, actor.name), substr(feed_posts.body, 1, 110), feed_posts.id, NULL, feed_mentions.created_at
+      COALESCE(actor.username, actor.name), substr(feed_posts.body, 1, 110), feed_posts.id, NULL,
+      ${notificationPostPreview}, feed_mentions.created_at
     FROM feed_mentions JOIN feed_posts ON feed_posts.id = feed_mentions.post_id
       JOIN users AS actor ON actor.id = feed_posts.user_id
     WHERE feed_mentions.user_id = ?
@@ -192,7 +200,7 @@ export async function personalNotificationsFor(userId: string): Promise<Personal
     SELECT feed_comments.id, CASE WHEN parent.user_id = ? THEN 'reply' ELSE 'comment' END AS kind,
       COALESCE(actor.username, actor.name) AS actor,
       substr(feed_comments.body, 1, 110) AS detail, feed_posts.id AS post_id,
-      feed_comments.id AS comment_id, feed_comments.created_at
+      feed_comments.id AS comment_id, ${notificationCommentPreview}, feed_comments.created_at
     FROM feed_comments JOIN feed_posts ON feed_posts.id = feed_comments.post_id
       JOIN users AS actor ON actor.id = feed_comments.user_id
       LEFT JOIN feed_comments AS parent ON parent.id = feed_comments.parent_id
@@ -202,7 +210,7 @@ export async function personalNotificationsFor(userId: string): Promise<Personal
     UNION ALL
     SELECT friendships.id || ':friend_request', 'friend_request',
       COALESCE(actor.username, actor.name), 'te envió una solicitud de amistad',
-      friendships.id, NULL, friendships.created_at
+      friendships.id, NULL, NULL, friendships.created_at
     FROM friendships JOIN users AS actor ON actor.id = friendships.requester_id
     WHERE friendships.addressee_id = ? AND friendships.status = 'pending'
     ORDER BY created_at DESC LIMIT 40

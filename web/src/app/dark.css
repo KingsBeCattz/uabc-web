@@ -148,12 +148,12 @@ html[data-app-theme="dark"] .dashboard-ranking-place[data-medal="bronze"] { colo
 html[data-app-theme="dark"] .dashboard-ranking-movement[data-direction="down"] { color: #ff928b; }
 html[data-app-theme="dark"] :is(.dashboard-ranking-suggestions small,.dashboard-ranking-suggestions p) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.dashboard-nav-item:hover,.dashboard-nav-item[aria-pressed="true"],.dashboard-ranking-movement[data-direction="up"],.marketplace-view-tabs button[aria-selected="true"],.marketplace-contact,.dashboard-text-link,.feed-more:hover,.feed-comment-reply:hover,.workspace-back-button:hover) { color: var(--app-dark-green); }
-html[data-app-theme="dark"] .dashboard-notification-icon { background: color-mix(in srgb, var(--app-dark-green) 18%, var(--app-dark-raised)); color: var(--app-dark-green); }
-html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="like"] { background: color-mix(in srgb, #d4536c 22%, var(--app-dark-raised)); color: #f0aab5; }
-html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="comment"] { background: color-mix(in srgb, var(--app-dark-green) 18%, var(--app-dark-raised)); color: var(--app-dark-green); }
-html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="friend"] { background: color-mix(in srgb, #4a6fb5 22%, var(--app-dark-raised)); color: #a8c0ea; }
-html[data-app-theme="dark"] .dashboard-notification-card .dashboard-notification-action { border-color: color-mix(in srgb, var(--app-dark-green) 28%, var(--app-dark-line)); background: color-mix(in srgb, var(--app-dark-green) 14%, var(--app-dark-card)); color: var(--app-dark-green); }
-html[data-app-theme="dark"] .dashboard-notification-card .dashboard-notification-action:hover { border-color: color-mix(in srgb, var(--app-dark-green) 45%, var(--app-dark-line)); background: color-mix(in srgb, var(--app-dark-green) 22%, var(--app-dark-raised)); color: #9ddeb8; }
+html[data-app-theme="dark"] .dashboard-notification-card:hover { background: color-mix(in srgb, var(--app-dark-raised) 70%, var(--app-dark-card)); border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .dashboard-notification-icon { background: transparent; color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="like"] { color: #f0aab5; }
+html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="comment"] { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-notification-icon[data-kind="friend"] { color: #a8c0ea; }
+html[data-app-theme="dark"] .dashboard-notification-preview { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .dashboard-nav-indicator::after,
 html[data-app-theme="dark"] .journey-progress .progress-bar__fill { background: var(--app-dark-green); }
 html[data-app-theme="dark"] :is(.dashboard-account-options,.dashboard-account-logout,.dashboard-profile-banner,.dashboard-info-card dl > div,.dashboard-activity-list > div,.dashboard-schedule-sessions > div,.dashboard-preview-list p,.dashboard-preview-card,.direct-messages-header,.direct-messages-chat form,.catalog-toolbar,.catalog-selection,.panel-actions,.filter-section,.result-calendar-header,.teacher-profile-details) { border-color: var(--app-dark-line); }

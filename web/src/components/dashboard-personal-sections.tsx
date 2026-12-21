@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, ListBox, Select, Switch, TextArea, Typography, useOverlayState } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
+import { Bell, Camera, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
@@ -217,11 +217,27 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
 }
 
 export function NotificationsSection({ notifications, onFeed, onProfile }: { notifications: PersonalNotification[]; onFeed: (postId: string, commentId: string | null) => void; onProfile?: () => void }) {
+  const openNotification = (item: PersonalNotification) => {
+    if (item.kind === "friend_request") onProfile?.();
+    else onFeed(item.post_id, item.comment_id);
+  };
   return <div className="dashboard-section-stack dashboard-notifications">
-    {notifications.length ? notifications.map((item) => <article key={item.id} className="dashboard-notification-card">
+    {notifications.length ? notifications.map((item) => <article
+      key={item.id}
+      className="dashboard-notification-card"
+      role="button"
+      tabIndex={0}
+      onClick={() => openNotification(item)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openNotification(item);
+        }
+      }}
+    >
       <span className="dashboard-notification-icon" data-kind={item.kind === "like" ? "like" : item.kind === "friend_request" ? "friend" : "comment"} aria-hidden="true">{item.kind === "like" ? <Heart size={18} strokeWidth={1.8} fill="currentColor" /> : item.kind === "friend_request" ? <UserRound size={18} strokeWidth={1.8} fill="currentColor" /> : <MessageCircle size={18} strokeWidth={1.8} fill="currentColor" />}</span>
       <div className="dashboard-notification-content"><p><strong>{item.actor}</strong> {item.kind === "like" ? "le dio me gusta a tu publicación" : item.kind === "reply" ? "respondió a tu comentario" : item.kind === "mention" ? "te mencionó en una publicación" : item.kind === "friend_request" ? "te envió una solicitud de amistad" : "comentó una publicación relacionada contigo"}</p>{item.kind !== "friend_request" && <p className="dashboard-notification-detail" title={item.detail}>{item.detail}</p>}</div>
-      {item.kind === "friend_request" ? <Button className="dashboard-notification-action" size="sm" variant="secondary" onPress={() => onProfile?.()}>Ver <ArrowUpRight size={15} aria-hidden="true" /></Button> : <Button className="dashboard-notification-action" size="sm" variant="secondary" onPress={() => onFeed(item.post_id, item.comment_id)}>Ver <ArrowUpRight size={15} aria-hidden="true" /></Button>}
+      {item.preview_media_id ? <span className="dashboard-notification-preview" aria-hidden="true"><img src={`/api/media/${encodeURIComponent(item.preview_media_id)}`} alt="" loading="lazy" /></span> : null}
     </article>) : <Card className="dashboard-info-card dashboard-empty-state"><Bell size={22} /><Typography type="body-sm">No tienes notificaciones todavía.</Typography><Typography type="body-sm" color="muted">Aquí aparecerán las interacciones con tus publicaciones.</Typography></Card>}
   </div>;
 }
