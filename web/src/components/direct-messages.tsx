@@ -545,7 +545,9 @@ export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerC
         const mine = message.sender_id === userId;
         const theirName = message.sender_name?.trim() || (!ticket && !group && !mine ? peerUser?.name : "") || "";
         const theirAvatar = message.sender_avatar_id ?? (!ticket && !group && !mine ? peerUser?.avatar_id ?? null : null);
-        const theirAccentStyle = !mine ? accentCssVars("dm", message.sender_favorite_color ?? (!ticket && !group ? peerUser?.favorite_color : null)) : undefined;
+        const theirAccentStyle = !mine && !group && !ticket
+          ? accentCssVars("dm", message.sender_favorite_color ?? peerUser?.favorite_color)
+          : undefined;
         const showTheirIdentity = !mine && !message.is_system && Boolean(theirName || theirAvatar);
         return <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}

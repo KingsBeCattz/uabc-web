@@ -194,7 +194,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-group-avatar { background: #eef2fa; color: #4a6fb5; }
 .direct-messages-group-avatar.is-large { width: 44px; height: 44px; min-width: 44px; max-width: 44px; }
 .direct-messages-list > button.is-ticket .direct-messages-row-main strong { color: var(--uabc-green); }
-.direct-messages-list > button.is-group .direct-messages-row-main strong { color: #4a6fb5; }
+.direct-messages-list > button.is-group .direct-messages-row-main strong { color: #202420; }
 .direct-messages-bubble:not(:has(p)):has(.media-gallery) { padding-top: 8px; }
 .direct-messages-ticket-status { flex: none; margin-left: auto; color: var(--uabc-green); font-size: 12px; font-weight: 650; }
 .direct-messages-closed { margin: 0; padding: 12px 16px; border-top: 1px solid #e3e8e4; color: #69746d; font-size: 13px; text-align: center; }
