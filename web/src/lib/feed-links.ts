@@ -1,19 +1,35 @@
 const RICH_TOKEN = /(https?:\/\/\S+|@[\w.-]+)/gi;
+/** Lightweight markdown plus mentions/urls. Code wins over emphasis; no raw HTML. */
+const FEED_MD_TOKEN = /(`[^`\n]+`|\*\*[^*]+?\*\*|~~[^~\n]+?~~|\*[^*\n]+?\*|https?:\/\/\S+|@[\w.-]+)/g;
 
 export type RichPart =
   | { type: "text"; value: string }
   | { type: "url"; value: string; href: string }
   | { type: "mention"; value: string };
 
+export type FeedMdPart =
+  | RichPart
+  | { type: "code"; value: string }
+  | { type: "strong"; value: string }
+  | { type: "em"; value: string }
+  | { type: "strike"; value: string };
+
 export function normalizeUrlCandidate(raw: string): string {
   return raw.replace(/[),.!?;:]+$/g, "");
 }
 
-function pushText(parts: RichPart[], value: string) {
+function pushText(parts: { type: string; value?: string }[], value: string) {
   if (!value) return;
   const last = parts[parts.length - 1];
-  if (last?.type === "text") last.value += value;
+  if (last?.type === "text" && typeof last.value === "string") last.value += value;
   else parts.push({ type: "text", value });
+}
+
+function pushUrl(parts: FeedMdPart[], raw: string) {
+  const href = normalizeUrlCandidate(raw);
+  const trailing = raw.slice(href.length);
+  parts.push({ type: "url", value: href, href });
+  pushText(parts, trailing);
 }
 
 export function splitRichText(body: string): RichPart[] {
@@ -24,11 +40,32 @@ export function splitRichText(body: string): RichPart[] {
     const index = match.index ?? 0;
     if (index > cursor) pushText(parts, body.slice(cursor, index));
     if (value.startsWith("@")) parts.push({ type: "mention", value });
-    else {
-      const href = normalizeUrlCandidate(value);
-      const trailing = value.slice(href.length);
-      parts.push({ type: "url", value: href, href });
-      pushText(parts, trailing);
+    else pushUrl(parts, value);
+    cursor = index + value.length;
+  }
+  if (cursor < body.length) pushText(parts, body.slice(cursor));
+  return parts.length ? parts : [{ type: "text", value: body }];
+}
+
+export function splitFeedMarkdown(body: string): FeedMdPart[] {
+  const parts: FeedMdPart[] = [];
+  let cursor = 0;
+  for (const match of body.matchAll(FEED_MD_TOKEN)) {
+    const value = match[0];
+    const index = match.index ?? 0;
+    if (index > cursor) pushText(parts, body.slice(cursor, index));
+    if (value.startsWith("`") && value.endsWith("`")) {
+      parts.push({ type: "code", value: value.slice(1, -1) });
+    } else if (value.startsWith("**") && value.endsWith("**") && value.length >= 4) {
+      parts.push({ type: "strong", value: value.slice(2, -2) });
+    } else if (value.startsWith("~~") && value.endsWith("~~") && value.length >= 4) {
+      parts.push({ type: "strike", value: value.slice(2, -2) });
+    } else if (value.startsWith("*") && value.endsWith("*") && value.length >= 3) {
+      parts.push({ type: "em", value: value.slice(1, -1) });
+    } else if (value.startsWith("@")) {
+      parts.push({ type: "mention", value });
+    } else {
+      pushUrl(parts, value);
     }
     cursor = index + value.length;
   }

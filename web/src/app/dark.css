@@ -339,6 +339,7 @@ html[data-app-theme="dark"] .feed-update-reporter button { color: var(--app-dark
 html[data-app-theme="dark"] .feed-mention-list { background: var(--app-dark-card); border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .feed-mention-list button { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-list button:hover { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .feed-md-code { background: var(--app-dark-raised); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-mention-identity strong { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-identity small { color: var(--app-dark-muted); }

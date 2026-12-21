@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertPublicHttpUrl, firstHttpUrl, previewFallback, splitRichText } from "./feed-links";
+import { assertPublicHttpUrl, firstHttpUrl, previewFallback, splitFeedMarkdown, splitRichText } from "./feed-links";
 
 describe("feed-links", () => {
   it("splits mentions and urls while keeping trailing punctuation outside the link", () => {
@@ -9,6 +9,24 @@ describe("feed-links", () => {
       { type: "url", value: "https://uabc.app/horarios", href: "https://uabc.app/horarios" },
       { type: "text", value: ". y " },
       { type: "mention", value: "@diane" },
+    ]);
+  });
+
+  it("parses a safe markdown subset without treating code markers as emphasis", () => {
+    const parts = splitFeedMarkdown("hola **bold** y *ital* ~~out~~ `**no**` @diane https://uabc.app");
+    expect(parts).toEqual([
+      { type: "text", value: "hola " },
+      { type: "strong", value: "bold" },
+      { type: "text", value: " y " },
+      { type: "em", value: "ital" },
+      { type: "text", value: " " },
+      { type: "strike", value: "out" },
+      { type: "text", value: " " },
+      { type: "code", value: "**no**" },
+      { type: "text", value: " " },
+      { type: "mention", value: "@diane" },
+      { type: "text", value: " " },
+      { type: "url", value: "https://uabc.app", href: "https://uabc.app" },
     ]);
   });
 
