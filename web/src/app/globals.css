@@ -190,13 +190,14 @@ body { margin: 0; background: #fff; color: #202020; }
 .media-lightbox-count { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); margin: 0; color: rgba(255,255,255,.78); font-size: 13px; }
 .feed-comment-content { flex: 1; max-width: 100%; }
 .feed-comment p,.feed-card-body,.direct-messages-bubble p { word-break: break-word; overflow-wrap: anywhere; }
-.feed-comment-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-.feed-comment-like { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #607167; cursor: pointer; }
+.feed-comment-actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.feed-comment-like { display: inline-flex; align-items: center; gap: 6px; min-width: 40px; min-height: 28px; padding: 2px 6px; border: 0; border-radius: 8px; background: transparent; color: #68746a; font: inherit; font-size: 12px; line-height: 1; cursor: pointer; transition: color 180ms ease,background-color 180ms ease,transform 180ms ease; }
+.feed-comment-like span { font: inherit; font-size: inherit; font-variant-numeric: tabular-nums; }
 .feed-comment-like[data-liked="true"] { color: var(--uabc-green); }
-.feed-comment-like { min-width: 32px; min-height: 32px; justify-content: center; border-radius: 8px; transition: color 180ms ease,background-color 180ms ease,transform 180ms ease; }
 .feed-comment-like:hover { background: #f4f7f4; color: var(--uabc-green); transform: translateY(-2px); }
 .feed-comment-like:active { transform: scale(.94); }
 .feed-comment-like:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; }
+.feed-comment-actions .feed-comment-reply { margin-top: 0; }
 .feed-mention { padding: 0; border: 0; background: transparent; color: var(--uabc-green); font: inherit; font-weight: 600; cursor: pointer; }
 .feed-mention-list { display: grid; max-height: 280px; overflow-y: auto; border: 1px solid #dce5df; border-radius: 10px; background: #fff; box-shadow: 0 12px 28px rgba(20,35,26,.12); }
 .feed-mention-list button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 0; background: transparent; text-align: left; cursor: pointer; }

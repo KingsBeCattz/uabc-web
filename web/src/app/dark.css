@@ -155,7 +155,10 @@ html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed
 html[data-app-theme="dark"] :is(.direct-messages-heading strong,.direct-messages-list button) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-row-main small b { color: #d3ced5; }
 html[data-app-theme="dark"] .feed-card-actions button[aria-pressed="true"] { color: var(--app-dark-green); }
-html[data-app-theme="dark"] .feed-comment[data-reply="true"] { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-comment[data-reply="true"]::before { border-color: var(--app-dark-line); }
+html[data-app-theme="dark"] .feed-comment-like { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .feed-comment-like[data-liked="true"] { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-comment-like:hover { background: var(--app-dark-raised); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-comment[data-highlighted="true"] { background: #303b33; box-shadow: inset 0 0 0 1px #5b9470; }
 
 html[data-app-theme="dark"] :is(.dashboard-profile-banner,.feed-profile-banner,.marketplace-collage-photo,.dashboard-schedules-empty,.dashboard-schedules-empty-icon,.marketplace-tab-active,.dashboard-profile-avatar,.dashboard-account-avatar) { background-color: var(--app-dark-raised); }
@@ -290,9 +293,6 @@ html[data-app-theme="dark"] .feed-mention-list { background: var(--app-dark-card
 html[data-app-theme="dark"] .feed-mention-list button { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-list button:hover { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .feed-mention { color: var(--app-dark-green); }
-html[data-app-theme="dark"] .feed-comment-like { color: var(--app-dark-muted); }
-html[data-app-theme="dark"] .feed-comment-like[data-liked="true"] { color: var(--app-dark-green); }
-html[data-app-theme="dark"] .feed-comment-like:hover { background: var(--app-dark-raised); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .feed-mention-identity strong { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-identity small { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-composer-highlight { color: var(--app-dark-text); }
