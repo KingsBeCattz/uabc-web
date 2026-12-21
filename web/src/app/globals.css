@@ -110,7 +110,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-heading i[data-online="true"] { background: var(--uabc-green); }
 .direct-messages-profile-trigger { display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .direct-messages-profile-trigger:hover { opacity: 0.92; }
-.direct-messages-sender.is-button { display: inline; margin: 0 0 4px; padding: 0; border: 0; background: transparent; color: var(--dm-accent, var(--uabc-green)); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.direct-messages-sender.is-button { display: inline; margin: 0 0 4px; padding: 0; border: 0; background: transparent; color: var(--dm-accent, #202420); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
 .direct-messages-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
 .direct-messages-group-composer { display: grid; gap: 10px; margin: 0 8px 12px; padding: 12px; border: 1px solid #e3e8e4; border-radius: 14px; background: #f8fbf9; }
 .direct-messages-group-composer > strong { color: #202420; font-size: 13px; }
@@ -186,7 +186,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-bubble.is-mine p { border-radius: 14px 14px 4px 14px; background: var(--dm-mine-accent, var(--uabc-green)); color: #fff; }
 .direct-messages-bubble p.is-emoji-only { padding: 2px 0; background: transparent; color: inherit; font-size: 2rem; line-height: 1.15; }
 .direct-messages-bubble.is-mine p.is-emoji-only { background: transparent; color: inherit; }
-.direct-messages-sender { display: block; margin: 0 0 4px 4px; color: var(--dm-accent, var(--uabc-green)); font-size: 11px; font-weight: 650; }
+.direct-messages-sender { display: block; margin: 0 0 4px 4px; color: var(--dm-accent, #202420); font-size: 11px; font-weight: 650; }
 .direct-messages-ticket-banner { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid #e3e8e4; background: #f4f8f5; color: #345342; font-size: 12px; font-weight: 600; }
 .direct-messages-ticket-banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .direct-messages-ticket-icon,.direct-messages-ticket-avatar,.direct-messages-group-avatar { display: grid; flex: none; place-items: center; width: 36px; height: 36px; min-width: 36px; max-width: 36px; border-radius: 50%; background: #e7f3eb; color: var(--uabc-green); aspect-ratio: 1 / 1; }
