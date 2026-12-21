@@ -21,7 +21,7 @@ import { LevelBadge } from "@/components/level-badge";
 import { canModerateMessages, isTechnicalStaff, technicalStaffPinLabel } from "@/lib/staff";
 
 export type FeedPost = FeedPostRow;
-type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; author_xp: number; mine: number; likes: number; liked: number };
+type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; author_xp: number; favorite_color?: string | null; mine: number; likes: number; liked: number };
 export type FeedFocus = { postId: string; commentId: string | null; token: number };
 type Destination = "profesores" | "marketplace" | "comida";
 export type RecentChange = { hash: string; title: string; committedAt: string; reporter?: { userId: string; handle: string } | null };
@@ -644,7 +644,8 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const commentRow = (comment: FeedComment, depth: number) => {
     const text = visiblePostBody(comment.body, comment.media_json);
     const parent = comment.parent_id ? commentsById.get(comment.parent_id) : undefined;
-    return <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`}>
+    const commentAccent = normalizeProfileAccent(comment.favorite_color);
+    return <div className="feed-comment" data-reply={depth > 0 || undefined} data-highlighted={highlightedCommentId === comment.id || undefined} id={`comment-${comment.id}`} style={{ ["--post-accent" as string]: commentAccent }}>
       <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button>
       <div className="feed-comment-content">
         <div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>

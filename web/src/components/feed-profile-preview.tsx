@@ -5,6 +5,7 @@ import { Avatar, Button, Popover } from "@heroui/react";
 import { BadgeCheck, GraduationCap, Link2, MapPin, MessageCircle, UserPlus, UserRound } from "lucide-react";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { isProfileAccent } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
@@ -14,6 +15,7 @@ type Profile = {
   bio: string | null;
   website: string | null;
   role?: string;
+  favorite_color?: string | null;
   has_avatar: number;
   has_banner: number;
   campus: string | null;
@@ -80,8 +82,9 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
 
   const shown = profile?.id === userId ? profile : null;
   const friendLabel = friendship?.status === "accepted" ? "Amigos" : friendship?.status === "pending" ? (friendship.requester_id === viewerId ? "Solicitud enviada" : "Responder en perfil") : "Agregar";
+  const accent = isProfileAccent(shown?.favorite_color) ? shown!.favorite_color!.toLowerCase() : undefined;
   return <Popover.Content className="feed-profile-popover" isOpen={Boolean(userId && anchor)} onOpenChange={open => { if (!open) { onClose(); setProfile(null); setFriendship(null); setError(""); } }} triggerRef={triggerRef} placement="bottom start" offset={10}>
-    <Popover.Dialog className="feed-profile-panel" key={userId ?? "closed"}>
+    <Popover.Dialog className="feed-profile-panel" key={userId ?? "closed"} style={accent ? { ["--profile-accent" as string]: accent } : undefined}>
       <Popover.Heading className="sr-only">Perfil de {shown?.name ?? "usuario"}</Popover.Heading>
       {error ? <p className="feed-profile-state" role="alert">{error}</p> : shown ? <>
         <button type="button" className="feed-profile-open" onClick={() => { onClose(); onOpenFullProfile(shown.id); }}>

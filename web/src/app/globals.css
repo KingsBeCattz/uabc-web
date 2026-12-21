@@ -105,7 +105,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-heading i[data-online="true"] { background: var(--uabc-green); }
 .direct-messages-profile-trigger { display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .direct-messages-profile-trigger:hover { opacity: 0.92; }
-.direct-messages-sender.is-button { display: inline; margin: 0 0 4px; padding: 0; border: 0; background: transparent; color: var(--uabc-green); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.direct-messages-sender.is-button { display: inline; margin: 0 0 4px; padding: 0; border: 0; background: transparent; color: var(--dm-accent, var(--uabc-green)); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
 .direct-messages-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
 .direct-messages-group-composer { display: grid; gap: 10px; margin: 0 8px 12px; padding: 12px; border: 1px solid #e3e8e4; border-radius: 14px; background: #f8fbf9; }
 .direct-messages-group-composer > strong { color: #202420; font-size: 13px; }
@@ -170,13 +170,18 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-chat { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .direct-messages-thread { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-y: auto; padding: 16px; }
 .direct-messages-date { align-self: center; margin: 6px 0; color: #839087; font-size: 11px; }
-.direct-messages-bubble { display: flex; flex-direction: column; align-items: flex-start; align-self: flex-start; max-width: 82%; }
+.direct-messages-entry { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; }
+.direct-messages-entry.is-theirs { align-self: flex-start; }
+.direct-messages-entry.is-mine { align-self: flex-end; justify-content: flex-end; }
+.direct-messages-entry > .direct-message-avatar { margin-bottom: 18px; }
+.direct-messages-bubble { display: flex; flex-direction: column; align-items: flex-start; align-self: flex-start; max-width: 100%; min-width: 0; }
+.direct-messages-entry .direct-messages-bubble { align-self: stretch; }
 .direct-messages-bubble.is-mine { align-items: flex-end; align-self: flex-end; }
 .direct-messages-bubble p { width: fit-content; max-width: 100%; margin: 0; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: #f1f4f2; color: #253128; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
-.direct-messages-bubble.is-mine p { border-radius: 14px 14px 4px 14px; background: var(--uabc-green); color: #fff; }
+.direct-messages-bubble.is-mine p { border-radius: 14px 14px 4px 14px; background: var(--dm-mine-accent, var(--uabc-green)); color: #fff; }
 .direct-messages-bubble p.is-emoji-only { padding: 2px 0; background: transparent; color: inherit; font-size: 2rem; line-height: 1.15; }
 .direct-messages-bubble.is-mine p.is-emoji-only { background: transparent; color: inherit; }
-.direct-messages-sender { display: block; margin: 0 0 4px 4px; color: var(--uabc-green); font-size: 11px; font-weight: 650; }
+.direct-messages-sender { display: block; margin: 0 0 4px 4px; color: var(--dm-accent, var(--uabc-green)); font-size: 11px; font-weight: 650; }
 .direct-messages-ticket-banner { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid #e3e8e4; background: #f4f8f5; color: #345342; font-size: 12px; font-weight: 600; }
 .direct-messages-ticket-banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .direct-messages-ticket-icon,.direct-messages-ticket-avatar,.direct-messages-group-avatar { display: grid; flex: none; place-items: center; width: 36px; height: 36px; min-width: 36px; max-width: 36px; border-radius: 50%; background: #e7f3eb; color: var(--uabc-green); aspect-ratio: 1 / 1; }
@@ -194,7 +199,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-delete:hover { background: #f2f5f2; color: #b42318; }
 .direct-messages-bubble time { display: block; }
 .direct-messages-status { font-weight: 600; letter-spacing: 0.01em; }
-.direct-messages-status[data-seen="true"] { color: var(--uabc-green); }
+.direct-messages-status[data-seen="true"] { color: var(--dm-mine-accent, var(--uabc-green)); }
 .direct-messages-chat form { position: relative; display: grid; flex: none; padding: 10px 12px 12px; border-top: 1px solid #e3e8e4; }
 .direct-messages-compose-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .direct-messages-compose-row input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #dce5df; border-radius: 20px; outline-color: var(--uabc-green); font: inherit; font-size: 13px; }
@@ -272,7 +277,7 @@ body { margin: 0; background: #fff; color: #202020; }
 .feed-comment-like:active { transform: scale(.94); }
 .feed-comment-like:focus-visible { outline: 2px solid var(--post-accent, var(--uabc-green)); outline-offset: 2px; }
 .feed-comment-actions .feed-comment-reply { margin-top: 0; }
-.feed-mention { padding: 0; border: 0; background: transparent; color: var(--uabc-green); font: inherit; font-weight: 600; cursor: pointer; }
+.feed-mention { padding: 0; border: 0; background: transparent; color: var(--post-accent, var(--uabc-green)); font: inherit; font-weight: 600; cursor: pointer; }
 .feed-mention-list { display: grid; max-height: 280px; overflow-y: auto; border: 1px solid #dce5df; border-radius: 10px; background: #fff; box-shadow: 0 12px 28px rgba(20,35,26,.12); }
 .feed-mention-list button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .feed-mention-list button:hover { background: #f1f7f3; }

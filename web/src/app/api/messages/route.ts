@@ -124,7 +124,8 @@ export async function GET(request: Request) {
     const messages = await db().prepare(`SELECT support_ticket_messages.id, support_ticket_messages.sender_id, support_ticket_messages.body,
       support_ticket_messages.created_at, NULL AS read_at, '[]' AS media_json,
       COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS sender_name,
-      CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id
+      CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id,
+      users.favorite_color AS sender_favorite_color
       FROM support_ticket_messages
       JOIN users ON users.id = support_ticket_messages.sender_id
       WHERE support_ticket_messages.ticket_id = ?
@@ -152,7 +153,7 @@ export async function GET(request: Request) {
   }
 
   if (peer) {
-    const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
+    const user = await db().prepare("SELECT id, CASE WHEN avatar_data IS NOT NULL THEN id END AS avatar_id, last_active_at, favorite_color, COALESCE(NULLIF(trim(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')), ''), name) AS name FROM users WHERE id = ?").get(peer);
     if (!user) return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
     await ensureMessageReadAt();
     await db().prepare("UPDATE direct_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL").run(account.id, peer);

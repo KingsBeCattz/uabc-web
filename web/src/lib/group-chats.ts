@@ -246,6 +246,7 @@ export async function groupMessagesFor(groupId: string, userId: string) {
     ${mediaJsonSelect("message", "chat_group_messages.id")},
     COALESCE(NULLIF(trim(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')), ''), users.name) AS sender_name,
     CASE WHEN users.avatar_data IS NOT NULL THEN users.id END AS sender_avatar_id,
+    users.favorite_color AS sender_favorite_color,
     CASE WHEN COALESCE(chat_group_messages.is_system, 0) = 1
       OR chat_group_messages.body GLOB 'Creó el grupo *'
       OR chat_group_messages.body GLOB 'Cambió el nombre del grupo *'

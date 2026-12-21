@@ -11,6 +11,7 @@ import { parseTicketPeer } from "@/lib/ticket-peer";
 import { parseGroupPeer } from "@/lib/group-peer";
 import { LevelBadge } from "@/components/level-badge";
 import { isEmojiOnlyText } from "@/lib/emoji-text";
+import { normalizeProfileAccent } from "@/lib/profile-accents";
 
 type Thread = {
   id: string;
@@ -35,6 +36,7 @@ type Message = {
   read_at: string | null;
   sender_name?: string;
   sender_avatar_id?: string | null;
+  sender_favorite_color?: string | null;
   is_system?: number;
 };
 
@@ -45,7 +47,7 @@ function groupAnnouncementText(message: Message) {
   const lowered = body.replace(/^(\p{L})/u, (character) => character.toLocaleLowerCase("es-MX"));
   return `${actor} ${lowered}`;
 }
-type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null };
+type Peer = { id: string; name: string; avatar_id: string | null; last_active_at: string | null; favorite_color?: string | null };
 type TicketInfo = {
   id: string;
   peer: string;
@@ -85,9 +87,10 @@ function GroupAvatar({ groupId, name, hasAvatar, large = false }: { groupId: str
   return <span className={`direct-messages-group-avatar${large ? " is-large" : ""}`} aria-hidden="true"><UsersRound size={large ? 20 : 16} /></span>;
 }
 
-export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0, onOpenFullProfile }: {
-  userId: string; viewerRole?: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number; onOpenFullProfile?: (userId: string) => void;
+export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0, onOpenFullProfile }: {
+  userId: string; viewerRole?: string; viewerAccent?: string | null; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number; onOpenFullProfile?: (userId: string) => void;
 }) {
+  const mineAccent = normalizeProfileAccent(viewerAccent);
   const canModerate = canModerateMessages(viewerRole);
   const staffTickets = canManageTickets(viewerRole);
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -519,22 +522,31 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           <Button variant="outline" size="sm" className="direct-messages-leave-group" isDisabled={groupBusy} onPress={() => void leaveGroup()}><LogOut size={14} aria-hidden="true" />Salir del grupo</Button>
         </div>
       </div> : <>
-      <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => {
+      <div className="direct-messages-thread" ref={threadScroll} style={{ ["--dm-mine-accent" as string]: mineAccent }}>{messages.map((message, index) => {
         const bodyText = message.body.trim();
         const emojiOnly = Boolean(bodyText) && isEmojiOnlyText(bodyText);
+        const mine = message.sender_id === userId;
+        const theirName = message.sender_name?.trim() || (!ticket && !group && !mine ? peerUser?.name : "") || "";
+        const theirAvatar = message.sender_avatar_id ?? (!ticket && !group && !mine ? peerUser?.avatar_id ?? null : null);
+        const theirAccent = normalizeProfileAccent(message.sender_favorite_color ?? (!ticket && !group && !mine ? peerUser?.favorite_color : null));
+        const showTheirIdentity = !mine && !message.is_system && Boolean(theirName || theirAvatar);
         return <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         {message.is_system ? <div className="direct-messages-announcement" role="status">
           <span>{groupAnnouncementText(message)}</span>
-        </div> : <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}${emojiOnly ? " is-emoji-only" : ""}`}>
-          {(ticket || group) && message.sender_id !== userId && message.sender_name && (
+        </div> : <div className={`direct-messages-entry${mine ? " is-mine" : " is-theirs"}`} style={!mine ? { ["--dm-accent" as string]: theirAccent } : undefined}>
+          {showTheirIdentity && <PersonAvatar name={theirName || "Usuario"} avatarId={theirAvatar} />}
+          <div className={`direct-messages-bubble${mine ? " is-mine" : ""}${emojiOnly ? " is-emoji-only" : ""}`}>
+          {showTheirIdentity && theirName && (
             group && onOpenFullProfile
-              ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(message.sender_id)}>{message.sender_name}</button>
-              : <strong className="direct-messages-sender">{message.sender_name}</strong>
+              ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(message.sender_id)}>{theirName}</button>
+              : !ticket && !group && onOpenFullProfile && peerUser
+                ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(peerUser.id)}>{theirName}</button>
+                : <strong className="direct-messages-sender">{theirName}</strong>
           )}
           {bodyText ? <p className={emojiOnly ? "is-emoji-only" : undefined}>{bodyText}</p> : null}
           {!ticketPeer && <MediaGallery json={message.media_json} />}
-          <div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{!ticket && !group && message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || message.sender_id === userId) && !group && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
+          <div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{!ticket && !group && mine && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || mine) && !group && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
           if (!window.confirm("¿Eliminar este mensaje?")) return;
           const response = await fetch(`/api/messages/${encodeURIComponent(message.id)}`, { method: "DELETE" });
           if (!response.ok) {
@@ -543,7 +555,8 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
             return;
           }
           setMessages((current) => current.filter((item) => item.id !== message.id));
-        })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>}
+        })()}><Trash2 size={12} aria-hidden="true" /></button>}</div></div>
+        </div>}
       </Fragment>;
       })}</div>
       {error && <p role="alert" className="direct-messages-error">{error}</p>}

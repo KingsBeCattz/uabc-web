@@ -210,7 +210,7 @@ html[data-app-theme="dark"] .dashboard-schedules-empty { color: var(--app-dark-t
 html[data-app-theme="dark"] .dashboard-schedules-empty-icon { color: var(--app-dark-green); }
 
 html[data-app-theme="dark"] :is(.direct-messages-bubble p:not(.is-emoji-only),.media-picker-preview,.media-gallery-files a,.media-emoji-grid button:hover,.media-emoji-grid button:focus-visible,.dashboard-ranking-search input,.dashboard-ranking-suggestions button) { background-color: var(--app-dark-raised); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .direct-messages-bubble.is-mine p:not(.is-emoji-only) { background: color-mix(in srgb, var(--app-dark-green) 42%, #1b2a20); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .direct-messages-bubble.is-mine p:not(.is-emoji-only) { background: color-mix(in srgb, var(--dm-mine-accent, var(--app-dark-green)) 55%, #1b2a20); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-bubble p.is-emoji-only { background: transparent; color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-status[data-seen="true"] { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .direct-messages-heading i[data-online="true"] { background: var(--app-dark-green); }
@@ -348,7 +348,7 @@ html[data-app-theme="dark"] .feed-mention-list { background: var(--app-dark-card
 html[data-app-theme="dark"] .feed-mention-list button { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-list button:hover { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .feed-md-code { background: var(--app-dark-raised); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .feed-mention { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .feed-mention { color: var(--post-accent, var(--app-dark-green)); }
 html[data-app-theme="dark"] .feed-mention-identity strong { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .feed-mention-identity small { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-composer-highlight { color: var(--app-dark-text); }
