@@ -30,6 +30,42 @@ function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
   </div>;
 }
 
+const imagePasteTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export function filesFromClipboard(data: DataTransfer | null | undefined): File[] {
+  if (!data) return [];
+  const found: File[] = [];
+  for (const item of Array.from(data.items ?? [])) {
+    if (item.kind !== "file" || !imagePasteTypes.has(item.type)) continue;
+    const file = item.getAsFile();
+    if (!file) continue;
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png";
+    found.push(file.name ? file : new File([file], `pegado-${Date.now()}.${extension}`, { type: file.type }));
+  }
+  if (found.length) return found;
+  return Array.from(data.files ?? []).filter((file) => imagePasteTypes.has(file.type));
+}
+
+export function mergeAttachedFiles(current: File[], incoming: File[]): { files: File[]; error?: string } {
+  if (!incoming.length) return { files: current };
+  const next = [...current, ...incoming];
+  if (next.length > 3) return { files: current, error: "Puedes adjuntar hasta tres archivos." };
+  if (next.some((file) => file.size > (file.type.startsWith("image/") ? 5_000_000 : 10_000_000))) {
+    return { files: current, error: "Las fotos admiten hasta 5 MB y los archivos hasta 10 MB." };
+  }
+  return { files: next };
+}
+
+export function pasteAttachedImages(event: { clipboardData: DataTransfer | null; preventDefault(): void }, current: File[], onChange: (files: File[]) => void): string | null {
+  const incoming = filesFromClipboard(event.clipboardData);
+  if (!incoming.length) return null;
+  event.preventDefault();
+  const result = mergeAttachedFiles(current, incoming);
+  if (result.error) return result.error;
+  onChange(result.files);
+  return null;
+}
+
 export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
   const [previews, setPreviews] = useState<string[]>([]);
   useEffect(() => {
@@ -49,11 +85,10 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
   const [error, setError] = useState("");
   const add = (selected: FileList | null) => {
     if (!selected) return;
-    const next = [...files, ...Array.from(selected)];
-    if (next.length > 3) { setError("Puedes adjuntar hasta tres archivos."); return; }
-    if (next.some(file => file.size > (file.type.startsWith("image/") ? 5_000_000 : 10_000_000))) { setError("Las fotos admiten hasta 5 MB y los archivos hasta 10 MB."); return; }
+    const result = mergeAttachedFiles(files, Array.from(selected));
+    if (result.error) { setError(result.error); return; }
     setError("");
-    onChange(next);
+    onChange(result.files);
   };
   return <div className={`media-picker${compact ? " is-compact" : ""}${inline ? " is-inline" : ""}`}>
     <div className="media-picker-actions">

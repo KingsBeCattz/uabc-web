@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, Card } from "@heroui/react";
 import { ArrowLeft, Camera, Check, ChevronDown, LifeBuoy, LogOut, MessageCircle, Plus, Send, Settings2, Trash2, UsersRound, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
+import { MediaFilesPicker, MediaGallery, pasteAttachedImages } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
 import { canManageTickets, canModerateMessages } from "@/lib/staff";
 import { parseTicketPeer } from "@/lib/ticket-peer";
@@ -509,7 +509,6 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           <Button variant="outline" size="sm" className="direct-messages-leave-group" isDisabled={groupBusy} onPress={() => void leaveGroup()}><LogOut size={14} aria-hidden="true" />Salir del grupo</Button>
         </div>
       </div> : <>
-      {group && <button type="button" className="direct-messages-ticket-banner is-button" onClick={() => void openGroupSettings()}><UsersRound size={14} aria-hidden="true" /><span>{group.member_count} {group.member_count === 1 ? "miembro" : "miembros"} · Ajustes</span></button>}
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
@@ -550,6 +549,11 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
               aria-label="Mensaje"
               value={draft}
               onChange={event => setDraft(event.target.value)}
+              onPaste={(event) => {
+                if (ticketPeer) return;
+                const pasteError = pasteAttachedImages(event, files, setFiles);
+                if (pasteError) setError(pasteError);
+              }}
               maxLength={2000}
               placeholder={ticket ? "Responder al ticket" : group ? "Mensaje al grupo" : "Escribe un mensaje"}
             />
