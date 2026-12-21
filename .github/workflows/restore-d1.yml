@@ -33,6 +33,6 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - name: Restore D1 from Time Travel
-        run: npx wrangler d1 time-travel restore uabc-app --timestamp="${{ inputs.timestamp }}" --remote
+        run: npx wrangler d1 time-travel restore uabc-app --timestamp="${{ inputs.timestamp }}"
       - name: Re-apply migrations after restore
         run: npx wrangler d1 migrations apply uabc-app --remote
