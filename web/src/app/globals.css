@@ -110,7 +110,6 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-group-composer { display: grid; gap: 10px; margin: 0 8px 12px; padding: 12px; border: 1px solid #e3e8e4; border-radius: 14px; background: #f8fbf9; }
 .direct-messages-group-composer > strong { color: #202420; font-size: 13px; }
 .direct-messages-group-composer > input { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid #dce4dd; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; }
-.direct-messages-ticket-banner.is-button { width: calc(100% - 16px); margin: 8px 8px 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .direct-messages-group-settings-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; background: #fff; }
 .direct-messages-group-settings-head { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; border-bottom: 1px solid #e9eee9; }
 .direct-messages-group-settings-head > div { display: grid; gap: 2px; min-width: 0; }
