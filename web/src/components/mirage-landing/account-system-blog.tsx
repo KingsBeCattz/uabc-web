@@ -363,7 +363,7 @@ export function AccountSystemBlog() {
       <div className="ab-closer">
         <p>Eso es todo lo que pide el registro. La contraseña de la universidad no entra en ningún paso.</p>
         <p>
-          Estamos trabajando para ofrecer la mejor experiencia a los estudiantes de todas las carreras, de todas las facultades y de todos los campus. Antes de difundir información que pueda dañar el proyecto,{" "}
+          Todos los miembros del equipo somos estudiantes de UABC y estamos trabajando para ofrecer la mejor experiencia a los estudiantes de todas las carreras, de todas las facultades y de todos los campus. Antes de difundir información que pueda dañar el proyecto,{" "}
           <a href="https://discord.gg/uabc" rel="noopener noreferrer" target="_blank">contáctanos</a>
           {" "}para resolver tus dudas.
         </p>
