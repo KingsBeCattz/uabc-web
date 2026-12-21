@@ -10,6 +10,7 @@ import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
+import { FeedMarkdown } from "@/components/feed-markdown";
 import type { ProfileSuggestion } from "@/components/profile-wall";
 import { isProfileAccent } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
@@ -285,7 +286,7 @@ export function PublicProfilePage({
               <LevelBadge xp={profile.xp ?? 0} />
             </div>
             {profile.handle && <span className="profile-wall-handle">@{profile.handle}</span>}
-            {profile.bio && <p className="profile-wall-bio">{profile.bio}</p>}
+            {profile.bio && <p className="profile-wall-bio"><FeedMarkdown body={profile.bio} onOpenProfile={openPerson} /></p>}
             <ul className="profile-wall-meta">
               {profile.campus && <li><MapPin size={15} aria-hidden="true" /><span>{profile.campus}</span></li>}
               {profile.career && <li><GraduationCap size={15} aria-hidden="true" /><span>{profile.career}</span></li>}

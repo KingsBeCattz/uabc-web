@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Button, Popover } from "@heroui/react";
 import { BadgeCheck, GraduationCap, Link2, MapPin, MessageCircle, UserPlus, UserRound } from "lucide-react";
+import { FeedMarkdown } from "@/components/feed-markdown";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
@@ -90,7 +91,7 @@ export function FeedProfilePreview({ userId, anchor, viewerId, onClose, onMessag
               <Avatar className="feed-profile-avatar" size="lg"><Avatar.Image src={shown.has_avatar ? `/api/auth/avatar?user=${encodeURIComponent(shown.id)}` : defaultAvatarFor(shown.name)} alt="" /><Avatar.Fallback><UserRound size={24} aria-hidden="true" /></Avatar.Fallback></Avatar>
             </div>
             <div className="feed-profile-identity"><strong>{shown.name}</strong>{shown.handle && <span>@{shown.handle}</span>}</div>
-            {shown.bio && <p className="feed-profile-bio">{shown.bio}</p>}
+            {shown.bio && <p className="feed-profile-bio"><FeedMarkdown body={shown.bio} onOpenProfile={(id) => { onClose(); onOpenFullProfile(id); }} /></p>}
             {(shown.campus || shown.career || showsStaffBadge(shown.role) || shown.website) && <ul className="feed-profile-meta">
               {shown.campus && <li><MapPin size={14} aria-hidden="true" /><span>{shown.campus}</span></li>}
               {shown.career && <li><GraduationCap size={14} aria-hidden="true" /><span>{shown.career}</span></li>}

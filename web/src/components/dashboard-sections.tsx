@@ -4,13 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Avatar, Button, Card, EmptyState, Typography } from "@heroui/react";
 import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MessageSquare, Store, UserRound, Utensils } from "lucide-react";
+import { FeedMarkdown } from "@/components/feed-markdown";
 import type { FeedPostRow, MarketplaceItemRow, ReviewRow, SupportTicketRow } from "@/lib/db";
 
 export type DashboardAccount = { id: string; email: string; name: string; campus: string | null; faculty: string | null; career: string | null; bio: string | null; savedPlans: number; role: string };
 
 export function ProfileSection({ account, username, hasAvatar, items }: { account: DashboardAccount; username: string; hasAvatar: boolean; items: MarketplaceItemRow[] }) {
   return <div className="dashboard-section-stack">
-    <Card className="dashboard-profile-card"><Avatar size="lg">{hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar><div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <p>{account.bio}</p>}</div></Card>
+    <Card className="dashboard-profile-card"><Avatar size="lg">{hasAvatar && <Avatar.Image src="/api/auth/avatar" alt="" />}<Avatar.Fallback><UserRound size={28} /></Avatar.Fallback></Avatar><div><Typography type="h2">{account.name}</Typography><Typography type="body-sm" color="muted">@{username}</Typography>{account.bio && <p><FeedMarkdown body={account.bio} /></p>}</div></Card>
     <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Tu información</Typography><dl><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div><div><dt>Unidad académica</dt><dd>{account.faculty ?? "Sin elegir"}</dd></div><div><dt>Carrera</dt><dd>{account.career ?? "Sin elegir"}</dd></div></dl></Card><Card className="dashboard-info-card"><Typography type="h3">Tu actividad</Typography><p><CalendarDays size={17} />{account.savedPlans} horarios guardados</p><p><Store size={17} />{items.filter((item) => item.user_id === account.id).length} artículos publicados</p><Link href="/dashboard/horarios" className="dashboard-text-link">Ver mis horarios →</Link></Card></div>
   </div>;
 }

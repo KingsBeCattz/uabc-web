@@ -8,6 +8,7 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
+import { FeedMarkdown } from "@/components/feed-markdown";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { isProfileAccent } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
@@ -271,7 +272,7 @@ export function ProfileWall({
             <LevelBadge xp={account.xp ?? 0} />
           </div>
           <span className="profile-wall-handle">@{username}</span>
-          {account.bio && <p className="profile-wall-bio">{account.bio}</p>}
+          {account.bio && <p className="profile-wall-bio"><FeedMarkdown body={account.bio} onOpenProfile={openPerson} /></p>}
           <ul className="profile-wall-meta">
             {showCampus && <li><MapPin size={15} aria-hidden="true" /><span>{account.campus}</span></li>}
             {showCareer && <li><GraduationCap size={15} aria-hidden="true" /><span>{account.career}</span></li>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, Button, Dropdown } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -12,7 +12,8 @@ import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery, pasteAttachedImages } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { campuses, faculties } from "@/lib/faculty-catalog";
-import { firstHttpUrl, splitFeedMarkdown, splitRichText, type FeedMdPart } from "@/lib/feed-links";
+import { firstHttpUrl } from "@/lib/feed-links";
+import { FeedMarkdown } from "@/components/feed-markdown";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
@@ -199,56 +200,7 @@ function visiblePostBody(body: string, mediaJson?: string | null) {
 }
 
 function PostText({ body, onOpenProfile }: { body: string; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
-  function mentionButton(value: string, key: string | number) {
-    return <button type="button" className="feed-mention" key={key} aria-label={`Ver perfil de ${value}`} onClick={async event => {
-      event.preventDefault();
-      event.stopPropagation();
-      const anchor = event.currentTarget;
-      const handle = value.slice(1);
-      try {
-        const response = await fetch(`/api/users/search?q=${encodeURIComponent(handle)}&exact=1`);
-        if (!response.ok) return;
-        const result = await response.json() as { users: { id: string; handle: string | null }[] };
-        const user = result.users.find(entry => entry.handle?.toLowerCase() === handle.toLowerCase()) ?? result.users[0];
-        if (user) onOpenProfile(user.id, anchor);
-      } catch {
-        /* ignore lookup failures */
-      }
-    }}>{value}</button>;
-  }
-
-  function renderRich(parts: ReturnType<typeof splitRichText>, keyPrefix: string): ReactNode[] {
-    return parts.map((part, index) => {
-      const key = `${keyPrefix}-${index}`;
-      if (part.type === "mention") return mentionButton(part.value, key);
-      if (part.type === "url") {
-        return <a key={key} className="feed-link" href={part.href} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{part.value}</a>;
-      }
-      return <Fragment key={key}>{part.value}</Fragment>;
-    });
-  }
-
-  function renderMarkdown(parts: FeedMdPart[]): ReactNode[] {
-    return parts.map((part, index) => {
-      if (part.type === "mention") return mentionButton(part.value, index);
-      if (part.type === "url") {
-        return <a key={index} className="feed-link" href={part.href} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()}>{part.value}</a>;
-      }
-      if (part.type === "code") return <code className="feed-md-code" key={index}>{part.value}</code>;
-      if (part.type === "strong") {
-        return <strong className="feed-md-strong" key={index}>{renderRich(splitRichText(part.value), `s${index}`)}</strong>;
-      }
-      if (part.type === "em") {
-        return <em className="feed-md-em" key={index}>{renderRich(splitRichText(part.value), `e${index}`)}</em>;
-      }
-      if (part.type === "strike") {
-        return <s className="feed-md-strike" key={index}>{renderRich(splitRichText(part.value), `k${index}`)}</s>;
-      }
-      return <Fragment key={index}>{part.value}</Fragment>;
-    });
-  }
-
-  return <>{renderMarkdown(splitFeedMarkdown(body))}</>;
+  return <FeedMarkdown body={body} onOpenProfile={onOpenProfile} />;
 }
 
 type LinkPreviewData = {
