@@ -62,9 +62,8 @@ function normalizeRow(table, row) {
   if (Object.prototype.hasOwnProperty.call(next, "body") && String(next.body ?? "").length === 0) {
     next.body = " ";
   }
-  // Drop marketplace item FK if the listed item may not exist in the restored DB.
-  if (table === "direct_messages" && next.item_id) {
-    // keep item_id; one-by-one apply will retry without it on FK failure
+  for (const key of ["parent_id", "item_id", "schedule_id", "staff_pinned_by", "pinned_at", "staff_pinned_at", "staff_pinned_until"]) {
+    if (Object.prototype.hasOwnProperty.call(next, key) && next[key] === "") next[key] = null;
   }
   return next;
 }
@@ -165,8 +164,8 @@ console.log(`Restoring interim wiped window bookmark ${interimBookmark}…`);
 run(["d1", "time-travel", "restore", dbName, `--bookmark=${interimBookmark}`]);
 
 const interimCounts = {};
-/** @type {{ table: string, sql: string, row: Record<string, unknown> }[]} */
-const jobs = [];
+/** @type {Record<string, Record<string, unknown>[]>} */
+const collected = {};
 
 for (const table of timedTables) {
   const sql = `SELECT * FROM ${table} WHERE created_at >= '${windowStart}'`;
@@ -183,7 +182,74 @@ for (const table of timedTables) {
     }
   }
   if (table === "feed_comments") rows = sortComments(rows);
+  collected[table] = rows;
   interimCounts[table] = rows.length;
+}
+
+// Pull parent posts/users referenced by in-window comments/likes/messages even if older.
+function ids(rows, key) {
+  return [...new Set((rows || []).map((row) => row[key]).filter(Boolean).map(String))];
+}
+
+const neededPostIds = [
+  ...ids(collected.feed_comments, "post_id"),
+  ...ids(collected.feed_likes, "post_id"),
+  ...ids(collected.feed_mentions, "post_id"),
+  ...ids(collected.feed_reports, "post_id"),
+  ...ids((collected.media_attachments || []).filter((row) => row.owner_type === "post"), "owner_id"),
+];
+const existingPostIds = new Set(ids(collected.feed_posts, "id"));
+const missingPostIds = neededPostIds.filter((id) => !existingPostIds.has(id));
+if (missingPostIds.length) {
+  const list = missingPostIds.map((id) => `'${id.replaceAll("'", "''")}'`).join(",");
+  const extraPosts = fetchRows(`SELECT * FROM feed_posts WHERE id IN (${list})`);
+  collected.feed_posts = [...(collected.feed_posts || []), ...extraPosts];
+  interimCounts.feed_posts_extra = extraPosts.length;
+  console.log(`Fetched ${extraPosts.length} referenced feed_posts outside the time window`);
+}
+
+const neededUserIds = [
+  ...ids(collected.users, "id"),
+  ...ids(collected.feed_posts, "user_id"),
+  ...ids(collected.feed_comments, "user_id"),
+  ...ids(collected.feed_likes, "user_id"),
+  ...ids(collected.feed_comment_likes, "user_id"),
+  ...ids(collected.direct_messages, "sender_id"),
+  ...ids(collected.direct_messages, "recipient_id"),
+  ...ids(collected.friendships, "requester_id"),
+  ...ids(collected.friendships, "addressee_id"),
+  ...ids(collected.xp_awards, "user_id"),
+];
+const existingUserIds = new Set(ids(collected.users, "id"));
+const missingUserIds = neededUserIds.filter((id) => !existingUserIds.has(id));
+if (missingUserIds.length) {
+  const list = missingUserIds.map((id) => `'${id.replaceAll("'", "''")}'`).join(",");
+  const extraUsers = fetchRows(`SELECT * FROM users WHERE id IN (${list})`);
+  collected.users = [...(collected.users || []), ...extraUsers];
+  interimCounts.users_extra = extraUsers.length;
+  console.log(`Fetched ${extraUsers.length} referenced users outside the time window`);
+}
+
+// Parent comments referenced by in-window replies/likes.
+const neededCommentIds = [
+  ...ids(collected.feed_comments, "parent_id"),
+  ...ids(collected.feed_comment_likes, "comment_id"),
+  ...ids((collected.media_attachments || []).filter((row) => row.owner_type === "comment"), "owner_id"),
+];
+const existingCommentIds = new Set(ids(collected.feed_comments, "id"));
+const missingCommentIds = neededCommentIds.filter((id) => !existingCommentIds.has(id));
+if (missingCommentIds.length) {
+  const list = missingCommentIds.map((id) => `'${id.replaceAll("'", "''")}'`).join(",");
+  const extraComments = fetchRows(`SELECT * FROM feed_comments WHERE id IN (${list})`);
+  collected.feed_comments = sortComments([...(collected.feed_comments || []), ...extraComments]);
+  interimCounts.feed_comments_extra = extraComments.length;
+  console.log(`Fetched ${extraComments.length} referenced feed_comments outside the time window`);
+}
+
+/** @type {{ table: string, sql: string, row: Record<string, unknown> }[]} */
+const jobs = [];
+for (const table of timedTables) {
+  const rows = collected[table] || [];
   for (const row of rows) jobs.push({ table, sql: insertSql(table, row), row });
 }
 
@@ -230,13 +296,29 @@ for (const job of jobs) {
     const withoutItem = { ...job.row, item_id: null };
     attempt = applyOne(insertSql(job.table, withoutItem));
   }
+  if (!attempt.ok && job.table === "feed_comments" && job.row.parent_id) {
+    console.warn(`Retry feed_comments ${job.row.id} without parent_id`);
+    attempt = applyOne(insertSql(job.table, { ...job.row, parent_id: null }));
+  }
   if (attempt.ok) {
     summary.applied += 1;
-    console.log(`OK ${job.table}`);
+    console.log(`OK ${job.table} ${job.row.id || job.row.event_key || ""}`);
   } else {
     summary.skipped += 1;
-    summary.errors.push({ table: job.table, message: attempt.message.slice(0, 240) });
-    console.warn(`SKIP ${job.table}: ${attempt.message.slice(0, 180)}`);
+    summary.errors.push({
+      table: job.table,
+      id: job.row.id || job.row.event_key || null,
+      post_id: job.row.post_id || null,
+      parent_id: job.row.parent_id || null,
+      user_id: job.row.user_id || null,
+      message: attempt.message.slice(0, 240),
+    });
+    console.warn(`SKIP ${job.table} ${JSON.stringify({
+      id: job.row.id,
+      post_id: job.row.post_id,
+      parent_id: job.row.parent_id,
+      user_id: job.row.user_id,
+    })}: ${attempt.message.slice(0, 180)}`);
   }
 }
 
