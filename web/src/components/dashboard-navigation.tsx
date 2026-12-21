@@ -420,7 +420,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     </div>
     <div className="dashboard-message-dock" data-open={messagesOpen} data-dock-size={messageDockSize}>
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
-        <DirectMessages userId={account.id} viewerRole={account.role} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} />
+        <DirectMessages userId={account.id} viewerRole={account.role} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} onOpenFullProfile={openFullProfile} />
       </div>
       {unreadMessages > 0 && !messagesOpen && messageDockSize === "compact" && <span className="dashboard-message-badge" aria-label={`${unreadMessages} conversaciones sin leer`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
     </div>

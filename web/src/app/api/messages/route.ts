@@ -7,6 +7,8 @@ import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "
 import { batch } from "@/lib/platform";
 import { canManageTickets } from "@/lib/staff";
 import { canAccessTicket, ensureTicketOpenerMessage, parseTicketPeer, supportTicketById, ticketPeerId, ticketPeerPrefix } from "@/lib/support-tickets";
+import { parseGroupPeer, groupPeerId } from "@/lib/group-peer";
+import { groupInfoFor, groupMessagesFor, groupThreadsForUser, postGroupMessage } from "@/lib/group-chats";
 
 export const runtime = "nodejs";
 
@@ -41,7 +43,7 @@ type ThreadRow = {
   message_id: string;
   body: string;
   created_at: string;
-  kind: "dm" | "ticket";
+  kind: "dm" | "ticket" | "group";
   ticket_number?: number;
   ticket_status?: "open" | "closed";
   media_json?: string;
@@ -88,6 +90,23 @@ export async function GET(request: Request) {
   if (!account) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
   const peer = new URL(request.url).searchParams.get("peer");
   const ticketId = parseTicketPeer(peer);
+
+  const groupId = parseGroupPeer(peer);
+  if (groupId) {
+    const group = await groupInfoFor(groupId, account.id);
+    if (!group) return NextResponse.json({ error: "Grupo no encontrado." }, { status: 404 });
+    const messages = await groupMessagesFor(groupId, account.id);
+    return NextResponse.json({
+      group,
+      user: {
+        id: group.peer,
+        name: group.name,
+        avatar_id: null,
+        last_active_at: null,
+      },
+      messages: messages ?? [],
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
 
   if (ticketId) {
     const ticket = await supportTicketById(ticketId);
@@ -155,7 +174,8 @@ export async function GET(request: Request) {
     ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 50`).all(account.id, account.id, account.id, account.id, account.id) as ThreadRow[];
 
   const tickets = await ticketThreadsFor(account.id, canManageTickets(account.role));
-  const threads = [...dmThreads, ...tickets]
+  const groups = await groupThreadsForUser(account.id);
+  const threads = [...dmThreads, ...tickets, ...groups]
     .sort((left, right) => right.created_at.localeCompare(left.created_at) || right.message_id.localeCompare(left.message_id))
     .slice(0, 50);
 
@@ -205,6 +225,23 @@ export async function POST(request: Request) {
       ["INSERT INTO support_ticket_reads (ticket_id, user_id, last_read_message_id) VALUES (?, ?, ?) ON CONFLICT(ticket_id, user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id", ticketId, account.id, id],
     ]);
     return NextResponse.json({ id, peer: ticketPeerId(ticketId) }, { status: 201 });
+  }
+
+  const groupId = parseGroupPeer(recipient);
+  if (groupId) {
+    if ((!body && !media.length) || body.length > 2000) return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
+    try {
+      const id = await postGroupMessage(groupId, account.id, body || " ");
+      try { await saveMedia("message", id, account.id, media); }
+      catch (error) {
+        await db().prepare("DELETE FROM chat_group_messages WHERE id = ? AND sender_id = ?").run(id, account.id);
+        if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
+        throw error;
+      }
+      return NextResponse.json({ id, peer: groupPeerId(groupId) }, { status: 201 });
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "No pudimos enviar el mensaje." }, { status: 400 });
+    }
   }
 
   if (!recipient || recipient === account.id || (!body && !media.length) || body.length > 2000)

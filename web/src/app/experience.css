@@ -426,6 +426,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .marketplace-product-description { margin: 0; padding: 0 16px 12px; color: #526057; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .marketplace-product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding: 0 16px 16px; }
 .marketplace-product-bottom > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: #6c786f; font-size: 12px; }
+.marketplace-owner-actions { display: inline-flex; align-items: center; gap: 8px; }
+.marketplace-replace-photos { display: inline-flex; align-items: center; gap: 8px; color: #48554c; font-size: 13px; }
 .marketplace-contact { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 1px solid var(--uabc-green); border-radius: 16px; color: var(--uabc-green); font-size: 13px; font-weight: 600; }
 .marketplace-contact:hover { background: #f3f8f5; }
 .marketplace-sample-label { color: #7a847c; font-size: 12px; }

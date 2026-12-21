@@ -2,12 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Avatar, Button, Card } from "@heroui/react";
-import { ArrowLeft, ChevronDown, LifeBuoy, MessageCircle, Send, Trash2, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, LifeBuoy, MessageCircle, Send, Trash2, UserRound, UsersRound } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { MediaFilesPicker, MediaGallery } from "@/components/media-attachments";
 import { playMessageTone, unlockMessageTone } from "@/lib/message-tone";
 import { canManageTickets, canModerateMessages } from "@/lib/staff";
 import { parseTicketPeer } from "@/lib/ticket-peer";
+import { parseGroupPeer } from "@/lib/group-peer";
+import { LevelBadge } from "@/components/level-badge";
 
 type Thread = {
   id: string;
@@ -18,9 +20,10 @@ type Thread = {
   message_id: string;
   body: string;
   created_at: string;
-  kind?: "dm" | "ticket";
+  kind?: "dm" | "ticket" | "group";
   ticket_number?: number;
   ticket_status?: "open" | "closed";
+  media_json?: string;
 };
 type Message = {
   id: string;
@@ -43,6 +46,8 @@ type TicketInfo = {
   requester_handle: string | null;
   requester_id: string;
 };
+type GroupInfo = { id: string; peer: string; name: string; created_by: string; member_count: number };
+type FriendOption = { id: string; name: string; username: string | null; avatar_id: string | null; xp: number };
 
 function dateOf(value: string): Date {
   return new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
@@ -62,8 +67,8 @@ function PersonAvatar({ name, avatarId, large = false }: { name: string; avatarI
   return <Avatar size={large ? "md" : "sm"} className={`direct-message-avatar${large ? " is-large" : ""}`}><Avatar.Image src={avatarId ? `/api/auth/avatar?user=${encodeURIComponent(avatarId)}` : defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} /></Avatar.Fallback></Avatar>;
 }
 
-export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0 }: {
-  userId: string; viewerRole?: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number;
+export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnreadChange, open, onToggle, unreadCount = 0, onOpenFullProfile }: {
+  userId: string; viewerRole?: string; peer: string | null; onPeerChange: (peer: string | null) => void; onUnreadChange: (count: number) => void; open: boolean; onToggle: () => void; unreadCount?: number; onOpenFullProfile?: (userId: string) => void;
 }) {
   const canModerate = canModerateMessages(viewerRole);
   const staffTickets = canManageTickets(viewerRole);
@@ -71,11 +76,17 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
   const [messages, setMessages] = useState<Message[]>([]);
   const [peerUser, setPeerUser] = useState<Peer | null>(null);
   const [ticket, setTicket] = useState<TicketInfo | null>(null);
+  const [group, setGroup] = useState<GroupInfo | null>(null);
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [creatingGroup, setCreatingGroup] = useState(false);
+  const [groupName, setGroupName] = useState("");
+  const [friends, setFriends] = useState<FriendOption[]>([]);
+  const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [groupBusy, setGroupBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const threadScroll = useRef<HTMLDivElement>(null);
   const activePeer = useRef<string | null>(peer);
@@ -89,6 +100,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
   activeOpen.current = open;
   onUnreadRef.current = onUnreadChange;
   const ticketPeer = Boolean(parseTicketPeer(peer));
+  const groupPeer = Boolean(parseGroupPeer(peer));
 
   function updateUnread(nextThreads: Thread[]) {
     const firstPass = !initialized.current;
@@ -154,6 +166,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
     if (!peer) return;
     setPeerUser(null);
     setTicket(null);
+    setGroup(null);
     setMessages([]);
     lastThreadMessage.current = null;
     let current = true;
@@ -166,6 +179,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
           setMessages(data.messages);
           setPeerUser(data.user);
           setTicket(data.ticket ?? null);
+          setGroup(data.group ?? null);
           setError("");
         }
       } catch { if (current) setError("No pudimos cargar la conversación."); }
@@ -250,37 +264,94 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
     }
   }
 
+  async function openGroupComposer() {
+    setCreatingGroup(true);
+    setError("");
+    setGroupName("");
+    setSelectedFriends([]);
+    try {
+      const response = await fetch("/api/messages/groups", { cache: "no-store" });
+      const result = await response.json().catch(() => null) as { friends?: FriendOption[]; error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos cargar tus amigos.");
+      setFriends(result?.friends ?? []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No pudimos cargar tus amigos.");
+      setCreatingGroup(false);
+    }
+  }
+
+  async function createGroup() {
+    if (groupBusy) return;
+    setGroupBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/messages/groups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: groupName, memberIds: selectedFriends }),
+      });
+      const result = await response.json().catch(() => null) as { group?: GroupInfo; error?: string } | null;
+      if (!response.ok || !result?.group) throw new Error(result?.error ?? "No pudimos crear el grupo.");
+      setCreatingGroup(false);
+      onPeerChange(result.group.peer);
+      const recent = await fetch("/api/messages", { cache: "no-store" });
+      if (recent.ok) {
+        const next = (await recent.json()).threads as Thread[];
+        setThreads(next);
+        updateUnread(next);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No pudimos crear el grupo.");
+    } finally {
+      setGroupBusy(false);
+    }
+  }
+
   const activity = peerUser?.last_active_at
     ? now - dateOf(peerUser.last_active_at).getTime() < 120_000 ? "Activo ahora" : `Activo ${timeAgo(peerUser.last_active_at, now)}`
     : ticket
       ? `${ticket.status === "open" ? "Abierto" : "Cerrado"} · ${ticket.subject}`
-      : "Sin actividad reciente";
+      : group
+        ? `${group.member_count} ${group.member_count === 1 ? "miembro" : "miembros"}`
+        : "Sin actividad reciente";
   const activeNow = activity === "Activo ahora";
-  const headingName = ticket ? `Ticket #${ticket.ticket_number}` : (peerUser?.name ?? "Conversación");
+  const headingName = ticket ? `Ticket #${ticket.ticket_number}` : group ? group.name : (peerUser?.name ?? "Conversación");
   const headingDetail = ticket
     ? `${ticket.status === "open" ? "Abierto" : "Cerrado"}${staffTickets ? ` · ${ticket.requester}` : ""}`
     : activity;
+  const canOpenPeerProfile = Boolean(onOpenFullProfile && peerUser && !ticketPeer && !groupPeer);
 
   return <Card className="direct-messages" aria-label="Mensajes">
     <header className="direct-messages-header">
       <button type="button" className="direct-messages-mobile-toggle" aria-label="Abrir mensajes" onClick={onToggle}><MessageCircle size={21} strokeWidth={1.8} aria-hidden="true" /></button>
       {peer ? <>
         <Button variant="ghost" size="sm" isIconOnly aria-label="Volver a conversaciones" onPress={() => onPeerChange(null)}><ArrowLeft size={18} /></Button>
-        {ticket ? <span className="direct-messages-ticket-icon" aria-hidden="true"><LifeBuoy size={18} /></span> : <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />}
-        <span className="direct-messages-heading"><strong>{headingName}</strong><small>{ticket ? null : <i data-online={activeNow} />}{headingDetail}</small></span>
+        {ticket ? <span className="direct-messages-ticket-icon" aria-hidden="true"><LifeBuoy size={18} /></span>
+          : group ? <span className="direct-messages-group-avatar" aria-hidden="true"><UsersRound size={18} /></span>
+          : canOpenPeerProfile
+            ? <button type="button" className="direct-messages-profile-trigger" aria-label={`Ver perfil de ${peerUser?.name ?? "usuario"}`} onClick={() => onOpenFullProfile?.(peerUser!.id)}><PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} /></button>
+            : <PersonAvatar name={peerUser?.name ?? "Usuario"} avatarId={peerUser?.avatar_id ?? null} />}
+        {canOpenPeerProfile
+          ? <button type="button" className="direct-messages-heading is-button" onClick={() => onOpenFullProfile?.(peerUser!.id)}><strong>{headingName}</strong><small><i data-online={activeNow} />{headingDetail}</small></button>
+          : <span className="direct-messages-heading"><strong>{headingName}</strong><small>{ticket || group ? null : <i data-online={activeNow} />}{headingDetail}</small></span>}
         {ticket && staffTickets && <Button variant="ghost" size="sm" className="direct-messages-ticket-status" isDisabled={statusBusy} onPress={() => void toggleTicketStatus()}>{ticket.status === "open" ? "Cerrar" : "Reabrir"}</Button>}
         <Button variant="ghost" size="sm" isIconOnly className="direct-messages-chat-toggle" aria-label={open ? "Cerrar mensajes" : "Abrir mensajes"} aria-expanded={open} onPress={onToggle}><ChevronDown size={19} /></Button>
       </> : <button type="button" className="direct-messages-toggle" aria-label={open ? "Cerrar mensajes" : unreadCount > 0 ? `Abrir mensajes, ${unreadCount} sin leer` : "Abrir mensajes"} aria-expanded={open} onClick={onToggle}><MessageCircle size={19} strokeWidth={1.8} aria-hidden="true" /><strong>Mensajes</strong>{unreadCount > 0 && !open && <span className="direct-messages-unread" aria-hidden="true">{unreadCount > 9 ? "9+" : unreadCount}</span>}<span className="direct-messages-toggle-spacer" aria-hidden="true" /><ChevronDown size={19} className="direct-messages-chevron" aria-hidden="true" /></button>}
     </header>
-    {peer ? <section className="direct-messages-chat" aria-label={ticket ? `Ticket #${ticket.ticket_number}` : peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
+    {peer ? <section className="direct-messages-chat" aria-label={ticket ? `Ticket #${ticket.ticket_number}` : group ? `Grupo ${group.name}` : peerUser ? `Chat con ${peerUser.name}` : "Chat"} aria-hidden={!open} inert={!open}>
       {ticket && <div className="direct-messages-ticket-banner"><LifeBuoy size={14} aria-hidden="true" /><span>Ticket #{ticket.ticket_number} · {ticket.subject}</span></div>}
+      {group && <div className="direct-messages-ticket-banner"><UsersRound size={14} aria-hidden="true" /><span>{group.member_count} {group.member_count === 1 ? "miembro" : "miembros"}</span></div>}
       <div className="direct-messages-thread" ref={threadScroll}>{messages.map((message, index) => <Fragment key={message.id}>
         {(index === 0 || dateOf(messages[index - 1].created_at).toDateString() !== dateOf(message.created_at).toDateString()) && <div className="direct-messages-date">{new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" }).format(dateOf(message.created_at))}</div>}
         <div className={`direct-messages-bubble${message.sender_id === userId ? " is-mine" : ""}`}>
-          {ticket && message.sender_id !== userId && message.sender_name && <strong className="direct-messages-sender">{message.sender_name}</strong>}
-          <p>{message.body}</p>
+          {(ticket || group) && message.sender_id !== userId && message.sender_name && (
+            group && onOpenFullProfile
+              ? <button type="button" className="direct-messages-sender is-button" onClick={() => onOpenFullProfile(message.sender_id)}>{message.sender_name}</button>
+              : <strong className="direct-messages-sender">{message.sender_name}</strong>
+          )}
+          {message.body.trim() ? <p>{message.body.trim()}</p> : null}
           {!ticketPeer && <MediaGallery json={message.media_json} />}
-          <div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{!ticket && message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || message.sender_id === userId) && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
+          <div className="direct-messages-meta"><time dateTime={message.created_at}>{new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" }).format(dateOf(message.created_at))}</time>{!ticket && !group && message.sender_id === userId && <span className="direct-messages-status" data-seen={Boolean(message.read_at)}>{message.read_at ? "Visto" : "Enviado"}</span>}{(canModerate || message.sender_id === userId) && !group && <button type="button" className="direct-messages-delete" aria-label="Eliminar mensaje" onClick={() => void (async () => {
           if (!window.confirm("¿Eliminar este mensaje?")) return;
           const response = await fetch(`/api/messages/${encodeURIComponent(message.id)}`, { method: "DELETE" });
           if (!response.ok) {
@@ -311,7 +382,7 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
               value={draft}
               onChange={event => setDraft(event.target.value)}
               maxLength={2000}
-              placeholder={ticket ? "Responder al ticket" : "Escribe un mensaje"}
+              placeholder={ticket ? "Responder al ticket" : group ? "Mensaje al grupo" : "Escribe un mensaje"}
             />
             <Button type="submit" variant="primary" isIconOnly aria-label="Enviar mensaje" isDisabled={(!draft.trim() && !files.length) || sending}>
               <Send size={17} />
@@ -320,11 +391,34 @@ export function DirectMessages({ userId, viewerRole, peer, onPeerChange, onUnrea
         </form>
       )}
     </section> : <section className="direct-messages-list" aria-label="Conversaciones" aria-hidden={!open} inert={!open}>
-      {threads.length ? threads.map(thread => <button key={thread.id} type="button" className={thread.kind === "ticket" || thread.id.startsWith("ticket:") ? "is-ticket" : undefined} onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
+      <div className="direct-messages-list-tools">
+        <Button variant="secondary" size="sm" className="direct-messages-new-group" onPress={() => void openGroupComposer()}><UsersRound size={15} aria-hidden="true" />Nuevo grupo</Button>
+      </div>
+      {creatingGroup && <div className="direct-messages-group-composer">
+        <strong>Nuevo grupo con amigos</strong>
+        <label className="sr-only" htmlFor="direct-messages-group-name">Nombre del grupo</label>
+        <input id="direct-messages-group-name" value={groupName} maxLength={60} placeholder="Nombre del grupo" onChange={(event) => setGroupName(event.target.value)} />
+        <div className="direct-messages-friend-picker" role="group" aria-label="Amigos para el grupo">
+          {friends.length ? friends.map((friend) => {
+            const selected = selectedFriends.includes(friend.id);
+            return <button type="button" key={friend.id} className="direct-messages-friend-option" data-selected={selected || undefined} aria-pressed={selected} onClick={() => setSelectedFriends((current) => selected ? current.filter((id) => id !== friend.id) : [...current, friend.id])}>
+              <PersonAvatar name={friend.name} avatarId={friend.avatar_id} />
+              <span><strong>{friend.name}<LevelBadge xp={friend.xp ?? 0} /></strong>{friend.username ? <small>@{friend.username}</small> : null}</span>
+            </button>;
+          }) : <p className="direct-messages-group-empty">Agrega amigos para crear un grupo.</p>}
+        </div>
+        <div className="direct-messages-group-actions">
+          <Button variant="outline" size="sm" onPress={() => setCreatingGroup(false)}>Cancelar</Button>
+          <Button variant="primary" size="sm" isDisabled={groupBusy || !groupName.trim() || selectedFriends.length < 1} onPress={() => void createGroup()}>{groupBusy ? "Creando…" : "Crear grupo"}</Button>
+        </div>
+      </div>}
+      {threads.length ? threads.map(thread => <button key={thread.id} type="button" className={thread.kind === "ticket" || thread.id.startsWith("ticket:") ? "is-ticket" : thread.kind === "group" || thread.id.startsWith("group:") ? "is-group" : undefined} onClick={() => { setNow(Date.now()); onPeerChange(thread.id); }}>
         {thread.kind === "ticket" || thread.id.startsWith("ticket:")
           ? <span className="direct-messages-ticket-avatar" aria-hidden="true"><LifeBuoy size={18} /></span>
-          : <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />}
-        <span className="direct-messages-row-main"><strong>{thread.name}</strong><small>{thread.sender_id === userId && <b>Tú:</b>}<span className="direct-messages-preview">{thread.body}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
+          : thread.kind === "group" || thread.id.startsWith("group:")
+            ? <span className="direct-messages-group-avatar" aria-hidden="true"><UsersRound size={18} /></span>
+            : <PersonAvatar name={thread.name} avatarId={thread.avatar_id} large />}
+        <span className="direct-messages-row-main"><strong>{thread.name}</strong><small>{thread.sender_id === userId && <b>Tú:</b>}<span className="direct-messages-preview">{thread.body.trim() || (thread.media_json && thread.media_json !== "[]" ? "Foto" : "Mensaje")}</span><time dateTime={thread.created_at}>· {timeAgo(thread.created_at, now)}</time></small></span>
       </button>) : <div className="direct-messages-empty"><MessageCircle size={24} strokeWidth={1.6} /><strong>Aún no tienes conversaciones</strong><span>Cuando escribas a alguien, su chat aparecerá aquí.</span></div>}
       {error && <p role="alert" className="direct-messages-error">{error}</p>}
     </section>}
