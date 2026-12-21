@@ -1,30 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingPage } from "@/components/mirage-landing/marketing-page";
+import "./blog.css";
 
 export const metadata: Metadata = {
   title: "Blog · UABC.app",
-  description: "Novedades y notas sobre UABC.app.",
+  description: "Notas sobre UABC.app. El primer texto responde a la acusación de que pedimos credenciales de la universidad.",
 };
+
+const posts = [
+  {
+    href: "/blog/cuentas",
+    date: "21 dic 2026",
+    dateTime: "2026-12-21",
+    title: "Nos acusan de pedir credenciales de UABC",
+    summary: "Qué pedimos al crear una cuenta, qué nunca pedimos y cómo queda guardada la contraseña de esta app.",
+  },
+];
 
 export default function BlogPage() {
   return (
-    <MarketingPage section="Blog" title="Lo que estamos construyendo" intro="Notas sobre el producto, la comunidad y cómo cuidamos las cuentas en UABC.app.">
-      <article className="phantom-information-feature">
-        <div className="phantom-information-feature-top"><span>Seguridad</span><span>01</span></div>
-        <h2>Cómo funciona el sistema de cuentas</h2>
-        <p>
-          Circula la idea de que al registrarte compartes tu contraseña de la universidad. No.
-          Este post explica, por fases, qué pedimos, para qué y qué nunca pedimos.
-        </p>
-        <Link href="/blog/cuentas">Leer el post <span aria-hidden="true">↗</span></Link>
-      </article>
-      <article className="phantom-information-feature">
-        <div className="phantom-information-feature-top"><span>En UABC.app</span><span>02</span></div>
-        <h2>Un espacio para organizar tu semestre</h2>
-        <p>Consulta el ranking de profesores, arma horarios sin choques, comparte publicaciones y encuentra artículos dentro de tu campus.</p>
-        <Link href="/#feature-cards">Conoce las funciones <span aria-hidden="true">↗</span></Link>
-      </article>
+    <MarketingPage section="Blog" title="Blog" intro="Notas sobre cómo está hecha UABC.app. Cada texto nuevo se suma a esta lista.">
+      <div className="blog-list">
+        {posts.map((post) => (
+          <Link href={post.href} key={post.href}>
+            <time dateTime={post.dateTime}>{post.date}</time>
+            <span>
+              <h2>{post.title}</h2>
+              <p>{post.summary}</p>
+            </span>
+          </Link>
+        ))}
+      </div>
     </MarketingPage>
   );
 }

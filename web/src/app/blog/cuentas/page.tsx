@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { AccountSystemBlog } from "@/components/mirage-landing/account-system-blog";
 
 export const metadata: Metadata = {
-  title: "Cómo funcionan las cuentas · Blog · UABC.app",
-  description: "Explicamos el registro de UABC.app: correo institucional, código de verificación y por qué nunca pedimos la contraseña de UABC.",
+  title: "Nos acusan de pedir credenciales de UABC · Blog · UABC.app",
+  description: "Recibimos acusaciones de que pedimos credenciales oficiales de UABC. Qué pedimos al registrarte, qué no pedimos y cómo se guarda.",
 };
 
 export default function AccountSystemBlogPage() {

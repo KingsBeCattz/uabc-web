@@ -8,207 +8,217 @@ import "./account-system-blog.css";
 const phases = [
   {
     id: "correo",
-    number: "01",
-    short: "Correo",
-    title: "Empiezas con tu correo @uabc.edu.mx",
-    body: "Solo pedimos tu correo institucional para comprobar que perteneces a la universidad. No es un login de UABC: es un filtro de comunidad.",
+    label: "Correo",
+    title: "El correo solo demuestra que la dirección es de la UABC",
+    body: "Escribes lo que va antes de @uabc.edu.mx. Si el dominio no es ese, el registro se detiene. No abrimos el buzón y no pedimos la contraseña del correo. Comprobamos que la dirección pertenece a la universidad.",
   },
   {
     id: "codigo",
-    number: "02",
-    short: "Código",
-    title: "Te mandamos un código de verificación",
-    body: "Ese código llega a tu bandeja. Lo escribes en UABC.app y listo. En ningún paso te pedimos la contraseña de UABC, del portal escolar ni de tu correo.",
+    label: "Código",
+    title: "Un código comprueba que el buzón es tuyo",
+    body: "Llega un código de seis dígitos. Tienes diez minutos y cinco intentos. En la base no está el código: está un hash. Si lo escribes bien, se borra.",
   },
   {
-    id: "password",
-    number: "03",
-    short: "Contraseña",
-    title: "Creas una contraseña solo para UABC.app",
-    body: "La contraseña que eliges es de esta plataforma, no la de la universidad. Se guarda cifrada en nuestro sistema. Tus credenciales de UABC no pasan por nosotros.",
+    id: "contrasena",
+    label: "Contraseña",
+    title: "La contraseña se crea en esta página",
+    body: "Inventas una de al menos ocho caracteres y la confirmas. Es de UABC.app. La del portal, la del correo y la de cualquier sistema de la universidad no aparecen en ningún paso. Guardamos un hash scrypt con una sal distinta por cuenta. La contraseña que tecleaste no queda escrita.",
   },
   {
     id: "sesion",
-    number: "04",
-    short: "Sesión",
-    title: "Entras con tu cuenta de UABC.app",
-    body: "Al iniciar sesión usas el correo verificado y la contraseña que tú creaste aquí. La sesión se mantiene con una cookie propia del sitio para que no tengas que entrar a cada rato.",
+    label: "Sesión",
+    title: "La sesión es de este sitio",
+    body: "Al entrar, el navegador guarda una cookie por catorce días. El JavaScript de la página no puede leerla. En producción viaja solo por HTTPS. En el servidor queda un hash de esa sesión, no tu contraseña y no una sesión del portal.",
   },
 ] as const;
 
-const toc = [
-  { id: "resumen", label: "Qué está pasando" },
-  ...phases.map((phase) => ({ id: phase.id, label: phase.title })),
-];
-
-function PhaseVisual({ id, active }: { id: (typeof phases)[number]["id"]; active: boolean }) {
+function PhaseVisual({ id }: { id: (typeof phases)[number]["id"] }) {
   if (id === "correo") {
-    return <div className="ab-flow" data-active={active || undefined}>
-      <span className="ab-chip">tú@uabc.edu.mx</span>
-      <span className="ab-arrow" aria-hidden="true">→</span>
-      <span className="ab-chip" data-tone="accent">¿Eres de UABC?</span>
-      <span className="ab-arrow" aria-hidden="true">→</span>
-      <span className="ab-chip">Sigue</span>
-    </div>;
+    return (
+      <p className="ab-mail">
+        tu.nombre
+        <b>@uabc.edu.mx</b>
+      </p>
+    );
   }
   if (id === "codigo") {
-    return <div className="ab-lock">
-      <div className="ab-code-grid" aria-hidden="true">
-        {"482917".split("").map((digit, index) => <span key={`${digit}-${index}`}>{digit}</span>)}
+    return (
+      <div>
+        <p className="ab-digits" aria-hidden="true">
+          {["4", "8", "2", "9", "1", "7"].map((digit) => <span key={digit}>{digit}</span>)}
+        </p>
+        <p className="ab-visual-note">Ejemplo. El código real llega a tu correo.</p>
       </div>
-      <strong>Código al correo</strong>
-      <small>No pedimos la contraseña de UABC. Solo confirmamos que el buzón es tuyo.</small>
-    </div>;
+    );
   }
-  if (id === "password") {
-    return <div className="ab-flow">
-      <span className="ab-chip" data-tone="danger">Contraseña UABC</span>
-      <span className="ab-arrow" aria-hidden="true">≠</span>
-      <span className="ab-chip" data-tone="accent">Contraseña UABC.app</span>
-    </div>;
+  if (id === "contrasena") {
+    return (
+      <div className="ab-contrast">
+        <p><span>Contraseña de UABC</span><strong>No se pide</strong></p>
+        <p><span>Contraseña de UABC.app</span><strong>La creas aquí</strong></p>
+      </div>
+    );
   }
-  return <div className="ab-session" aria-hidden="true">
-    <div className="ab-session-row"><span>Correo verificado</span><b>sí</b></div>
-    <div className="ab-session-row"><span>Contraseña de la app</span><b>hash local</b></div>
-    <div className="ab-session-row"><span>Cookie de sesión</span><b>propia</b></div>
-  </div>;
+  return (
+    <div className="ab-contrast">
+      <p><span>Cookie del sitio</span><strong>14 días</strong></p>
+      <p><span>En el servidor</span><strong>Hash de la sesión</strong></p>
+      <p><span>Portal de UABC</span><strong>No participa</strong></p>
+    </div>
+  );
 }
 
 export function AccountSystemBlog() {
-  const [activeId, setActiveId] = useState<string>("resumen");
-  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const pinRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [showShot, setShowShot] = useState(true);
 
   useEffect(() => {
-    const nodes = Object.values(sectionRefs.current).filter(Boolean) as HTMLElement[];
-    if (!nodes.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible?.target.id) setActiveId(visible.target.id);
-    }, { rootMargin: "-28% 0px -48% 0px", threshold: [0.15, 0.35, 0.55] });
-    for (const node of nodes) observer.observe(node);
-    return () => observer.disconnect();
+    const pin = pinRef.current;
+    const stage = stageRef.current;
+    if (!pin || !stage) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const total = pin.offsetHeight - window.innerHeight;
+      const scrolled = Math.min(Math.max(-pin.getBoundingClientRect().top, 0), Math.max(total, 0));
+      const progress = total > 0 ? scrolled / total : 0;
+      stage.style.setProperty("--ab-p", progress.toFixed(4));
+      const index = Math.round(progress * (phases.length - 1));
+      setActive((current) => (current === index ? current : index));
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
-  const activePhaseIndex = Math.max(0, phases.findIndex((phase) => phase.id === activeId));
+  function goToPhase(index: number) {
+    const pin = pinRef.current;
+    if (!pin) return;
+    const total = pin.offsetHeight - window.innerHeight;
+    const top = window.scrollY + pin.getBoundingClientRect().top + (total * index) / (phases.length - 1);
+    window.scrollTo({ top, behavior: "smooth" });
+  }
 
   return (
     <main className="phantom-page phantom-information-page account-blog">
       <MirageNav />
-      <div className="account-blog-shell">
-        <header className="account-blog-hero">
-          <p className="account-blog-kicker">Seguridad · Cuentas</p>
-          <h1>Cómo funciona el sistema de cuentas de UABC.app</h1>
-          <p className="account-blog-lede">
-            Circula la idea de que al registrarte “compartes” tu contraseña de la universidad.
-            No. Aquí explicamos, paso por paso, qué pedimos, para qué y qué nunca pedimos.
+      <article className="ab-essay">
+        <header>
+          <p className="ab-meta"><time dateTime="2026-12-21">21 dic 2026</time><span>Cuentas</span></p>
+          <h1>Nos acusan de pedir credenciales de UABC</h1>
+          <p className="ab-lede">
+            Un comentario advirtió que en esta app se comparten el correo y la contraseña, y preguntó si la universidad la avala. Esto es lo que pedimos, lo que no pedimos y cómo queda guardado.
           </p>
-          <div className="account-blog-meta">
-            <span><strong>Publicado</strong> 21 dic 2026</span>
-            <span><strong>Categoría</strong> Seguridad</span>
-            <span><strong>Lectura</strong> ~3 min</span>
-          </div>
-          <a className="account-blog-jump" href="#fases">Ver el flujo por fases</a>
         </header>
 
-        <div className="account-blog-layout">
-          <nav className="account-blog-toc" aria-label="Contenido">
-            {toc.map((item, index) => (
-              <a key={item.id} href={`#${item.id}`} data-active={activeId === item.id || undefined}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {item.label}
-              </a>
-            ))}
-          </nav>
+        {showShot && (
+          <figure className="ab-comment">
+            <img
+              src="/blog/comentario-cuentas.png"
+              alt="Comentario con el nombre oculto. Pregunta si UABC avala la app y advierte sobre compartir correo y contraseña en un servidor sin certificación."
+              onError={() => setShowShot(false)}
+            />
+            <figcaption>Comentario en la publicación de la coordinación, diciembre de 2026. El nombre está oculto.</figcaption>
+          </figure>
+        )}
 
-          <div className="account-blog-main">
-            <section
-              id="resumen"
-              className="account-blog-summary"
-              ref={(node) => { sectionRefs.current.resumen = node; }}
-            >
-              <h2>Qué está pasando</h2>
-              <p>
-                UABC.app no es un servicio oficial de la universidad y no se vende como tal.
-                Nadie tiene que “avalar” una herramienta estudiantil para que exista.
-              </p>
-              <p>
-                Para entrar, usamos el correo institucional solo como prueba de que eres de UABC:
-                te mandamos un código de verificación. Tus credenciales del portal escolar no pasan por nosotros.
-              </p>
-              <ul>
-                <li>No pedimos la contraseña de UABC en ningún momento.</li>
-                <li>El correo @uabc.edu.mx sirve para verificar comunidad, no para “entrar como UABC”.</li>
-                <li>La contraseña que creas después es exclusiva de UABC.app.</li>
-              </ul>
-              <p>
-                Si no quieres usarla, no la uses. Pero no alarmes a la gente diciendo que “compartes contraseña”
-                cuando eso simplemente no ocurre.
-              </p>
-            </section>
+        <div className="ab-prose">
+          <p>
+            El comentario está debajo de una publicación de la Coordinación General de Servicios Estudiantiles y Gestión Escolar. Hace dos preguntas. Si esa coordinación avala UABC.app. Y si conviene darle a esta app el correo y la contraseña, en un servidor que no tiene una certificación de la universidad.
+          </p>
+          <p>
+            La acusación de fondo es concreta: que al registrarte te pedimos credenciales oficiales. El correo institucional y la contraseña con la que entras a los sistemas de UABC. No es un malentendido pequeño. Si fuera cierto, esta app estaría pidiendo la llave de la cuenta universitaria.
+          </p>
+          <p>
+            No la avala. UABC.app no es un sistema de la universidad, no inicia sesión en el portal escolar y no tiene un certificado de la coordinación que podamos enseñar. Si alguien busca ese sello, no está en esta página. Ponerlo sería peor que la acusación.
+          </p>
+          <p>
+            Sobre los datos, la respuesta tiene que separar dos cosas que el comentario junta. Sí pedimos un correo. Y sí pedimos una contraseña. No son las del portal.
+          </p>
+          <p>
+            El correo tiene que terminar en @uabc.edu.mx. La app es para quien estudia o trabaja en la universidad, y esa dirección es la forma de comprobar que existe ahí. No abrimos el buzón. No leemos los mensajes. No pedimos la contraseña del correo. Mandamos un código de seis dígitos y, si lo escribes, damos por hecho que el buzón es tuyo.
+          </p>
+          <p>
+            La contraseña es otra. No es la del portal, ni la del correo, ni la de ningún sistema de la universidad. En el registro no hay un paso que diga “entra con tu usuario de UABC”. Hay un paso para inventar una contraseña de al menos ocho caracteres, y otro para repetirla. Esa contraseña nace en UABC.app y solo sirve para entrar a UABC.app.
+          </p>
+          <p>
+            Pedir la contraseña del portal sería pedirte acceso a tu kardex, a tu inscripción y a tu correo institucional. Eso no ocurre. Lo que se guarda es una contraseña nueva, elegida aquí, que no abre nada de la universidad.
+          </p>
+          <p>
+            El nombre y el correo se guardan porque hacen falta para reconocerte y para escribirte. La contraseña no se guarda como la escribiste. Se guarda un hash scrypt, con una sal distinta para cada cuenta. Quien lea la base ve ese hash, no la contraseña. El código de verificación tampoco se guarda en claro: dura diez minutos, aguanta cinco intentos, se almacena como hash y se borra cuando lo usas bien.
+          </p>
+          <p>
+            La sesión va aparte. Al entrar, el navegador guarda una cookie que el JavaScript de la página no puede leer. Dura catorce días. En producción viaja solo por HTTPS. En el servidor no guardamos la cookie tal cual: guardamos un hash. Cerrar sesión borra ese registro. Esa cookie no abre el portal. No tenemos con qué abrirlo.
+          </p>
+          <p>
+            Lo de la certificación se queda como está. Este servidor no está certificado por UABC, y no vamos a poner un sello que no existe. Lo que sí podemos decir, sin rodeos, es qué dato entra, para qué entra y qué nunca entra.
+          </p>
+          <p>
+            El resto es el registro, fase por fase. Si sigues bajando, la página deja de bajar: cada fase entra por la derecha.
+          </p>
+          <p>
+            El detalle de los datos está en <Link href="/privacy">Privacidad</Link>.
+          </p>
+        </div>
+      </article>
 
-            <div id="fases" className="account-blog-phases-rail">
-              <div className="account-blog-phases-track" role="tablist" aria-label="Fases del registro">
-                {phases.map((phase, index) => (
-                  <button
-                    key={phase.id}
-                    type="button"
-                    className="account-blog-phase-dot"
-                    role="tab"
-                    aria-selected={activeId === phase.id}
-                    data-active={activeId === phase.id || undefined}
-                    data-done={index < activePhaseIndex || undefined}
-                    onClick={() => document.getElementById(phase.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                  >
-                    <i>{index + 1}</i>
-                    <small>{phase.short}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {phases.map((phase) => (
-              <section
-                key={phase.id}
-                id={phase.id}
-                className="account-blog-phase"
-                data-active={activeId === phase.id || undefined}
-                ref={(node) => { sectionRefs.current[phase.id] = node; }}
-              >
-                <div className="account-blog-phase-copy">
-                  <h2>{phase.title}</h2>
-                  <p>{phase.body}</p>
-                </div>
-                <div className="account-blog-visual">
-                  <PhaseVisual id={phase.id} active={activeId === phase.id} />
+      <div className="ab-pin" ref={pinRef} style={{ ["--ab-count" as string]: phases.length }}>
+        <div className="ab-stage" ref={stageRef}>
+          <div className="ab-track">
+            {phases.map((phase, index) => (
+              <section className="ab-phase" id={phase.id} key={phase.id} aria-labelledby={`${phase.id}-title`}>
+                <div className="ab-phase-inner">
+                  <div className="ab-phase-copy">
+                    <p className="ab-phase-index">{String(index + 1).padStart(2, "0")}</p>
+                    <h2 id={`${phase.id}-title`}>{phase.title}</h2>
+                    <p>{phase.body}</p>
+                  </div>
+                  <div className="ab-phase-visual">
+                    <PhaseVisual id={phase.id} />
+                  </div>
                 </div>
               </section>
             ))}
           </div>
-
-          <aside className="account-blog-aside">
-            <div>
-              <strong>Publicado</strong>
-              21 de diciembre de 2026
+          <div className="ab-rail">
+            <div className="ab-rail-bar" aria-hidden="true"><span /></div>
+            <div className="ab-rail-labels" role="tablist" aria-label="Fases del registro">
+              {phases.map((phase, index) => (
+                <button
+                  key={phase.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active === index}
+                  data-active={active === index || undefined}
+                  onClick={() => goToPhase(index)}
+                >
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {phase.label}
+                </button>
+              ))}
             </div>
-            <div>
-              <strong>Categoría</strong>
-              Seguridad
-            </div>
-            <div>
-              <strong>Temas</strong>
-              Cuentas, verificación, privacidad
-            </div>
-            <div>
-              <strong>También</strong>
-              <Link href="/privacy">Privacidad</Link>
-              {" · "}
-              <Link href="/blog">Blog</Link>
-            </div>
-          </aside>
+          </div>
         </div>
       </div>
+
+      <p className="ab-closer">
+        Eso es todo lo que pide el registro. Si la acusación era que nos llevamos la contraseña de la universidad, esa contraseña no entra en ningún paso.
+      </p>
+
       <footer className="phantom-information-footer">
         <Link href="/">Inicio</Link>
         <Link href="/blog">Blog</Link>
