@@ -15,6 +15,7 @@ import { getMessageDockSize, setMessageDockSize, type MessageDockSize } from "@/
 import { ProfileWall } from "@/components/profile-wall";
 import { academicOptions } from "@/lib/academic-offer";
 import type { PersonalNotification, SavedPlanRow } from "@/lib/db";
+import { accentChoicesFor, normalizeProfileAccent } from "@/lib/profile-accents";
 import type { Bundle } from "@/lib/scheduler";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { exportScheduleImage } from "@/lib/schedule-image";
@@ -23,6 +24,7 @@ export type DashboardAccount = {
   id: string; email: string; name: string; firstName: string; lastName: string;
   campus: string | null; faculty: string | null; career: string | null; bio: string | null; birthDate: string | null;
   website: string | null; usernameChangedAt: string | null; hasBanner: boolean;
+  favoriteColor: string | null;
   savedPlans: number; role: string; showCampus: boolean; showFaculty: boolean;
   discordUsername: string | null;
   showCareer: boolean; allowPostLikes: boolean; allowPostComments: boolean;
@@ -61,6 +63,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
   const [faculty, setFaculty] = useState(account.faculty ?? "");
   const [career, setCareer] = useState(account.career ?? "");
   const [website, setWebsite] = useState(account.website ?? "");
+  const [favoriteColor, setFavoriteColor] = useState(normalizeProfileAccent(account.favoriteColor));
   const [avatar, setAvatar] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
@@ -112,7 +115,7 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
     if (busy) return;
     setBusy(true); setMessage("");
     const form = new FormData();
-    for (const [key, value] of Object.entries({ username: user, firstName, lastName, bio, birthDate, campus, faculty, career, website })) form.set(key, value);
+    for (const [key, value] of Object.entries({ username: user, firstName, lastName, bio, birthDate, campus, faculty, career, website, color: favoriteColor })) form.set(key, value);
     if (avatar) form.set("avatar", avatar);
     if (banner) form.set("banner", banner);
     try {
@@ -185,6 +188,29 @@ export function ProfileSection({ account, username, hasAvatar, onOpenFullProfile
             <Select value={campus || null} placeholder="Elige tu campus" onChange={(value) => { setCampus(String(value ?? "")); setFaculty(""); setCareer(""); }}><Label>Ubicación</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{campuses.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
             <Select value={faculty || null} placeholder="Elige tu facultad" isDisabled={!campus} onChange={(value) => { setFaculty(String(value ?? "")); setCareer(""); }}><Label>Facultad</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{faculties.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
             <Select className="profile-edit-wide" value={career || null} placeholder="Elige tu carrera" isDisabled={!faculty} onChange={(value) => setCareer(String(value ?? ""))}><Label>Carrera</Label><Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger><Select.Popover><ListBox>{careerOptions.map((value) => <ListBox.Item id={value} key={value} textValue={value}>{value}</ListBox.Item>)}</ListBox></Select.Popover></Select>
+            <fieldset className="profile-edit-wide profile-accent-picker">
+              <legend>Color de acento</legend>
+              <div className="profile-accent-swatches" role="radiogroup" aria-label="Color de acento del perfil">
+                {accentChoicesFor(favoriteColor).map((choice) => {
+                  const selected = favoriteColor === choice.hex;
+                  return <button
+                    key={choice.hex}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={choice.label}
+                    title={choice.label}
+                    className="profile-accent-swatch"
+                    data-selected={selected || undefined}
+                    style={{ ["--swatch" as string]: choice.hex }}
+                    onClick={() => setFavoriteColor(choice.hex)}
+                  >
+                    {selected && <Check size={14} aria-hidden="true" />}
+                    <span>{choice.label}</span>
+                  </button>;
+                })}
+              </div>
+            </fieldset>
             {message && <p role="alert" className="dashboard-form-message profile-edit-wide">{message}</p>}
           </div>
         </div>

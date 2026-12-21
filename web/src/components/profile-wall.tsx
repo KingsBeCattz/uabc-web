@@ -9,6 +9,7 @@ import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
+import { isProfileAccent } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 export type ProfileFriend = {
@@ -85,6 +86,7 @@ export function ProfileWall({
     birthDate: string | null;
     website?: string | null;
     hasBanner: boolean;
+    favoriteColor?: string | null;
     savedPlans: number;
     showCampus?: boolean;
     showCareer?: boolean;
@@ -238,7 +240,8 @@ export function ProfileWall({
   const images = media.filter((item) => item.mime.startsWith("image/"));
   const files = media.filter((item) => !item.mime.startsWith("image/"));
 
-  return <div className="profile-wall">
+  const accent = isProfileAccent(account.favoriteColor) ? account.favoriteColor.toLowerCase() : undefined;
+  return <div className="profile-wall" style={accent ? { ["--profile-accent" as string]: accent } : undefined}>
     <button
       type="button"
       className="profile-wall-banner"

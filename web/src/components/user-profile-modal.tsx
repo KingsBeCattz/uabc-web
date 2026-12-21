@@ -11,6 +11,7 @@ import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import type { ProfileSuggestion } from "@/components/profile-wall";
+import { isProfileAccent } from "@/lib/profile-accents";
 import { showsStaffBadge, technicalStaffLabel } from "@/lib/staff";
 
 type Profile = {
@@ -19,6 +20,7 @@ type Profile = {
   handle: string | null;
   bio: string | null;
   website: string | null;
+  favorite_color?: string | null;
   xp?: number;
   has_avatar: number;
   has_banner: number;
@@ -248,7 +250,8 @@ export function PublicProfilePage({
   const files = media.filter((item) => !item.mime.startsWith("image/"));
   const website = profile?.website?.trim() || "";
 
-  return <div className="profile-wall public-profile-page">
+  const accent = isProfileAccent(profile?.favorite_color) ? profile!.favorite_color!.toLowerCase() : undefined;
+  return <div className="profile-wall public-profile-page" style={accent ? { ["--profile-accent" as string]: accent } : undefined}>
     {error ? <p className="profile-wall-empty" role="alert">{error}</p> : !profile ? <div className="profile-wall-loading" aria-busy="true" aria-label="Cargando perfil" /> : <>
       <button
         type="button"
