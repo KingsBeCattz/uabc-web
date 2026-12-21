@@ -5,7 +5,7 @@ import "./blog.css";
 
 export const metadata: Metadata = {
   title: "Blog · UABC.app",
-  description: "Notas sobre UABC.app. El primer texto responde a la acusación de que pedimos credenciales de la universidad.",
+  description: "Notas sobre UABC.app. El primer texto explica qué pedimos al crear una cuenta y qué no.",
 };
 
 const posts = [
@@ -13,8 +13,8 @@ const posts = [
     href: "/blog/cuentas",
     date: "21 dic 2026",
     dateTime: "2026-12-21",
-    title: "Nos acusan de pedir credenciales de UABC",
-    summary: "Qué pedimos al crear una cuenta, qué nunca pedimos y cómo queda guardada la contraseña de esta app.",
+    title: "Qué pedimos al crear tu cuenta",
+    summary: "El comentario salió en un grupo de UABC que no es oficial. Qué pedimos, qué no, y cómo queda guardada la contraseña.",
   },
 ];
 
