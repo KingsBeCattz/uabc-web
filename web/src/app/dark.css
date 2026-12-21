@@ -35,8 +35,7 @@ html[data-app-theme="dark"] .feed-profile-panel { --profile-accent: var(--profil
 html[data-app-theme="dark"] :is(.feed-card,.feed-comment,.feed-composer) { --post-accent: var(--post-accent-dark, var(--app-dark-green)); }
 html[data-app-theme="dark"] .direct-messages-thread { --dm-mine-accent: var(--dm-mine-accent-dark, var(--app-dark-green)); }
 html[data-app-theme="dark"] .direct-messages-entry.is-theirs { --dm-accent: var(--dm-accent-dark, var(--app-dark-green)); }
-html[data-app-theme="dark"] .profile-wall-name { color: var(--profile-accent, var(--app-dark-green)); }
-html[data-app-theme="dark"] :is(.profile-wall-friends-label,.profile-wall-friends-count,.profile-wall-stats strong,.profile-wall-post-body strong,.profile-wall-friend-list strong,.profile-wall-suggestion-list strong,.profile-wall-empty-card strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.profile-wall-name,.profile-wall-friends-label,.profile-wall-friends-count,.profile-wall-stats strong,.profile-wall-post-body strong,.profile-wall-friend-list strong,.profile-wall-suggestion-list strong,.profile-wall-empty-card strong) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .profile-edit-modal { background: var(--app-dark-card); border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .profile-edit-header { border-bottom-color: var(--app-dark-line); }
 html[data-app-theme="dark"] :is(.profile-edit-header strong,.profile-edit-close) { color: var(--app-dark-text); }
@@ -180,8 +179,7 @@ html[data-app-theme="dark"] .review-form textarea:focus { border-color: var(--ap
 html[data-app-theme="dark"] .rating-picker button:hover { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .rating-picker button:has(svg[fill="currentColor"]) { color: #e1ac52; }
 html[data-app-theme="dark"] .review-tag-choice[aria-pressed="true"] [data-slot="chip"] { background: #303d34; color: var(--app-dark-green); box-shadow: inset 0 0 0 1px #5b9470; }
-html[data-app-theme="dark"] .feed-card-author strong,.feed-comment-meta .feed-person-trigger strong { color: var(--post-accent, var(--app-dark-green)); }
-html[data-app-theme="dark"] .feed-activity strong { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.feed-card-author strong,.feed-comment-meta .feed-person-trigger strong,.feed-activity strong,.feed-profile-identity strong) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.feed-card-author span,.feed-activity time,.feed-activity > div > span,.feed-card-actions button,.feed-views,.feed-comment-reply) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.direct-messages-heading strong,.direct-messages-list > button) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-row-main small b { color: #d3ced5; }
