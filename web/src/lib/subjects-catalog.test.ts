@@ -39,4 +39,19 @@ describe("subjects catalog", () => {
     expect(name).toBeTruthy();
     expect(normalizeSubjectKey(name!)).toBe(normalizeSubjectKey("Cálculo Diferencial"));
   });
+
+  it("maps curated abbreviations and drops unknown labels", () => {
+    expect(canonicalSubjectName("Esem")).toBe("Estructura Socioeconómica de México");
+    expect(canonicalSubjectName("Coe")).toBe("Comunicación Oral y Escrita");
+    expect(canonicalSubjectName("Introducción a la admi")).toBe("Introducción a la Administración");
+    expect(canonicalSubjectName("Todas")).toBeNull();
+    expect(canonicalSubjectName("Facultad de medicina")).toBeNull();
+  });
+
+  it("splits comma-joined subject lists", () => {
+    expect(splitSubjectAliases("Esem, desarrollo humano")).toEqual([
+      "Esem",
+      "desarrollo humano",
+    ]);
+  });
 });

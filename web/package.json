@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.55.6-beta",
+  "version": "0.55.7-beta",
   "private": true,
   "scripts": {
     "predev": "node scripts/generate-changelog.mjs",
@@ -12,6 +12,7 @@
     "pretest": "node scripts/generate-changelog.mjs",
     "dev": "next dev",
     "preview:materias": "node scripts/preview-materias.mjs",
+    "sync:professor-subjects": "node --experimental-strip-types --experimental-transform-types scripts/sync-professor-subjects.mts",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

@@ -1,4 +1,5 @@
 import catalog from "../data/subjects-catalog.json";
+import curatedAliasMap from "../data/subject-aliases.json";
 import { pdfCourseKey } from "./ranking-facets";
 
 export type CatalogSubject = {
@@ -46,6 +47,13 @@ export function normalizeSubjectKey(name: string) {
   return pdfCourseKey(name);
 }
 
+for (const [alias, targetKey] of Object.entries(curatedAliasMap as Record<string, string>)) {
+  const aliasKey = normalizeSubjectKey(alias);
+  const target = subjectsByNameKey.get(normalizeSubjectKey(targetKey)) ?? subjectsByNameKey.get(targetKey);
+  if (!aliasKey || !target || aliasesByKey.has(aliasKey)) continue;
+  aliasesByKey.set(aliasKey, target.id);
+}
+
 export function listSubjects() {
   return data.subjects;
 }
@@ -68,26 +76,39 @@ function looksLikeSubjectPart(part: string) {
   if (/^\d+$/.test(trimmed)) return false;
   const letters = trimmed.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
   if (letters.length < 3) return false;
-  // Reject bare abbreviations like "I.O" or "TSII" unless they are longer phrases.
   if (letters.length <= 4 && !/\s/.test(trimmed) && /^[A-ZÁÉÍÓÚÜÑ.]+$/.test(trimmed)) return false;
   return true;
 }
 
+function stripSubjectJunk(value: string) {
+  return value
+    .replace(/\by\s+clases particulares\b/gi, "")
+    .replace(/\bclases particulares\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /**
- * Split MisProfesores-style slash-joined multi-subject strings when each part
- * looks like its own course title.
+ * Split MisProfesores-style slash- or comma-joined multi-subject strings when each
+ * part looks like its own course title.
  */
 export function splitSubjectAliases(raw: string): string[] {
-  const value = raw.trim().replace(/\s+/g, " ");
-  if (!value.includes("/")) return value ? [value] : [];
-  const parts = value.split(/\s*\/+\s*/).map((part) => part.trim()).filter(Boolean);
-  if (parts.length < 2) return value ? [value] : [];
-  if (!parts.every(looksLikeSubjectPart)) return [value];
-  return parts;
+  const value = stripSubjectJunk(raw.trim().replace(/\s+/g, " "));
+  if (!value) return [];
+  if (value.includes("/")) {
+    const parts = value.split(/\s*\/+\s*/).map((part) => stripSubjectJunk(part)).filter(Boolean);
+    if (parts.length >= 2 && parts.every(looksLikeSubjectPart)) return parts;
+  }
+  if (value.includes(",")) {
+    const parts = value.split(/\s*,\s*/).map((part) => stripSubjectJunk(part)).filter(Boolean);
+    if (parts.length >= 2 && parts.every(looksLikeSubjectPart)) return parts;
+  }
+  return [value];
 }
 
 function distance(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 2) return 3;
+  const maxGap = a.length >= 12 ? 3 : 2;
+  if (Math.abs(a.length - b.length) > maxGap) return maxGap + 1;
   const row = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (let i = 1; i <= a.length; i++) {
     let previous = row[0];
@@ -102,52 +123,79 @@ function distance(a: string, b: string) {
 }
 
 function fuzzySubject(nameKey: string) {
-  if (nameKey.length < 8) return null;
+  if (nameKey.length < 6) return null;
+  const maxGap = nameKey.length >= 12 ? 3 : 2;
   let best: CatalogSubject | null = null;
-  let bestDistance = 3;
+  let bestDistance = maxGap + 1;
   for (const subject of data.subjects) {
     if (/^materia\d+$/.test(subject.nameKey)) continue;
-    if (Math.abs(subject.nameKey.length - nameKey.length) > 2) continue;
+    if (Math.abs(subject.nameKey.length - nameKey.length) > maxGap) continue;
     const gap = distance(nameKey, subject.nameKey);
     if (gap < bestDistance) {
       bestDistance = gap;
       best = subject;
     }
   }
-  return bestDistance <= 2 ? best : null;
+  return bestDistance <= maxGap ? best : null;
+}
+
+/** Truncated MisProfesores titles that uniquely prefix a catalog subject. */
+function prefixSubject(nameKey: string) {
+  if (nameKey.length < 8) return null;
+  const hits = data.subjects.filter((subject) =>
+    !/^materia\d+$/.test(subject.nameKey)
+    && subject.nameKey.startsWith(nameKey)
+    && subject.nameKey.length >= nameKey.length + 2);
+  if (hits.length === 1) return hits[0];
+  if (hits.length > 1) {
+    hits.sort((a, b) => a.nameKey.length - b.nameKey.length);
+    const close = hits.filter((subject) => subject.nameKey.length <= nameKey.length + 14);
+    if (close.length === 1) return close[0];
+  }
+  return null;
+}
+
+function wordSubject(raw: string) {
+  const words = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
+  if (words.length < 2) return null;
+  const hits = data.subjects.filter((subject) =>
+    !/^materia\d+$/.test(subject.nameKey) && words.every((word) => subject.nameKey.includes(word)));
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function resolveSubject(part: string): CatalogSubject | null {
+  const key = normalizeSubjectKey(part);
+  if (!key) return null;
+  const aliasId = aliasesByKey.get(key);
+  if (aliasId) return subjectsById.get(aliasId) ?? null;
+  const exact = subjectsByNameKey.get(key);
+  if (exact) return exact;
+  return prefixSubject(key) ?? fuzzySubject(key) ?? wordSubject(part);
 }
 
 /**
- * Map a raw MisProfesores subject string (including slash-joined titles) to the
+ * Map a raw MisProfesores subject string (including slash-/comma-joined titles) to the
  * best canonical catalog names. Returns null when nothing matches.
  */
 export function canonicalSubjectName(raw: string): string | null {
   const parts = splitSubjectAliases(raw);
   if (!parts.length) return null;
-  const resolved = parts.map((part) => {
-    const key = normalizeSubjectKey(part);
-    if (!key) return null;
-    const aliasId = aliasesByKey.get(key);
-    if (aliasId) return subjectsById.get(aliasId)?.name ?? null;
-    const exact = subjectsByNameKey.get(key);
-    if (exact) return exact.name;
-    return fuzzySubject(key)?.name ?? null;
-  });
+  const resolved = parts.map((part) => resolveSubject(part)?.name ?? null);
   if (resolved.every((name) => name == null)) return null;
   if (parts.length === 1) return resolved[0];
-  return resolved.map((name, index) => name ?? parts[index]).join(" / ");
+  const matched = resolved.filter((name): name is string => Boolean(name));
+  return matched.length ? matched.join(" / ") : null;
 }
 
+/** Only catalog titles — unmatched raw fragments are dropped. */
 export function resolveCanonicalSubjectNames(raw: string): string[] {
-  const parts = splitSubjectAliases(raw);
   const names: string[] = [];
-  for (const part of parts) {
-    const key = normalizeSubjectKey(part);
-    if (!key) continue;
-    const aliasId = aliasesByKey.get(key);
-    const exact = aliasId ? subjectsById.get(aliasId) : subjectsByNameKey.get(key);
-    const fuzzy = exact ?? fuzzySubject(key);
-    names.push(fuzzy?.name ?? part.trim().replace(/\s+/g, " "));
+  const seen = new Set<string>();
+  for (const part of splitSubjectAliases(raw)) {
+    const subject = resolveSubject(part);
+    if (!subject || seen.has(subject.id)) continue;
+    seen.add(subject.id);
+    names.push(subject.name);
   }
   return names;
 }
@@ -155,6 +203,6 @@ export function resolveCanonicalSubjectNames(raw: string): string[] {
 export const subjectsCatalogMeta = {
   generatedAt: data.generatedAt,
   subjectCount: data.subjects.length,
-  aliasCount: data.aliases.length,
+  aliasCount: data.aliases.length + Object.keys(curatedAliasMap).length,
   careerSubjectCount: data.careerSubjects.length,
 };
