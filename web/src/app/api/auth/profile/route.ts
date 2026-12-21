@@ -129,6 +129,7 @@ export async function PATCH(request: Request) {
   const faculty = cleanName(form.get("faculty"));
   const career = cleanName(form.get("career"));
   const websiteRaw = cleanName(form.get("website"));
+  const color = cleanName(form.get("color"));
   const avatar = form.get("avatar");
   const banner = form.get("banner");
   const birthDate = cleanName(form.get("birthDate"));
@@ -136,6 +137,7 @@ export async function PATCH(request: Request) {
   if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) return NextResponse.json({ error: "Escribe tu nombre y apellido." }, { status: 400 });
   if (bio.length > 240) return NextResponse.json({ error: "La bio puede tener hasta 240 caracteres." }, { status: 400 });
   if (!isValidAcademicSelection({ campus, faculty, career })) return NextResponse.json({ error: "Elige un campus y carrera válidos." }, { status: 400 });
+  if (!/^#[0-9a-fA-F]{6}$/.test(color)) return NextResponse.json({ error: "Elige un color de acento.", field: "color" }, { status: 400 });
   if (websiteRaw && !/^https?:\/\/.+/i.test(websiteRaw) && !/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(websiteRaw)) {
     return NextResponse.json({ error: "Escribe un sitio web válido." }, { status: 400 });
   }
@@ -160,12 +162,12 @@ export async function PATCH(request: Request) {
   if (bannerBuffer && banner instanceof File && !matchesImageBytes(bannerBuffer, banner.type)) return NextResponse.json({ error: "El banner no es una imagen válida." }, { status: 400 });
   try {
     await writeProfileImages(account.id, avatarBuffer, bannerBuffer, (avatarData, bannerData) =>
-      db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, birth_date = ?,
+      db().prepare(`UPDATE users SET username = ?, first_name = ?, last_name = ?, name = ?, bio = ?, campus = ?, faculty = ?, career = ?, favorite_color = ?, birth_date = ?,
         website = ?, show_campus = 1, show_faculty = 0, show_career = 1,
         username_changed_at = CASE WHEN ? THEN datetime('now') ELSE username_changed_at END,
         avatar_data = COALESCE(?, avatar_data), avatar_mime = COALESCE(?, avatar_mime),
         banner_data = COALESCE(?, banner_data), banner_mime = COALESCE(?, banner_mime) WHERE id = ?`)
-        .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career, birthDate || null,
+        .run(username, firstName, lastName, `${firstName} ${lastName}`, bio, campus, faculty, career, color.toLowerCase(), birthDate || null,
           website, usernameChanged ? 1 : 0, avatarData, avatar instanceof File ? avatar.type : null,
           bannerData, banner instanceof File ? banner.type : null, account.id));
   } catch (error) {

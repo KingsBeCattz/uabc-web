@@ -4,7 +4,9 @@ export { db };
 export type Account = { id: string; name: string; email: string; created_at: string };
 export type ReviewRow = { id: string; teacher_key: string; rating: number; body: string; tags: string; created_at: string; author: string; campus: string | null };
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
-export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number };
+export type FeedPollOption = { id: string; label: string; position: number; votes: number };
+export type FeedPoll = { options: FeedPollOption[]; totalVotes: number; votedOptionId: string | null };
+export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number; poll?: FeedPoll | null };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; preview_media_id: string | null; actor_id: string | null; actor_avatar_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = {
@@ -48,12 +50,54 @@ function normalizeSchedulePost(post: FeedPostRow): FeedPostRow {
   return start < 0 ? post : { ...post, body: `Guardó ${post.body.slice(start)}` };
 }
 
+export async function pollForPost(postId: string, userId: string): Promise<FeedPoll | null> {
+  const options = await db().prepare(`SELECT feed_poll_options.id, feed_poll_options.label, feed_poll_options.position,
+    (SELECT COUNT(*) FROM feed_poll_votes WHERE option_id = feed_poll_options.id) AS votes
+    FROM feed_poll_options WHERE post_id = ? ORDER BY position`).all(postId) as Array<{ id: string; label: string; position: number; votes: number }>;
+  if (!options.length) return null;
+  const vote = await db().prepare("SELECT option_id FROM feed_poll_votes WHERE post_id = ? AND user_id = ?")
+    .get(postId, userId) as { option_id: string } | undefined;
+  const mapped = options.map((option) => ({ id: option.id, label: option.label, position: option.position, votes: Number(option.votes) }));
+  return { options: mapped, totalVotes: mapped.reduce((sum, option) => sum + option.votes, 0), votedOptionId: vote?.option_id ?? null };
+}
+
+async function attachPolls(posts: FeedPostRow[], userId: string): Promise<FeedPostRow[]> {
+  if (!posts.length) return posts.map((post) => ({ ...post, poll: post.poll ?? null }));
+  const ids = posts.map((post) => post.id);
+  const placeholders = ids.map(() => "?").join(",");
+  const options = await db().prepare(`SELECT feed_poll_options.id, feed_poll_options.post_id, feed_poll_options.label, feed_poll_options.position,
+    (SELECT COUNT(*) FROM feed_poll_votes WHERE option_id = feed_poll_options.id) AS votes
+    FROM feed_poll_options WHERE post_id IN (${placeholders}) ORDER BY position`).all(...ids) as Array<{ id: string; post_id: string; label: string; position: number; votes: number }>;
+  const votes = await db().prepare(`SELECT post_id, option_id FROM feed_poll_votes WHERE user_id = ? AND post_id IN (${placeholders})`)
+    .all(userId, ...ids) as Array<{ post_id: string; option_id: string }>;
+  const voteByPost = new Map(votes.map((vote) => [vote.post_id, vote.option_id]));
+  const optionsByPost = new Map<string, FeedPollOption[]>();
+  for (const option of options) {
+    const list = optionsByPost.get(option.post_id) ?? [];
+    list.push({ id: option.id, label: option.label, position: option.position, votes: Number(option.votes) });
+    optionsByPost.set(option.post_id, list);
+  }
+  return posts.map((post) => {
+    const pollOptions = optionsByPost.get(post.id);
+    if (!pollOptions?.length) return { ...post, poll: null };
+    return {
+      ...post,
+      poll: {
+        options: pollOptions,
+        totalVotes: pollOptions.reduce((sum, option) => sum + option.votes, 0),
+        votedOptionId: voteByPost.get(post.id) ?? null,
+      },
+    };
+  });
+}
+
 export async function feedPostsPageFor(userId: string, beforeId?: string): Promise<{ posts: FeedPostRow[]; hasMore: boolean }> {
   const now = feedNow();
   const cursor = beforeId ? "WHERE (feed_posts.created_at, feed_posts.rowid) < (SELECT created_at, rowid FROM feed_posts WHERE id = ?)" : "";
   const order = `ORDER BY CASE WHEN feed_posts.staff_pinned_until IS NOT NULL AND feed_posts.staff_pinned_until > ? THEN 0 ELSE 1 END, feed_posts.staff_pinned_at DESC, feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT 31`;
   const rows = await db().prepare(`${feedSelect} ${cursor} ${order}`).all(...(beforeId ? [now, now, userId, beforeId, now] : [now, now, userId, now])) as FeedPostRow[];
-  return { posts: rows.slice(0, 30).map(normalizeSchedulePost), hasMore: rows.length > 30 };
+  const posts = await attachPolls(rows.slice(0, 30).map(normalizeSchedulePost), userId);
+  return { posts, hasMore: rows.length > 30 };
 }
 
 export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
@@ -63,14 +107,16 @@ export async function feedPostsFor(userId: string): Promise<FeedPostRow[]> {
 export async function feedPostFor(postId: string, userId: string): Promise<FeedPostRow | undefined> {
   const now = feedNow();
   const post = await db().prepare(`${feedSelect} WHERE feed_posts.id = ?`).get(now, now, userId, postId) as FeedPostRow | undefined;
-  return post && normalizeSchedulePost(post);
+  if (!post) return undefined;
+  const [withPoll] = await attachPolls([normalizeSchedulePost(post)], userId);
+  return withPoll;
 }
 
 export async function feedPostsByAuthor(authorId: string, viewerId: string, limit = 40): Promise<FeedPostRow[]> {
   const now = feedNow();
   const rows = await db().prepare(`${feedSelect} WHERE feed_posts.user_id = ? ORDER BY CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 0 ELSE 1 END, feed_posts.pinned_at DESC, feed_posts.created_at DESC, feed_posts.rowid DESC LIMIT ?`)
     .all(now, now, viewerId, authorId, limit) as FeedPostRow[];
-  return rows.map(normalizeSchedulePost);
+  return attachPolls(rows.map(normalizeSchedulePost), viewerId);
 }
 
 export type ProfileReplyRow = {
@@ -103,11 +149,13 @@ export async function feedRepliesByAuthor(authorId: string, viewerId: string, li
     ORDER BY feed_comments.created_at DESC, feed_comments.rowid DESC
     LIMIT ?`).all(now, now, viewerId, authorId, limit) as Array<FeedPostRow & { reply_id: string; reply_created_at: string }>;
 
-  return rows.map(({ reply_id, reply_created_at, ...post }) => ({
+  const normalized = rows.map(({ reply_id, reply_created_at, ...post }) => ({
     id: reply_id,
     created_at: reply_created_at,
     post: normalizeSchedulePost(post),
   }));
+  const withPolls = await attachPolls(normalized.map((row) => row.post), viewerId);
+  return normalized.map((row, index) => ({ ...row, post: withPolls[index] }));
 }
 
 export async function profileStatsFor(userId: string): Promise<{ replies: number; reviews: number; likesReceived: number }> {

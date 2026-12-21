@@ -61,7 +61,39 @@ function matches(value: string, query: string) {
   return normalizedName(value).includes(normalizedName(query));
 }
 
-export function DashboardProfessorRanking({ professors, reviews, rankingSubjects }: { professors: Professor[]; reviews: ReviewRow[]; rankingSubjects: RankingSubject[] }) {
+const valleSaludFaculty = "Facultad de Ciencias de la Salud, Valle de las Palmas";
+const valleFcitecFaculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
+
+function facultyBoardsToShow(boards: Board[], campusName: string, viewerFaculty: string | null) {
+  const limit = campusName === "Tijuana" ? 6 : 3;
+  const chosen: Board[] = [];
+  const seen = new Set<string>();
+  const prefer = [
+    viewerFaculty && boards.some((board) => board.key === viewerFaculty) ? viewerFaculty : null,
+    campusName === "Tijuana" ? valleSaludFaculty : null,
+    campusName === "Tijuana" ? valleFcitecFaculty : null,
+  ].filter((value): value is string => Boolean(value));
+  for (const key of prefer) {
+    const board = boards.find((entry) => entry.key === key);
+    if (!board || seen.has(board.key)) continue;
+    chosen.push(board);
+    seen.add(board.key);
+  }
+  for (const board of boards) {
+    if (chosen.length >= Math.max(limit, prefer.length)) break;
+    if (seen.has(board.key)) continue;
+    chosen.push(board);
+    seen.add(board.key);
+  }
+  return chosen;
+}
+
+export function DashboardProfessorRanking({ professors, reviews, rankingSubjects, viewerFaculty = null }: {
+  professors: Professor[];
+  reviews: ReviewRow[];
+  rankingSubjects: RankingSubject[];
+  viewerFaculty?: string | null;
+}) {
   const [campus, setCampus] = useState("");
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
@@ -179,12 +211,14 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
       5, Infinity, true,
     )[0]).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
   }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
+  const visibleFacultyBoards = facultyBoardsToShow(facultyBoards, campus, viewerFaculty);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
-    : !faculty ? facultyBoards.slice(0, 3) : !subject ? subjectBoards.slice(0, 3) : subjectBoards.filter((board) => board.key === subject);
+    : !faculty ? visibleFacultyBoards : !subject ? subjectBoards.slice(0, campus === "Tijuana" ? 6 : 3) : subjectBoards.filter((board) => board.key === subject);
   const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
   const phase = !campus ? 0 : !faculty ? 1 : !subject ? 2 : 3;
   const phaseLabel = ["Campus", "Facultad", "Materia"][phase];
-  const phaseOptions = phase === 0 ? campuses.map((name) => ({ key: name, title: name })) : phase === 1 ? facultyBoards : phase === 2 ? subjectBoards : [];
+  const phaseOptions = phase === 0 ? campuses.map((name) => ({ key: name, title: name })) : phase === 1 ? facultyBoardsToShow(facultyBoards, campus, viewerFaculty) : phase === 2 ? subjectBoards : [];
+  const facultyHasLocalTeachers = Boolean(faculty) && facultyLocalEntries.length > 0;
 
   useEffect(() => {
     const rail = chipRail.current;
@@ -340,10 +374,14 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
               <span className="dashboard-ranking-movement" data-direction={movement > 0 ? "up" : movement < 0 ? "down" : undefined} aria-label={movement > 0 ? `Subió ${movement} puestos` : movement < 0 ? `Bajó ${-movement} puestos` : "Sin cambio registrado"}>{movement > 0 ? <><ArrowUp size={14} />{movement}</> : movement < 0 ? <><ArrowDown size={14} />{-movement}</> : "—"}</span>
             </ListBox.Item>;
             })}
-          </ListBox> : <p className="dashboard-ranking-empty">Aún no hay valoraciones.</p>}
+          </ListBox> : <p className="dashboard-ranking-empty">Aún no hay valoraciones.{phase >= 1 && !facultyHasLocalTeachers ? " La cobertura de horarios locales es limitada; prueba buscar por nombre abajo." : ""}</p>}
         </ScrollShadow>
       </Card>)}
-      {!boards.length && <p className="dashboard-ranking-empty">{phase >= 2 ? "Aún no hay materias registradas para esta facultad." : "Aún no hay valoraciones para esta selección."}</p>}
+      {!boards.length && <p className="dashboard-ranking-empty">{phase >= 2
+        ? (facultyHasLocalTeachers
+          ? "Aún no hay materias registradas para esta facultad."
+          : "Aún no hay docentes con horario local en esta facultad. Busca por nombre abajo; la cobertura de Valle/Salud todavía es limitada.")
+        : "Aún no hay valoraciones para esta selección."}</p>}
     </motion.div></AnimatePresence>
     <div className="dashboard-ranking-search-area">
       <Typography type="h3">Buscar profesor</Typography>

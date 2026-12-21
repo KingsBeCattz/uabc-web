@@ -26,7 +26,14 @@ function matchesMime(data: Buffer, mime: string): boolean {
   return data[0] === 0x50 && data[1] === 0x4b && [0x03, 0x05, 0x07].includes(data[2]);
 }
 
-export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
+function pollOptionsFromValues(values: unknown[]) {
+  return [...new Set(values
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim().replace(/\s+/g, " "))
+    .filter((value) => value.length >= 1 && value.length <= 80))].slice(0, 4);
+}
+
+export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null; pollOptions: string[] }> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("multipart/form-data")) {
     const input = await readBoundedJson(request, 4_096).catch(error => {
@@ -34,17 +41,21 @@ export async function readSubmission(request: Request, maxBody: number): Promise
       return null;
     });
     const body = typeof input?.body === "string" ? input.body.trim() : "";
-    return { body, media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null };
+    const pollRaw = input && typeof input === "object" && Array.isArray((input as { poll_options?: unknown }).poll_options)
+      ? (input as { poll_options: unknown[] }).poll_options
+      : [];
+    return { body, media: [], parentId: typeof input?.parent_id === "string" ? input.parent_id : null, pollOptions: pollOptionsFromValues(pollRaw) };
   }
   const form = await readBoundedFormData(request, 31_000_000);
   if (!form) throw new MediaError("No pudimos leer los archivos.");
   return readFormSubmission(form, maxBody);
 }
 
-export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null }> {
+export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null; pollOptions: string[] }> {
   let body = String(form.get("body") ?? "").trim();
   const parentValue = form.get("parent_id");
   const parentId = typeof parentValue === "string" && parentValue ? parentValue : null;
+  const pollOptions = pollOptionsFromValues(form.getAll("poll_option"));
   const entries = form.getAll("media");
   if (entries.length > 3) throw new MediaError("Puedes adjuntar hasta tres archivos.");
   const media: PreparedMedia[] = [];
@@ -60,7 +71,7 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
   if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
   // DB CHECKs require length(body) >= 1; keep media-only rows as a single space (hidden by trim in the UI).
   if (!body && media.length) body = " ";
-  return { body, media, parentId };
+  return { body, media, parentId, pollOptions };
 }
 
 const mediaQuota = 100_000_000;
