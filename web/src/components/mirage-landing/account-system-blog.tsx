@@ -40,13 +40,10 @@ function prefersReducedMotion() {
 }
 
 function pinTravel(pin: HTMLElement) {
-  const step = window.innerHeight;
-  const total = Math.max(pin.offsetHeight - step, 0);
-  const lead = Math.max(total - (phases.length - 1) * step, 0);
+  const total = Math.max(pin.offsetHeight - window.innerHeight, 0);
   const scrolled = Math.min(Math.max(-pin.getBoundingClientRect().top, 0), total);
-  const travel = Math.max(total - lead, 1);
-  const progress = Math.min(Math.max(scrolled - lead, 0) / travel, 1);
-  return { lead, total, scrolled, travel, progress, exact: progress * (phases.length - 1) };
+  const progress = total > 0 ? scrolled / total : 0;
+  return { total, scrolled, progress, exact: progress * (phases.length - 1) };
 }
 
 function useTicks(play: boolean, count: number, ms: number) {
@@ -154,9 +151,8 @@ export function AccountSystemBlog() {
     activeRef.current = next;
     animatingRef.current = true;
     setActive(next);
-    const { lead, travel } = pinTravel(pin);
-    const offset = next === 0 ? 0 : lead + (travel * next) / (phases.length - 1);
-    const top = window.scrollY + pin.getBoundingClientRect().top + offset;
+    const { total } = pinTravel(pin);
+    const top = window.scrollY + pin.getBoundingClientRect().top + (total * next) / (phases.length - 1);
     window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     window.setTimeout(() => {
       animatingRef.current = false;
@@ -199,27 +195,40 @@ export function AccountSystemBlog() {
     const markLive = () => setLive(stuck());
 
     let wheelLock = false;
+    const entering = () => {
+      const top = pin.getBoundingClientRect().top;
+      return top > 8 && top < window.innerHeight * 0.7;
+    };
+    const snap = (index: number) => {
+      if (wheelLock || animatingRef.current) return;
+      wheelLock = true;
+      goRef.current(index);
+      window.setTimeout(() => {
+        wheelLock = false;
+      }, 720);
+    };
     const onWheel = (event: WheelEvent) => {
-      if (prefersReducedMotion() || !stuck()) return;
+      if (prefersReducedMotion()) return;
       const dominantY = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
       const delta = dominantY ? event.deltaY : event.deltaX;
       if (Math.abs(delta) < 8) return;
       const down = delta > 0;
-      const { exact, scrolled, lead } = metrics();
+      if (!stuck()) {
+        if (down && entering()) {
+          event.preventDefault();
+          snap(0);
+        }
+        return;
+      }
+      const { exact } = metrics();
       const current = activeRef.current;
-      if (down && current === 0 && scrolled < lead * 0.9) return;
       const next = down
         ? Math.min(phaseCount - 1, Math.floor(exact + 0.08) + 1)
         : Math.max(0, Math.ceil(exact - 0.08) - 1);
       const leaving = next === current && ((down && current === phaseCount - 1) || (!down && current === 0));
       if (leaving) return;
       event.preventDefault();
-      if (wheelLock || animatingRef.current) return;
-      wheelLock = true;
-      goRef.current(next);
-      window.setTimeout(() => {
-        wheelLock = false;
-      }, 720);
+      snap(next);
     };
 
     let touchStart = 0;
@@ -227,31 +236,40 @@ export function AccountSystemBlog() {
       touchStart = event.touches[0]?.clientY ?? 0;
     };
     const onTouchMove = (event: TouchEvent) => {
-      if (prefersReducedMotion() || !stuck()) return;
+      if (prefersReducedMotion()) return;
       const y = event.touches[0]?.clientY ?? touchStart;
       const down = touchStart - y > 0;
+      if (!stuck()) {
+        if (down && entering() && event.cancelable) event.preventDefault();
+        return;
+      }
       const current = activeRef.current;
       const leaving = (down && current === phaseCount - 1) || (!down && current === 0);
       if (!leaving && event.cancelable) event.preventDefault();
     };
     const onTouchEnd = (event: TouchEvent) => {
-      if (prefersReducedMotion() || !stuck()) return;
+      if (prefersReducedMotion()) return;
       const y = event.changedTouches[0]?.clientY ?? touchStart;
       const delta = touchStart - y;
       if (Math.abs(delta) < 28) return;
       const down = delta > 0;
-      const { scrolled, lead } = metrics();
+      if (!stuck()) {
+        if (down && entering()) goRef.current(0);
+        return;
+      }
       const current = activeRef.current;
-      if (down && current === 0 && scrolled < lead * 0.9) return;
       const next = down ? current + 1 : current - 1;
       if (next < 0 || next > phaseCount - 1) return;
       goRef.current(next);
     };
 
     const onScrollEnd = () => {
-      if (animatingRef.current || !stuck()) return;
-      const { exact, scrolled, lead } = metrics();
-      if (scrolled < lead) return;
+      if (animatingRef.current) return;
+      if (!stuck()) {
+        if (entering()) goRef.current(0);
+        return;
+      }
+      const { exact } = metrics();
       const nearest = Math.round(exact);
       if (Math.abs(exact - nearest) > 0.04) goRef.current(nearest);
     };
