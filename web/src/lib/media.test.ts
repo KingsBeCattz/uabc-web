@@ -21,7 +21,7 @@ describe("adjuntos", () => {
   it("permite una foto sin texto", async () => {
     const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0x00])], "foto.jpg", { type: "image/jpeg" });
     const result = await readSubmission(requestWith(file), 1000);
-    expect(result.body).toBe("Compartió una foto");
+    expect(result.body).toBe("");
     expect(result.media).toHaveLength(1);
   });
 

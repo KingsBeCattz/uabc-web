@@ -185,6 +185,19 @@ function FeedAvatar({ name, avatarId, own = false, hasAvatar = false }: { name: 
   return <Avatar size="sm" className="feed-avatar"><Avatar.Image src={image ?? defaultAvatarFor(name)} alt="" /><Avatar.Fallback><UserRound size={18} aria-hidden="true" /></Avatar.Fallback></Avatar>;
 }
 
+const autoMediaCaption = /^(Compartió una foto|Compartió un archivo)$/;
+
+function visiblePostBody(body: string, mediaJson?: string | null) {
+  const text = body.trim();
+  if (!text) return "";
+  if (!autoMediaCaption.test(text)) return text;
+  try {
+    const media = JSON.parse(mediaJson || "[]") as unknown[];
+    if (Array.isArray(media) && media.length > 0) return "";
+  } catch { /* keep original text */ }
+  return text;
+}
+
 function PostText({ body, onOpenProfile }: { body: string; onOpenProfile: (userId: string, anchor: HTMLElement) => void }) {
   return <>{splitRichText(body).map((part, index) => {
     if (part.type === "mention") {
@@ -306,7 +319,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   function onCardActivate(event: ReactMouseEvent) {
     if (Date.now() < ignoreCardClickUntil.current) return;
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, textarea, label, [role='menu'], [role='menuitem'], [data-prevent-post-open], .feed-more, .media-gallery, .feed-comments")) return;
+    if (target.closest("button, a, input, textarea, label, [role='menu'], [role='menuitem'], [data-prevent-post-open], .feed-more, .feed-comments, .media-gallery-files")) return;
     openDetail();
   }
 
@@ -563,8 +576,9 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   };
   appendReplies("", 0);
 
+  const bodyText = visiblePostBody(post.body, post.media_json);
   const commentsBlock = <>
-    {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{orderedComments.map(({ comment, depth }) => <div className="feed-comment" data-reply={depth > 0} data-highlighted={highlightedCommentId === comment.id} style={{ "--reply-depth": Math.min(depth, 3) } as React.CSSProperties} id={`comment-${comment.id}`} key={comment.id}><button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button><div className="feed-comment-content"><div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div><p><PostText body={comment.body} onOpenProfile={onOpenProfile} /></p><MediaGallery json={comment.media_json} /><div className="feed-comment-actions"><button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={"Me gusta: " + comment.likes} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={16} fill={comment.liked ? "currentColor" : "none"} /><span>{comment.likes}</span></button>{Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}</div></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
+    {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{orderedComments.map(({ comment, depth }) => <div className="feed-comment" data-reply={depth > 0} data-highlighted={highlightedCommentId === comment.id} style={{ "--reply-depth": Math.min(depth, 3) } as React.CSSProperties} id={`comment-${comment.id}`} key={comment.id}><button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${comment.author}`} onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><FeedAvatar name={comment.author} avatarId={comment.avatar_id} own={Boolean(comment.mine)} hasAvatar={hasAvatar} /></button><div className="feed-comment-content"><div className="feed-comment-meta"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(comment.user_id, event.currentTarget)}><strong>{comment.author}</strong><LevelBadge xp={comment.author_xp ?? 0} />{comment.handle && <span>@{comment.handle}</span>}</button><span>· {timeAgo(comment.created_at)}</span></div>{visiblePostBody(comment.body, comment.media_json) ? <p><PostText body={visiblePostBody(comment.body, comment.media_json)} onOpenProfile={onOpenProfile} /></p> : null}<MediaGallery json={comment.media_json} /><div className="feed-comment-actions"><button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={"Me gusta: " + comment.likes} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={16} fill={comment.liked ? "currentColor" : "none"} /><span>{comment.likes}</span></button>{Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}</div></div></div>)}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
     {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}>{replyTo && <div className="feed-replying-to"><span>Respondiendo a <strong>{replyTo.author}</strong></span><button type="button" aria-label="Cancelar respuesta" onClick={() => setReplyTo(null)}><X size={15} /></button></div>}<div className="feed-comment-compose"><label className="sr-only" htmlFor={"comment-" + post.id + (detailOpen ? "-detail" : "")}>Escribe un comentario</label><input ref={commentInputRef} id={"comment-" + post.id + (detailOpen ? "-detail" : "")} value={commentText} maxLength={500} placeholder={replyTo ? "Escribe una respuesta" : "Escribe un comentario"} onChange={(event) => setCommentText(event.target.value)} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={(!commentText.trim() && !commentFiles.length) || sendingComment} aria-label={replyTo ? "Enviar respuesta" : "Enviar comentario"} data-cuelume-tap=""><Send size={16} /></Button></div><MediaFilesPicker files={commentFiles} onChange={setCommentFiles} compact onEmojiSelect={emoji => setCommentText(value => (value + emoji).slice(0, 500))} /></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
     {commentError && <p className="feed-error" role="alert">{commentError}</p>}
   </>;
@@ -574,7 +588,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
     <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
     <div className="feed-card-main">
       <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button>{Boolean(post.pinned) && !staffPinned && <span className="feed-pinned-badge" title="Fijada en el perfil"><Pin size={13} aria-hidden="true" />Fijada</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open="" isDisabled={managing}><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={(key) => { if (key === "report") void reportPost(); if (key === "pin") void togglePin(); if (key === "staff-pin") void toggleStaffPin(); if (key === "delete") void deletePost(); }}>{isOwn && <Dropdown.Item id="pin">{post.pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{post.pinned ? "Desfijar del perfil" : "Fijar en el perfil"}</Dropdown.Item>}{staff && <Dropdown.Item id="staff-pin">{staffPinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{staffPinned ? "Quitar pin del feed" : "Fijar en el feed"}</Dropdown.Item>}{(isOwn || staff) && <Dropdown.Item id="delete" className="feed-delete-item" textValue="Eliminar publicación"><Trash2 size={16} aria-hidden="true" />Eliminar publicación</Dropdown.Item>}{!isOwn && !staff && <Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item>}</Dropdown.Menu></Dropdown.Popover></Dropdown></header>
-    <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
+    {bodyText && <p className="feed-card-body"><PostText body={bodyText} onOpenProfile={onOpenProfile} /></p>}
     {previewUrl && <LinkPreviewCard url={previewUrl} />}
     <MediaGallery json={post.media_json} onImageOpen={() => openDetail()} />
     {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
@@ -602,7 +616,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
             <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
             <div className="feed-card-main">
               <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div></header>
-              <p className="feed-card-body"><PostText body={post.body} onOpenProfile={onOpenProfile} /></p>
+              {bodyText && <p className="feed-card-body"><PostText body={bodyText} onOpenProfile={onOpenProfile} /></p>}
               <MediaGallery json={post.media_json} />
               {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}
               <div className="feed-card-actions" aria-label="Interacciones de la publicación">

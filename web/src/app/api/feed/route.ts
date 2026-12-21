@@ -25,8 +25,8 @@ export async function POST(request: Request) {
   try { submission = await readSubmission(request, 1000); }
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer la publicación." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media } = submission;
-  if (body.length < 1 || body.length > 1000) {
-    return NextResponse.json({ error: "Escribe una publicación de hasta 1000 caracteres." }, { status: 400 });
+  if ((!body && !media.length) || body.length > 1000) {
+    return NextResponse.json({ error: "Escribe una publicación de hasta 1000 caracteres o adjunta una foto." }, { status: 400 });
   }
 
   const id = randomUUID();

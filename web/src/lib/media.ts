@@ -57,7 +57,7 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
     media.push({ filename: entry.name.replace(/[\\/\r\n]/g, "_").slice(0, 120) || "archivo", mime: entry.type, data });
   }
   if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
-  return { body: body || (media.length ? media.some(item => imageTypes.has(item.mime)) ? "Compartió una foto" : "Compartió un archivo" : ""), media, parentId };
+  return { body, media, parentId };
 }
 
 const mediaQuota = 100_000_000;

@@ -38,7 +38,7 @@ export async function POST(request: Request, context: Context) {
   try { submission = await readSubmission(request, 500); }
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer el comentario." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, parentId } = submission;
-  if (body.length < 1 || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres." }, { status: 400 });
+  if ((!body && !media.length) || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres o adjunta una foto." }, { status: 400 });
   if (parentId) {
     if (parentId.length > 100 || !await db().prepare("SELECT 1 FROM feed_comments WHERE id = ? AND post_id = ?").get(parentId, id))
       return NextResponse.json({ error: "El comentario al que respondes ya no está disponible." }, { status: 400 });

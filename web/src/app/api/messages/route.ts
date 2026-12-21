@@ -207,7 +207,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ id, peer: ticketPeerId(ticketId) }, { status: 201 });
   }
 
-  if (!recipient || recipient === account.id || !body || body.length > 2000)
+  if (!recipient || recipient === account.id || (!body && !media.length) || body.length > 2000)
     return NextResponse.json({ error: "Escribe un mensaje válido." }, { status: 400 });
   if (!await db().prepare("SELECT id FROM users WHERE id = ?").get(recipient))
     return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
