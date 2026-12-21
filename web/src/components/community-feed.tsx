@@ -16,7 +16,7 @@ import { firstHttpUrl, splitRichText } from "@/lib/feed-links";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
-import { isTechnicalStaff, technicalStaffPinLabel } from "@/lib/staff";
+import { canModerateMessages, isTechnicalStaff, technicalStaffPinLabel } from "@/lib/staff";
 
 export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; author_xp: number; mine: number; likes: number; liked: number };
@@ -304,6 +304,8 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const previewUrl = firstHttpUrl(post.body);
   const isOwn = Boolean(viewerId && post.user_id === viewerId);
   const staff = isTechnicalStaff(viewerRole);
+  const canModerate = canModerateMessages(viewerRole);
+  const canDeletePost = isOwn || staff || canModerate;
   const staffPinned = Boolean(post.staff_pinned);
 
   function closeDetail() {
@@ -393,7 +395,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   }
 
   async function deletePost() {
-    if ((!isOwn && !staff) || managing) return;
+    if (!canDeletePost || managing) return;
     if (!window.confirm("¿Eliminar esta publicación? Esta acción no se puede deshacer.")) return;
     setManaging(true);
     setReportMessage("");
@@ -407,6 +409,40 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
       setReportStatus("error");
       setReportMessage(cause instanceof Error ? cause.message : "No pudimos eliminar la publicación.");
       play("error", { theme: "bubble", emphasis: "subtle" });
+      setManaging(false);
+    }
+  }
+
+  async function deleteComment(commentId: string) {
+    const target = comments.find((comment) => comment.id === commentId);
+    if (!target || managing) return;
+    const canDelete = Boolean(target.mine) || canModerate || staff;
+    if (!canDelete) return;
+    if (!window.confirm("¿Eliminar este comentario? Esta acción no se puede deshacer.")) return;
+
+    const removed = new Set<string>();
+    const collect = (id: string) => {
+      removed.add(id);
+      for (const comment of comments) {
+        if (comment.parent_id === id) collect(comment.id);
+      }
+    };
+    collect(commentId);
+
+    setManaging(true);
+    setCommentError("");
+    try {
+      const response = await fetch("/api/feed/comments/" + encodeURIComponent(commentId), { method: "DELETE" });
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "No pudimos eliminar el comentario.");
+      setComments((current) => current.filter((comment) => !removed.has(comment.id)));
+      onUpdate(post.id, { comments: Math.max(0, post.comments - removed.size) });
+      if (replyTo && removed.has(replyTo.id)) setReplyTo(null);
+      play("success", { theme: "bubble", emphasis: "subtle" });
+    } catch (cause) {
+      setCommentError(cause instanceof Error ? cause.message : "No pudimos eliminar el comentario.");
+      play("error", { theme: "bubble", emphasis: "subtle" });
+    } finally {
       setManaging(false);
     }
   }
@@ -586,6 +622,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
         <div className="feed-comment-actions">
           <button type="button" className="feed-comment-like" data-liked={Boolean(comment.liked)} aria-label={"Me gusta: " + comment.likes} aria-pressed={Boolean(comment.liked)} onClick={() => void toggleCommentLike(comment.id)}><Heart size={16} fill={comment.liked ? "currentColor" : "none"} /><span>{comment.likes}</span></button>
           {Boolean(post.allow_post_comments) && <button type="button" className="feed-comment-reply" onClick={() => { setReplyTo({ id: comment.id, author: comment.author }); commentInputRef.current?.focus(); }}>Responder</button>}
+          {(Boolean(comment.mine) || canModerate || staff) && <button type="button" className="feed-comment-delete" aria-label="Eliminar comentario" disabled={managing} onClick={() => void deleteComment(comment.id)}><Trash2 size={14} aria-hidden="true" />Eliminar</button>}
         </div>
       </div>
     </div>;
@@ -622,7 +659,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
     {staffPinned && <span className="feed-pinned-badge is-staff feed-staff-pin" title={technicalStaffPinLabel}><Pin size={13} aria-hidden="true" />{technicalStaffPinLabel}</span>}
     <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
     <div className="feed-card-main">
-      <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button>{Boolean(post.pinned) && !staffPinned && <span className="feed-pinned-badge" title="Fijada en el perfil"><Pin size={13} aria-hidden="true" />Fijada</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open="" isDisabled={managing}><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={(key) => { if (key === "report") void reportPost(); if (key === "pin") void togglePin(); if (key === "staff-pin") void toggleStaffPin(); if (key === "delete") void deletePost(); }}>{isOwn && <Dropdown.Item id="pin">{post.pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{post.pinned ? "Desfijar del perfil" : "Fijar en el perfil"}</Dropdown.Item>}{staff && <Dropdown.Item id="staff-pin">{staffPinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{staffPinned ? "Quitar pin del feed" : "Fijar en el feed"}</Dropdown.Item>}{(isOwn || staff) && <Dropdown.Item id="delete" className="feed-delete-item" textValue="Eliminar publicación"><Trash2 size={16} aria-hidden="true" />Eliminar publicación</Dropdown.Item>}{!isOwn && !staff && <Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item>}</Dropdown.Menu></Dropdown.Popover></Dropdown></header>
+      <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button>{Boolean(post.pinned) && !staffPinned && <span className="feed-pinned-badge" title="Fijada en el perfil"><Pin size={13} aria-hidden="true" />Fijada</span>}<span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open="" isDisabled={managing}><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={(key) => { if (key === "report") void reportPost(); if (key === "pin") void togglePin(); if (key === "staff-pin") void toggleStaffPin(); if (key === "delete") void deletePost(); }}>{isOwn && <Dropdown.Item id="pin">{post.pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{post.pinned ? "Desfijar del perfil" : "Fijar en el perfil"}</Dropdown.Item>}{staff && <Dropdown.Item id="staff-pin">{staffPinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{staffPinned ? "Quitar pin del feed" : "Fijar en el feed"}</Dropdown.Item>}{canDeletePost && <Dropdown.Item id="delete" className="feed-delete-item" textValue="Eliminar publicación"><Trash2 size={16} aria-hidden="true" />Eliminar publicación</Dropdown.Item>}{!isOwn && !canDeletePost && <Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item>}</Dropdown.Menu></Dropdown.Popover></Dropdown></header>
     {bodyText && <p className="feed-card-body"><PostText body={bodyText} onOpenProfile={onOpenProfile} /></p>}
     {previewUrl && <LinkPreviewCard url={previewUrl} />}
     <MediaGallery json={post.media_json} onImageOpen={() => openDetail()} />
@@ -650,7 +687,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
             {staffPinned && <span className="feed-pinned-badge is-staff feed-staff-pin" title={technicalStaffPinLabel}><Pin size={13} aria-hidden="true" />{technicalStaffPinLabel}</span>}
             <button type="button" className="feed-avatar-trigger" aria-label={`Ver perfil de ${post.author}`} onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><FeedAvatar name={post.author} avatarId={post.avatar_id} /></button>
             <div className="feed-card-main">
-              <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div></header>
+              <header className="feed-card-head"><div className="feed-card-author"><button type="button" className="feed-person-trigger" onClick={(event) => onOpenProfile(post.user_id, event.currentTarget)}><strong>{post.author}</strong><LevelBadge xp={post.author_xp ?? 0} />{post.handle && <span className="feed-card-handle">@{post.handle}</span>}</button><span aria-label={"Publicado hace " + timeAgo(post.created_at)}>· {timeAgo(post.created_at)}</span></div><Dropdown><Dropdown.Trigger className="feed-more" aria-label="Opciones de la publicación" data-cuelume-open="" isDisabled={managing}><Ellipsis size={20} aria-hidden="true" /></Dropdown.Trigger><Dropdown.Popover placement="bottom end"><Dropdown.Menu onAction={(key) => { if (key === "report") void reportPost(); if (key === "pin") void togglePin(); if (key === "staff-pin") void toggleStaffPin(); if (key === "delete") void deletePost(); }}>{isOwn && <Dropdown.Item id="pin">{post.pinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{post.pinned ? "Desfijar del perfil" : "Fijar en el perfil"}</Dropdown.Item>}{staff && <Dropdown.Item id="staff-pin">{staffPinned ? <PinOff size={16} aria-hidden="true" /> : <Pin size={16} aria-hidden="true" />}{staffPinned ? "Quitar pin del feed" : "Fijar en el feed"}</Dropdown.Item>}{canDeletePost && <Dropdown.Item id="delete" className="feed-delete-item" textValue="Eliminar publicación"><Trash2 size={16} aria-hidden="true" />Eliminar publicación</Dropdown.Item>}{!isOwn && !canDeletePost && <Dropdown.Item id="report"><Flag size={16} aria-hidden="true" />Reportar publicación</Dropdown.Item>}</Dropdown.Menu></Dropdown.Popover></Dropdown></header>
               {bodyText && <p className="feed-card-body"><PostText body={bodyText} onOpenProfile={onOpenProfile} /></p>}
               <MediaGallery json={post.media_json} />
               {post.schedule_data && <SavedScheduleCalendar bundles={JSON.parse(post.schedule_data) as Bundle[]} />}

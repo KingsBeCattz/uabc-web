@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentAccountWithRole } from "@/lib/auth";
 import { db, feedPostFor } from "@/lib/db";
 import { batch } from "@/lib/platform";
-import { isTechnicalStaff, staffPinUntil } from "@/lib/staff";
+import { canModerateMessages, isTechnicalStaff, staffPinUntil } from "@/lib/staff";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -70,12 +70,15 @@ export async function DELETE(request: Request, context: Context) {
   const existing = await db().prepare("SELECT id, user_id FROM feed_posts WHERE id = ?").get(id) as { id: string; user_id: string } | undefined;
   if (!existing) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   const staff = isTechnicalStaff(account.role);
-  if (existing.user_id !== account.id && !staff) return NextResponse.json({ error: "Solo puedes eliminar tus publicaciones." }, { status: 403 });
+  const moderator = canModerateMessages(account.role);
+  if (existing.user_id !== account.id && !staff && !moderator) {
+    return NextResponse.json({ error: "Solo puedes eliminar tus publicaciones." }, { status: 403 });
+  }
 
   batch([
     ["DELETE FROM media_attachments WHERE owner_type = 'comment' AND owner_id IN (SELECT id FROM feed_comments WHERE post_id = ?)", id],
     ["DELETE FROM media_attachments WHERE owner_type = 'post' AND owner_id = ?", id],
-    staff && existing.user_id !== account.id
+    (staff || moderator) && existing.user_id !== account.id
       ? ["DELETE FROM feed_posts WHERE id = ?", id]
       : ["DELETE FROM feed_posts WHERE id = ? AND user_id = ?", id, account.id],
   ]);
