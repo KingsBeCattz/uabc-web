@@ -77,12 +77,20 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-mobile-toggle:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: -3px; border-radius: 50%; }
 .direct-messages-header:has(.direct-messages-toggle) { padding: 0; }
 .dashboard-message-window[data-open="false"] .direct-messages-header { border-bottom-color: transparent; }
-.direct-messages-toggle { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 0 16px; border: 0; background: transparent; color: #202420; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.direct-messages-toggle-row { display: flex; align-items: center; width: 100%; height: 100%; min-width: 0; }
+.direct-messages-toggle { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 16px; border: 0; background: transparent; color: #202420; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .direct-messages-toggle strong { flex: none; font-weight: 650; }
-.direct-messages-toggle:hover { background: #f7faf8; }
-.direct-messages-toggle:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: -3px; }
+.direct-messages-toggle:hover,
+.direct-messages-header-action:hover { background: #f7faf8; }
+.direct-messages-toggle:focus-visible,
+.direct-messages-header-action:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: -3px; }
+.direct-messages-header-action { display: grid; flex: none; place-items: center; width: 40px; height: 100%; border: 0; background: transparent; color: #5f6b64; cursor: pointer; }
+.direct-messages-header-action:last-child { margin-right: 4px; }
+.direct-messages-chevron-button[aria-expanded="false"] .direct-messages-chevron,
+.direct-messages-chevron-button:not([aria-expanded="true"]) .direct-messages-chevron { transform: rotate(180deg); }
 .direct-messages-chevron { flex: none; transition: transform 240ms ease; }
 .direct-messages-toggle[aria-expanded="false"] .direct-messages-chevron { transform: rotate(180deg); }
+.direct-messages-header:has(.direct-messages-toggle-row) { padding: 0; }
 .direct-messages-chat-toggle svg { transition: transform 240ms ease; }
 .direct-messages-chat-toggle[aria-expanded="false"] svg { transform: rotate(180deg); }
 .direct-message-avatar { flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; }
@@ -99,11 +107,19 @@ body { margin: 0; background: #fff; color: #202020; }
 .direct-messages-profile-trigger:hover { opacity: 0.92; }
 .direct-messages-sender.is-button { display: inline; margin: 0 0 4px; padding: 0; border: 0; background: transparent; color: var(--uabc-green); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
 .direct-messages-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
-.direct-messages-list-tools { display: flex; justify-content: flex-end; padding: 4px 8px 8px; }
-.direct-messages-new-group { gap: 6px; }
 .direct-messages-group-composer { display: grid; gap: 10px; margin: 0 8px 12px; padding: 12px; border: 1px solid #e3e8e4; border-radius: 14px; background: #f8fbf9; }
-.direct-messages-group-composer > strong { color: #202420; font-size: 13px; }
+.direct-messages-group-composer > strong,
+.direct-messages-group-section { color: #202420; font-size: 13px; }
 .direct-messages-group-composer > input { width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid #dce4dd; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; }
+.direct-messages-group-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.direct-messages-group-photo-row { display: flex; align-items: center; gap: 10px; }
+.direct-messages-group-photo-upload { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid #dce4dd; border-radius: 999px; background: #fff; color: #355c44; font-size: 12px; font-weight: 650; cursor: pointer; }
+.direct-messages-group-photo-upload input { display: none; }
+.direct-messages-friend-option.is-static { cursor: default; }
+.direct-messages-friend-option.is-static > span { flex: 1; }
+.direct-messages-friend-option.is-static > button { margin-left: auto; }
+.direct-messages-ticket-banner.is-button { width: calc(100% - 16px); margin: 8px 8px 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.direct-messages-leave-group { gap: 6px; color: #a93146; }
 .direct-messages-friend-picker { display: grid; gap: 4px; max-height: 180px; overflow: auto; }
 .direct-messages-friend-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: #fff; color: #202420; font: inherit; text-align: left; cursor: pointer; }
 .direct-messages-friend-option[data-selected] { border-color: color-mix(in srgb, var(--uabc-green) 35%, #e3e8e4); background: #eef7f1; }

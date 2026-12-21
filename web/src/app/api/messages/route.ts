@@ -101,7 +101,7 @@ export async function GET(request: Request) {
       user: {
         id: group.peer,
         name: group.name,
-        avatar_id: null,
+        avatar_id: group.has_avatar ? group.id : null,
         last_active_at: null,
       },
       messages: messages ?? [],

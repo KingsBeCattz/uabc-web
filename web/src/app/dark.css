@@ -209,7 +209,11 @@ html[data-app-theme="dark"] .direct-messages-heading i[data-online="true"] { bac
 html[data-app-theme="dark"] .direct-messages-ticket-banner { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.direct-messages-ticket-icon,.direct-messages-ticket-avatar) { background: color-mix(in srgb, var(--app-dark-green) 18%, var(--app-dark-raised)); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .direct-messages-group-avatar { background: color-mix(in srgb, #4a6fb5 22%, var(--app-dark-raised)); color: #a8c0ea; }
+html[data-app-theme="dark"] .direct-messages-header-action { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .direct-messages-toggle:hover,
+html[data-app-theme="dark"] .direct-messages-header-action:hover { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .direct-messages-group-composer { border-color: var(--app-dark-line); background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .direct-messages-group-photo-upload { border-color: var(--app-dark-line); background: var(--app-dark-card); color: var(--app-dark-green); }
 html[data-app-theme="dark"] .direct-messages-group-composer > input,
 html[data-app-theme="dark"] .direct-messages-friend-option { border-color: var(--app-dark-line); background: var(--app-dark-card); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .direct-messages-friend-option[data-selected] { border-color: color-mix(in srgb, var(--app-dark-green) 40%, var(--app-dark-line)); background: color-mix(in srgb, var(--app-dark-green) 14%, var(--app-dark-card)); }

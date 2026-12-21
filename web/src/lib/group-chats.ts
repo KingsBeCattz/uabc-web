@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { areAcceptedFriends, listFriends } from "@/lib/friends";
 import { groupPeerId, groupPeerPrefix } from "@/lib/group-peer";
+import { deleteMedia, storeMedia } from "@/lib/platform";
 
 export type ChatGroupInfo = {
   id: string;
@@ -9,7 +10,19 @@ export type ChatGroupInfo = {
   name: string;
   created_by: string;
   member_count: number;
+  has_avatar: number;
 };
+
+export type ChatGroupMember = {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar_id: string | null;
+  is_owner: number;
+};
+
+const displayName = `COALESCE(NULLIF(trim(COALESCE(users.first_name,'') || ' ' || COALESCE(users.last_name,'')), ''), users.name)`;
+const avatarId = `CASE WHEN users.avatar_data IS NOT NULL THEN users.id END`;
 
 export async function ensureGroupTables() {
   await db().prepare(`CREATE TABLE IF NOT EXISTS chat_groups (
@@ -33,6 +46,9 @@ export async function ensureGroupTables() {
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
   await db().prepare("CREATE INDEX IF NOT EXISTS chat_group_messages_group ON chat_group_messages(group_id, created_at DESC, id DESC)").run();
+  const columns = new Set((await db().prepare("PRAGMA table_info(chat_groups)").all() as { name: string }[]).map((column) => column.name));
+  if (!columns.has("avatar_data")) await db().prepare("ALTER TABLE chat_groups ADD COLUMN avatar_data BLOB").run();
+  if (!columns.has("avatar_mime")) await db().prepare("ALTER TABLE chat_groups ADD COLUMN avatar_mime TEXT").run();
 }
 
 export async function isGroupMember(groupId: string, userId: string) {
@@ -43,11 +59,24 @@ export async function groupInfoFor(groupId: string, userId: string): Promise<Cha
   await ensureGroupTables();
   if (!await isGroupMember(groupId, userId)) return null;
   const row = await db().prepare(`SELECT chat_groups.id, chat_groups.name, chat_groups.created_by,
-    (SELECT COUNT(*) FROM chat_group_members WHERE group_id = chat_groups.id) AS member_count
+    (SELECT COUNT(*) FROM chat_group_members WHERE group_id = chat_groups.id) AS member_count,
+    CASE WHEN chat_groups.avatar_data IS NOT NULL THEN 1 ELSE 0 END AS has_avatar
     FROM chat_groups WHERE chat_groups.id = ?`).get(groupId) as
-    { id: string; name: string; created_by: string; member_count: number } | undefined;
+    { id: string; name: string; created_by: string; member_count: number; has_avatar: number } | undefined;
   if (!row) return null;
   return { ...row, peer: groupPeerId(row.id) };
+}
+
+export async function listGroupMembers(groupId: string, userId: string): Promise<ChatGroupMember[] | null> {
+  await ensureGroupTables();
+  if (!await isGroupMember(groupId, userId)) return null;
+  return await db().prepare(`SELECT users.id, ${displayName} AS name, users.username, ${avatarId} AS avatar_id,
+    CASE WHEN users.id = chat_groups.created_by THEN 1 ELSE 0 END AS is_owner
+    FROM chat_group_members
+    JOIN chat_groups ON chat_groups.id = chat_group_members.group_id
+    JOIN users ON users.id = chat_group_members.user_id
+    WHERE chat_group_members.group_id = ?
+    ORDER BY is_owner DESC, name COLLATE NOCASE ASC`).all(groupId) as ChatGroupMember[];
 }
 
 export async function createGroupChat(creatorId: string, name: string, memberIds: string[]) {
@@ -71,11 +100,112 @@ export async function createGroupChat(creatorId: string, name: string, memberIds
   return groupInfoFor(id, creatorId);
 }
 
+async function requireOwner(groupId: string, userId: string) {
+  const group = await db().prepare("SELECT id, created_by, name FROM chat_groups WHERE id = ?").get(groupId) as
+    { id: string; created_by: string; name: string } | undefined;
+  if (!group) throw Object.assign(new Error("Grupo no encontrado."), { status: 404 });
+  if (group.created_by !== userId) throw Object.assign(new Error("Solo quien creó el grupo puede hacer esto."), { status: 403 });
+  if (!await isGroupMember(groupId, userId)) throw Object.assign(new Error("No perteneces a este grupo."), { status: 403 });
+  return group;
+}
+
+export async function renameGroupChat(groupId: string, userId: string, name: string) {
+  await ensureGroupTables();
+  const group = await requireOwner(groupId, userId);
+  const trimmed = name.trim();
+  if (trimmed.length < 1 || trimmed.length > 60) throw new Error("El nombre del grupo debe tener entre 1 y 60 caracteres.");
+  if (trimmed === group.name) return groupInfoFor(groupId, userId);
+  await db().prepare("UPDATE chat_groups SET name = ? WHERE id = ?").run(trimmed, groupId);
+  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
+    .run(randomUUID(), groupId, userId, `Cambió el nombre del grupo a “${trimmed}”`);
+  return groupInfoFor(groupId, userId);
+}
+
+export async function setGroupAvatar(groupId: string, userId: string, data: Buffer, mime: string) {
+  await ensureGroupTables();
+  await requireOwner(groupId, userId);
+  const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+  if (!allowed.has(mime) || data.length < 1 || data.length > 5_000_000) {
+    throw new Error("Usa una foto JPG, PNG o WebP de hasta 5 MB.");
+  }
+  const old = await db().prepare("SELECT avatar_data FROM chat_groups WHERE id = ?").get(groupId) as { avatar_data: Buffer | string | null } | undefined;
+  const stored = await storeMedia(data);
+  await db().prepare("UPDATE chat_groups SET avatar_data = ?, avatar_mime = ? WHERE id = ?").run(stored, mime, groupId);
+  await deleteMedia(old?.avatar_data ?? null);
+  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
+    .run(randomUUID(), groupId, userId, "Actualizó la foto del grupo");
+  return groupInfoFor(groupId, userId);
+}
+
+export async function clearGroupAvatar(groupId: string, userId: string) {
+  await ensureGroupTables();
+  await requireOwner(groupId, userId);
+  const old = await db().prepare("SELECT avatar_data FROM chat_groups WHERE id = ?").get(groupId) as { avatar_data: Buffer | string | null } | undefined;
+  await db().prepare("UPDATE chat_groups SET avatar_data = NULL, avatar_mime = NULL WHERE id = ?").run(groupId);
+  await deleteMedia(old?.avatar_data ?? null);
+  return groupInfoFor(groupId, userId);
+}
+
+export async function addGroupMembers(groupId: string, userId: string, memberIds: string[]) {
+  await ensureGroupTables();
+  await requireOwner(groupId, userId);
+  const unique = [...new Set(memberIds.filter((id) => id && id !== userId))];
+  if (!unique.length) throw new Error("Elige al menos un amigo.");
+  const current = await db().prepare("SELECT COUNT(*) AS count FROM chat_group_members WHERE group_id = ?").get(groupId) as { count: number };
+  if (current.count + unique.length > 21) throw new Error("El grupo puede tener hasta 21 miembros.");
+  const added: string[] = [];
+  for (const memberId of unique) {
+    if (await isGroupMember(groupId, memberId)) continue;
+    if (!await areAcceptedFriends(userId, memberId)) throw new Error("Solo puedes agregar amigos al grupo.");
+    await db().prepare("INSERT INTO chat_group_members (group_id, user_id) VALUES (?, ?)").run(groupId, memberId);
+    added.push(memberId);
+  }
+  if (added.length) {
+    await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
+      .run(randomUUID(), groupId, userId, added.length === 1 ? "Agregó a un miembro al grupo" : `Agregó a ${added.length} miembros al grupo`);
+  }
+  return groupInfoFor(groupId, userId);
+}
+
+export async function removeGroupMember(groupId: string, userId: string, memberId: string) {
+  await ensureGroupTables();
+  await requireOwner(groupId, userId);
+  if (memberId === userId) throw new Error("Usa salir del grupo para irte tú.");
+  if (!await isGroupMember(groupId, memberId)) throw new Error("Esa persona no está en el grupo.");
+  await db().prepare("DELETE FROM chat_group_members WHERE group_id = ? AND user_id = ?").run(groupId, memberId);
+  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
+    .run(randomUUID(), groupId, userId, "Eliminó a un miembro del grupo");
+  return groupInfoFor(groupId, userId);
+}
+
+export async function leaveGroupChat(groupId: string, userId: string) {
+  await ensureGroupTables();
+  if (!await isGroupMember(groupId, userId)) throw Object.assign(new Error("No perteneces a este grupo."), { status: 404 });
+  const group = await db().prepare("SELECT created_by FROM chat_groups WHERE id = ?").get(groupId) as { created_by: string } | undefined;
+  if (!group) throw Object.assign(new Error("Grupo no encontrado."), { status: 404 });
+  const members = await db().prepare("SELECT user_id FROM chat_group_members WHERE group_id = ?").all(groupId) as { user_id: string }[];
+  if (members.length <= 1) {
+    const avatar = await db().prepare("SELECT avatar_data FROM chat_groups WHERE id = ?").get(groupId) as { avatar_data: Buffer | string | null } | undefined;
+    await db().prepare("DELETE FROM chat_groups WHERE id = ?").run(groupId);
+    await deleteMedia(avatar?.avatar_data ?? null);
+    return { left: true, deleted: true };
+  }
+  await db().prepare("DELETE FROM chat_group_members WHERE group_id = ? AND user_id = ?").run(groupId, userId);
+  if (group.created_by === userId) {
+    const nextOwner = await db().prepare("SELECT user_id FROM chat_group_members WHERE group_id = ? ORDER BY joined_at ASC, user_id ASC LIMIT 1")
+      .get(groupId) as { user_id: string };
+    await db().prepare("UPDATE chat_groups SET created_by = ? WHERE id = ?").run(nextOwner.user_id, groupId);
+  }
+  await db().prepare("INSERT INTO chat_group_messages (id, group_id, sender_id, body) VALUES (?, ?, ?, ?)")
+    .run(randomUUID(), groupId, userId, "Salió del grupo");
+  return { left: true, deleted: false };
+}
+
 export async function groupThreadsForUser(userId: string) {
   await ensureGroupTables();
   return await db().prepare(`SELECT ? || chat_groups.id AS id,
     chat_groups.name AS name,
-    NULL AS avatar_id,
+    CASE WHEN chat_groups.avatar_data IS NOT NULL THEN chat_groups.id END AS avatar_id,
     NULL AS last_active_at,
     messages.sender_id,
     messages.id AS message_id,
@@ -134,4 +264,11 @@ export async function postGroupMessage(groupId: string, senderId: string, body: 
 
 export async function friendsForGroupPicker(userId: string) {
   return listFriends(userId);
+}
+
+export async function groupAvatarFor(groupId: string, userId: string) {
+  await ensureGroupTables();
+  if (!await isGroupMember(groupId, userId)) return null;
+  return await db().prepare("SELECT avatar_data, avatar_mime FROM chat_groups WHERE id = ?").get(groupId) as
+    { avatar_data: Buffer | null; avatar_mime: string | null } | undefined;
 }
