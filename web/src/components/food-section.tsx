@@ -3,9 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Clock, MapPin, Star, Utensils } from "lucide-react";
-import { bestRatedNearby, nearbyRestaurants, walkMinutesBetween } from "@/data/campus-restaurants";
-import { facultiesByCity, facultySiteKey, resolveFacultySite } from "@/data/faculty-sites";
+import { bestRatedNearby, nearbyRestaurants, walkMinutesBetween, type CampusRestaurant } from "@/data/campus-restaurants";
+import { facultiesByCity, facultySiteKey, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 import { RestaurantsMap } from "@/components/restaurants-map";
+
+function RestaurantPhoto({ place, sizes }: { place: CampusRestaurant; sizes: "card" | "chip" }) {
+  const fallback = place.photo;
+  const [src, setSrc] = useState(place.logo || fallback);
+  useEffect(() => {
+    setSrc(place.logo || fallback);
+  }, [place.logo, fallback]);
+  const isLogo = Boolean(place.logo) && src === place.logo;
+  return <img src={src} alt="" data-photo={isLogo ? "logo" : "dish"} data-size={sizes} onError={() => { if (src !== fallback) setSrc(fallback); }} />;
+}
 
 export function FoodSection({ campus, faculty }: { campus: string | null; faculty: string | null }) {
   const reduceMotion = useReducedMotion();
@@ -16,6 +26,7 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
     return resolveFacultySite(facultyKey.slice(0, split), facultyKey.slice(split + 2));
   }, [facultyKey]);
   const nearby = useMemo(() => nearbyRestaurants(site), [site]);
+  const precinct = useMemo(() => precinctForSite(site), [site]);
   const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
   const [dishId, setDishId] = useState<string | null>(null);
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
@@ -37,7 +48,7 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
     <div className="restaurants-stage">
       <div className="restaurants-map" role="region" aria-label={`Mapa de ${site.faculty}`}>
         <RestaurantsMap
-          faculty={{ lat: site.lat, lng: site.lng, name: site.faculty }}
+          precinct={precinct}
           place={{ lat: selected.lat, lng: selected.lng, name: selected.name }}
         />
       </div>
@@ -53,7 +64,7 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
               <strong>{dish.price}</strong>
             </div>
           </motion.div> : <motion.div key={`place-${selected.id}`} className="restaurants-bento-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
-            <div className="restaurants-bento-photo"><img src={selected.photo} alt="" /></div>
+            <div className="restaurants-bento-photo" data-photo={selected.logo ? "logo" : "dish"}><RestaurantPhoto place={selected} sizes="card" /></div>
             <div className="restaurants-bento-copy">
               <p className="restaurants-bento-kicker">{selected.campus}</p>
               <h2>{selected.name}</h2>
@@ -94,7 +105,7 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
       <ul>
         {nearby.map((place) => <li key={place.id}>
           <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
-            <img src={place.photo} alt="" />
+            <RestaurantPhoto place={place} sizes="chip" />
             <span>
               <strong>{place.name}</strong>
               <small>{place.area}</small>

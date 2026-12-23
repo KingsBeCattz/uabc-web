@@ -20,6 +20,7 @@ export type CampusRestaurant = {
   lat: number;
   lng: number;
   photo: string;
+  logo: string;
   dishes: CampusRestaurantDish[];
 };
 
@@ -49,6 +50,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 32.5312,
     lng: -116.9661,
     photo: PHOTO.taco,
+    logo: "",
     dishes: [
       { id: "adobada", name: "Taco de adobada", price: "$28", note: "Tortilla hecha al momento, piña y salsa de chile de árbol.", photo: PHOTO.taco },
       { id: "suadero", name: "Taco de suadero", price: "$26", note: "Carne suave, cebolla, cilantro y salsa verde.", photo: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=70" },
@@ -66,6 +68,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 32.5284,
     lng: -116.9694,
     photo: PHOTO.torta,
+    logo: "",
     dishes: [
       { id: "torta-milanesa", name: "Torta de milanesa", price: "$78", note: "Bolillo crujiente, aguacate y pico de gallo.", photo: PHOTO.torta },
       { id: "caldo", name: "Caldo de res", price: "$85", note: "Con arroz, verdura y salsa de la casa.", photo: PHOTO.soup },
@@ -83,6 +86,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 32.5336,
     lng: -116.9718,
     photo: PHOTO.sushi,
+    logo: "",
     dishes: [
       { id: "california", name: "California roll", price: "$92", note: "Aguacate, cangrejo y ajonjolí.", photo: PHOTO.sushi },
       { id: "spicy-tuna", name: "Spicy tuna", price: "$98", note: "Atún, sriracha y cebollín.", photo: "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=70" },
@@ -99,6 +103,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 32.6319,
     lng: -115.4472,
     photo: PHOTO.chicken,
+    logo: "",
     dishes: [
       { id: "burritas", name: "Burritas de lomo", price: "$38", note: "Clásicas de Mexicali, con guacamole.", photo: PHOTO.torta },
       { id: "machaca", name: "Machaca con huevo", price: "$72", note: "Desayuno que también sale de noche.", photo: "https://images.unsplash.com/photo-1482049016687-2d3ff1e3a5fc?auto=format&fit=crop&w=900&q=70" },
@@ -116,6 +121,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 32.6304,
     lng: -115.4429,
     photo: PHOTO.coffee,
+    logo: "",
     dishes: [
       { id: "americano", name: "Americano", price: "$32", note: "Doble shot, para el laboratorio de las 8.", photo: PHOTO.coffee },
       { id: "pan", name: "Concha", price: "$22", note: "Del día, azúcar y vainilla.", photo: PHOTO.pastry },
@@ -132,6 +138,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 31.8668,
     lng: -116.6079,
     photo: PHOTO.seafood,
+    logo: "",
     dishes: [
       { id: "tostada-ceviche", name: "Tostada de ceviche", price: "$48", note: "Pescado del día, pepino y salsa negra.", photo: PHOTO.seafood },
       { id: "pescado", name: "Pescado empanizado", price: "$110", note: "Con arroz, ensalada y tortillas.", photo: "https://images.unsplash.com/photo-1535399831215-1c0c4c5dfad0?auto=format&fit=crop&w=900&q=70" },
@@ -148,6 +155,7 @@ const featuredRestaurants: CampusRestaurant[] = [
     lat: 31.8631,
     lng: -116.6024,
     photo: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=70",
+    logo: "",
     dishes: [
       { id: "latte", name: "Latte de vainilla", price: "$45", note: "Leche entera o de avena.", photo: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=70" },
       { id: "brownie", name: "Brownie de cacao", price: "$38", note: "Hecho en el taller, sale tibio.", photo: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=70" },
@@ -172,6 +180,22 @@ function folded(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+function monogram(name: string) {
+  const initials = folded(name)
+    .split(/[\s,/.-]+/)
+    .filter((word) => word && !/^(de|del|la|el|los|las|the|and|y)$/i.test(word))
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+  const mark = initials || "R";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#eef3ee"/><text x="64" y="78" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="${mark.length > 1 ? 44 : 52}" font-weight="600" fill="#00723f">${mark}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function logoFor(name: string, logo?: string) {
+  return logo || monogram(name);
+}
+
 export function distanceMeters(from: { lat: number; lng: number }, to: { lat: number; lng: number }) {
   const toRad = (value: number) => value * Math.PI / 180;
   const dLat = toRad(to.lat - from.lat);
@@ -193,8 +217,13 @@ function isDuplicate(left: CampusRestaurant, right: { name: string; lat: number;
   return a === b || a.includes(b) || b.includes(a);
 }
 
+const featuredWithLogos = featuredRestaurants.map((featured) => {
+  const match = osmDump.restaurants.find((place) => isDuplicate(featured, place) && place.logo);
+  return { ...featured, logo: logoFor(featured.name, match?.logo) };
+});
+
 const scrapedRestaurants: CampusRestaurant[] = osmDump.restaurants.flatMap((place) => {
-  if (featuredRestaurants.some((featured) => isDuplicate(featured, place))) return [];
+  if (featuredWithLogos.some((featured) => isDuplicate(featured, place))) return [];
   return [{
     id: place.id,
     name: place.name,
@@ -206,11 +235,12 @@ const scrapedRestaurants: CampusRestaurant[] = osmDump.restaurants.flatMap((plac
     lat: place.lat,
     lng: place.lng,
     photo: photoFor(place.cuisine, place.amenity),
+    logo: logoFor(place.name, place.logo),
     dishes: [],
   }];
 });
 
-export const campusRestaurants: CampusRestaurant[] = [...featuredRestaurants, ...scrapedRestaurants];
+export const campusRestaurants: CampusRestaurant[] = [...featuredWithLogos, ...scrapedRestaurants];
 
 const NEARBY_METERS = 1400;
 

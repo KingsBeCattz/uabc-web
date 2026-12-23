@@ -9,6 +9,70 @@ export type FacultySite = {
   lng: number;
 };
 
+export type CampusPrecinct = {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  radius: number;
+};
+
+export const campusPrecincts: CampusPrecinct[] = [
+  { id: "otay", label: "UABC Otay", lat: 32.5308, lng: -116.9672, radius: 520 },
+  { id: "valle", label: "UABC Valle de las Palmas", lat: 32.4125, lng: -116.6756, radius: 380 },
+  { id: "tecate", label: "UABC Tecate", lat: 32.5574, lng: -116.6318, radius: 220 },
+  { id: "mxl", label: "UABC Mexicali", lat: 32.6314, lng: -115.4448, radius: 580 },
+  { id: "ica", label: "UABC ICA", lat: 32.4085, lng: -115.1892, radius: 280 },
+  { id: "iicv", label: "UABC Veterinaria", lat: 32.6258, lng: -115.4552, radius: 220 },
+  { id: "morelos", label: "UABC Ciudad Morelos", lat: 32.3765, lng: -115.0028, radius: 220 },
+  { id: "gv", label: "UABC Guadalupe Victoria", lat: 32.2872, lng: -115.103, radius: 250 },
+  { id: "felipe", label: "UABC San Felipe", lat: 31.0275, lng: -114.8386, radius: 200 },
+  { id: "sauzal", label: "UABC Ensenada", lat: 31.869, lng: -116.6658, radius: 520 },
+  { id: "ens-centro", label: "UABC Artes Ensenada", lat: 31.8631, lng: -116.6024, radius: 160 },
+  { id: "sq", label: "UABC San Quintín", lat: 30.5564, lng: -115.9422, radius: 250 },
+];
+
+const precinctBySiteId: Record<string, string> = {
+  "ens-artes": "ens-centro",
+  "ens-sq": "sq",
+  "tij-fcitec": "valle",
+  "tij-salud-valle": "valle",
+  "tij-tecate": "tecate",
+  "mxl-facasi": "gv",
+  "mxl-ica": "ica",
+  "mxl-iicv": "iicv",
+  "mxl-morelos": "morelos",
+  "mxl-felipe": "felipe",
+};
+
+export function precinctForSite(site: FacultySite) {
+  const fromId = campusPrecincts.find((item) => item.id === precinctBySiteId[site.id]);
+  if (fromId) return fromId;
+  if (site.campus === "Ensenada") return campusPrecincts.find((item) => item.id === "sauzal") ?? campusPrecincts[0];
+  if (site.campus === "Mexicali") return campusPrecincts.find((item) => item.id === "mxl") ?? campusPrecincts[0];
+  return campusPrecincts.find((item) => item.id === "otay") ?? campusPrecincts[0];
+}
+
+export function campusCircleFeature(precinct: CampusPrecinct) {
+  const steps = 64;
+  const ring: [number, number][] = [];
+  const latRad = precinct.lat * Math.PI / 180;
+  const metersLat = 111320;
+  const metersLng = 111320 * Math.cos(latRad);
+  for (let index = 0; index <= steps; index += 1) {
+    const angle = (index / steps) * Math.PI * 2;
+    ring.push([
+      precinct.lng + precinct.radius * Math.sin(angle) / metersLng,
+      precinct.lat + precinct.radius * Math.cos(angle) / metersLat,
+    ]);
+  }
+  return {
+    type: "Feature" as const,
+    properties: { label: precinct.label },
+    geometry: { type: "Polygon" as const, coordinates: [ring] },
+  };
+}
+
 export const facultySites: FacultySite[] = [
   { id: "ens-salud", campus: "Ensenada", faculty: "Escuela de Ciencias de la Salud", area: "Campus Ensenada, El Sauzal", lat: 31.868, lng: -116.6636 },
   { id: "ens-artes", campus: "Ensenada", faculty: "Facultad de Artes", area: "Centro de Ensenada", lat: 31.8631, lng: -116.6024 },

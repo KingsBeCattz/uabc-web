@@ -112,6 +112,10 @@ for (const element of payload.elements ?? []) {
     lat: Number(lat.toFixed(6)),
     lng: Number(lng.toFixed(6)),
     website: tags.website ?? tags["contact:website"] ?? "",
+    image: tags.image ?? tags.logo ?? "",
+    wikidata: tags.wikidata ?? tags["brand:wikidata"] ?? "",
+    wikipedia: tags.wikipedia ?? tags["brand:wikipedia"] ?? "",
+    brand: tags.brand ?? "",
   });
 }
 

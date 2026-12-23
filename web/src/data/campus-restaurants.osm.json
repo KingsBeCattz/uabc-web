@@ -1,6 +1,6 @@
 {
   "source": "OpenStreetMap Overpass",
-  "scrapedAt": "2026-12-23T06:17:29.652Z",
+  "scrapedAt": "2026-12-23T06:29:38.024Z",
   "restaurants": [
     {
       "id": "osm-node-10299194990",
@@ -15,7 +15,12 @@
       "reviews": 0,
       "lat": 30.550599,
       "lng": -115.937654,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-1032386381",
@@ -30,7 +35,12 @@
       "reviews": 0,
       "lat": 31.863582,
       "lng": -116.666703,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2923710677",
@@ -45,7 +55,12 @@
       "reviews": 0,
       "lat": 31.868993,
       "lng": -116.667505,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10299194999",
@@ -60,7 +75,12 @@
       "reviews": 0,
       "lat": 30.560751,
       "lng": -115.94216,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-8805607417",
@@ -75,7 +95,12 @@
       "reviews": 0,
       "lat": 31.85617,
       "lng": -116.603264,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-1298185522",
@@ -90,7 +115,12 @@
       "reviews": 0,
       "lat": 31.863315,
       "lng": -116.669289,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2880764637",
@@ -105,7 +135,12 @@
       "reviews": 0,
       "lat": 31.858456,
       "lng": -116.605948,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10298698521",
@@ -120,7 +155,12 @@
       "reviews": 0,
       "lat": 30.56547,
       "lng": -115.943618,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4325633590",
@@ -135,7 +175,12 @@
       "reviews": 0,
       "lat": 31.860801,
       "lng": -116.606854,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q524757",
+      "wikipedia": "",
+      "brand": "KFC",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kfc%20textlogo.svg?width=512"
     },
     {
       "id": "osm-node-10299195004",
@@ -150,7 +195,12 @@
       "reviews": 0,
       "lat": 30.544626,
       "lng": -115.937339,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-1298185518",
@@ -165,7 +215,12 @@
       "reviews": 0,
       "lat": 31.864791,
       "lng": -116.669373,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-8780463917",
@@ -180,7 +235,12 @@
       "reviews": 0,
       "lat": 31.863683,
       "lng": -116.608722,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-8333504734",
@@ -195,7 +255,12 @@
       "reviews": 0,
       "lat": 31.866132,
       "lng": -116.59697,
-      "website": "https://web.facebook.com/Lavanchillfood"
+      "website": "https://web.facebook.com/Lavanchillfood",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-1298185517",
@@ -210,7 +275,12 @@
       "reviews": 0,
       "lat": 31.864969,
       "lng": -116.669601,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10299194998",
@@ -225,7 +295,12 @@
       "reviews": 0,
       "lat": 30.5632,
       "lng": -115.943091,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4325577996",
@@ -240,7 +315,12 @@
       "reviews": 0,
       "lat": 31.856094,
       "lng": -116.605267,
-      "website": "https://www.mcdonalds.com.mx/"
+      "website": "https://www.mcdonalds.com.mx/",
+      "image": "",
+      "wikidata": "Q38076",
+      "wikipedia": "es:McDonald's",
+      "brand": "McDonald's",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/McDonald's%20with%20slogan%202020.svg?width=512"
     },
     {
       "id": "osm-node-10298698522",
@@ -255,7 +335,12 @@
       "reviews": 0,
       "lat": 30.567845,
       "lng": -115.94386,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-14116504001",
@@ -270,7 +355,12 @@
       "reviews": 0,
       "lat": 31.861651,
       "lng": -116.594686,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4325636895",
@@ -285,7 +375,12 @@
       "reviews": 0,
       "lat": 31.858174,
       "lng": -116.605617,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10299194983",
@@ -300,7 +395,12 @@
       "reviews": 0,
       "lat": 30.563302,
       "lng": -115.942382,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-3406488961",
@@ -315,7 +415,12 @@
       "reviews": 0,
       "lat": 31.866104,
       "lng": -116.659511,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q244457",
+      "wikipedia": "en:Subway (restaurant)",
+      "brand": "Subway",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Subway%202016%20logo.svg?width=512"
     },
     {
       "id": "osm-node-4325633394",
@@ -330,7 +435,12 @@
       "reviews": 0,
       "lat": 31.858264,
       "lng": -116.605671,
-      "website": "https://www.subway.com"
+      "website": "https://www.subway.com",
+      "image": "",
+      "wikidata": "Q244457",
+      "wikipedia": "es:Subway",
+      "brand": "Subway",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Subway%202016%20logo.svg?width=512"
     },
     {
       "id": "osm-node-9633730019",
@@ -345,7 +455,12 @@
       "reviews": 0,
       "lat": 30.558873,
       "lng": -115.941576,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10298698518",
@@ -360,7 +475,12 @@
       "reviews": 0,
       "lat": 30.563679,
       "lng": -115.943205,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-5422663629",
@@ -375,7 +495,12 @@
       "reviews": 0,
       "lat": 31.861723,
       "lng": -116.610093,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10298698511",
@@ -390,7 +515,12 @@
       "reviews": 0,
       "lat": 30.568437,
       "lng": -115.944635,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2876436038",
@@ -405,7 +535,12 @@
       "reviews": 0,
       "lat": 31.031225,
       "lng": -114.833863,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-283477903",
@@ -420,7 +555,12 @@
       "reviews": 0,
       "lat": 31.020134,
       "lng": -114.845046,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-11650897569",
@@ -435,7 +575,12 @@
       "reviews": 0,
       "lat": 31.023208,
       "lng": -114.83468,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10110415383",
@@ -450,7 +595,12 @@
       "reviews": 0,
       "lat": 32.624978,
       "lng": -115.436981,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-169503653",
@@ -465,7 +615,12 @@
       "reviews": 0,
       "lat": 32.639991,
       "lng": -115.449988,
-      "website": "https://www.burgerking.com.mx/restaurantes/benito-juarez-s-n-centro-comercial-gigante/?id=761"
+      "website": "https://www.burgerking.com.mx/restaurantes/benito-juarez-s-n-centro-comercial-gigante/?id=761",
+      "image": "",
+      "wikidata": "Q177054",
+      "wikipedia": "en:Burger King",
+      "brand": "Burger King",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Burger%20King%202020.svg?width=512"
     },
     {
       "id": "osm-node-5138684339",
@@ -480,7 +635,12 @@
       "reviews": 0,
       "lat": 32.6336,
       "lng": -115.447606,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-1827216451",
@@ -495,7 +655,12 @@
       "reviews": 0,
       "lat": 32.630301,
       "lng": -115.445417,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-1743996216",
@@ -510,7 +675,12 @@
       "reviews": 0,
       "lat": 32.626368,
       "lng": -115.443948,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q1043486",
+      "wikipedia": "es:Carl's Jr.",
+      "brand": "Carl's Jr.",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Carl's%20Jr%20logo.svg?width=512"
     },
     {
       "id": "osm-node-13996582774",
@@ -525,7 +695,12 @@
       "reviews": 0,
       "lat": 32.622766,
       "lng": -115.44354,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-14288947301",
@@ -540,7 +715,12 @@
       "reviews": 0,
       "lat": 32.638511,
       "lng": -115.444102,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-5316956921",
@@ -555,7 +735,12 @@
       "reviews": 0,
       "lat": 31.019322,
       "lng": -114.844842,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-283480936",
@@ -570,7 +755,12 @@
       "reviews": 0,
       "lat": 31.023179,
       "lng": -114.84176,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-5138688421",
@@ -585,7 +775,12 @@
       "reviews": 0,
       "lat": 32.636496,
       "lng": -115.45152,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-283480934",
@@ -600,7 +795,12 @@
       "reviews": 0,
       "lat": 31.023475,
       "lng": -114.842715,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4810197925",
@@ -615,7 +815,12 @@
       "reviews": 0,
       "lat": 32.63903,
       "lng": -115.438364,
-      "website": "http://www.lasvelas.com.mx"
+      "website": "http://www.lasvelas.com.mx",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": "https://www.google.com/s2/favicons?domain=lasvelas.com.mx&sz=128"
     },
     {
       "id": "osm-way-263303913",
@@ -630,7 +835,12 @@
       "reviews": 0,
       "lat": 32.628146,
       "lng": -115.44538,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-1240986697",
@@ -645,7 +855,12 @@
       "reviews": 0,
       "lat": 32.629432,
       "lng": -115.445908,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q38076",
+      "wikipedia": "en:McDonald's",
+      "brand": "McDonald's",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/McDonald's%20with%20slogan%202020.svg?width=512"
     },
     {
       "id": "osm-node-13996582764",
@@ -660,7 +875,12 @@
       "reviews": 0,
       "lat": 32.62202,
       "lng": -115.444184,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4014210612",
@@ -675,7 +895,12 @@
       "reviews": 0,
       "lat": 32.63518,
       "lng": -115.438664,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-1826937020",
@@ -690,7 +915,12 @@
       "reviews": 0,
       "lat": 32.636691,
       "lng": -115.447612,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-1536395762",
@@ -705,7 +935,12 @@
       "reviews": 0,
       "lat": 32.624409,
       "lng": -115.437267,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-282952503",
@@ -720,7 +955,12 @@
       "reviews": 0,
       "lat": 31.019826,
       "lng": -114.835183,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2689301158",
@@ -735,7 +975,12 @@
       "reviews": 0,
       "lat": 32.624979,
       "lng": -115.451802,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13996582775",
@@ -750,7 +995,12 @@
       "reviews": 0,
       "lat": 32.622767,
       "lng": -115.443753,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-3860744354",
@@ -765,7 +1015,12 @@
       "reviews": 0,
       "lat": 32.624776,
       "lng": -115.45789,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q37158",
+      "wikipedia": "en:Starbucks",
+      "brand": "Starbucks",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Starbucks%20coffee%20wordmark.png?width=512"
     },
     {
       "id": "osm-way-263303914",
@@ -780,7 +1035,12 @@
       "reviews": 0,
       "lat": 32.62793,
       "lng": -115.445413,
-      "website": "https://www.subway.com"
+      "website": "https://www.subway.com",
+      "image": "",
+      "wikidata": "Q244457",
+      "wikipedia": "",
+      "brand": "Subway",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Subway%202016%20logo.svg?width=512"
     },
     {
       "id": "osm-node-11647261669",
@@ -795,7 +1055,12 @@
       "reviews": 0,
       "lat": 31.024205,
       "lng": -114.838675,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2876436045",
@@ -810,7 +1075,12 @@
       "reviews": 0,
       "lat": 31.029214,
       "lng": -114.836966,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-283874103",
@@ -825,7 +1095,12 @@
       "reviews": 0,
       "lat": 31.027207,
       "lng": -114.832347,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6854458099",
@@ -840,7 +1115,12 @@
       "reviews": 0,
       "lat": 32.624234,
       "lng": -115.454165,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q48783378",
+      "wikipedia": "es:Vips",
+      "brand": "Vips",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/VIPS%20Logo%20Mexico%2001.2024.svg?width=512"
     },
     {
       "id": "osm-node-3860745885",
@@ -855,7 +1135,12 @@
       "reviews": 0,
       "lat": 32.530209,
       "lng": -116.957483,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13855097304",
@@ -870,7 +1155,12 @@
       "reviews": 0,
       "lat": 32.532843,
       "lng": -116.967219,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-5633887945",
@@ -885,7 +1175,12 @@
       "reviews": 0,
       "lat": 32.531801,
       "lng": -116.958265,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q621532",
+      "wikipedia": "en:Applebee's",
+      "brand": "Applebee's Neighborhood Grill & Bar",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/AB%20Brand%20Refresh%20Logo%20R.svg?width=512"
     },
     {
       "id": "osm-node-13854843541",
@@ -900,7 +1195,12 @@
       "reviews": 0,
       "lat": 32.532256,
       "lng": -116.960356,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-7209611064",
@@ -915,7 +1215,12 @@
       "reviews": 0,
       "lat": 32.530044,
       "lng": -116.972834,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-9878779213",
@@ -930,7 +1235,12 @@
       "reviews": 0,
       "lat": 32.565568,
       "lng": -116.633747,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539116",
@@ -945,7 +1255,12 @@
       "reviews": 0,
       "lat": 32.531697,
       "lng": -116.963342,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831550901",
@@ -960,7 +1275,12 @@
       "reviews": 0,
       "lat": 32.53207,
       "lng": -116.96755,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539164",
@@ -975,7 +1295,12 @@
       "reviews": 0,
       "lat": 32.531236,
       "lng": -116.966667,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831332378",
@@ -990,7 +1315,12 @@
       "reviews": 0,
       "lat": 32.5322,
       "lng": -116.967296,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831340252",
@@ -1005,7 +1335,12 @@
       "reviews": 0,
       "lat": 32.532206,
       "lng": -116.965003,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831482133",
@@ -1020,7 +1355,12 @@
       "reviews": 0,
       "lat": 32.532671,
       "lng": -116.964473,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392899",
@@ -1035,7 +1375,12 @@
       "reviews": 0,
       "lat": 32.531745,
       "lng": -116.963362,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539153",
@@ -1050,7 +1395,12 @@
       "reviews": 0,
       "lat": 32.531944,
       "lng": -116.967347,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962299",
@@ -1065,7 +1415,12 @@
       "reviews": 0,
       "lat": 32.532735,
       "lng": -116.967388,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962294",
@@ -1080,7 +1435,12 @@
       "reviews": 0,
       "lat": 32.532243,
       "lng": -116.964637,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4739032925",
@@ -1095,7 +1455,12 @@
       "reviews": 0,
       "lat": 32.530145,
       "lng": -116.971317,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-545578168",
@@ -1110,7 +1475,12 @@
       "reviews": 0,
       "lat": 32.531559,
       "lng": -116.966474,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962275",
@@ -1125,7 +1495,12 @@
       "reviews": 0,
       "lat": 32.531585,
       "lng": -116.961249,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831533753",
@@ -1140,7 +1515,12 @@
       "reviews": 0,
       "lat": 32.531354,
       "lng": -116.967617,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13797309105",
@@ -1155,7 +1535,12 @@
       "reviews": 0,
       "lat": 32.532293,
       "lng": -116.964837,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-7209622670",
@@ -1170,7 +1555,12 @@
       "reviews": 0,
       "lat": 32.531578,
       "lng": -116.961221,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831390921",
@@ -1185,7 +1575,12 @@
       "reviews": 0,
       "lat": 32.530758,
       "lng": -116.966809,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13859377002",
@@ -1200,7 +1595,12 @@
       "reviews": 0,
       "lat": 32.532483,
       "lng": -116.964493,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13797305501",
@@ -1215,7 +1615,12 @@
       "reviews": 0,
       "lat": 32.532284,
       "lng": -116.964924,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-621283610",
@@ -1230,7 +1635,12 @@
       "reviews": 0,
       "lat": 32.525612,
       "lng": -116.972118,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831390920",
@@ -1245,7 +1655,12 @@
       "reviews": 0,
       "lat": 32.531319,
       "lng": -116.967527,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831390909",
@@ -1260,7 +1675,12 @@
       "reviews": 0,
       "lat": 32.53159,
       "lng": -116.961231,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13797186702",
@@ -1275,7 +1695,12 @@
       "reviews": 0,
       "lat": 32.531622,
       "lng": -116.96131,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831386709",
@@ -1290,7 +1715,12 @@
       "reviews": 0,
       "lat": 32.531572,
       "lng": -116.961225,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831332377",
@@ -1305,7 +1735,12 @@
       "reviews": 0,
       "lat": 32.532481,
       "lng": -116.967296,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392940",
@@ -1320,7 +1755,12 @@
       "reviews": 0,
       "lat": 32.530884,
       "lng": -116.966793,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831512278",
@@ -1335,7 +1775,12 @@
       "reviews": 0,
       "lat": 32.532536,
       "lng": -116.966308,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-545578228",
@@ -1350,7 +1795,12 @@
       "reviews": 0,
       "lat": 32.532449,
       "lng": -116.964955,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-511811197",
@@ -1365,7 +1815,12 @@
       "reviews": 0,
       "lat": 32.529653,
       "lng": -116.96837,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q1043486",
+      "wikipedia": "",
+      "brand": "Carl's Jr.",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Carl's%20Jr%20logo.svg?width=512"
     },
     {
       "id": "osm-node-13831545832",
@@ -1380,7 +1835,12 @@
       "reviews": 0,
       "lat": 32.534944,
       "lng": -116.962686,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831563759",
@@ -1395,7 +1855,12 @@
       "reviews": 0,
       "lat": 32.534922,
       "lng": -116.962719,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962295",
@@ -1410,7 +1875,12 @@
       "reviews": 0,
       "lat": 32.532258,
       "lng": -116.96472,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539133",
@@ -1425,7 +1895,12 @@
       "reviews": 0,
       "lat": 32.532275,
       "lng": -116.965019,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4739032926",
@@ -1440,7 +1915,12 @@
       "reviews": 0,
       "lat": 32.530402,
       "lng": -116.971776,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6307330605",
@@ -1455,7 +1935,12 @@
       "reviews": 0,
       "lat": 32.530689,
       "lng": -116.957953,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-673518494",
@@ -1470,7 +1955,12 @@
       "reviews": 0,
       "lat": 32.530652,
       "lng": -116.957956,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13855097313",
@@ -1485,7 +1975,12 @@
       "reviews": 0,
       "lat": 32.531763,
       "lng": -116.964793,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526560",
@@ -1500,7 +1995,12 @@
       "reviews": 0,
       "lat": 32.531786,
       "lng": -116.963432,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526561",
@@ -1515,7 +2015,12 @@
       "reviews": 0,
       "lat": 32.531638,
       "lng": -116.96345,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526562",
@@ -1530,7 +2035,12 @@
       "reviews": 0,
       "lat": 32.531624,
       "lng": -116.96327,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526563",
@@ -1545,7 +2055,12 @@
       "reviews": 0,
       "lat": 32.532217,
       "lng": -116.964933,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526564",
@@ -1560,7 +2075,12 @@
       "reviews": 0,
       "lat": 32.532306,
       "lng": -116.96501,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526577",
@@ -1575,7 +2095,12 @@
       "reviews": 0,
       "lat": 32.53207,
       "lng": -116.967581,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526578",
@@ -1590,7 +2115,12 @@
       "reviews": 0,
       "lat": 32.532073,
       "lng": -116.967762,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526583",
@@ -1605,7 +2135,12 @@
       "reviews": 0,
       "lat": 32.531261,
       "lng": -116.96668,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831526596",
@@ -1620,7 +2155,12 @@
       "reviews": 0,
       "lat": 32.531118,
       "lng": -116.963696,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540504",
@@ -1635,7 +2175,12 @@
       "reviews": 0,
       "lat": 32.53126,
       "lng": -116.967937,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540505",
@@ -1650,7 +2195,12 @@
       "reviews": 0,
       "lat": 32.531217,
       "lng": -116.967862,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540513",
@@ -1665,7 +2215,12 @@
       "reviews": 0,
       "lat": 32.53095,
       "lng": -116.967411,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540537",
@@ -1680,7 +2235,12 @@
       "reviews": 0,
       "lat": 32.532116,
       "lng": -116.966941,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962274",
@@ -1695,7 +2255,12 @@
       "reviews": 0,
       "lat": 32.53248,
       "lng": -116.9603,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831563757",
@@ -1710,7 +2275,12 @@
       "reviews": 0,
       "lat": 32.534646,
       "lng": -116.963519,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532075",
@@ -1725,7 +2295,12 @@
       "reviews": 0,
       "lat": 32.5325,
       "lng": -116.964841,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831393385",
@@ -1740,7 +2315,12 @@
       "reviews": 0,
       "lat": 32.532493,
       "lng": -116.964817,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831321421",
@@ -1755,7 +2335,12 @@
       "reviews": 0,
       "lat": 32.532547,
       "lng": -116.967459,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-5893462690",
@@ -1770,7 +2355,12 @@
       "reviews": 0,
       "lat": 32.530389,
       "lng": -116.957623,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831393387",
@@ -1785,7 +2375,12 @@
       "reviews": 0,
       "lat": 32.532521,
       "lng": -116.964949,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831408776",
@@ -1800,7 +2395,12 @@
       "reviews": 0,
       "lat": 32.532531,
       "lng": -116.965021,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-3768243614",
@@ -1815,7 +2415,12 @@
       "reviews": 0,
       "lat": 32.566072,
       "lng": -116.629817,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q1141226",
+      "wikipedia": "en:Dairy Queen",
+      "brand": "Dairy Queen",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Dairy%20Queen%20logo.svg?width=512"
     },
     {
       "id": "osm-node-13831539117",
@@ -1830,7 +2435,12 @@
       "reviews": 0,
       "lat": 32.531667,
       "lng": -116.96337,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392900",
@@ -1845,7 +2455,12 @@
       "reviews": 0,
       "lat": 32.531758,
       "lng": -116.963381,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540618",
@@ -1860,7 +2475,12 @@
       "reviews": 0,
       "lat": 32.531285,
       "lng": -116.96663,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6760874436",
@@ -1875,7 +2495,12 @@
       "reviews": 0,
       "lat": 32.529945,
       "lng": -116.975724,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13855097302",
@@ -1890,7 +2515,12 @@
       "reviews": 0,
       "lat": 32.532761,
       "lng": -116.967588,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532077",
@@ -1905,7 +2535,12 @@
       "reviews": 0,
       "lat": 32.532529,
       "lng": -116.965023,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13717302802",
@@ -1920,7 +2555,12 @@
       "reviews": 0,
       "lat": 32.531484,
       "lng": -116.966529,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831393384",
@@ -1935,7 +2575,12 @@
       "reviews": 0,
       "lat": 32.531598,
       "lng": -116.966467,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532073",
@@ -1950,7 +2595,12 @@
       "reviews": 0,
       "lat": 32.531582,
       "lng": -116.966472,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539147",
@@ -1965,7 +2615,12 @@
       "reviews": 0,
       "lat": 32.531597,
       "lng": -116.966446,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831393388",
@@ -1980,7 +2635,12 @@
       "reviews": 0,
       "lat": 32.532399,
       "lng": -116.965095,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392896",
@@ -1995,7 +2655,12 @@
       "reviews": 0,
       "lat": 32.532197,
       "lng": -116.964942,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392897",
@@ -2010,7 +2675,12 @@
       "reviews": 0,
       "lat": 32.532167,
       "lng": -116.96491,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831392895",
@@ -2025,7 +2695,12 @@
       "reviews": 0,
       "lat": 32.532217,
       "lng": -116.965002,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831310982",
@@ -2040,7 +2715,12 @@
       "reviews": 0,
       "lat": 32.533383,
       "lng": -116.96405,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831552125",
@@ -2055,7 +2735,12 @@
       "reviews": 0,
       "lat": 32.531535,
       "lng": -116.965267,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-4739001039",
@@ -2070,7 +2755,12 @@
       "reviews": 0,
       "lat": 32.532452,
       "lng": -116.964976,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13731254401",
@@ -2085,7 +2775,12 @@
       "reviews": 0,
       "lat": 32.531567,
       "lng": -116.96124,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831387414",
@@ -2100,7 +2795,12 @@
       "reviews": 0,
       "lat": 32.531582,
       "lng": -116.961233,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13848023524",
@@ -2115,7 +2815,12 @@
       "reviews": 0,
       "lat": 32.53127,
       "lng": -116.966611,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6171918272",
@@ -2130,7 +2835,12 @@
       "reviews": 0,
       "lat": 32.531605,
       "lng": -116.957494,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13855099018",
@@ -2145,7 +2855,12 @@
       "reviews": 0,
       "lat": 32.532306,
       "lng": -116.965822,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831571103",
@@ -2160,7 +2875,12 @@
       "reviews": 0,
       "lat": 32.531309,
       "lng": -116.967478,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539151",
@@ -2175,7 +2895,12 @@
       "reviews": 0,
       "lat": 32.531537,
       "lng": -116.967442,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831541874",
@@ -2190,7 +2915,12 @@
       "reviews": 0,
       "lat": 32.531332,
       "lng": -116.967483,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-10286680254",
@@ -2205,7 +2935,12 @@
       "reviews": 0,
       "lat": 32.55843,
       "lng": -116.630746,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-3206378068",
@@ -2220,7 +2955,12 @@
       "reviews": 0,
       "lat": 32.531827,
       "lng": -116.957477,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-9880799013",
@@ -2235,7 +2975,12 @@
       "reviews": 0,
       "lat": 32.561343,
       "lng": -116.633201,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831420806",
@@ -2250,7 +2995,12 @@
       "reviews": 0,
       "lat": 32.531507,
       "lng": -116.965298,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831540514",
@@ -2265,7 +3015,12 @@
       "reviews": 0,
       "lat": 32.531571,
       "lng": -116.965263,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532058",
@@ -2280,7 +3035,12 @@
       "reviews": 0,
       "lat": 32.531552,
       "lng": -116.965308,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831541861",
@@ -2295,7 +3055,12 @@
       "reviews": 0,
       "lat": 32.531535,
       "lng": -116.96531,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831556218",
@@ -2310,7 +3075,12 @@
       "reviews": 0,
       "lat": 32.531378,
       "lng": -116.967253,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831571102",
@@ -2325,7 +3095,12 @@
       "reviews": 0,
       "lat": 32.531211,
       "lng": -116.967467,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6315258131",
@@ -2340,7 +3115,12 @@
       "reviews": 0,
       "lat": 32.564423,
       "lng": -116.629591,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-6307330603",
@@ -2355,7 +3135,12 @@
       "reviews": 0,
       "lat": 32.531569,
       "lng": -116.958119,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q1393809",
+      "wikipedia": "en:Little Caesars",
+      "brand": "Little Caesars",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Little%20Caesars%20wordmark.svg?width=512"
     },
     {
       "id": "osm-node-9878792538",
@@ -2370,7 +3155,12 @@
       "reviews": 0,
       "lat": 32.566219,
       "lng": -116.631824,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "Q1393809",
+      "wikipedia": "",
+      "brand": "Little Caesars",
+      "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Little%20Caesars%20wordmark.svg?width=512"
     },
     {
       "id": "osm-node-13736589801",
@@ -2385,7 +3175,12 @@
       "reviews": 0,
       "lat": 32.531086,
       "lng": -116.964328,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539120",
@@ -2400,7 +3195,12 @@
       "reviews": 0,
       "lat": 32.53172,
       "lng": -116.963493,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13855097314",
@@ -2415,7 +3215,12 @@
       "reviews": 0,
       "lat": 32.531673,
       "lng": -116.964641,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539180",
@@ -2430,7 +3235,12 @@
       "reviews": 0,
       "lat": 32.530578,
       "lng": -116.96692,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831516229",
@@ -2445,7 +3255,12 @@
       "reviews": 0,
       "lat": 32.531732,
       "lng": -116.967626,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831378276",
@@ -2460,7 +3275,12 @@
       "reviews": 0,
       "lat": 32.532546,
       "lng": -116.960233,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831552128",
@@ -2475,7 +3295,12 @@
       "reviews": 0,
       "lat": 32.53062,
       "lng": -116.969144,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854843537",
@@ -2490,7 +3315,12 @@
       "reviews": 0,
       "lat": 32.532168,
       "lng": -116.965148,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-7209629464",
@@ -2505,7 +3335,12 @@
       "reviews": 0,
       "lat": 32.530018,
       "lng": -116.973135,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-way-520794789",
@@ -2520,7 +3355,12 @@
       "reviews": 0,
       "lat": 32.530031,
       "lng": -116.973127,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13848009688",
@@ -2535,7 +3375,12 @@
       "reviews": 0,
       "lat": 32.532453,
       "lng": -116.965004,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532078",
@@ -2550,7 +3395,12 @@
       "reviews": 0,
       "lat": 32.532545,
       "lng": -116.965103,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831368480",
@@ -2565,7 +3415,12 @@
       "reviews": 0,
       "lat": 32.532544,
       "lng": -116.965121,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831556225",
@@ -2580,7 +3435,12 @@
       "reviews": 0,
       "lat": 32.534756,
       "lng": -116.962796,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13850139662",
@@ -2595,7 +3455,12 @@
       "reviews": 0,
       "lat": 32.53221,
       "lng": -116.964929,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13850143759",
@@ -2610,7 +3475,12 @@
       "reviews": 0,
       "lat": 32.532157,
       "lng": -116.964955,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13850156805",
@@ -2625,7 +3495,12 @@
       "reviews": 0,
       "lat": 32.531109,
       "lng": -116.966754,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539135",
@@ -2640,7 +3515,12 @@
       "reviews": 0,
       "lat": 32.532206,
       "lng": -116.964949,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962293",
@@ -2655,7 +3535,12 @@
       "reviews": 0,
       "lat": 32.53217,
       "lng": -116.964743,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831460864",
@@ -2670,7 +3555,12 @@
       "reviews": 0,
       "lat": 32.531257,
       "lng": -116.966663,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831545868",
@@ -2685,7 +3575,12 @@
       "reviews": 0,
       "lat": 32.532062,
       "lng": -116.967593,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831563792",
@@ -2700,7 +3595,12 @@
       "reviews": 0,
       "lat": 32.532055,
       "lng": -116.967579,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539152",
@@ -2715,7 +3615,12 @@
       "reviews": 0,
       "lat": 32.531974,
       "lng": -116.967525,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-2073749753",
@@ -2730,7 +3635,12 @@
       "reviews": 0,
       "lat": 32.434376,
       "lng": -116.673954,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831539176",
@@ -2745,7 +3655,12 @@
       "reviews": 0,
       "lat": 32.532322,
       "lng": -116.967484,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532074",
@@ -2760,7 +3675,12 @@
       "reviews": 0,
       "lat": 32.532502,
       "lng": -116.964919,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831393386",
@@ -2775,7 +3695,12 @@
       "reviews": 0,
       "lat": 32.53251,
       "lng": -116.964898,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532025",
@@ -2790,7 +3715,12 @@
       "reviews": 0,
       "lat": 32.531805,
       "lng": -116.963429,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532035",
@@ -2805,7 +3735,12 @@
       "reviews": 0,
       "lat": 32.53221,
       "lng": -116.964945,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831532072",
@@ -2820,7 +3755,12 @@
       "reviews": 0,
       "lat": 32.531948,
       "lng": -116.965662,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13831533775",
@@ -2835,7 +3775,12 @@
       "reviews": 0,
       "lat": 32.532169,
       "lng": -116.964889,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854843539",
@@ -2850,7 +3795,12 @@
       "reviews": 0,
       "lat": 32.532312,
       "lng": -116.965124,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962283",
@@ -2865,7 +3815,12 @@
       "reviews": 0,
       "lat": 32.531818,
       "lng": -116.962826,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962278",
@@ -2880,7 +3835,12 @@
       "reviews": 0,
       "lat": 32.531609,
       "lng": -116.962061,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962284",
@@ -2895,7 +3855,12 @@
       "reviews": 0,
       "lat": 32.531826,
       "lng": -116.962588,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854843535",
@@ -2910,7 +3875,12 @@
       "reviews": 0,
       "lat": 32.531905,
       "lng": -116.964684,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     },
     {
       "id": "osm-node-13854962282",
@@ -2925,7 +3895,12 @@
       "reviews": 0,
       "lat": 32.531885,
       "lng": -116.962835,
-      "website": ""
+      "website": "",
+      "image": "",
+      "wikidata": "",
+      "wikipedia": "",
+      "brand": "",
+      "logo": ""
     }
   ]
 }
