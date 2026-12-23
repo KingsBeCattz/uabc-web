@@ -21,7 +21,17 @@ describe("cleanProfessorCourses", () => {
       { name: "Química general", mentions: 4 },
       { name: "Anatomía", mentions: 3 },
       { name: "Anatomía topográfica", mentions: 2 },
-    ])).toEqual(["Química", "Química General"]);
+    ])).toEqual(["Química", "Química General", "Anatomía", "Anatomía Topográfica"]);
+  });
+
+  it("keeps unmatched course titles instead of emptying the professor", () => {
+    expect(cleanProfessorCourses([
+      { name: "Anatomía", mentions: 4 },
+      { name: "Sociologia", mentions: 2 },
+      { name: "Facultad de medicina", mentions: 1 },
+      { name: "Todas", mentions: 3 },
+      { name: "Ia", mentions: 1 },
+    ])).toEqual(["Anatomía", "Sociología"]);
   });
 
   it("splits slash-joined multi-subject strings into unique catalog names", () => {

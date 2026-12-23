@@ -1,24 +1,82 @@
-import { resolveCanonicalSubjectNames } from "./subjects-catalog";
+import { resolveCanonicalSubjectNames, splitSubjectAliases } from "./subjects-catalog";
 
 type Subject = { name: string; mentions?: number };
+
+const JUNK_LABEL = /^(todas|todas las materias|clase|clases|clases particulares|materia|materias|n a|na|uabc|maestro|maestra|profesor|profesora|profesores|please select state)$/;
+const INSTITUTION_LABEL = /^(facultad|escuela|campus|unidad academica|instituto|direccion|rectoria)\b/;
+const ACCENTED_WORDS: Record<string, string> = {
+  algebra: "álgebra",
+  administracion: "administración",
+  anatomia: "anatomía",
+  biologia: "biología",
+  bioquimica: "bioquímica",
+  calculo: "cálculo",
+  comunicacion: "comunicación",
+  diseno: "diseño",
+  dinamica: "dinámica",
+  educacion: "educación",
+  estadistica: "estadística",
+  etica: "ética",
+  fisica: "física",
+  gastronomia: "gastronomía",
+  ingenieria: "ingeniería",
+  ingles: "inglés",
+  introduccion: "introducción",
+  investigacion: "investigación",
+  matematicas: "matemáticas",
+  mecanica: "mecánica",
+  metodos: "métodos",
+  odontologia: "odontología",
+  programacion: "programación",
+  psicologia: "psicología",
+  quimica: "química",
+  sociologia: "sociología",
+};
 
 function key(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function isPlausibleCourseTitle(name: string) {
+  const normalized = key(name);
+  if (normalized.length < 5) return false;
+  if (/^materia \d+$/.test(normalized)) return false;
+  if (JUNK_LABEL.test(normalized) || INSTITUTION_LABEL.test(normalized)) return false;
+  if (/\b(facultad|escuela) de\b/.test(normalized)) return false;
+  const words = normalized.split(" ").filter(Boolean);
+  if (words.some((word) => word.length <= 2 && !/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(word))) return false;
+  if (words.length === 1 && words[0].length < 6) return false;
+  return true;
+}
+
+function displayCourseTitle(value: string) {
+  const particles = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "para", "por", "un", "una", "y"]);
+  return value.trim().replace(/\s+/g, " ").split(" ").map((word, index) => {
+    const lower = word.toLocaleLowerCase("es-MX");
+    if (/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/i.test(word)) return word.toUpperCase();
+    const accented = ACCENTED_WORDS[lower.normalize("NFD").replace(/[\u0300-\u036f]/g, "")] ?? lower;
+    if (index && particles.has(accented)) return accented;
+    return accented.charAt(0).toLocaleUpperCase("es-MX") + accented.slice(1);
+  }).join(" ");
+}
+
 /**
- * Expand MisProfesores subject labels to official catalog titles and drop anything
- * that is not in the curricular/schedule subjects catalog.
+ * Expand MisProfesores subject labels to official catalog titles. Keep unmatched
+ * labels that still look like course names so profiles are not left empty.
  */
 export function cleanProfessorCourses(subjects: Subject[]) {
   const canonical = new Map<string, { name: string; mentions: number }>();
   for (const subject of subjects) {
     const raw = subject.name.trim().replace(/\s+/g, " ");
     if (!raw) continue;
-    const parts = resolveCanonicalSubjectNames(raw);
-    if (!parts.length) continue;
-    const share = Math.max(1, Math.floor((subject.mentions ?? 0) / Math.max(1, parts.length)));
-    for (const name of parts) {
+    const labels = splitSubjectAliases(raw).flatMap((part) => {
+      const resolved = resolveCanonicalSubjectNames(part);
+      if (resolved.length) return resolved;
+      return isPlausibleCourseTitle(part) ? [displayCourseTitle(part)] : [];
+    });
+    if (!labels.length) continue;
+    const share = Math.max(1, Math.floor((subject.mentions ?? 0) / Math.max(1, labels.length)));
+    for (const name of labels) {
       const normalized = key(name);
       if (normalized.length < 3) continue;
       if (/^materia \d+$/.test(normalized)) continue;

@@ -48,7 +48,7 @@ describe("ranking source coverage", () => {
       "Facultad de Ciencias Administrativas y Sociales", "Facultad de Ingeniería, Arquitectura y Diseño",
     ]);
     expect(facultyNamesForProfile(["Maestro"], "Mexicali")).toEqual([]);
-    // MisProfesores free-text labels are synced onto official catalog titles only.
+    // MisProfesores free-text labels prefer official catalog titles and keep plausible unmatched courses.
     expect(publicProfessorIndex.some((profile) => profile.name === "Francisco Ballesteros Gallegos" &&
       profile.subjects.some((subject) => pdfCourseKey(subject.name) === pdfCourseKey("Derecho Constitucional")))).toBe(true);
   });

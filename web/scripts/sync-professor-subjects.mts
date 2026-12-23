@@ -1,6 +1,6 @@
 /**
- * Rewrite MisProfesores index subjects to official catalog titles.
- * Drops labels that do not resolve against subjects-catalog.json.
+ * Rebuild MisProfesores index subjects from the raw scrape, mapping labels onto
+ * official catalog titles and keeping unmatched names that still look like courses.
  *
  * Usage: node --experimental-strip-types --experimental-transform-types scripts/sync-professor-subjects.mts
  */
@@ -25,6 +25,7 @@ try {
   };
   const { cleanProfessorCourses } = mod;
   const indexPath = join(root, "src/data/misprofesores-uabc-index.json");
+  const rawPath = join(root, "src/data/misprofesores-uabc.json");
   type IndexTeacher = {
     id: string;
     name: string;
@@ -32,12 +33,16 @@ try {
     [key: string]: unknown;
   };
   const teachers = JSON.parse(readFileSync(indexPath, "utf8")) as IndexTeacher[];
+  const raw = JSON.parse(readFileSync(rawPath, "utf8")) as {
+    professors: { id: string; subjects?: { name: string; mentions?: number }[] }[];
+  };
+  const rawById = new Map(raw.professors.map((professor) => [professor.id, professor]));
   let teachersWithSubjects = 0;
   let labelsBefore = 0;
   let labelsAfter = 0;
 
   for (const teacher of teachers) {
-    const previous = teacher.subjects ?? [];
+    const previous = rawById.get(teacher.id)?.subjects ?? teacher.subjects ?? [];
     labelsBefore += previous.length;
     const mentionByName = new Map<string, number>();
     for (const subject of previous) {
