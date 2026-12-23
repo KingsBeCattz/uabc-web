@@ -1,4 +1,4 @@
-import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type { LayerSpecification, Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 
 export const AMAZON_MAP_COLORS = {
   cream: "#eee9dd",
@@ -134,15 +134,7 @@ export function amazonizePositronStyle(style: StyleSpecification): StyleSpecific
   return { ...style, layers };
 }
 
-type AmazonMap = {
-  getLayer: (id: string) => unknown;
-  getStyle: () => StyleSpecification;
-  setPaintProperty: (id: string, name: string, value: unknown) => unknown;
-  setLayoutProperty: (id: string, name: string, value: unknown) => unknown;
-  addLayer: (layer: LayerSpecification, before?: string) => unknown;
-};
-
-export function applyAmazonMapStyle(map: AmazonMap) {
+export function applyAmazonMapStyle(map: MapLibreMap) {
   const styled = amazonizePositronStyle(map.getStyle());
   for (const layer of styled.layers) {
     if (!map.getLayer(layer.id)) {
@@ -152,11 +144,11 @@ export function applyAmazonMapStyle(map: AmazonMap) {
     }
     const paint = layer.paint as Record<string, unknown> | undefined;
     if (paint) {
-      for (const [name, value] of Object.entries(paint)) map.setPaintProperty(layer.id, name, value);
+      for (const [name, value] of Object.entries(paint)) map.setPaintProperty(layer.id, name as never, value as never);
     }
     const layout = layer.layout as Record<string, unknown> | undefined;
     if (layout) {
-      for (const [name, value] of Object.entries(layout)) map.setLayoutProperty(layer.id, name, value);
+      for (const [name, value] of Object.entries(layout)) map.setLayoutProperty(layer.id, name as never, value as never);
     }
   }
 }

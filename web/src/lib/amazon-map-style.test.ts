@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StyleSpecification } from "maplibre-gl";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 import { AMAZON_MAP_COLORS, amazonizePositronStyle, applyAmazonMapStyle } from "@/lib/amazon-map-style";
 
 const positronStub = {
@@ -47,7 +47,7 @@ describe("amazonizePositronStyle", () => {
         layers.splice(index < 0 ? layers.length : index, 0, layer);
       },
     };
-    applyAmazonMapStyle(map);
+    applyAmazonMapStyle(map as unknown as MapLibreMap);
     expect(layers.find((layer) => layer.id === "background")?.paint).toMatchObject({ "background-color": AMAZON_MAP_COLORS.cream });
     expect(layers.find((layer) => layer.id === "highway_minor_casing")?.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadEdge });
   });
