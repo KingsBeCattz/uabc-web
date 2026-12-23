@@ -19,6 +19,7 @@ import packageInfo from "../../package.json";
 import { LevelStatus } from "@/components/level-badge";
 import { ProfileSearch } from "@/components/profile-search";
 import type { LevelSummary } from "@/lib/levels";
+import { dashboardRoutePath, parseDashboardPath, type DashboardRoute } from "@/lib/dashboard-routes";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -63,9 +64,9 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ username, hasAvatar, initialLevel, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, recentChanges, account }: { username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
+export function DashboardNavigation({ initialRoute, username, hasAvatar, initialLevel, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, recentChanges, account }: { initialRoute: DashboardRoute; username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
   const router = useRouter();
-  const [active, setActive] = useState<Destination | SidebarSection>("feed");
+  const [active, setActive] = useState<Destination | SidebarSection>(initialRoute.kind === "section" ? initialRoute.section : initialRoute.kind === "professor" ? "profesores" : initialRoute.kind === "user" ? "perfil" : "feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
   const [messagesOpen, setMessagesOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -79,10 +80,35 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
   const [feedLoading, setFeedLoading] = useState(false);
   const feedLoadingRef = useRef(false);
   const [feedFocus, setFeedFocus] = useState<FeedFocus | null>(null);
-  const [viewedUserId, setViewedUserId] = useState<string | null>(null);
+  const [viewedUserId, setViewedUserId] = useState<string | null>(initialRoute.kind === "user" ? initialRoute.id : null);
+  const [openedPostId, setOpenedPostId] = useState<string | null>(initialRoute.kind === "post" ? initialRoute.id : null);
+  const [selectedProfessorKey, setSelectedProfessorKey] = useState<string | null>(initialRoute.kind === "professor" ? initialRoute.id : null);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const route = parseDashboardPath(window.location.pathname);
+      if (!route) return;
+      setActive(route.kind === "section" ? route.section : route.kind === "professor" ? "profesores" : route.kind === "user" ? "perfil" : "feed");
+      setViewedUserId(route.kind === "user" ? route.id : null);
+      setOpenedPostId(route.kind === "post" ? route.id : null);
+      setSelectedProfessorKey(route.kind === "professor" ? route.id : null);
+      if (route.kind === "post") setFeedFocus({ postId: route.id, commentId: new URLSearchParams(window.location.search).get("comentario"), token: Date.now() });
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+  useEffect(() => {
+    if (!openedPostId || posts.some(post => post.id === openedPostId)) return;
+    const controller = new AbortController();
+    void fetch(`/api/feed/${encodeURIComponent(openedPostId)}`, { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (result?.post) setPosts(current => current.some(post => post.id === result.post.id) ? current : [result.post, ...current]); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [openedPostId]);
   useEffect(() => { setPosts(initialPosts); setFeedHasMore(initialPosts.length === 30); }, [initialPosts]);
   useEffect(() => { setPersonalNotifications(notifications); }, [notifications]);
   useEffect(() => {
@@ -129,11 +155,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
       setLastSeenNotification(newest);
     }
   }, [active, account.id, lastSeenNotification, notificationSeenReady, personalNotifications]);
-  useEffect(() => {
-    const section = new URLSearchParams(window.location.search).get("section");
-    if (section === "horarios" || section === "ajustes") setActive(section);
-  }, []);
-  useEffect(() => { document.title = section.title + " · UABC.app"; }, [section.title]);
+  useEffect(() => { document.title = (openedPostId ? "Publicación" : viewedUserId ? "Perfil" : selectedProfessorKey ? "Profesor" : section.title) + " · UABC.app"; }, [openedPostId, viewedUserId, selectedProfessorKey, section.title]);
   useEffect(() => {
     let cancelled = false;
     const storageKey = `uabc-feed-seen:${account.id}`;
@@ -273,32 +295,42 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     }, reducedMotion ? 0 : 360);
   };
 
+  const navigateUrl = (route: DashboardRoute, replace = false, query = "") => {
+    const url = dashboardRoutePath(route) + query;
+    if (window.location.pathname + window.location.search === url) return;
+    window.history[replace ? "replaceState" : "pushState"](null, "", url);
+  };
+
   const openFullProfile = (userId: string) => {
     window.scrollTo(0, 0);
-    if (userId === account.id) {
-      setViewedUserId(null);
-      setSectionChange({ source: "sidebar", direction: 1 });
-      setActive("perfil");
-      return;
-    }
+    navigateUrl({ kind: "user", id: userId });
     setViewedUserId(userId);
+    setOpenedPostId(null);
+    setSelectedProfessorKey(null);
     setSectionChange({ source: "sidebar", direction: 1 });
     setActive("perfil");
   };
 
   const selectNav = (id: Destination) => {
-    if (id === active && !viewedUserId) return;
+    if (id === active && !viewedUserId && !openedPostId && !selectedProfessorKey) return;
+    navigateUrl({ kind: "section", section: id });
     const nextIndex = destinations.findIndex((destination) => destination.id === id);
     setSectionChange({ source: "navbar", direction: nextIndex >= lastNavIndex.current ? 1 : -1 });
     lastNavIndex.current = nextIndex;
     setNavVisible(true);
     setViewedUserId(null);
+    setOpenedPostId(null);
+    setSelectedProfessorKey(null);
     window.scrollTo(0, 0);
     setActive(id);
   };
 
   const openNotification = async (postId: string, commentId: string | null) => {
-    selectNav("feed");
+    navigateUrl({ kind: "post", id: postId }, false, commentId ? `?comentario=${encodeURIComponent(commentId)}` : "");
+    setActive("feed");
+    setViewedUserId(null);
+    setOpenedPostId(postId);
+    setSelectedProfessorKey(null);
     if (!posts.some(post => post.id === postId)) {
       try {
         const response = await fetch(`/api/feed/${encodeURIComponent(postId)}`, { cache: "no-store" });
@@ -311,13 +343,32 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
     setFeedFocus({ postId, commentId, token: Date.now() });
   };
 
+  const onPostDetailChange = (postId: string, open: boolean) => {
+    if (open) {
+      navigateUrl({ kind: "post", id: postId });
+      setOpenedPostId(postId);
+    } else if (openedPostId === postId) {
+      navigateUrl({ kind: "section", section: "feed" }, true);
+      setOpenedPostId(null);
+      setFeedFocus(null);
+    }
+  };
+
+  const onProfessorSelection = (key: string | null) => {
+    navigateUrl(key ? { kind: "professor", id: key } : { kind: "section", section: "profesores" }, !key);
+    setSelectedProfessorKey(key);
+  };
+
   const selectSidebar = (id: SidebarSection) => {
     setAccountOpen(false);
     if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
-    if (id === active && !viewedUserId) return;
+    if (id === active && !viewedUserId && !openedPostId && !selectedProfessorKey) return;
+    navigateUrl({ kind: "section", section: id });
     setSectionChange({ source: "sidebar", direction: 1 });
     setNavVisible(true);
     setViewedUserId(null);
+    setOpenedPostId(null);
+    setSelectedProfessorKey(null);
     window.scrollTo(0, 0);
     setActive(id);
   };
@@ -370,18 +421,18 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
       <motion.section key={viewedUserId ? `user-${viewedUserId}` : active} className="dashboard-content" aria-labelledby="dashboard-section-title"
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
         transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
-        <h1 id="dashboard-section-title">{viewedUserId ? "Perfil" : section.title}</h1>
+        <h1 id="dashboard-section-title">{openedPostId ? "Publicación" : viewedUserId ? "Perfil" : selectedProfessorKey ? "Profesor" : section.title}</h1>
         {viewedUserId ? <PublicProfilePage
           userId={viewedUserId}
           viewerId={account.id}
           viewerRole={account.role}
           viewerUsername={username}
           viewerHasAvatar={hasAvatar}
-          onBack={() => setViewedUserId(null)}
+          onBack={() => selectNav("feed")}
           onMessage={userId => { setMessagePeer(userId); openMessages(); }}
           onOpenFullProfile={openFullProfile}
         /> :
-        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} viewerRole={account.role} hasAvatar={hasAvatar} viewerAccent={account.favoriteColor} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => {
+        active === "feed" ? <CommunityFeed username={username} viewerId={account.id} viewerRole={account.role} hasAvatar={hasAvatar} viewerAccent={account.favoriteColor} posts={posts} hasMore={feedHasMore} loadingMore={feedLoading} onLoadMore={loadOlderPosts} focus={feedFocus} openedPostId={openedPostId} onPostDetailChange={onPostDetailChange} recentChanges={recentChanges} onCreated={(post) => setPosts((current) => [post, ...current])} onUpdate={(id, changes) => setPosts((current) => {
           const next = current.map((post) => {
             if (post.id === id) return { ...post, ...changes };
             if (changes.pinned === 1 && post.user_id === account.id) return { ...post, pinned: 0 };
@@ -393,7 +444,7 @@ export function DashboardNavigation({ username, hasAvatar, initialLevel, initial
         })} onRemove={(id) => setPosts((current) => current.filter((post) => post.id !== id))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
-        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} viewerFaculty={account.faculty} /> :
+        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} viewerFaculty={account.faculty} routeProfessorKey={selectedProfessorKey} onProfessorSelection={onProfessorSelection} /> :
         active === "comida" ? <FoodSection /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :

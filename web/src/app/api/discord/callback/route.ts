@@ -8,7 +8,7 @@ import { DISCORD_CLIENT_ID, discordRedirectUri } from "@/lib/discord-oauth";
 export const runtime = "nodejs";
 
 function finish(request: Request, result: string) {
-  const response = NextResponse.redirect(new URL(`/dashboard?section=ajustes&discord=${result}`, request.url));
+  const response = NextResponse.redirect(new URL(`/dashboard/ajustes?discord=${result}`, request.url));
   response.cookies.set("discord_link_state", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/discord/callback", maxAge: 0 });
   response.headers.set("Cache-Control", "no-store");
   return response;

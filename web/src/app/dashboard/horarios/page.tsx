@@ -665,7 +665,7 @@ export function Planner({ initialCareer = "" }: { initialCareer?: string }) {
       }
       setSaveChoices(previous => previous?.filter(value => value !== index) ?? []);
     }
-    router.push("/dashboard?section=horarios");
+    router.push("/dashboard/mis-horarios");
   }
 
   async function savePlan(plan: Plan, option: number, share: boolean) {

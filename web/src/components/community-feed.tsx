@@ -15,6 +15,7 @@ import { campuses, faculties } from "@/lib/faculty-catalog";
 import { firstHttpUrl } from "@/lib/feed-links";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import { accentCssVars } from "@/lib/profile-accents";
+import { dashboardRoutePath } from "@/lib/dashboard-routes";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
@@ -303,7 +304,7 @@ function FeedPollBlock({ poll, postId, onVoted }: {
   </div>;
 }
 
-export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, focus, onUpdate, onRemove, onOpenProfile, startOpen = false }: {
+export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, focus, onUpdate, onRemove, onOpenProfile, startOpen = false, routeDetailOpen = false, onDetailChange }: {
   post: FeedPost; username: string; hasAvatar: boolean;
   viewerId?: string;
   viewerRole?: string;
@@ -312,6 +313,8 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   onRemove?: (id: string) => void;
   onOpenProfile: (userId: string, anchor: HTMLElement) => void;
   startOpen?: boolean;
+  routeDetailOpen?: boolean;
+  onDetailChange?: (postId: string, open: boolean) => void;
 }) {
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
@@ -329,7 +332,8 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const [managing, setManaging] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState<"success" | "error">("success");
-  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(routeDetailOpen);
+  const previousDetailUrl = useRef<string | null>(null);
   const ignoreCardClickUntil = useRef(0);
   const previewUrl = firstHttpUrl(post.body);
   const isOwn = Boolean(viewerId && post.user_id === viewerId);
@@ -342,12 +346,35 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   function closeDetail() {
     ignoreCardClickUntil.current = Date.now() + 450;
     setDetailOpen(false);
+    if (onDetailChange) onDetailChange(post.id, false);
+    else if (previousDetailUrl.current) {
+      window.history.replaceState(null, "", previousDetailUrl.current);
+      previousDetailUrl.current = null;
+    }
   }
 
   function openDetail() {
     setDetailOpen(true);
+    if (onDetailChange) onDetailChange(post.id, true);
+    else {
+      previousDetailUrl.current = window.location.pathname + window.location.search;
+      window.history.pushState(null, "", dashboardRoutePath({ kind: "post", id: post.id }));
+    }
     void loadComments();
   }
+
+  useEffect(() => { setDetailOpen(routeDetailOpen); }, [routeDetailOpen]);
+  useEffect(() => {
+    if (onDetailChange) return;
+    const onBack = () => {
+      if (window.location.pathname !== dashboardRoutePath({ kind: "post", id: post.id })) {
+        previousDetailUrl.current = null;
+        setDetailOpen(false);
+      }
+    };
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, [onDetailChange, post.id]);
 
   function onCardActivate(event: ReactMouseEvent) {
     if (Date.now() < ignoreCardClickUntil.current) return;
@@ -738,10 +765,12 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   </article>;
 }
 
-export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewerAccent, posts, hasMore, loadingMore, onLoadMore, focus, recentChanges, onCreated, onUpdate, onRemove, onMessage, onOpenFullProfile }: {
+export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewerAccent, posts, hasMore, loadingMore, onLoadMore, focus, openedPostId, onPostDetailChange, recentChanges, onCreated, onUpdate, onRemove, onMessage, onOpenFullProfile }: {
   username: string; viewerId: string; viewerRole?: string; hasAvatar: boolean; viewerAccent?: string | null; posts: FeedPost[];
   hasMore: boolean; loadingMore: boolean; onLoadMore: () => void;
   focus?: FeedFocus | null;
+  openedPostId?: string | null;
+  onPostDetailChange?: (postId: string, open: boolean) => void;
   recentChanges: RecentChange[];
   onCreated: (post: FeedPost) => void;
   onUpdate: (id: string, changes: Partial<FeedPost>) => void;
@@ -830,5 +859,5 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
       </label>)}
       {pollOptions.length < 4 && <button type="button" className="feed-poll-composer-add" onClick={() => setPollOptions((current) => current.length < 4 ? [...current, ""] : current)}>Agregar opción</button>}
     </div>}
-    {error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))}><button type="button" className="media-picker-button feed-poll-toggle" aria-label="Encuesta" title="Encuesta" aria-pressed={pollOpen} onClick={() => { setPollOpen((value) => !value); setError(""); if (pollOpen) setPollOptions(["", ""]); else setPollOptions((current) => current.length >= 2 ? current : ["", ""]); }}><ChartColumn size={19} aria-hidden="true" /></button></MediaFilesPicker><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!canPublish || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><FeedSuggestionsCard onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} viewerId={viewerId} viewerRole={viewerRole} focus={focus?.postId === post.id ? focus : undefined} onUpdate={onUpdate} onRemove={onRemove} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
+    {error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))}><button type="button" className="media-picker-button feed-poll-toggle" aria-label="Encuesta" title="Encuesta" aria-pressed={pollOpen} onClick={() => { setPollOpen((value) => !value); setError(""); if (pollOpen) setPollOptions(["", ""]); else setPollOptions((current) => current.length >= 2 ? current : ["", ""]); }}><ChartColumn size={19} aria-hidden="true" /></button></MediaFilesPicker><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!canPublish || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><FeedSuggestionsCard onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} viewerId={viewerId} viewerRole={viewerRole} focus={focus?.postId === post.id ? focus : undefined} startOpen={openedPostId === post.id} routeDetailOpen={openedPostId === post.id} onDetailChange={onPostDetailChange} onUpdate={onUpdate} onRemove={onRemove} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
 }

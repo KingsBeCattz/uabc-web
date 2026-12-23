@@ -88,19 +88,26 @@ function facultyBoardsToShow(boards: Board[], campusName: string, viewerFaculty:
   return chosen;
 }
 
-export function DashboardProfessorRanking({ professors, reviews, rankingSubjects, viewerFaculty = null }: {
+export function DashboardProfessorRanking({ professors, reviews, rankingSubjects, viewerFaculty = null, routeProfessorKey = null, onProfessorSelection }: {
   professors: Professor[];
   reviews: ReviewRow[];
   rankingSubjects: RankingSubject[];
   viewerFaculty?: string | null;
+  routeProfessorKey?: string | null;
+  onProfessorSelection?: (key: string | null) => void;
 }) {
   const [campus, setCampus] = useState("");
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [selectedKey, setSelectedKey] = useState("");
-  const [detailMode, setDetailMode] = useState<"inline" | "fullscreen" | null>(null);
+  const [selectedKey, setSelectedKey] = useState(routeProfessorKey ?? "");
+  const [detailMode, setDetailMode] = useState<"inline" | "fullscreen" | null>(routeProfessorKey ? "fullscreen" : null);
+  useEffect(() => {
+    if (selectedKey === (routeProfessorKey ?? "")) return;
+    setSelectedKey(routeProfessorKey ?? "");
+    setDetailMode(routeProfessorKey ? "fullscreen" : null);
+  }, [routeProfessorKey]);
   const detailRef = useRef<HTMLDivElement>(null);
   const chipRail = useRef<HTMLDivElement>(null);
   const chipDrag = useRef({ active: false, moved: false, pointerId: -1, startX: 0, scrollLeft: 0 });
@@ -281,6 +288,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   function clearProfessorSelection() {
     setSelectedKey("");
     setDetailMode(null);
+    onProfessorSelection?.(null);
   }
 
   function choosePhaseOption(key: string) {
@@ -308,6 +316,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   function selectProfessor(professor: Professor, mode: "inline" | "fullscreen") {
     setSelectedKey(professor.key);
     setDetailMode(mode);
+    onProfessorSelection?.(professor.key);
     setQuery(professor.name);
     setFocused(false);
   }
