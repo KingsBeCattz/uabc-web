@@ -381,7 +381,7 @@ html[data-app-theme="dark"] .feed-link-preview-media { background: var(--app-dar
 html[data-app-theme="dark"] .feed-link-preview-copy small,html[data-app-theme="dark"] .feed-link-preview-copy > span { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-link-preview-copy strong { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.restaurants-bento,.restaurants-chip) { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .restaurants-map { background: #eee9dd; }
+html[data-app-theme="dark"] .restaurants-map { background: #f5f1ed; }
 html[data-app-theme="dark"] .restaurants-facts { background: transparent; border: 0; box-shadow: none; }
 html[data-app-theme="dark"] .restaurants-map .maplibregl-ctrl-group { background: var(--app-dark-card); border-color: var(--app-dark-line); }
 html[data-app-theme="dark"] :is(.restaurants-bento-copy h2,.restaurants-bento-copy strong,.restaurants-dishes span,.restaurants-facts p,.restaurants-list h3,.restaurants-chip strong,.restaurants-chip em) { color: var(--app-dark-text); }

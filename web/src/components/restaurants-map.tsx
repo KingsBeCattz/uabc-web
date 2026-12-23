@@ -12,7 +12,7 @@ const MAP_ZOOM = 16;
 function mapPadding() {
   return window.matchMedia("(max-width: 800px)").matches
     ? { top: 16, right: 16, bottom: 16, left: 16 }
-    : { top: 16, right: 40, bottom: 72, left: 420 };
+    : { top: 16, right: 40, bottom: 24, left: 448 };
 }
 
 type RestaurantsMapProps = {

@@ -1,18 +1,22 @@
 import type { LayerSpecification, Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 
 export const AMAZON_MAP_COLORS = {
-  cream: "#eee9dd",
-  park: "#c5d4b2",
-  wood: "#b7c8a3",
-  water: "#d7dfe0",
-  building: "#e7e1d5",
-  buildingOutline: "#ddd6c8",
-  road: "#f7f4ec",
-  roadEdge: "#d6d1c5",
+  cream: "#f5f1ed",
+  park: "#d4e6bf",
+  wood: "#d0e2c0",
+  water: "#dce3e4",
+  building: "#e6e0e0",
+  buildingOutline: "#ddd8d8",
+  road: "#f5f1ed",
+  roadEdge: "#c9c6c3",
+  roadMajor: "#dad1d1",
+  roadMajorEdge: "#c6c3c0",
+  roadMinor: "#f5f1ed",
+  roadMinorEdge: "#c9c6c3",
   rail: "#d4cfc3",
   boundary: "#cfc8bb",
-  label: "#7d786f",
-  labelHalo: "#eee9dd",
+  label: "#6a7280",
+  labelHalo: "#f5f1ed",
 } as const;
 
 const HIDDEN_LAYERS = new Set([
@@ -40,30 +44,30 @@ const FILL_COLORS: Record<string, string> = {
 
 const LINE_COLORS: Record<string, string> = {
   waterway: AMAZON_MAP_COLORS.water,
-  tunnel_motorway_casing: AMAZON_MAP_COLORS.roadEdge,
-  tunnel_motorway_inner: AMAZON_MAP_COLORS.road,
-  "aeroway-taxiway": AMAZON_MAP_COLORS.road,
-  "aeroway-runway-casing": AMAZON_MAP_COLORS.roadEdge,
-  "aeroway-runway": AMAZON_MAP_COLORS.road,
+  tunnel_motorway_casing: AMAZON_MAP_COLORS.roadMajorEdge,
+  tunnel_motorway_inner: AMAZON_MAP_COLORS.roadMajor,
+  "aeroway-taxiway": AMAZON_MAP_COLORS.roadMinor,
+  "aeroway-runway-casing": AMAZON_MAP_COLORS.roadMinorEdge,
+  "aeroway-runway": AMAZON_MAP_COLORS.roadMinor,
   road_pier: AMAZON_MAP_COLORS.cream,
-  highway_path: AMAZON_MAP_COLORS.road,
-  highway_path_casing: AMAZON_MAP_COLORS.roadEdge,
-  highway_minor: AMAZON_MAP_COLORS.road,
-  highway_minor_casing: AMAZON_MAP_COLORS.roadEdge,
-  highway_major_casing: AMAZON_MAP_COLORS.roadEdge,
-  highway_major_inner: AMAZON_MAP_COLORS.road,
-  highway_major_subtle: AMAZON_MAP_COLORS.road,
-  highway_motorway_casing: AMAZON_MAP_COLORS.roadEdge,
-  highway_motorway_inner: AMAZON_MAP_COLORS.road,
-  highway_motorway_subtle: AMAZON_MAP_COLORS.road,
+  highway_path: AMAZON_MAP_COLORS.roadMinor,
+  highway_path_casing: AMAZON_MAP_COLORS.roadMinorEdge,
+  highway_minor: AMAZON_MAP_COLORS.roadMinor,
+  highway_minor_casing: AMAZON_MAP_COLORS.roadMinorEdge,
+  highway_major_casing: AMAZON_MAP_COLORS.roadMajorEdge,
+  highway_major_inner: AMAZON_MAP_COLORS.roadMajor,
+  highway_major_subtle: AMAZON_MAP_COLORS.roadMajor,
+  highway_motorway_casing: AMAZON_MAP_COLORS.roadMajorEdge,
+  highway_motorway_inner: AMAZON_MAP_COLORS.roadMajor,
+  highway_motorway_subtle: AMAZON_MAP_COLORS.roadMajor,
   railway_transit: AMAZON_MAP_COLORS.rail,
   railway_transit_dashline: AMAZON_MAP_COLORS.road,
   railway_service: AMAZON_MAP_COLORS.rail,
   railway_service_dashline: AMAZON_MAP_COLORS.road,
   railway: AMAZON_MAP_COLORS.rail,
   railway_dashline: AMAZON_MAP_COLORS.road,
-  highway_motorway_bridge_casing: AMAZON_MAP_COLORS.roadEdge,
-  highway_motorway_bridge_inner: AMAZON_MAP_COLORS.road,
+  highway_motorway_bridge_casing: AMAZON_MAP_COLORS.roadMajorEdge,
+  highway_motorway_bridge_inner: AMAZON_MAP_COLORS.roadMajor,
   boundary_3: AMAZON_MAP_COLORS.boundary,
   boundary_2: AMAZON_MAP_COLORS.boundary,
   boundary_disputed: AMAZON_MAP_COLORS.boundary,
@@ -91,7 +95,7 @@ function layoutOf(layer: LayerSpecification): Record<string, unknown> {
 
 function casingLayer(layer: LayerSpecification): LayerSpecification {
   const paint = paintOf(layer);
-  paint["line-color"] = AMAZON_MAP_COLORS.roadEdge;
+  paint["line-color"] = AMAZON_MAP_COLORS.roadMinorEdge;
   paint["line-opacity"] = 1;
   paint["line-width"] = bumpLineWidth(paint["line-width"], 1.4);
   delete paint["line-dasharray"];

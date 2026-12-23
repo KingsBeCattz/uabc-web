@@ -20,8 +20,8 @@ describe("amazonizePositronStyle", () => {
     const byId = Object.fromEntries(styled.layers.map((layer) => [layer.id, layer]));
     expect(byId.background.paint).toMatchObject({ "background-color": AMAZON_MAP_COLORS.cream });
     expect(byId.park.paint).toMatchObject({ "fill-color": AMAZON_MAP_COLORS.park });
-    expect(byId.highway_minor.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.road });
-    expect(byId.highway_minor_casing.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadEdge });
+    expect(byId.highway_minor.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadMinor });
+    expect(byId.highway_minor_casing.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadMinorEdge });
     expect(byId["highway-name-minor"].paint).toMatchObject({
       "text-color": AMAZON_MAP_COLORS.label,
       "text-halo-color": AMAZON_MAP_COLORS.labelHalo,
@@ -49,6 +49,6 @@ describe("amazonizePositronStyle", () => {
     };
     applyAmazonMapStyle(map as unknown as MapLibreMap);
     expect(layers.find((layer) => layer.id === "background")?.paint).toMatchObject({ "background-color": AMAZON_MAP_COLORS.cream });
-    expect(layers.find((layer) => layer.id === "highway_minor_casing")?.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadEdge });
+    expect(layers.find((layer) => layer.id === "highway_minor_casing")?.paint).toMatchObject({ "line-color": AMAZON_MAP_COLORS.roadMinorEdge });
   });
 });
