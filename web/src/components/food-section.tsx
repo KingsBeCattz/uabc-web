@@ -53,13 +53,13 @@ export function FoodSection() {
           </motion.div>}
         </AnimatePresence>
       </article>
+      <aside className="restaurants-facts" aria-label={`Datos de ${selected.name}`}>
+        <p><MapPin size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.area}</span></p>
+        <p><Clock size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.hours}</span></p>
+        <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews} reseñas</span></p>
+        <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.walkMinutes} min a pie</span></p>
+      </aside>
     </div>
-    <aside className="restaurants-facts" aria-label={`Datos de ${selected.name}`}>
-      <p><MapPin size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.area}</span></p>
-      <p><Clock size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.hours}</span></p>
-      <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews} reseñas</span></p>
-      <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.walkMinutes} min a pie</span></p>
-    </aside>
     <section className="restaurants-list" aria-label="Todos los restaurantes">
       <h3>Todos los restaurantes</h3>
       <ul>
