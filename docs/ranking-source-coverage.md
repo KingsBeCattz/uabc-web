@@ -1,26 +1,30 @@
 # Ranking and schedule source coverage
 
-Checked on 21 December 2026. Run `python scripts/extract_ranking_schedules.py` to refresh the source files. The command validates each PDF's `Periodo` and records imported and rejected source counts in `web/src/data/ranking-schedule-sources.json`.
+Checked on 22 December 2026. Run `python scripts/extract_ranking_schedules.py` to refresh the source files. The command validates each PDF's `Periodo` and records imported and rejected source counts in `web/src/data/ranking-schedule-sources.json`.
 
 ## 2027-1
 
 The schedule creator uses only 2027-1 sources. This import adds 17 official PDFs and 21 program records from:
 
-- FCQI Tijuana: ten preliminary schedules, [updated 17 December](https://fcqi.tij.uabc.mx/). Re-checked 21 December: the `Horarios-*-2027-1.pdf` files remain live with `Periodo: 2027-1`.
+- FCQI Tijuana: ten preliminary schedules, [updated 17 December](https://fcqi.tij.uabc.mx/). Re-checked 22 December: the `Horarios-*-2027-1.pdf` files remain live with `Periodo: 2027-1`.
 - FCAYS Ensenada: five schedules from its [timetable page](https://fcays.ens.uabc.mx/horarios/). Existing 2027-1 imports cover another seven programs there.
 - [FPIE Mexicali](https://fpie.mxl.uabc.mx/): five programs in one PDF.
 - [Odontología Mexicali](https://odontologia.mxl.uabc.mx/odo3/horarios/): one program.
+- [FCH Mexicali](https://fch.mxl.uabc.mx/) now advertises reinscripciones 2027-1 on the homepage; those career PDFs were already imported.
 
 The repository's earlier imports also cover Mexicali Engineering and Medicine/Nutrition, Ensenada Science and FIAD, and Tijuana FCITEC. The academic registry lists programs without a verified current timetable as unavailable in the creator.
 
-### Missing faculties sweep (21 December 2026)
+### Missing faculties sweep (22 December 2026)
 
 No new verified 2027-1 group catalogs were added for faculties that are still empty in the creator. Notable checks:
 
 - [FCA Mexicali](https://fca.uabc.mx/horarios.php) still lists only **2026-2** careers; linked PDFs currently 404.
+- [FCA Tijuana](https://fca.tij.uabc.mx/) publishes 2027-1 calendar dates, not group catalogs.
 - [FCIAS Tecate](https://sites.google.com/uabc.edu.mx/fcias/horarios) publishes image schedules for Ingeniería / administrativas careers, but Drive titles are still **Horarios 2025-1**, so they must not enter the 2027-1 creator.
 - Ciencias Ensenada's public [horarios](https://ciencias.ens.uabc.mx/horarios/) page still surfaces 2026-2 links; the existing `documentos/horarios/2027/` PDFs remain available and already imported.
-- Contaduría Tijuana, Derecho, Humanidades, Turismo, Enfermería, Artes, Idiomas, Deportes, and most other empty units still lack a public parseable 2027-1 timetable PDF.
+- [Turismo Tijuana](https://ftm.tij.uabc.mx/alumnos/) still has undated class-schedule links, not parseable 2027-1 PDFs.
+- [Derecho Mexicali](https://derecho.mxl.uabc.mx/) has no public timetable download.
+- Contaduría Tijuana, Derecho Tijuana, Humanidades Tijuana, Enfermería, Artes, Idiomas, Deportes, and most other empty units still lack a public parseable 2027-1 timetable PDF.
 
 ## 2025-2 and 2026-1/2
 
