@@ -80,7 +80,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   const [feedLoading, setFeedLoading] = useState(false);
   const feedLoadingRef = useRef(false);
   const [feedFocus, setFeedFocus] = useState<FeedFocus | null>(null);
-  const [viewedUserId, setViewedUserId] = useState<string | null>(initialRoute.kind === "user" ? initialRoute.id : null);
+  const [viewedUserId, setViewedUserId] = useState<string | null>(initialRoute.kind === "user" && initialRoute.id !== account.id ? initialRoute.id : null);
   const [openedPostId, setOpenedPostId] = useState<string | null>(initialRoute.kind === "post" ? initialRoute.id : null);
   const [selectedProfessorKey, setSelectedProfessorKey] = useState<string | null>(initialRoute.kind === "professor" ? initialRoute.id : null);
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
@@ -94,7 +94,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
       const route = parseDashboardPath(window.location.pathname) ?? window.history.state?.dashboardRoute as DashboardRoute | null;
       if (!route) { window.location.reload(); return; }
       setActive(route.kind === "section" ? route.section : route.kind === "professor" ? "profesores" : route.kind === "user" ? "perfil" : "feed");
-      setViewedUserId(route.kind === "user" ? route.id : null);
+      setViewedUserId(route.kind === "user" && route.id !== account.id ? route.id : null);
       setOpenedPostId(route.kind === "post" ? route.id : null);
       setSelectedProfessorKey(route.kind === "professor" ? route.id : null);
       if (route.kind === "post") setFeedFocus({ postId: route.id, commentId: new URLSearchParams(window.location.search).get("comentario"), token: Date.now() });
@@ -311,7 +311,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
       .then(response => response.ok ? response.json() : null)
       .then(result => navigateUrl({ kind: "user", id: userId }, false, "", result?.profile?.handle ? publicProfilePath(result.profile.handle) : undefined))
       .catch(() => navigateUrl({ kind: "user", id: userId }));
-    setViewedUserId(userId);
+    setViewedUserId(userId === account.id ? null : userId);
     setOpenedPostId(null);
     setSelectedProfessorKey(null);
     setSectionChange({ source: "sidebar", direction: 1 });
@@ -373,7 +373,8 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
     setAccountOpen(false);
     if (id === "notificaciones") void fetch("/api/notifications", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((result) => { if (result?.notifications) setPersonalNotifications(result.notifications); }).catch(() => {});
     if (id === active && !viewedUserId && !openedPostId && !selectedProfessorKey) return;
-    navigateUrl({ kind: "section", section: id });
+    if (id === "perfil") navigateUrl({ kind: "user", id: account.id }, false, "", publicProfilePath(username));
+    else navigateUrl({ kind: "section", section: id });
     setSectionChange({ source: "sidebar", direction: 1 });
     setNavVisible(true);
     setViewedUserId(null);
