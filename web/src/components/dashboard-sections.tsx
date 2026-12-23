@@ -2,10 +2,11 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Avatar, Button, Card, EmptyState, Typography } from "@heroui/react";
-import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MessageSquare, Store, UserRound, Utensils } from "lucide-react";
+import { Avatar, Button, Card, Typography } from "@heroui/react";
+import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MessageSquare, Store, UserRound } from "lucide-react";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import type { FeedPostRow, MarketplaceItemRow, ReviewRow, SupportTicketRow } from "@/lib/db";
+export { FoodSection } from "@/components/food-section";
 
 export type DashboardAccount = { id: string; email: string; name: string; campus: string | null; faculty: string | null; career: string | null; bio: string | null; savedPlans: number; role: string };
 
@@ -27,10 +28,6 @@ export function NotificationsSection({ items, reviews, posts }: { items: Marketp
 
 export function SettingsSection({ account, onProfile }: { account: DashboardAccount; onProfile: () => void }) {
   return <div className="dashboard-section-columns"><Card className="dashboard-info-card"><Typography type="h3">Cuenta</Typography><dl><div><dt>Correo</dt><dd>{account.email}</dd></div><div><dt>Campus</dt><dd>{account.campus ?? "Sin elegir"}</dd></div></dl><Button variant="outline" onPress={onProfile}><UserRound size={16} />Ver mi perfil</Button></Card><Card className="dashboard-info-card"><Typography type="h3">Sesión</Typography><Typography type="body-sm" color="muted">Tu sesión se conserva en este navegador.</Typography><form action="/api/auth/logout" method="post"><Button type="submit" variant="outline" className="dashboard-settings-logout" data-cuelume-close=""><LogOut size={16} />Cerrar sesión</Button></form></Card></div>;
-}
-
-export function FoodSection() {
-  return <div className="dashboard-section-stack"><EmptyState className="dashboard-schedules-empty"><span className="dashboard-schedules-empty-icon"><Utensils size={26} strokeWidth={1.7} aria-hidden="true" /></span><Typography type="h3">Próximamente</Typography><Typography type="body-sm" color="muted">Pronto podrás descubrir lugares para comer cerca de tu campus.</Typography></EmptyState></div>;
 }
 
 export function SupportSection({ canManage, onOpenTicket }: { canManage: boolean; onOpenTicket: (peer: string) => void }) {
