@@ -19,7 +19,7 @@ import packageInfo from "../../package.json";
 import { LevelStatus } from "@/components/level-badge";
 import { ProfileSearch } from "@/components/profile-search";
 import type { LevelSummary } from "@/lib/levels";
-import { dashboardRoutePath, parseDashboardPath, type DashboardRoute } from "@/lib/dashboard-routes";
+import { dashboardRoutePath, parseDashboardPath, publicPostPath, publicProfilePath, publicProfessorPath, type DashboardRoute } from "@/lib/dashboard-routes";
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -87,9 +87,12 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
   useEffect(() => {
+    if (!parseDashboardPath(window.location.pathname) && !window.history.state?.dashboardRoute) {
+      window.history.replaceState({ ...window.history.state, dashboardRoute: initialRoute }, "", window.location.href);
+    }
     const syncFromUrl = () => {
-      const route = parseDashboardPath(window.location.pathname);
-      if (!route) return;
+      const route = parseDashboardPath(window.location.pathname) ?? window.history.state?.dashboardRoute as DashboardRoute | null;
+      if (!route) { window.location.reload(); return; }
       setActive(route.kind === "section" ? route.section : route.kind === "professor" ? "profesores" : route.kind === "user" ? "perfil" : "feed");
       setViewedUserId(route.kind === "user" ? route.id : null);
       setOpenedPostId(route.kind === "post" ? route.id : null);
@@ -295,15 +298,19 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
     }, reducedMotion ? 0 : 360);
   };
 
-  const navigateUrl = (route: DashboardRoute, replace = false, query = "") => {
-    const url = dashboardRoutePath(route) + query;
+  const navigateUrl = (route: DashboardRoute, replace = false, query = "", publicPath?: string) => {
+    const url = (publicPath ?? dashboardRoutePath(route)) + query;
     if (window.location.pathname + window.location.search === url) return;
-    window.history[replace ? "replaceState" : "pushState"](null, "", url);
+    window.history[replace ? "replaceState" : "pushState"]({ dashboardRoute: route }, "", url);
   };
 
   const openFullProfile = (userId: string) => {
     window.scrollTo(0, 0);
-    navigateUrl({ kind: "user", id: userId });
+    if (userId === account.id) navigateUrl({ kind: "user", id: userId }, false, "", publicProfilePath(username));
+    else void fetch(`/api/users/${encodeURIComponent(userId)}`, { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => navigateUrl({ kind: "user", id: userId }, false, "", result?.profile?.handle ? publicProfilePath(result.profile.handle) : undefined))
+      .catch(() => navigateUrl({ kind: "user", id: userId }));
     setViewedUserId(userId);
     setOpenedPostId(null);
     setSelectedProfessorKey(null);
@@ -326,26 +333,29 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   };
 
   const openNotification = async (postId: string, commentId: string | null) => {
-    navigateUrl({ kind: "post", id: postId }, false, commentId ? `?comentario=${encodeURIComponent(commentId)}` : "");
+    let post = posts.find(item => item.id === postId);
     setActive("feed");
     setViewedUserId(null);
     setOpenedPostId(postId);
     setSelectedProfessorKey(null);
-    if (!posts.some(post => post.id === postId)) {
+    if (!post) {
       try {
         const response = await fetch(`/api/feed/${encodeURIComponent(postId)}`, { cache: "no-store" });
         if (response.ok) {
-          const { post } = await response.json() as { post: FeedPost };
-          setPosts(current => current.some(item => item.id === post.id) ? current : [post, ...current]);
+          const result = await response.json() as { post: FeedPost };
+          post = result.post;
+          setPosts(current => current.some(item => item.id === result.post.id) ? current : [result.post, ...current]);
         }
       } catch { /* The feed still opens if the post is unavailable. */ }
     }
+    navigateUrl({ kind: "post", id: postId }, false, commentId ? `?comentario=${encodeURIComponent(commentId)}` : "", post?.public_number ? publicPostPath(post.public_number) : undefined);
     setFeedFocus({ postId, commentId, token: Date.now() });
   };
 
   const onPostDetailChange = (postId: string, open: boolean) => {
     if (open) {
-      navigateUrl({ kind: "post", id: postId });
+      const number = posts.find(post => post.id === postId)?.public_number;
+      navigateUrl({ kind: "post", id: postId }, false, "", number ? publicPostPath(number) : undefined);
       setOpenedPostId(postId);
     } else if (openedPostId === postId) {
       navigateUrl({ kind: "section", section: "feed" }, true);
@@ -355,7 +365,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   };
 
   const onProfessorSelection = (key: string | null) => {
-    navigateUrl(key ? { kind: "professor", id: key } : { kind: "section", section: "profesores" }, !key);
+    navigateUrl(key ? { kind: "professor", id: key } : { kind: "section", section: "profesores" }, !key, "", key ? publicProfessorPath(key) : undefined);
     setSelectedProfessorKey(key);
   };
 

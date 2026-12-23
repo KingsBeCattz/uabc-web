@@ -9,6 +9,21 @@ afterEach(() => {
 });
 
 describe("notificaciones personales", () => {
+  it("assigns permanent sequential public numbers to posts", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    vi.resetModules();
+    const { db, feedPostFor } = await import("./db");
+    const database = db();
+    database.prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES ('me', 'Diane', 'diane@test.invalid', 'x', 'x')").run();
+    const insert = database.prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, 'me', 'Hola')");
+    insert.run("first");
+    insert.run("second");
+    expect((await feedPostFor("first", "me"))?.public_number).toBe(1);
+    expect((await feedPostFor("second", "me"))?.public_number).toBe(2);
+    database.prepare("DELETE FROM feed_posts WHERE id = 'first'").run();
+    insert.run("third");
+    expect((await feedPostFor("third", "me"))?.public_number).toBe(3);
+  });
   it("muestra solo likes y comentarios relacionados con la cuenta", async () => {
     process.env.RUTA_DB_PATH = ":memory:";
     vi.resetModules();

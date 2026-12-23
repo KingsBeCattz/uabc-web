@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dashboardRoutePath, dashboardSectionPath, parseDashboardPath } from "./dashboard-routes";
+import { dashboardRoutePath, dashboardSectionPath, parseDashboardPath, professorNumber, publicPostPath, publicProfilePath, publicProfessorPath } from "./dashboard-routes";
+import { rankingProfessors } from "./professors";
+import { publicProfessorIndex } from "./public-professors";
 
 describe("dashboard URLs", () => {
   it("gives every dashboard section a stable path", () => {
@@ -22,5 +24,20 @@ describe("dashboard URLs", () => {
     expect(parseDashboardPath("/dashboard/unknown")).toBeNull();
     expect(parseDashboardPath("/dashboard/posts/%ZZ")).toBeNull();
     expect(parseDashboardPath("/dashboard/posts/a/b")).toBeNull();
+  });
+
+  it("uses readable public paths and stable professor numbers", () => {
+    expect(publicPostPath(42)).toBe("/status/42");
+    expect(publicProfilePath("luna.puente")).toBe("/profile/luna.puente");
+    expect(publicProfessorPath("misprofesores:7")).toBe(`/profesor/${professorNumber("misprofesores:7")}`);
+    expect(professorNumber("misprofesores:7")).toMatch(/^\d{1,12}$/);
+  });
+
+  it("does not give two catalog professors the same number", () => {
+    const keys = new Set([
+      ...rankingProfessors.map((professor) => professor.key),
+      ...publicProfessorIndex.map((professor) => `misprofesores:${professor.id}`),
+    ]);
+    expect(new Set([...keys].map(professorNumber)).size).toBe(keys.size);
   });
 });

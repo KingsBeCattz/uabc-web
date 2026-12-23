@@ -293,6 +293,13 @@ export function db() {
     PRIMARY KEY (post_id, user_id)
   )`);
   database.exec("CREATE INDEX IF NOT EXISTS feed_poll_votes_option ON feed_poll_votes(option_id)");
+  database.exec(`CREATE TABLE IF NOT EXISTS post_public_ids (
+    number INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id TEXT NOT NULL UNIQUE REFERENCES feed_posts(id) ON DELETE CASCADE
+  )`);
+  database.exec("INSERT OR IGNORE INTO post_public_ids (post_id) SELECT id FROM feed_posts ORDER BY created_at, rowid");
+  database.exec(`CREATE TRIGGER IF NOT EXISTS post_public_ids_insert AFTER INSERT ON feed_posts
+    BEGIN INSERT INTO post_public_ids (post_id) VALUES (NEW.id); END`);
   connection = database;
   return database;
 }

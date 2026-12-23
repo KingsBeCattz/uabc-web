@@ -6,11 +6,12 @@ import { rankingProfessors, rankingSubjects } from "@/lib/professors";
 import { publicProfessorIndex } from "@/lib/public-professors";
 import { levelForUser } from "@/lib/levels-store";
 import { notFound, redirect } from "next/navigation";
-import type { DashboardRoute } from "@/lib/dashboard-routes";
+import { dashboardRoutePath, type DashboardRoute } from "@/lib/dashboard-routes";
 
 export async function renderDashboardRoute(initialRoute: DashboardRoute) {
   const account = await currentAccount();
-  if (!account) redirect("/login?next=/dashboard");
+  if (!account) redirect(`/login?next=${encodeURIComponent(dashboardRoutePath(initialRoute))}`);
+  if (!account.name) redirect("/bienvenida");
   const profile = await db().prepare("SELECT username, first_name, last_name, campus, faculty, career, favorite_color, bio, birth_date, website, username_changed_at, role, show_campus, show_faculty, show_career, allow_post_likes, allow_post_comments, avatar_data IS NOT NULL AS has_avatar, banner_data IS NOT NULL AS has_banner FROM users WHERE id = ?")
     .get(account.id) as { username: string | null; first_name: string | null; last_name: string | null; campus: string | null; faculty: string | null; career: string | null; favorite_color: string | null; bio: string | null; birth_date: string | null; website: string | null; username_changed_at: string | null; role: string; show_campus: number; show_faculty: number; show_career: number; allow_post_likes: number; allow_post_comments: number; has_avatar: number; has_banner: number } | undefined;
   const username = profile?.username || account.name || account.email.split("@")[0];

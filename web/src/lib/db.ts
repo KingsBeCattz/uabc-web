@@ -6,7 +6,7 @@ export type ReviewRow = { id: string; teacher_key: string; rating: number; body:
 export type SavedPlanRow = { id: string; name: string; career: string; period: string; data: string; created_at: string };
 export type FeedPollOption = { id: string; label: string; position: number; votes: number };
 export type FeedPoll = { options: FeedPollOption[]; totalVotes: number; votedOptionId: string | null };
-export type FeedPostRow = { user_id: string; handle: string | null; avatar_id: string | null; author_xp: number; favorite_color: string | null; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number; poll?: FeedPoll | null };
+export type FeedPostRow = { user_id: string; public_number: number; handle: string | null; avatar_id: string | null; author_xp: number; favorite_color: string | null; schedule?: number; schedule_data?: string; id: string; body: string; media_json: string; created_at: string; author: string; likes: number; comments: number; views: number; liked: number; pinned: number; staff_pinned: number; staff_pinned_until: string | null; allow_post_likes: number; allow_post_comments: number; poll?: FeedPoll | null };
 export type PersonalNotification = { id: string; kind: "like" | "comment" | "reply" | "mention" | "friend_request"; actor: string; detail: string; post_id: string; comment_id: string | null; preview_media_id: string | null; actor_id: string | null; actor_avatar_id: string | null; created_at: string };
 export type MarketplaceItemRow = { id: string; title: string; description: string; category: string; price: number; campus: string; whatsapp: string; seller: string; user_id: string; created_at: string; photo_count: number };
 export type SupportTicketRow = {
@@ -23,7 +23,7 @@ export type SupportTicketRow = {
 export const mediaJsonSelect = (ownerType: "post" | "comment" | "message", idColumn: string) =>
   `(SELECT COALESCE(json_group_array(json_object('id', id, 'filename', filename, 'mime', mime, 'size', size)), '[]') FROM media_attachments WHERE owner_type = '${ownerType}' AND owner_id = ${idColumn} ORDER BY position) AS media_json`;
 
-const feedSelect = `SELECT feed_posts.id, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
+const feedSelect = `SELECT feed_posts.id, post_public_ids.number AS public_number, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
   ${mediaJsonSelect("post", "feed_posts.id")},
   CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
   CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 1 ELSE 0 END AS pinned,
@@ -38,6 +38,7 @@ const feedSelect = `SELECT feed_posts.id, feed_posts.user_id, feed_posts.body, f
   (SELECT COUNT(*) FROM feed_comments WHERE post_id = feed_posts.id) AS comments,
   EXISTS(SELECT 1 FROM feed_likes WHERE post_id = feed_posts.id AND user_id = ?) AS liked
   FROM feed_posts JOIN users ON users.id = feed_posts.user_id
+  JOIN post_public_ids ON post_public_ids.post_id = feed_posts.id
   LEFT JOIN saved_plans ON saved_plans.id = feed_posts.schedule_id`;
 
 function feedNow() {
@@ -129,7 +130,7 @@ export type ProfileReplyRow = {
 export async function feedRepliesByAuthor(authorId: string, viewerId: string, limit = 40): Promise<ProfileReplyRow[]> {
   const now = feedNow();
   const rows = await db().prepare(`SELECT feed_comments.id AS reply_id, feed_comments.created_at AS reply_created_at,
-    feed_posts.id, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
+    feed_posts.id, post_public_ids.number AS public_number, feed_posts.user_id, feed_posts.body, feed_posts.created_at, saved_plans.data AS schedule_data,
     ${mediaJsonSelect("post", "feed_posts.id")},
     CASE WHEN saved_plans.id IS NOT NULL THEN 1 ELSE 0 END AS schedule,
     CASE WHEN feed_posts.pinned_at IS NOT NULL THEN 1 ELSE 0 END AS pinned,
@@ -145,6 +146,7 @@ export async function feedRepliesByAuthor(authorId: string, viewerId: string, li
     EXISTS(SELECT 1 FROM feed_likes WHERE post_id = feed_posts.id AND user_id = ?) AS liked
     FROM feed_comments
     JOIN feed_posts ON feed_posts.id = feed_comments.post_id
+    JOIN post_public_ids ON post_public_ids.post_id = feed_posts.id
     JOIN users ON users.id = feed_posts.user_id
     LEFT JOIN saved_plans ON saved_plans.id = feed_posts.schedule_id
     WHERE feed_comments.user_id = ?

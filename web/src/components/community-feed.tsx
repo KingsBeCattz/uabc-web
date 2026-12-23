@@ -15,7 +15,7 @@ import { campuses, faculties } from "@/lib/faculty-catalog";
 import { firstHttpUrl } from "@/lib/feed-links";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import { accentCssVars } from "@/lib/profile-accents";
-import { dashboardRoutePath } from "@/lib/dashboard-routes";
+import { publicPostPath } from "@/lib/dashboard-routes";
 import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
@@ -358,7 +358,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
     if (onDetailChange) onDetailChange(post.id, true);
     else {
       previousDetailUrl.current = window.location.pathname + window.location.search;
-      window.history.pushState(null, "", dashboardRoutePath({ kind: "post", id: post.id }));
+      window.history.pushState({ dashboardRoute: { kind: "post", id: post.id } }, "", publicPostPath(post.public_number));
     }
     void loadComments();
   }
@@ -367,14 +367,14 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   useEffect(() => {
     if (onDetailChange) return;
     const onBack = () => {
-      if (window.location.pathname !== dashboardRoutePath({ kind: "post", id: post.id })) {
+      if (window.location.pathname !== publicPostPath(post.public_number)) {
         previousDetailUrl.current = null;
         setDetailOpen(false);
       }
     };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
-  }, [onDetailChange, post.id]);
+  }, [onDetailChange, post.id, post.public_number]);
 
   function onCardActivate(event: ReactMouseEvent) {
     if (Date.now() < ignoreCardClickUntil.current) return;
