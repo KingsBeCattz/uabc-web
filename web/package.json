@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.72.1-beta",
+  "version": "0.73.0-beta",
   "private": true,
   "scripts": {
     "predev": "node scripts/generate-changelog.mjs",
@@ -33,6 +33,7 @@
     "cuelume": "^0.2.8",
     "geist": "^1.9.0",
     "lucide-react": "^1.66.0",
+    "maplibre-gl": "^6.23.1",
     "motion": "^14.9.0",
     "next": "^16.4.3",
     "react": "^19.3.1",

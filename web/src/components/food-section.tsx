@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Clock, MapPin, Star, Utensils } from "lucide-react";
-import { campusRestaurants, restaurantMapSrc } from "@/data/campus-restaurants";
+import { campusRestaurants } from "@/data/campus-restaurants";
+import { RestaurantsMap } from "@/components/restaurants-map";
 
 export function FoodSection() {
   const reduceMotion = useReducedMotion();
@@ -19,10 +20,10 @@ export function FoodSection() {
   }
 
   return <div className="restaurants-view">
-    <div className="restaurants-stage">
-      <div className="restaurants-map" aria-hidden="true">
-        <iframe title={`Mapa de ${selected.name}`} src={restaurantMapSrc(selected)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-      </div>
+    <div className="restaurants-map" role="region" aria-label={`Mapa de ${selected.name}`}>
+      <RestaurantsMap lat={selected.lat} lng={selected.lng} name={selected.name} />
+    </div>
+    <div className="restaurants-detail">
       <article className="restaurants-bento">
         <AnimatePresence mode="wait" initial={false}>
           {dish ? <motion.div key={`dish-${dish.id}`} className="restaurants-bento-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
