@@ -9,6 +9,12 @@ const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/maplibre-gl-worker.mjs";
 const MAP_ZOOM = 16;
 
+function mapPadding() {
+  return window.matchMedia("(max-width: 800px)").matches
+    ? { top: 16, right: 16, bottom: 16, left: 16 }
+    : { top: 16, right: 420, bottom: 16, left: 16 };
+}
+
 type RestaurantsMapProps = {
   lat: number;
   lng: number;
@@ -52,7 +58,7 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
         attributionControl: { compact: true },
       });
       map.touchZoomRotate.disableRotation();
-      map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
+      map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-left");
 
       const pin = document.createElement("div");
       pin.className = "restaurants-map-pin";
@@ -63,6 +69,7 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
 
       function sync() {
         map.resize();
+        map.setPadding(mapPadding());
         const next = coordsRef.current;
         map.setCenter([next.lng, next.lat]);
         marker.setLngLat([next.lng, next.lat]);
@@ -76,7 +83,10 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
         console.error(event.error ?? event);
       });
       requestAnimationFrame(sync);
-      resizeObserver = new ResizeObserver(() => map.resize());
+      resizeObserver = new ResizeObserver(() => {
+        map.resize();
+        map.setPadding(mapPadding());
+      });
       resizeObserver.observe(root);
       mapRef.current = map;
       markerRef.current = marker;
@@ -98,7 +108,7 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.easeTo({ center: [lng, lat], zoom: MAP_ZOOM, duration: 700 });
+    map.easeTo({ center: [lng, lat], zoom: MAP_ZOOM, duration: 700, padding: mapPadding() });
     markerRef.current?.setLngLat([lng, lat]);
   }, [lat, lng, name]);
 
