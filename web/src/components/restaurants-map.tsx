@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { amazonizePositronStyle } from "@/lib/amazon-map-style";
+import { applyAmazonMapStyle } from "@/lib/amazon-map-style";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+const WORKER_URL = "/maplibre-gl-worker.mjs";
 const MAP_ZOOM = 16;
 
 type RestaurantsMapProps = {
@@ -30,16 +31,18 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
     let resizeObserver: ResizeObserver | undefined;
 
     async function start() {
-      const { Map, Marker, NavigationControl } = await import("maplibre-gl");
-      const response = await fetch(STYLE_URL);
-      if (!response.ok) throw new Error("No se pudo cargar el mapa.");
-      const style = amazonizePositronStyle(await response.json());
+      const { Map, Marker, NavigationControl, setWorkerUrl } = await import("maplibre-gl");
+      const workerCode = await fetch(new URL(WORKER_URL, window.location.origin)).then((response) => {
+        if (!response.ok) throw new Error("No se pudo cargar el worker del mapa.");
+        return response.text();
+      });
+      setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
       if (cancelled || !root.isConnected) return;
 
       const { lat: startLat, lng: startLng } = coordsRef.current;
       const map = new Map({
         container: root,
-        style,
+        style: STYLE_URL,
         center: [startLng, startLat],
         zoom: MAP_ZOOM,
         minZoom: 12,
@@ -58,19 +61,30 @@ export function RestaurantsMap({ lat, lng, name }: RestaurantsMapProps) {
         .setLngLat([startLng, startLat])
         .addTo(map);
 
-      map.on("load", () => {
+      function sync() {
         map.resize();
         const next = coordsRef.current;
         map.setCenter([next.lng, next.lat]);
         marker.setLngLat([next.lng, next.lat]);
+      }
+
+      map.on("load", () => {
+        applyAmazonMapStyle(map);
+        sync();
       });
+      map.on("error", (event) => {
+        console.error(event.error ?? event);
+      });
+      requestAnimationFrame(sync);
       resizeObserver = new ResizeObserver(() => map.resize());
       resizeObserver.observe(root);
       mapRef.current = map;
       markerRef.current = marker;
     }
 
-    start().catch(() => {});
+    start().catch((error) => {
+      console.error(error);
+    });
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();

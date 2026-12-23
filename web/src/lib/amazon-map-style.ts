@@ -133,3 +133,30 @@ export function amazonizePositronStyle(style: StyleSpecification): StyleSpecific
   }
   return { ...style, layers };
 }
+
+type AmazonMap = {
+  getLayer: (id: string) => unknown;
+  getStyle: () => StyleSpecification;
+  setPaintProperty: (id: string, name: string, value: unknown) => unknown;
+  setLayoutProperty: (id: string, name: string, value: unknown) => unknown;
+  addLayer: (layer: LayerSpecification, before?: string) => unknown;
+};
+
+export function applyAmazonMapStyle(map: AmazonMap) {
+  const styled = amazonizePositronStyle(map.getStyle());
+  for (const layer of styled.layers) {
+    if (!map.getLayer(layer.id)) {
+      const innerId = layer.id.endsWith("_casing") ? layer.id.slice(0, -7) : undefined;
+      map.addLayer(layer, innerId && map.getLayer(innerId) ? innerId : undefined);
+      continue;
+    }
+    const paint = layer.paint as Record<string, unknown> | undefined;
+    if (paint) {
+      for (const [name, value] of Object.entries(paint)) map.setPaintProperty(layer.id, name, value);
+    }
+    const layout = layer.layout as Record<string, unknown> | undefined;
+    if (layout) {
+      for (const [name, value] of Object.entries(layout)) map.setLayoutProperty(layer.id, name, value);
+    }
+  }
+}
