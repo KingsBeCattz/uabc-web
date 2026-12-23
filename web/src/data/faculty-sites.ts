@@ -1,3 +1,5 @@
+import campusOutlines from "./campus-outlines.json";
+
 export type CampusCity = "Tijuana" | "Mexicali" | "Ensenada";
 
 export type FacultySite = {
@@ -53,23 +55,33 @@ export function precinctForSite(site: FacultySite) {
   return campusPrecincts.find((item) => item.id === "otay") ?? campusPrecincts[0];
 }
 
-export function campusCircleFeature(precinct: CampusPrecinct) {
-  const steps = 64;
-  const ring: [number, number][] = [];
-  const latRad = precinct.lat * Math.PI / 180;
-  const metersLat = 111320;
-  const metersLng = 111320 * Math.cos(latRad);
-  for (let index = 0; index <= steps; index += 1) {
-    const angle = (index / steps) * Math.PI * 2;
-    ring.push([
-      precinct.lng + precinct.radius * Math.sin(angle) / metersLng,
-      precinct.lat + precinct.radius * Math.cos(angle) / metersLat,
-    ]);
-  }
+function paddedBox(lat: number, lng: number, meters = 160): [number, number][] {
+  const latRad = lat * Math.PI / 180;
+  const dLat = meters / 111320;
+  const dLng = meters / (111320 * Math.cos(latRad));
+  return [
+    [lng - dLng, lat - dLat],
+    [lng + dLng, lat - dLat],
+    [lng + dLng, lat + dLat],
+    [lng - dLng, lat + dLat],
+    [lng - dLng, lat - dLat],
+  ];
+}
+
+export function campusOutlineRing(precinct: CampusPrecinct): [number, number][] {
+  const stored = campusOutlines.outlines[precinct.id as keyof typeof campusOutlines.outlines];
+  if (stored?.ring?.length) return stored.ring as [number, number][];
+  return paddedBox(precinct.lat, precinct.lng);
+}
+
+export function campusOutlineFeature(precinct: CampusPrecinct) {
+  const ring = campusOutlineRing(precinct);
+  const stored = campusOutlines.outlines[precinct.id as keyof typeof campusOutlines.outlines];
   return {
     type: "Feature" as const,
     properties: { label: precinct.label },
     geometry: { type: "Polygon" as const, coordinates: [ring] },
+    center: stored ? { lat: stored.lat, lng: stored.lng } : { lat: precinct.lat, lng: precinct.lng },
   };
 }
 

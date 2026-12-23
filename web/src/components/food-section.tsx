@@ -49,7 +49,9 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
       <div className="restaurants-map" role="region" aria-label={`Mapa de ${site.faculty}`}>
         <RestaurantsMap
           precinct={precinct}
-          place={{ lat: selected.lat, lng: selected.lng, name: selected.name }}
+          places={nearby}
+          selectedId={selected.id}
+          onSelect={chooseRestaurant}
         />
       </div>
       <article className="restaurants-bento">

@@ -180,20 +180,8 @@ function folded(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-function monogram(name: string) {
-  const initials = folded(name)
-    .split(/[\s,/.-]+/)
-    .filter((word) => word && !/^(de|del|la|el|los|las|the|and|y)$/i.test(word))
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-  const mark = initials || "R";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#eef3ee"/><text x="64" y="78" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="${mark.length > 1 ? 44 : 52}" font-weight="600" fill="#00723f">${mark}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-function logoFor(name: string, logo?: string) {
-  return logo || monogram(name);
+function realLogo(logo?: string) {
+  return logo && !logo.startsWith("data:") ? logo : "";
 }
 
 export function distanceMeters(from: { lat: number; lng: number }, to: { lat: number; lng: number }) {
@@ -219,7 +207,7 @@ function isDuplicate(left: CampusRestaurant, right: { name: string; lat: number;
 
 const featuredWithLogos = featuredRestaurants.map((featured) => {
   const match = osmDump.restaurants.find((place) => isDuplicate(featured, place) && place.logo);
-  return { ...featured, logo: logoFor(featured.name, match?.logo) };
+  return { ...featured, logo: realLogo(match?.logo) || realLogo(featured.logo), photo: match?.photo || featured.photo };
 });
 
 const scrapedRestaurants: CampusRestaurant[] = osmDump.restaurants.flatMap((place) => {
@@ -234,8 +222,8 @@ const scrapedRestaurants: CampusRestaurant[] = osmDump.restaurants.flatMap((plac
     reviews: place.reviews,
     lat: place.lat,
     lng: place.lng,
-    photo: photoFor(place.cuisine, place.amenity),
-    logo: logoFor(place.name, place.logo),
+    photo: place.photo || photoFor(place.cuisine, place.amenity),
+    logo: realLogo(place.logo),
     dishes: [],
   }];
 });

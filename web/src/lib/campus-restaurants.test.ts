@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { academicOptions } from "@/lib/academic-offer";
 import { bestRatedNearby, campusRestaurants, nearbyRestaurants, restaurantMapSrc } from "@/data/campus-restaurants";
-import { campusCircleFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
+import { campusOutlineFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 
 describe("campus restaurants", () => {
   it("covers every campus with a map pin", () => {
@@ -10,7 +10,7 @@ describe("campus restaurants", () => {
     for (const place of campusRestaurants) {
       expect(place.lat).toBeGreaterThan(29);
       expect(place.lng).toBeLessThan(-114);
-      expect(place.logo.length).toBeGreaterThan(8);
+      expect(place.photo.length).toBeGreaterThan(8);
       expect(restaurantMapSrc(place)).toContain("openstreetmap.org");
       expect(restaurantMapSrc(place)).toContain(String(place.lat));
     }
@@ -34,10 +34,13 @@ describe("faculty sites", () => {
     expect(resolveFacultySite("Tijuana", "Facultad de Ciencias Químicas e Ingeniería").id).toBe("tij-fcqi");
     expect(precinctForSite(resolveFacultySite("Tijuana", "Facultad de Ciencias Químicas e Ingeniería")).label).toBe("UABC Otay");
     expect(precinctForSite(resolveFacultySite("Mexicali", "Facultad de Ingeniería")).label).toBe("UABC Mexicali");
+    const mexicali = campusOutlineFeature(precinctForSite(resolveFacultySite("Mexicali", "Facultad de Ingeniería")));
+    expect(mexicali.geometry.coordinates[0].length).toBeGreaterThan(10);
+    expect(mexicali.geometry.coordinates[0].length).toBeLessThan(60);
     for (const site of facultySites) {
       expect(nearbyRestaurants(site).length).toBeGreaterThan(0);
-      const ring = campusCircleFeature(precinctForSite(site)).geometry.coordinates[0];
-      expect(ring.length).toBe(65);
+      const ring = campusOutlineFeature(precinctForSite(site)).geometry.coordinates[0];
+      expect(ring.length).toBeGreaterThan(3);
       expect(ring[0]).toEqual(ring[ring.length - 1]);
     }
   });

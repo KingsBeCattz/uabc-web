@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { applyAmazonMapStyle } from "@/lib/amazon-map-style";
-import { campusCircleFeature, type CampusPrecinct } from "@/data/faculty-sites";
+import { campusOutlineFeature, type CampusPrecinct } from "@/data/faculty-sites";
+import type { CampusRestaurant } from "@/data/campus-restaurants";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/maplibre-gl-worker.mjs";
@@ -20,32 +21,49 @@ function mapPadding() {
     : { top: 16, right: 40, bottom: 24, left: 448 };
 }
 
-type MapPoint = { lat: number; lng: number; name: string };
-
 type RestaurantsMapProps = {
   precinct: CampusPrecinct;
-  place: MapPoint;
+  places: CampusRestaurant[];
+  selectedId: string;
+  onSelect: (id: string) => void;
 };
 
 function campusCollection(precinct: CampusPrecinct) {
+  const outline = campusOutlineFeature(precinct);
   return {
     type: "FeatureCollection" as const,
     features: [
-      campusCircleFeature(precinct),
+      { type: "Feature" as const, properties: outline.properties, geometry: outline.geometry },
       {
         type: "Feature" as const,
         properties: { label: precinct.label },
-        geometry: { type: "Point" as const, coordinates: [precinct.lng, precinct.lat] },
+        geometry: { type: "Point" as const, coordinates: [outline.center.lng, outline.center.lat] },
       },
     ],
   };
 }
 
-function makePlacePin() {
-  const pin = document.createElement("div");
+function pinImage(place: CampusRestaurant) {
+  return place.logo || place.photo;
+}
+
+function makePlacePin(place: CampusRestaurant, selected: boolean, onSelect: (id: string) => void) {
+  const pin = document.createElement("button");
+  pin.type = "button";
   pin.className = "restaurants-map-pin is-place";
-  pin.setAttribute("aria-hidden", "true");
-  pin.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`;
+  pin.dataset.selected = selected ? "true" : "";
+  pin.setAttribute("aria-label", place.name);
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = pinImage(place);
+  img.addEventListener("error", () => {
+    if (img.src !== place.photo) img.src = place.photo;
+  });
+  pin.append(img);
+  pin.addEventListener("click", (event) => {
+    event.stopPropagation();
+    onSelect(place.id);
+  });
   return pin;
 }
 
@@ -57,7 +75,7 @@ function addCampusLayers(map: MapLibreMap, precinct: CampusPrecinct) {
       type: "fill",
       source: CAMPUS_SOURCE,
       filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-color": "#00723f", "fill-opacity": 0.08 },
+      paint: { "fill-color": "#00723f", "fill-opacity": 0.1 },
     });
     map.addLayer({
       id: CAMPUS_LINE,
@@ -94,23 +112,24 @@ function addCampusLayers(map: MapLibreMap, precinct: CampusPrecinct) {
   source.setData(campusCollection(precinct));
 }
 
-function fitCampus(map: MapLibreMap, precinct: CampusPrecinct, place: MapPoint, duration: number) {
+function fitCampus(map: MapLibreMap, precinct: CampusPrecinct, duration: number) {
   const padding = mapPadding();
-  const circle = campusCircleFeature(precinct).geometry.coordinates[0];
+  const ring = campusOutlineFeature(precinct).geometry.coordinates[0];
   void import("maplibre-gl").then(({ LngLatBounds }) => {
     const bounds = new LngLatBounds();
-    for (const [lng, lat] of circle) bounds.extend([lng, lat]);
-    bounds.extend([place.lng, place.lat]);
-    map.fitBounds(bounds, { padding, maxZoom: MAP_ZOOM, duration });
+    for (const [lng, lat] of ring) bounds.extend([lng, lat]);
+    map.fitBounds(bounds, { padding, maxZoom: 16.4, duration });
   });
 }
 
-export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
+export function RestaurantsMap({ precinct, places, selectedId, onSelect }: RestaurantsMapProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const placeMarkerRef = useRef<Marker | null>(null);
-  const stateRef = useRef({ precinct, place });
-  stateRef.current = { precinct, place };
+  const markersRef = useRef(new Map<string, Marker>());
+  const onSelectRef = useRef(onSelect);
+  const stateRef = useRef({ precinct, places, selectedId });
+  onSelectRef.current = onSelect;
+  stateRef.current = { precinct, places, selectedId };
 
   useEffect(() => {
     const node = rootRef.current;
@@ -129,11 +148,11 @@ export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
       setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
       if (cancelled || !root.isConnected) return;
 
-      const start = stateRef.current;
+      const startState = stateRef.current;
       const map = new Map({
         container: root,
         style: STYLE_URL,
-        center: [start.precinct.lng, start.precinct.lat],
+        center: [startState.precinct.lng, startState.precinct.lat],
         zoom: MAP_ZOOM,
         minZoom: 12,
         maxZoom: 18,
@@ -144,17 +163,39 @@ export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
       map.touchZoomRotate.disableRotation();
       map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
 
-      const placeMarker = new Marker({ element: makePlacePin(), anchor: "center" })
-        .setLngLat([start.place.lng, start.place.lat])
-        .addTo(map);
+      function syncMarkers() {
+        const next = stateRef.current;
+        const keep = new Set(next.places.map((place) => place.id));
+        for (const [id, marker] of markersRef.current) {
+          if (keep.has(id)) continue;
+          marker.remove();
+          markersRef.current.delete(id);
+        }
+        for (const place of next.places) {
+          const selected = place.id === next.selectedId;
+          let marker = markersRef.current.get(place.id);
+          if (!marker) {
+            marker = new Marker({ element: makePlacePin(place, selected, (id) => onSelectRef.current(id)), anchor: "center" })
+              .setLngLat([place.lng, place.lat])
+              .addTo(map);
+            markersRef.current.set(place.id, marker);
+          } else {
+            marker.setLngLat([place.lng, place.lat]);
+          }
+          const pin = marker.getElement();
+          pin.dataset.selected = selected ? "true" : "";
+          pin.style.zIndex = selected ? "4" : "1";
+          const img = pin.querySelector("img");
+          if (img && img.src !== pinImage(place)) img.src = pinImage(place);
+        }
+      }
 
       function frame(duration = 0) {
         map.resize();
         if (!map.isStyleLoaded()) return;
-        const next = stateRef.current;
-        addCampusLayers(map, next.precinct);
-        placeMarker.setLngLat([next.place.lng, next.place.lat]);
-        fitCampus(map, next.precinct, next.place, duration);
+        addCampusLayers(map, stateRef.current.precinct);
+        syncMarkers();
+        fitCampus(map, stateRef.current.precinct, duration);
       }
 
       map.on("load", () => {
@@ -171,7 +212,6 @@ export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
       });
       resizeObserver.observe(root);
       mapRef.current = map;
-      placeMarkerRef.current = placeMarker;
     }
 
     start().catch((error) => {
@@ -180,8 +220,8 @@ export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();
-      placeMarkerRef.current?.remove();
-      placeMarkerRef.current = null;
+      for (const marker of markersRef.current.values()) marker.remove();
+      markersRef.current.clear();
       mapRef.current?.remove();
       mapRef.current = null;
     };
@@ -190,10 +230,36 @@ export function RestaurantsMap({ precinct, place }: RestaurantsMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    placeMarkerRef.current?.setLngLat([place.lng, place.lat]);
     if (map.isStyleLoaded()) addCampusLayers(map, precinct);
-    fitCampus(map, precinct, place, 700);
-  }, [precinct, place.lat, place.lng, place.name]);
+    const keep = new Set(places.map((place) => place.id));
+    for (const [id, marker] of markersRef.current) {
+      if (keep.has(id)) continue;
+      marker.remove();
+      markersRef.current.delete(id);
+    }
+    void import("maplibre-gl").then(({ Marker }) => {
+      const current = mapRef.current;
+      if (!current) return;
+      for (const place of places) {
+        const selected = place.id === selectedId;
+        let marker = markersRef.current.get(place.id);
+        if (!marker) {
+          marker = new Marker({ element: makePlacePin(place, selected, (id) => onSelectRef.current(id)), anchor: "center" })
+            .setLngLat([place.lng, place.lat])
+            .addTo(current);
+          markersRef.current.set(place.id, marker);
+        } else {
+          marker.setLngLat([place.lng, place.lat]);
+        }
+        const pin = marker.getElement();
+        pin.dataset.selected = selected ? "true" : "";
+        pin.style.zIndex = selected ? "4" : "1";
+        const img = pin.querySelector("img");
+        if (img) img.src = pinImage(place);
+      }
+    });
+    if (map.isStyleLoaded()) fitCampus(map, precinct, 700);
+  }, [precinct, places, selectedId]);
 
   return <div ref={rootRef} className="restaurants-map-canvas" />;
 }
