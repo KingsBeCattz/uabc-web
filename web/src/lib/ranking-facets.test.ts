@@ -33,10 +33,21 @@ describe("ranking facets", () => {
     expect(ratingScore([{ rating: 4, count: 500 }], 100)).toBeGreaterThan(ratingScore([{ rating: 5, count: 18 }], 100));
   });
 
+  it("maps career and faculty labels beyond engineering units", () => {
+    expect(facultyNamesForProfile(["Ingeniería Industrial"], "Tijuana")).toEqual(["Facultad de Ciencias Químicas e Ingeniería"]);
+    expect(facultyNamesForProfile(["Sistemas"], "Mexicali")).toEqual(["Facultad de Ingeniería"]);
+    expect(facultyNamesForProfile(["Feyri"], "Tijuana")).toEqual(["Facultad de Economía y Relaciones Internacionales"]);
+    expect(facultyNamesForProfile(["Artes"], "Ensenada")).toEqual(["Facultad de Artes"]);
+    expect(facultyNamesForProfile(["Fca/Derecho"], "Mexicali")).toEqual([
+      "Facultad de Ciencias Administrativas",
+      "Facultad de Derecho",
+    ]);
+  });
+
   it("has enough rated faculties and subjects to populate a campus drilldown", () => {
     const profiles = publicProfessorIndex.filter((entry) => entry.campuses.includes("Tijuana") && entry.rating_count > 0);
     const faculties = new Set(profiles.flatMap((entry) => facultyNamesForProfile(entry.departments, "Tijuana")));
-    expect(faculties.size).toBeGreaterThanOrEqual(3);
+    expect(faculties.size).toBeGreaterThanOrEqual(8);
     const profilesInFaculty = profiles.filter((entry) => facultyNamesForProfile(entry.departments, "Tijuana").includes("Facultad de Ciencias Químicas e Ingeniería"));
     expect(new Set(profilesInFaculty.flatMap((entry) => entry.subjects.map((subject) => subject.name))).size).toBeGreaterThanOrEqual(3);
   });

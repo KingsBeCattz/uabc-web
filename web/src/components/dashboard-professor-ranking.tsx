@@ -65,7 +65,6 @@ const valleSaludFaculty = "Facultad de Ciencias de la Salud, Valle de las Palmas
 const valleFcitecFaculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
 
 function facultyBoardsToShow(boards: Board[], campusName: string, viewerFaculty: string | null) {
-  const limit = campusName === "Tijuana" ? 6 : 3;
   const chosen: Board[] = [];
   const seen = new Set<string>();
   const prefer = [
@@ -80,7 +79,6 @@ function facultyBoardsToShow(boards: Board[], campusName: string, viewerFaculty:
     seen.add(board.key);
   }
   for (const board of boards) {
-    if (chosen.length >= Math.max(limit, prefer.length)) break;
     if (seen.has(board.key)) continue;
     chosen.push(board);
     seen.add(board.key);
@@ -169,7 +167,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const facultyBoards = useMemo(() => makeBoards(campusProfiles, campusLocalEntries, [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))].map((name) => ({
     key: name, title: name, includes: (entry: typeof publicProfessors[number]) => campusProfileFaculties.get(entry.key)?.includes(name) ?? false,
     includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === name) ?? false,
-  })), 100, 7, true), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
+  })), 100, Infinity, true), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
   const facultyProfiles = useMemo(() => campusProfiles.filter((entry) => campusProfileFaculties.get(entry.key)?.includes(faculty)), [campusProfiles, campusProfileFaculties, faculty]);
   const facultyLocalEntries = useMemo(() => campusLocalEntries.filter((entry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === faculty)), [campusLocalEntries, campus, faculty]);
   const facultyProfileCourses = useMemo(() => new Map(facultyProfiles.map((entry) => {
@@ -220,7 +218,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const visibleFacultyBoards = facultyBoardsToShow(facultyBoards, campus, viewerFaculty);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
-    : !faculty ? visibleFacultyBoards : !subject ? subjectBoards.slice(0, campus === "Tijuana" ? 6 : 3) : subjectBoards.filter((board) => board.key === subject);
+    : !faculty ? visibleFacultyBoards : !subject ? subjectBoards : subjectBoards.filter((board) => board.key === subject);
   const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
   const phase = !campus ? 0 : !faculty ? 1 : !subject ? 2 : 3;
   const phaseLabel = ["Campus", "Facultad", "Materia"][phase];
