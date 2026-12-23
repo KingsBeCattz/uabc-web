@@ -1,3 +1,6 @@
+import osmDump from "./campus-restaurants.osm.json";
+import type { CampusCity, FacultySite } from "./faculty-sites";
+
 export type CampusRestaurantDish = {
   id: string;
   name: string;
@@ -9,19 +12,32 @@ export type CampusRestaurantDish = {
 export type CampusRestaurant = {
   id: string;
   name: string;
-  campus: "Tijuana" | "Mexicali" | "Ensenada";
+  campus: CampusCity;
   area: string;
   hours: string;
   rating: number;
   reviews: number;
-  walkMinutes: number;
   lat: number;
   lng: number;
   photo: string;
   dishes: CampusRestaurantDish[];
 };
 
-export const campusRestaurants: CampusRestaurant[] = [
+const PHOTO = {
+  taco: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=70",
+  torta: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=70",
+  sushi: "https://images.unsplash.com/photo-1579871494447-9811cf80d66d?auto=format&fit=crop&w=900&q=70",
+  soup: "https://images.unsplash.com/photo-1547592166-23acba624cb7?auto=format&fit=crop&w=900&q=70",
+  coffee: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=70",
+  seafood: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=70",
+  pastry: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=70",
+  burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=70",
+  pizza: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=70",
+  chicken: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=70",
+  table: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=70",
+};
+
+const featuredRestaurants: CampusRestaurant[] = [
   {
     id: "otay-pastor",
     name: "Tacos del Otay",
@@ -30,12 +46,11 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "8:00 – 18:00",
     rating: 4.7,
     reviews: 128,
-    walkMinutes: 6,
     lat: 32.5312,
     lng: -116.9661,
-    photo: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.taco,
     dishes: [
-      { id: "adobada", name: "Taco de adobada", price: "$28", note: "Tortilla hecha al momento, piña y salsa de chile de árbol.", photo: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=900&q=70" },
+      { id: "adobada", name: "Taco de adobada", price: "$28", note: "Tortilla hecha al momento, piña y salsa de chile de árbol.", photo: PHOTO.taco },
       { id: "suadero", name: "Taco de suadero", price: "$26", note: "Carne suave, cebolla, cilantro y salsa verde.", photo: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=70" },
       { id: "quesadilla", name: "Quesadilla de asada", price: "$42", note: "Queso Oaxaca y carne asada en tortilla de harina.", photo: "https://images.unsplash.com/photo-1618040996337-56970f201b95?auto=format&fit=crop&w=900&q=70" },
     ],
@@ -48,13 +63,12 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "7:30 – 16:30",
     rating: 4.5,
     reviews: 86,
-    walkMinutes: 9,
     lat: 32.5284,
     lng: -116.9694,
-    photo: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.torta,
     dishes: [
-      { id: "torta-milanesa", name: "Torta de milanesa", price: "$78", note: "Bolillo crujiente, aguacate y pico de gallo.", photo: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=70" },
-      { id: "caldo", name: "Caldo de res", price: "$85", note: "Con arroz, verdura y salsa de la casa.", photo: "https://images.unsplash.com/photo-1547592166-23acba624cb7?auto=format&fit=crop&w=900&q=70" },
+      { id: "torta-milanesa", name: "Torta de milanesa", price: "$78", note: "Bolillo crujiente, aguacate y pico de gallo.", photo: PHOTO.torta },
+      { id: "caldo", name: "Caldo de res", price: "$85", note: "Con arroz, verdura y salsa de la casa.", photo: PHOTO.soup },
       { id: "jamaica", name: "Jamaica natural", price: "$22", note: "Agua del día, sin tanto azúcar.", photo: "https://images.unsplash.com/photo-1544145945-f9048c6c2006?auto=format&fit=crop&w=900&q=70" },
     ],
   },
@@ -66,12 +80,11 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "11:00 – 21:00",
     rating: 4.4,
     reviews: 61,
-    walkMinutes: 12,
     lat: 32.5336,
     lng: -116.9718,
-    photo: "https://images.unsplash.com/photo-1579871494447-9811cf80d66d?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.sushi,
     dishes: [
-      { id: "california", name: "California roll", price: "$92", note: "Aguacate, cangrejo y ajonjolí.", photo: "https://images.unsplash.com/photo-1579871494447-9811cf80d66d?auto=format&fit=crop&w=900&q=70" },
+      { id: "california", name: "California roll", price: "$92", note: "Aguacate, cangrejo y ajonjolí.", photo: PHOTO.sushi },
       { id: "spicy-tuna", name: "Spicy tuna", price: "$98", note: "Atún, sriracha y cebollín.", photo: "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=70" },
     ],
   },
@@ -83,12 +96,11 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "17:00 – 23:00",
     rating: 4.8,
     reviews: 203,
-    walkMinutes: 8,
     lat: 32.6319,
     lng: -115.4472,
-    photo: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.chicken,
     dishes: [
-      { id: "burritas", name: "Burritas de lomo", price: "$38", note: "Clásicas de Mexicali, con guacamole.", photo: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=70" },
+      { id: "burritas", name: "Burritas de lomo", price: "$38", note: "Clásicas de Mexicali, con guacamole.", photo: PHOTO.torta },
       { id: "machaca", name: "Machaca con huevo", price: "$72", note: "Desayuno que también sale de noche.", photo: "https://images.unsplash.com/photo-1482049016687-2d3ff1e3a5fc?auto=format&fit=crop&w=900&q=70" },
       { id: "agua-horchata", name: "Horchata", price: "$25", note: "De arroz, canela y un toque de vainilla.", photo: "https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=900&q=70" },
     ],
@@ -101,13 +113,12 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "7:00 – 17:00",
     rating: 4.3,
     reviews: 54,
-    walkMinutes: 3,
     lat: 32.6304,
     lng: -115.4429,
-    photo: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.coffee,
     dishes: [
-      { id: "americano", name: "Americano", price: "$32", note: "Doble shot, para el laboratorio de las 8.", photo: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=70" },
-      { id: "pan", name: "Concha", price: "$22", note: "Del día, azúcar y vainilla.", photo: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=70" },
+      { id: "americano", name: "Americano", price: "$32", note: "Doble shot, para el laboratorio de las 8.", photo: PHOTO.coffee },
+      { id: "pan", name: "Concha", price: "$22", note: "Del día, azúcar y vainilla.", photo: PHOTO.pastry },
     ],
   },
   {
@@ -118,12 +129,11 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "10:00 – 18:00",
     rating: 4.6,
     reviews: 97,
-    walkMinutes: 11,
     lat: 31.8668,
     lng: -116.6079,
-    photo: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=70",
+    photo: PHOTO.seafood,
     dishes: [
-      { id: "tostada-ceviche", name: "Tostada de ceviche", price: "$48", note: "Pescado del día, pepino y salsa negra.", photo: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=70" },
+      { id: "tostada-ceviche", name: "Tostada de ceviche", price: "$48", note: "Pescado del día, pepino y salsa negra.", photo: PHOTO.seafood },
       { id: "pescado", name: "Pescado empanizado", price: "$110", note: "Con arroz, ensalada y tortillas.", photo: "https://images.unsplash.com/photo-1535399831215-1c0c4c5dfad0?auto=format&fit=crop&w=900&q=70" },
     ],
   },
@@ -135,7 +145,6 @@ export const campusRestaurants: CampusRestaurant[] = [
     hours: "8:30 – 16:00",
     rating: 4.2,
     reviews: 33,
-    walkMinutes: 5,
     lat: 31.8631,
     lng: -116.6024,
     photo: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=70",
@@ -145,6 +154,87 @@ export const campusRestaurants: CampusRestaurant[] = [
     ],
   },
 ];
+
+function photoFor(cuisine: string, amenity: string) {
+  const key = `${cuisine} ${amenity}`.toLowerCase();
+  if (/taco|mexican|taquer/.test(key)) return PHOTO.taco;
+  if (/sushi|japanese|asian/.test(key)) return PHOTO.sushi;
+  if (/cafe|coffee|cafeter/.test(key)) return PHOTO.coffee;
+  if (/seafood|fish|marisco/.test(key)) return PHOTO.seafood;
+  if (/burger|hamburger/.test(key)) return PHOTO.burger;
+  if (/pizza/.test(key)) return PHOTO.pizza;
+  if (/chicken|pollo/.test(key)) return PHOTO.chicken;
+  if (/bakery|pastry|pan/.test(key)) return PHOTO.pastry;
+  return PHOTO.table;
+}
+
+function folded(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export function distanceMeters(from: { lat: number; lng: number }, to: { lat: number; lng: number }) {
+  const toRad = (value: number) => value * Math.PI / 180;
+  const dLat = toRad(to.lat - from.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const lat1 = toRad(from.lat);
+  const lat2 = toRad(to.lat);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+export function walkMinutesBetween(from: { lat: number; lng: number }, to: { lat: number; lng: number }) {
+  return Math.max(1, Math.round(distanceMeters(from, to) / 80));
+}
+
+function isDuplicate(left: CampusRestaurant, right: { name: string; lat: number; lng: number }) {
+  if (distanceMeters(left, right) > 220) return false;
+  const a = folded(left.name);
+  const b = folded(right.name);
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+const scrapedRestaurants: CampusRestaurant[] = osmDump.restaurants.flatMap((place) => {
+  if (featuredRestaurants.some((featured) => isDuplicate(featured, place))) return [];
+  return [{
+    id: place.id,
+    name: place.name,
+    campus: place.campus as CampusCity,
+    area: place.area,
+    hours: place.hours,
+    rating: place.rating,
+    reviews: place.reviews,
+    lat: place.lat,
+    lng: place.lng,
+    photo: photoFor(place.cuisine, place.amenity),
+    dishes: [],
+  }];
+});
+
+export const campusRestaurants: CampusRestaurant[] = [...featuredRestaurants, ...scrapedRestaurants];
+
+const NEARBY_METERS = 1400;
+
+function ranked(site: FacultySite, places: CampusRestaurant[]) {
+  return [...places].sort((left, right) => {
+    if (right.rating !== left.rating) return right.rating - left.rating;
+    return distanceMeters(site, left) - distanceMeters(site, right);
+  });
+}
+
+export function nearbyRestaurants(site: FacultySite, radius = NEARBY_METERS) {
+  const close = ranked(site, campusRestaurants.filter((place) => distanceMeters(site, place) <= radius));
+  if (close.length) return close;
+  const wider = ranked(site, campusRestaurants.filter((place) => distanceMeters(site, place) <= 3000));
+  if (wider.length) return wider;
+  return ranked(site, campusRestaurants.filter((place) => place.campus === site.campus)).slice(0, 12);
+}
+
+export function bestRatedNearby(site: FacultySite) {
+  const nearby = nearbyRestaurants(site);
+  if (!nearby.length) return campusRestaurants[0];
+  const rated = nearby.filter((place) => place.rating > 0);
+  return (rated.length ? rated : nearby)[0];
+}
 
 export function restaurantMapSrc(restaurant: CampusRestaurant) {
   const span = 0.012;

@@ -1,18 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Clock, MapPin, Star, Utensils } from "lucide-react";
-import { campusRestaurants } from "@/data/campus-restaurants";
+import { bestRatedNearby, nearbyRestaurants, walkMinutesBetween } from "@/data/campus-restaurants";
+import { facultiesByCity, facultySiteKey, resolveFacultySite } from "@/data/faculty-sites";
 import { RestaurantsMap } from "@/components/restaurants-map";
 
-export function FoodSection() {
+export function FoodSection({ campus, faculty }: { campus: string | null; faculty: string | null }) {
   const reduceMotion = useReducedMotion();
-  const [selectedId, setSelectedId] = useState(campusRestaurants[0].id);
+  const initialSite = resolveFacultySite(campus, faculty);
+  const [facultyKey, setFacultyKey] = useState(facultySiteKey(initialSite.campus, initialSite.faculty));
+  const site = useMemo(() => {
+    const split = facultyKey.indexOf("::");
+    return resolveFacultySite(facultyKey.slice(0, split), facultyKey.slice(split + 2));
+  }, [facultyKey]);
+  const nearby = useMemo(() => nearbyRestaurants(site), [site]);
+  const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
   const [dishId, setDishId] = useState<string | null>(null);
-  const selected = campusRestaurants.find((place) => place.id === selectedId) ?? campusRestaurants[0];
+  const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
   const dish = selected.dishes.find((item) => item.id === dishId) ?? null;
   const duration = reduceMotion ? 0 : 0.2;
+  const walkMinutes = walkMinutesBetween(site, selected);
+
+  useEffect(() => {
+    setSelectedId(bestRatedNearby(site).id);
+    setDishId(null);
+  }, [site]);
 
   function chooseRestaurant(id: string) {
     setSelectedId(id);
@@ -21,8 +35,11 @@ export function FoodSection() {
 
   return <div className="restaurants-view">
     <div className="restaurants-stage">
-      <div className="restaurants-map" role="region" aria-label={`Mapa de ${selected.name}`}>
-        <RestaurantsMap lat={selected.lat} lng={selected.lng} name={selected.name} />
+      <div className="restaurants-map" role="region" aria-label={`Mapa de ${site.faculty}`}>
+        <RestaurantsMap
+          faculty={{ lat: site.lat, lng: site.lng, name: site.faculty }}
+          place={{ lat: selected.lat, lng: selected.lng, name: selected.name }}
+        />
       </div>
       <article className="restaurants-bento">
         <AnimatePresence mode="wait" initial={false}>
@@ -41,36 +58,48 @@ export function FoodSection() {
               <p className="restaurants-bento-kicker">{selected.campus}</p>
               <h2>{selected.name}</h2>
             </div>
-            <p className="restaurants-bento-kicker">Mejores platillos</p>
-            <ul className="restaurants-dishes">
-              {selected.dishes.map((item) => <li key={item.id}>
-                <button type="button" onClick={() => setDishId(item.id)}>
-                  <span>{item.name}</span>
-                  <small>{item.price}</small>
-                </button>
-              </li>)}
-            </ul>
+            {selected.dishes.length ? <>
+              <p className="restaurants-bento-kicker">Mejores platillos</p>
+              <ul className="restaurants-dishes">
+                {selected.dishes.map((item) => <li key={item.id}>
+                  <button type="button" onClick={() => setDishId(item.id)}>
+                    <span>{item.name}</span>
+                    <small>{item.price}</small>
+                  </button>
+                </li>)}
+              </ul>
+            </> : <p className="restaurants-bento-kicker">{selected.area}</p>}
           </motion.div>}
         </AnimatePresence>
       </article>
-      <aside className="restaurants-facts" aria-label={`Datos de ${selected.name}`}>
-        <p><MapPin size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.area}</span></p>
-        <p><Clock size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.hours}</span></p>
-        <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews} reseñas</span></p>
-        <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.walkMinutes} min a pie</span></p>
-      </aside>
+      <div className="restaurants-meta">
+        <label className="restaurants-faculty">
+          <span>Facultad</span>
+          <select value={facultyKey} onChange={(event) => setFacultyKey(event.target.value)} aria-label="Facultad por ciudad">
+            {facultiesByCity.map((group) => <optgroup key={group.campus} label={group.campus}>
+              {group.faculties.map((item) => <option key={item.id} value={facultySiteKey(item.campus, item.faculty)}>{item.faculty}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <aside className="restaurants-facts" aria-label={`Datos de ${selected.name}`}>
+          <p><MapPin size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.area}</span></p>
+          <p><Clock size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.hours}</span></p>
+          <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating > 0 ? `${selected.rating.toFixed(1)} · ${selected.reviews} reseñas` : "Sin calificación pública"}</span></p>
+          <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{walkMinutes} min a pie</span></p>
+        </aside>
+      </div>
     </div>
-    <section className="restaurants-list" aria-label="Todos los restaurantes">
-      <h3>Todos los restaurantes</h3>
+    <section className="restaurants-list" aria-label="Restaurantes cercanos">
+      <h3>Cerca de {site.faculty}</h3>
       <ul>
-        {campusRestaurants.map((place) => <li key={place.id}>
+        {nearby.map((place) => <li key={place.id}>
           <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
             <img src={place.photo} alt="" />
             <span>
               <strong>{place.name}</strong>
-              <small>{place.campus} · {place.area}</small>
+              <small>{place.area}</small>
             </span>
-            <em>{place.rating.toFixed(1)}</em>
+            <em>{place.rating > 0 ? place.rating.toFixed(1) : "—"}</em>
           </button>
         </li>)}
       </ul>
