@@ -1,15 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Clock, MapPin, Star, Utensils } from "lucide-react";
-import { campusRestaurants, restaurantMapSrc, type CampusRestaurant } from "@/data/campus-restaurants";
-
-function othersFor(selected: CampusRestaurant) {
-  const sameCampus = campusRestaurants.filter((place) => place.campus === selected.campus && place.id !== selected.id);
-  const otherCampus = campusRestaurants.filter((place) => place.campus !== selected.campus);
-  return { sameCampus, otherCampus };
-}
+import { campusRestaurants, restaurantMapSrc } from "@/data/campus-restaurants";
 
 export function FoodSection() {
   const reduceMotion = useReducedMotion();
@@ -17,7 +11,6 @@ export function FoodSection() {
   const [dishId, setDishId] = useState<string | null>(null);
   const selected = campusRestaurants.find((place) => place.id === selectedId) ?? campusRestaurants[0];
   const dish = selected.dishes.find((item) => item.id === dishId) ?? null;
-  const { sameCampus, otherCampus } = useMemo(() => othersFor(selected), [selected]);
   const duration = reduceMotion ? 0 : 0.2;
 
   function chooseRestaurant(id: string) {
@@ -66,29 +59,20 @@ export function FoodSection() {
         <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.walkMinutes} min a pie</span></p>
       </aside>
     </div>
-    <section className="restaurants-rail" aria-label="Otros restaurantes">
-      {sameCampus.length > 0 && <RestaurantRow title={`También en ${selected.campus}`} places={sameCampus} selectedId={selected.id} onSelect={chooseRestaurant} />}
-      {otherCampus.length > 0 && <RestaurantRow title="Otros campus" places={otherCampus} selectedId={selected.id} onSelect={chooseRestaurant} />}
+    <section className="restaurants-list" aria-label="Todos los restaurantes">
+      <h3>Todos los restaurantes</h3>
+      <ul>
+        {campusRestaurants.map((place) => <li key={place.id}>
+          <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
+            <img src={place.photo} alt="" />
+            <span>
+              <strong>{place.name}</strong>
+              <small>{place.campus} · {place.area}</small>
+            </span>
+            <em>{place.rating.toFixed(1)}</em>
+          </button>
+        </li>)}
+      </ul>
     </section>
-  </div>;
-}
-
-function RestaurantRow({ title, places, selectedId, onSelect }: {
-  title: string;
-  places: CampusRestaurant[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  return <div className="restaurants-row">
-    <h3>{title}</h3>
-    <div className="restaurants-row-track">
-      {places.map((place) => <button type="button" key={place.id} className="restaurants-chip" data-selected={place.id === selectedId || undefined} onClick={() => onSelect(place.id)}>
-        <img src={place.photo} alt="" />
-        <span>
-          <strong>{place.name}</strong>
-          <small>{place.campus} · {place.rating.toFixed(1)}</small>
-        </span>
-      </button>)}
-    </div>
   </div>;
 }

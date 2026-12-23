@@ -382,8 +382,9 @@ html[data-app-theme="dark"] .feed-link-preview-copy small,html[data-app-theme="d
 html[data-app-theme="dark"] .feed-link-preview-copy strong { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.restaurants-bento,.restaurants-facts,.restaurants-chip) { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .restaurants-map { background: var(--app-dark-raised); border-color: var(--app-dark-line); }
-html[data-app-theme="dark"] :is(.restaurants-bento-copy h2,.restaurants-bento-copy strong,.restaurants-dishes span,.restaurants-facts p,.restaurants-row h3,.restaurants-chip strong) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.restaurants-bento-copy h2,.restaurants-bento-copy strong,.restaurants-dishes span,.restaurants-facts p,.restaurants-list h3,.restaurants-chip strong,.restaurants-chip em) { color: var(--app-dark-text); }
 html[data-app-theme="dark"] :is(.restaurants-bento-kicker,.restaurants-bento-copy p,.restaurants-bento-back,.restaurants-dishes small,.restaurants-chip small) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] .restaurants-map iframe { filter: grayscale(.55) contrast(.95) brightness(.78) saturate(.3); }
 html[data-app-theme="dark"] :is(.restaurants-dishes button:hover,.restaurants-chip:hover,.restaurants-chip[data-selected="true"]) { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .restaurants-bento-back:hover { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .restaurants-facts svg { color: var(--app-dark-green); }
