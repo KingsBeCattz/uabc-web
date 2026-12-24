@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
+import { bindings, defineConfig, defineWorker } from "cf/config";
 import { createWorkersResponseStoreServiceBindingConfig } from "@vinext/cloudflare/cache/config";
 
 const responseStore = await createWorkersResponseStoreServiceBindingConfig({
@@ -16,10 +16,7 @@ export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
     name: "uabc-app",
-    domains: ["uabc.app", "www.uabc.app"],
-    triggers: [
-      triggers.fetch({ pattern: "admin.uabc.app/*", zone: "uabc.app" }),
-    ],
+    domains: ["uabc.app", "www.uabc.app", "admin.uabc.app"],
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
