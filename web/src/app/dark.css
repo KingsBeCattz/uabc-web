@@ -158,7 +158,11 @@ html[data-app-theme="dark"] :is(.dashboard-ranking-suggestions small,.dashboard-
 html[data-app-theme="dark"] .dashboard-ranking-hit-name { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-ranking-hit { color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-ranking-hit:hover,html[data-app-theme="dark"] .dashboard-ranking-hit[data-active="true"] { background: var(--app-dark-raised); }
-html[data-app-theme="dark"] .dashboard-ranking-suggest-cta { background: var(--app-dark-green); border-color: var(--app-dark-green); color: #102016; }
+html[data-app-theme="dark"] .dashboard-ranking-suggest-cta { background: color-mix(in srgb, var(--app-dark-green) 16%, var(--app-dark-card)); border-color: color-mix(in srgb, var(--app-dark-green) 45%, var(--app-dark-line)); color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-ranking-suggest-cta:hover { background: var(--app-dark-green); border-color: var(--app-dark-green); color: #102016; }
+html[data-app-theme="dark"] .dashboard-ranking-suggest-check { background: color-mix(in srgb, var(--app-dark-green) 16%, var(--app-dark-raised)); color: var(--app-dark-green); }
+html[data-app-theme="dark"] .dashboard-ranking-suggest-success h4 { color: var(--app-dark-text); }
+html[data-app-theme="dark"] .dashboard-ranking-suggest-success p { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .dashboard-ranking-suggest-form input { background: var(--app-dark-bg); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .dashboard-ranking-suggest-form input:focus { border-color: var(--app-dark-green); box-shadow: 0 0 0 2px #385744; }
 html[data-app-theme="dark"] .dashboard-ranking-suggest-choices button { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }

@@ -1,7 +1,7 @@
 import { academicOptions } from "./academic-offer";
 
 export const RANKING_EMPTY_SEARCH_MESSAGE = "No encontramos profesores con esa búsqueda.";
-export const RANKING_SUGGEST_PROFESSOR_CTA = "Sugerir este profesor";
+export const RANKING_SUGGEST_PROFESSOR_CTA = "Sugerir un profesor";
 
 export type ProfessorReportInput = {
   name: string;

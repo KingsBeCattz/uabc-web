@@ -3,7 +3,7 @@
 import { startTransition, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Avatar, Breadcrumbs, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Plus, RotateCcw, Search, Star } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
@@ -107,6 +107,8 @@ function RankingSearchField({ index, listId, onSelect }: { index: RankingSearchI
   const hits = useMemo(() => rankRankingSearchHitsFromIndex(index, deferredQuery), [index, deferredQuery]);
   const hitsPending = query.trim() !== deferredQuery.trim();
   const empty = !hitsPending ? rankingEmptySearchCta(deferredQuery, hits.length) : null;
+  const reduceMotion = useReducedMotion();
+  const panelMotion = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: { duration: reduceMotion ? 0 : 0.2 } };
   useEffect(() => { setActiveHit(0); }, [deferredQuery]);
 
   function onSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
@@ -140,17 +142,19 @@ function RankingSearchField({ index, listId, onSelect }: { index: RankingSearchI
 
   return <>
     <div className="dashboard-ranking-search"><Search size={16} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Buscar profesor" value={query} aria-autocomplete="list" aria-expanded={searchOpen && Boolean(query.trim())} aria-controls={listId} aria-activedescendant={searchOpen && query.trim() && hits[activeHit] ? `${listId}-${activeHit}` : undefined} autoComplete="off" spellCheck={false} onChange={(event) => { const next = event.target.value; setQuery(next); setSuggesting(false); setSearchOpen(true); startTransition(() => setFilterQuery(next)); }} onFocus={() => { if (query.trim() || suggesting) setSearchOpen(true); }} onBlur={() => { if (!suggesting) window.setTimeout(() => setSearchOpen(false), 120); }} onKeyDown={onSearchKeyDown} data-cuelume-type="" /></div>
-    {suggesting ? <div className="dashboard-ranking-suggest" role="dialog" aria-label="Sugerir un profesor">
-      <SuggestProfessorForm initialName={query} onClose={() => { setSuggesting(false); setSearchOpen(false); }} />
-    </div> : searchOpen && query.trim() ? <div className="dashboard-ranking-suggestions" id={listId} role="listbox" aria-label="Sugerencias de profesores" data-empty={empty ? "true" : undefined}>
-      {hits.length ? hits.map((hit, index) => <button className="dashboard-ranking-hit" id={`${listId}-${index}`} key={hit.key} type="button" role="option" aria-selected={index === activeHit} data-active={index === activeHit || undefined} onMouseEnter={() => setActiveHit(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(hit)}>
-        <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(hit.name)} alt="" /><Avatar.Fallback>{hit.name.slice(0, 1)}</Avatar.Fallback></Avatar>
-        <span className="dashboard-ranking-hit-copy"><span className="dashboard-ranking-hit-name"><Highlighted parts={hit.nameParts} /></span>{hit.detail ? <small className="dashboard-ranking-hit-meta"><Highlighted parts={hit.detailParts} /></small> : null}</span>
-      </button>) : empty ? <div className="dashboard-ranking-empty-search">
-        <p>{empty.message}</p>
-        <button className="dashboard-ranking-suggest-cta" type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setSuggesting(true)}>{empty.cta}</button>
-      </div> : null}
-    </div> : null}
+    <AnimatePresence mode="wait" initial={false}>
+      {suggesting ? <motion.div key="suggest-form" className="dashboard-ranking-suggest" role="dialog" aria-label="Sugerir un profesor" {...panelMotion}>
+        <SuggestProfessorForm initialName={query} onClose={() => { setSuggesting(false); setSearchOpen(false); }} />
+      </motion.div> : searchOpen && query.trim() ? <motion.div key="suggestions" className="dashboard-ranking-suggestions" id={listId} role="listbox" aria-label="Sugerencias de profesores" data-empty={empty ? "true" : undefined} {...panelMotion}>
+        {hits.length ? hits.map((hit, index) => <button className="dashboard-ranking-hit" id={`${listId}-${index}`} key={hit.key} type="button" role="option" aria-selected={index === activeHit} data-active={index === activeHit || undefined} onMouseEnter={() => setActiveHit(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(hit)}>
+          <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(hit.name)} alt="" /><Avatar.Fallback>{hit.name.slice(0, 1)}</Avatar.Fallback></Avatar>
+          <span className="dashboard-ranking-hit-copy"><span className="dashboard-ranking-hit-name"><Highlighted parts={hit.nameParts} /></span>{hit.detail ? <small className="dashboard-ranking-hit-meta"><Highlighted parts={hit.detailParts} /></small> : null}</span>
+        </button>) : empty ? <div className="dashboard-ranking-empty-search">
+          <p>{empty.message}</p>
+          <button className="dashboard-ranking-suggest-cta" type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setSuggesting(true)}><Plus size={16} aria-hidden="true" />{empty.cta}</button>
+        </div> : null}
+      </motion.div> : null}
+    </AnimatePresence>
   </>;
 }
 
