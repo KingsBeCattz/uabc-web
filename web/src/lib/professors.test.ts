@@ -26,7 +26,7 @@ describe("2027 professor index", () => {
   it("indexes every named teacher in the imported 2027 programs", () => {
     const indexed = new Set(professors.map((entry) => teacherIdentity(entry.key)));
     const missing = importedPrograms.flatMap((program) => program.offerings)
-      .filter((offering) => offering.docente.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)$/i.test(offering.docente.trim()))
+      .filter((offering) => offering.docente.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE|VACANTE)$/i.test(offering.docente.trim()))
       .filter((offering) => !indexed.has(teacherIdentity(offering.docente)));
     expect(missing).toEqual([]);
   });

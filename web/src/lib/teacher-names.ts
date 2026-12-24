@@ -1,9 +1,31 @@
+const SKIP_TEACHER = /^(por asignar|sin asignar|pendiente|docente|vacante)$/i;
+const SCHOOL_PREFIX = /^(?:uabc\s+)*(?:fac(?:ultad)?\.?|escuela)(?:\s+de)?\s+\S+\s+/i;
+const HONORIFIC = /^(?:dra?|mtra?|ing|lic|arq|qfb|mtro|mvi|mc|mi|mv|mvt)\.?$/i;
+
 export function teacherIdentity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
 export function teacherTokens(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g)?.filter((token) => token.length > 1) ?? [];
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g)?.filter((token) => token.length > 1 && !/^\d+$/.test(token) && !HONORIFIC.test(token)) ?? [];
+}
+
+/** Drop employee numbers, leftover course titles and school labels glued onto a person. */
+export function cleanTeacherName(value: string) {
+  let name = value.trim().replace(/\s+/g, " ");
+  if (!name || SKIP_TEACHER.test(name)) return "";
+  const glued = name.match(/^(.*?)\s+(\d{4,6})\s+(.+)$/);
+  if (glued && /[a-záéíóúñ]/i.test(glued[3]) && glued[3].trim().split(/\s+/).length >= 2) {
+    name = glued[3].trim();
+  } else {
+    name = name.replace(/^\d{4,6}\s+/, "");
+  }
+  name = name.replace(/\b\d{4,6}\b/g, " ").replace(/\s+/g, " ").trim();
+  name = name.replace(SCHOOL_PREFIX, "").replace(/^uabc\s+/i, "").trim();
+  name = name.replace(/\s+uabc\b.*$/i, "").trim();
+  name = name.split(/\s+/).filter((part) => !HONORIFIC.test(part)).join(" ").trim();
+  if (!name || SKIP_TEACHER.test(name)) return "";
+  return name;
 }
 
 /** Stable id for last-first catalog keys and first-last public names. */

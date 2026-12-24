@@ -7,6 +7,7 @@ import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { gridPrograms } from "./engineering-catalog";
 import { careerName } from "./career-names";
+import { cleanTeacherName } from "./teacher-names";
 import type { Offering } from "./scheduler";
 
 /** Map a career to its published tronco común key so schedules merge both offerings. */
@@ -64,6 +65,7 @@ const extra = [...mergedExtra.values()].map(({ campus, faculty, name, rows, urls
   const offerings = rows.map((row): Offering => ({
     ...row, carrera: key, plan: "plan" in row && typeof row.plan === "string" ? row.plan : "", capacidad: null, salon: null,
     id: `${key}-${row.grupoPagina}-${row.control}-${row.clave}-${row.tipo}`,
+    docente: cleanTeacherName(row.docente ?? ""),
     tipo: row.tipo as Offering["tipo"], sesiones: row.sesiones as Offering["sesiones"],
   }));
   return { campus, faculty, key, name, urls, offerings, core: resolveImportedCore(campus, faculty, name, key) };
@@ -78,7 +80,7 @@ export const importedPrograms = [
       const id = `${site}-${row.grupoPagina}-${row.clave}`;
       return { ...row, id, carrera: key, plan: "", control: id, tipo: "C",
         capacidad: null, salon: null,
-        docente: "docente" in row ? String(row.docente ?? "") : "",
+        docente: cleanTeacherName("docente" in row ? String(row.docente ?? "") : ""),
         sesiones: row.sesiones as Offering["sesiones"] };
     });
     const faculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";

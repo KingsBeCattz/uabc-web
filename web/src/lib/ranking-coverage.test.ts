@@ -5,7 +5,7 @@ import { importedPrograms } from "./faculty-catalog";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
 import { facultyNamesForProfile, pdfCourseKey, profileFacultyLabels } from "./ranking-facets";
-import { teacherCluster } from "./teacher-names";
+import { cleanTeacherName, teacherCluster } from "./teacher-names";
 
 const professorByCluster = new Map(rankingProfessors.map((professor) => [teacherCluster(professor.key), professor]));
 
@@ -15,14 +15,14 @@ describe("ranking source coverage", () => {
       ...rawCatalog.ofertas.map((row) => ({
         campus: rawCatalog.carrerasEnsenada.includes(row.carrera) ? "Ensenada" : "Mexicali",
         faculty: rawCatalog.carrerasEnsenada.includes(row.carrera) ? "Facultad de Ciencias" : "Facultad de Ingeniería",
-        teacher: row.docente,
+        teacher: cleanTeacherName(row.docente),
         subject: row.materia,
       })),
       ...importedPrograms.flatMap((program) => program.offerings.map((row) => ({
         campus: program.campus, faculty: program.faculty, teacher: row.docente, subject: row.materia,
       }))),
     ];
-    const named = [...current, ...historical.map((row) => ({ campus: row.campus, faculty: row.faculty, teacher: row.teacher, subject: row.subject }))]
+    const named = [...current, ...historical.map((row) => ({ campus: row.campus, faculty: row.faculty, teacher: cleanTeacherName(row.teacher), subject: row.subject }))]
       .filter((row) => row.teacher.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE|VACANTE)$/i.test(row.teacher.trim()));
     const missing = named.filter((row) => !professorByCluster.get(teacherCluster(row.teacher))?.locations?.some((location) =>
       location.campus === row.campus && location.faculty === row.faculty && location.courses.some((course) => pdfCourseKey(course) === pdfCourseKey(row.subject))));

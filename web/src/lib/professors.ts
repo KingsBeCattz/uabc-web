@@ -5,7 +5,7 @@ import historicalCatalog from "@/data/ranking-history.json";
 import reportedCatalog from "@/data/reported-professors.json";
 import { type Offering } from "@/lib/scheduler";
 import { importedPrograms } from "@/lib/faculty-catalog";
-import { teacherCluster, teacherIdentity } from "@/lib/teacher-names";
+import { cleanTeacherName, teacherCluster, teacherIdentity } from "@/lib/teacher-names";
 import { canonicalPublicProfessorKey, publicProfessorIndex } from "@/lib/public-professors";
 import { officialCourseTitle, rankingCourseTitles } from "@/lib/professor-courses";
 import { profileFacultyLabels, pdfCourseKey, pdfCourseName } from "@/lib/ranking-facets";
@@ -51,8 +51,8 @@ for (const row of [...historicalCatalog, ...reportedCatalog]) {
 }
 
 for (const { offering, campus, faculty, career } of sourcedOfferings) {
-  const key = offering.docente.trim().replace(/\s+/g, " ");
-  if (!key || /^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)$/i.test(key)) continue;
+  const key = cleanTeacherName(offering.docente);
+  if (!key) continue;
   const identity = teacherIdentity(key);
   const entry = grouped.get(identity) ?? { key, careers: new Set(), courses: new Set(), groups: new Set(), locationCourses: new Map() };
   if (/[áéíóúñ]/i.test(key) && !/[áéíóúñ]/i.test(entry.key)) entry.key = key;
@@ -173,15 +173,19 @@ function rankingEntry(labels: string[], fallbackKey: string) {
   return { cluster, professor };
 }
 for (const row of [...historicalCatalog, ...reportedCatalog]) {
-  if (!row.teacher.trim()) continue;
-  const { cluster, professor } = rankingEntry([row.teacher], row.teacher);
+  const teacher = cleanTeacherName(row.teacher);
+  if (!teacher) continue;
+  const { cluster, professor } = rankingEntry([teacher], teacher);
   attachRankingCourse(professor, row.campus, row.faculty, row.subject, true);
   rankingByCluster.set(cluster, professor);
 }
 for (const profile of publicProfessorIndex) {
-  const labels = [profile.catalog_key, profile.name].filter(Boolean);
-  const { cluster, professor } = rankingEntry(labels, profile.catalog_key || profile.name);
-  professor.name = pickDisplayName(professor.name, profile.name || properName(profile.catalog_key));
+  const name = cleanTeacherName(profile.name);
+  const catalogKey = cleanTeacherName(profile.catalog_key);
+  if (!name && !catalogKey) continue;
+  const labels = [catalogKey, name].filter(Boolean);
+  const { cluster, professor } = rankingEntry(labels, catalogKey || name);
+  professor.name = pickDisplayName(professor.name, name || properName(catalogKey));
   const subjects = profile.subjects.map((subject) => subject.name).filter(Boolean);
   for (const campus of profile.campuses) {
     const faculties = profileFacultyLabels(profile, campus);

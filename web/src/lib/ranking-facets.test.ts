@@ -224,6 +224,16 @@ describe("ranking facets", () => {
       row.grupoPagina === "231" && /tipograf/i.test(row.materia) && teacherCluster(row.docente) === teacherCluster("Monserrat Tamayo Parra")))).toBe(true);
   });
 
+  it("does not list leftover control numbers or school names as people", () => {
+    const humanas = rankingProfessors.filter((professor) => professor.locations?.some((location) =>
+      location.campus === "Mexicali" && location.faculty === "Facultad de Ciencias Humanas"));
+    expect(humanas.some((professor) => /^\d/.test(professor.name) || /\d{4,6}/.test(professor.name))).toBe(false);
+    expect(humanas.some((professor) => /actualidad/i.test(professor.name))).toBe(false);
+    expect(rankingProfessors.some((professor) => /uabc fac\.?\s*enfermer/i.test(professor.name))).toBe(false);
+    expect(humanas.some((professor) => teacherCluster(professor.key) === teacherCluster("Valenzuela Robles Miguel Esteban"))).toBe(true);
+    expect(humanas.some((professor) => teacherCluster(professor.key) === teacherCluster("Gamboa Hernandez Jocelyn"))).toBe(true);
+  });
+
   it("leaves faculties empty when MisProfesores has no people there", () => {
     const publicOn = (campus: string, faculty: string) => publicProfessorIndex.filter((profile) =>
       profile.campuses.includes(campus) && profileFacultyLabels(profile, campus).includes(faculty));
