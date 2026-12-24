@@ -112,8 +112,11 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     bufetejuridico: "Facultad de Derecho",
     maestriaencontaduria: "Facultad de Contaduría y Administración",
     diseno: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+    citec: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+    citecvalledelaspalmas: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
     comunicacion: "Facultad de Humanidades y Ciencias Sociales",
     periodismo: "Facultad de Humanidades y Ciencias Sociales",
+    negociosinternacionales: "Facultad de Economía y Relaciones Internacionales",
   },
   Mexicali: {
     fca: "Facultad de Ciencias Administrativas",
@@ -177,6 +180,10 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     facultaddepedagogia: "Facultad de Pedagogía e Innovación Educativa",
     guadalupevictoria: "Facultad de Ciencias Administrativas, Sociales e Ingeniería",
     fingv: "Facultad de Ciencias Administrativas, Sociales e Ingeniería",
+    morelos: "Unidad Universitaria Ciudad Morelos",
+    ciudadmorelos: "Unidad Universitaria Ciudad Morelos",
+    sanfelipe: "Unidad Universitaria San Felipe",
+    cienciasadminsitrativas: "Facultad de Ciencias Administrativas",
   },
   Ensenada: {
     fcays: "Facultad de Ciencias Administrativas y Sociales",
@@ -293,11 +300,11 @@ export function inferredCampuses(labels: string[]) {
   if (!blob) return [];
   const found = new Set<string>();
   if (/tijuana|tecate|rosarito|valledelaspalmas|valledelas/.test(blob)) found.add("Tijuana");
-  if (/mexicali|mxli/.test(blob)) found.add("Mexicali");
+  if (/mexicali|mxli|sanfelipe|ciudadmorelos/.test(blob)) found.add("Mexicali");
   if (/ensenada|sanquintin/.test(blob)) found.add("Ensenada");
-  if (/fcqi|fcitec|cisalud|facisalud|fasisalud|feyri|ftym|fcias/.test(blob)) found.add("Tijuana");
-  if (/fpie|iicv|fingv|guadalupevictoria/.test(blob)) found.add("Mexicali");
-  if (/fcays|fiad/.test(blob)) found.add("Ensenada");
+  if (/fcqi|fcitec|cisalud|facisalud|fasisalud|feyri|ftym|fcias|humanidadesycienciassociales|turismoymercadotecnia|medicinaypsicologia/.test(blob)) found.add("Tijuana");
+  if (/fpie|iicv|fingv|guadalupevictoria|cienciashumanas|cienciasagricolas/.test(blob)) found.add("Mexicali");
+  if (/fcays|fiad|cienciasmarinas|cienciasadministrativasysociales/.test(blob)) found.add("Ensenada");
   return [...found];
 }
 

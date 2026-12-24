@@ -22,7 +22,10 @@ from bs4 import BeautifulSoup
 
 
 BASE = "https://www.misprofesores.com"
-SEARCH = f"{BASE}/Buscar?buscar=Escuelas&buscar_texto=uabc"
+SEARCHES = [
+    f"{BASE}/Buscar?buscar=Escuelas&buscar_texto=uabc",
+    f"{BASE}/Buscar?buscar=Escuelas&buscar_texto=universidad+autonoma+de+baja+california",
+]
 OUTPUT = Path(__file__).resolve().parents[1] / "web/src/data/misprofesores-uabc.json"
 INDEX = OUTPUT.with_name("misprofesores-uabc-index.json")
 AGENT = "UABCAppAcademicMetadata/1.0 (public facts only; no review text)"
@@ -111,22 +114,36 @@ def campus_for(school: str) -> str | None:
     name = normalized(school)
     if any(word in name for word in ("tijuana", "valle de las palmas", "rosarito", "tecate")):
         return "Tijuana"
-    if any(word in name for word in ("mexicali", "mxli", "fca mexicali")):
+    if any(word in name for word in ("mexicali", "mxli", "fca mexicali", "san felipe", "ciudad morelos")):
         return "Mexicali"
-    if any(word in name for word in ("ensenada", "fiad", "san quintin")):
+    if any(word in name for word in ("ensenada", "fiad", "san quintin")) or name.endswith("ens"):
         return "Ensenada"
     return None
 
 
+def is_uabc_school(name: str) -> bool:
+    key = normalized(name)
+    if any(token in key for token in (
+        "uabcs", "baja california sur", "san luis", "durango",
+        "estado de morelos", "del estado de morelos", "uaem",
+    )):
+        return False
+    if "uabc" in key:
+        return True
+    return "universidad autonoma de baja california" in key or "universidada autonoma de baja california" in key
+
+
 def school_list() -> list[dict]:
-    soup = fetch(SEARCH)
     schools = {}
-    for link in soup.select('a[href*="/escuelas/"]'):
-        name = link.get_text(" ", strip=True)
-        url = urljoin(BASE, link["href"])
-        if "uabc" not in normalized(name) or "uabcs" in normalized(name):
-            continue
-        schools[url] = {"name": name, "url": url, "campus": campus_for(name)}
+    for search in SEARCHES:
+        soup = fetch(search)
+        for link in soup.select('a[href*="/escuelas/"]'):
+            name = link.get_text(" ", strip=True)
+            url = urljoin(BASE, link["href"])
+            if not is_uabc_school(name):
+                continue
+            schools[url] = {"name": name, "url": url, "campus": campus_for(name)}
+        time.sleep(0.35)
     return sorted(schools.values(), key=lambda school: school["url"])
 
 

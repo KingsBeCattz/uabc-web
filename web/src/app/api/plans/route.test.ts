@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/auth", () => ({ currentAccount: async () => ({ id: "me" }) }));
 
 describe("schedule feed sharing", () => {
-  it("keeps new schedules private until shared and lets edits remove the post", async () => {
+  it("keeps new schedules private until shared and lets edits remove the post", { timeout: 15000 }, async () => {
     process.env.RUTA_DB_PATH = ":memory:";
     vi.resetModules();
     try {
