@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Avatar, Breadcrumbs, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } from "lucide-react";
@@ -12,7 +12,8 @@ import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
 import { facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
-import { createTeacherSeen, matchesTeacherQuery, sameTeacher, teacherCluster } from "@/lib/teacher-names";
+import { rankRankingSearchHits, matchesRankingSearchQuery, type HighlightPart, type RankingSearchHit, type RankingSearchRecord } from "@/lib/ranking-search";
+import { createTeacherSeen, sameTeacher, teacherCluster } from "@/lib/teacher-names";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -71,6 +72,10 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
 const valleSaludFaculty = "Facultad de Ciencias de la Salud, Valle de las Palmas";
 const valleFcitecFaculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
 
+function Highlighted({ parts }: { parts: HighlightPart[] }) {
+  return parts.map((part, index) => part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>);
+}
+
 function facultyBoardsToShow(boards: Board[], campusName: string, viewerFaculty: string | null) {
   const chosen: Board[] = [];
   const seen = new Set<string>();
@@ -105,7 +110,10 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeHit, setActiveHit] = useState(0);
   const [selectedKey, setSelectedKey] = useState(routeProfessorKey ?? "");
+  const searchListId = useId();
   const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (selectedKey === (routeProfessorKey ?? "")) return;
@@ -120,6 +128,38 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const professorByKey = useMemo(() => new Map(professors.map((professor) => [professor.key, professor])), [professors]);
   const localByName = useMemo(() => new Map(professors.map((professor) => [normalizedName(professor.key), professor])), [professors]);
   const localByCluster = useMemo(() => new Map(professors.map((professor) => [teacherCluster(professor.key), professor])), [professors]);
+  const searchRecords = useMemo(() => {
+    const seen = createTeacherSeen();
+    const records: RankingSearchRecord[] = [];
+    for (const entry of publicProfessors) {
+      if (teacherAlreadySeen(seen, entry.catalog_key, entry.name)) continue;
+      records.push({
+        key: entry.key,
+        name: entry.name,
+        catalogKey: entry.catalog_key,
+        courses: entry.courses,
+        campuses: entry.campuses,
+        faculties: [...new Set(entry.campuses.flatMap((campusName) => profileFacultyLabels(entry, campusName)))],
+        rating: entry.rating_count > 0 ? entry.rating : null,
+        count: entry.rating_count,
+      });
+    }
+    for (const professor of professors) {
+      if (teacherAlreadySeen(seen, professor.key, professor.name)) continue;
+      records.push({
+        key: professor.key,
+        name: professor.name,
+        courses: professor.courses,
+        campuses: [...new Set((professor.locations ?? []).map((location) => location.campus))],
+        faculties: [...new Set((professor.locations ?? []).map((location) => location.faculty))],
+        rating: null,
+        count: 0,
+      });
+    }
+    return records;
+  }, [professors]);
+  const searchHits = useMemo(() => rankRankingSearchHits(searchRecords, query), [searchRecords, query]);
+  useEffect(() => { setActiveHit(0); }, [query]);
   const leaders = useMemo(() => campuses.map((campus) => {
     const byProfessor = new Map<string, { sum: number; count: number }>();
     for (const review of reviews) {
@@ -249,19 +289,19 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     const seen = createTeacherSeen();
     const matches: BoardEntry[] = [];
     for (const entry of ranked) {
-      if (!matchesTeacherQuery(entry.professor.name, entry.professor.courses, query)) continue;
+      if (!matchesRankingSearchQuery(entry.professor.name, entry.professor.courses, query)) continue;
       if (teacherAlreadySeen(seen, entry.professor.key, entry.professor.name)) continue;
       matches.push(entry);
     }
     for (const professor of professors) {
       if (!professor.locations?.some((location) => location.campus === name)) continue;
-      if (!matchesTeacherQuery(professor.name, professor.courses, query)) continue;
+      if (!matchesRankingSearchQuery(professor.name, professor.courses, query)) continue;
       if (teacherAlreadySeen(seen, professor.key, professor.name)) continue;
       matches.push({ professor, rating: null, count: 0 });
     }
     for (const entry of publicProfessors) {
       if (!entry.campuses.includes(name)) continue;
-      if (!matchesTeacherQuery(entry.name, entry.courses, query) && !matchesTeacherQuery(entry.catalog_key, entry.courses, query)) continue;
+      if (!matchesRankingSearchQuery(entry.name, entry.courses, query, entry.catalog_key)) continue;
       if (teacherAlreadySeen(seen, entry.catalog_key, entry.name)) continue;
       matches.push({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count });
     }
@@ -368,6 +408,40 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     setSelectedKey(professor.key);
     onProfessorSelection?.(professor.key);
     setQuery(professor.name);
+    setSearchOpen(false);
+  }
+
+  function selectSearchHit(hit: RankingSearchHit) {
+    const local = professorByKey.get(hit.key)
+      ?? localByName.get(normalizedName(hit.name))
+      ?? localByCluster.get(teacherCluster(hit.key))
+      ?? localByCluster.get(teacherCluster(hit.name));
+    selectProfessor(local ?? { key: hit.key, name: hit.name, careers: [], courses: hit.courses, groups: 0 });
+  }
+
+  function onSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      if (searchOpen) {
+        event.preventDefault();
+        setSearchOpen(false);
+      } else if (query) setQuery("");
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setSearchOpen(true);
+      setActiveHit((index) => Math.min(Math.max(searchHits.length - 1, 0), index + (searchOpen ? 1 : 0)));
+      return;
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveHit((index) => Math.max(0, index - 1));
+      return;
+    }
+    if (event.key === "Enter" && searchOpen && searchHits[activeHit]) {
+      event.preventDefault();
+      selectSearchHit(searchHits[activeHit]);
+    }
   }
 
   useEffect(() => {
@@ -404,7 +478,13 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
         </div>
         <AnimatePresence initial={false}>
           {showSearch && <motion.div key="ranking-search" className="dashboard-ranking-search-slot" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
-            <div className="dashboard-ranking-search"><Search size={16} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Buscar profesor" value={query} onChange={(event) => setQuery(event.target.value)} data-cuelume-type="" /></div>
+            <div className="dashboard-ranking-search"><Search size={16} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Buscar profesor" value={query} aria-autocomplete="list" aria-expanded={searchOpen && Boolean(query.trim())} aria-controls={searchListId} aria-activedescendant={searchOpen && query.trim() && searchHits[activeHit] ? `${searchListId}-${activeHit}` : undefined} autoComplete="off" spellCheck={false} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); }} onFocus={() => { if (query.trim()) setSearchOpen(true); }} onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)} onKeyDown={onSearchKeyDown} data-cuelume-type="" /></div>
+            {searchOpen && query.trim() && <div className="dashboard-ranking-suggestions" id={searchListId} role="listbox" aria-label="Sugerencias de profesores">
+              {searchHits.length ? searchHits.map((hit, index) => <button id={`${searchListId}-${index}`} key={hit.key} type="button" role="option" aria-selected={index === activeHit} data-active={index === activeHit || undefined} onMouseEnter={() => setActiveHit(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => selectSearchHit(hit)}>
+                <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(hit.name)} alt="" /><Avatar.Fallback>{hit.name.slice(0, 1)}</Avatar.Fallback></Avatar>
+                <span className="dashboard-ranking-hit-copy"><span className="dashboard-ranking-hit-name"><Highlighted parts={hit.nameParts} /></span>{hit.detail ? <small className="dashboard-ranking-hit-meta"><Highlighted parts={hit.detailParts} /></small> : null}</span>
+              </button>) : <p>No encontramos profesores con esa búsqueda.</p>}
+            </div>}
           </motion.div>}
         </AnimatePresence>
       </div>}

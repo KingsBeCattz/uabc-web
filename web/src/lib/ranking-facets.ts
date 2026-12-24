@@ -1,5 +1,5 @@
 import { academicOptions } from "./academic-offer";
-import { matchesTeacherQuery } from "./teacher-names";
+import { matchesRankingSearchQuery } from "./ranking-search";
 
 export function rankingIdentity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
@@ -365,7 +365,7 @@ export function filterRankingBoards<T extends { entries: { professor: { name: st
   return boards
     .map((board) => ({
       ...board,
-      entries: board.entries.filter((entry) => matchesTeacherQuery(entry.professor.name, entry.professor.courses, needle)),
+      entries: board.entries.filter((entry) => matchesRankingSearchQuery(entry.professor.name, entry.professor.courses, needle)),
     }))
     .filter((board) => board.entries.length > 0);
 }
