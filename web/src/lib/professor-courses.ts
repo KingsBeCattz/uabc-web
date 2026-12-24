@@ -38,6 +38,8 @@ function key(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+const TITLE_PARTICLES = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "o", "para", "por", "sin", "un", "una", "u", "y"]);
+
 function isPlausibleCourseTitle(name: string) {
   const normalized = key(name);
   if (normalized.length < 5) return false;
@@ -45,7 +47,7 @@ function isPlausibleCourseTitle(name: string) {
   if (JUNK_LABEL.test(normalized) || INSTITUTION_LABEL.test(normalized)) return false;
   if (/\b(facultad|escuela) de\b/.test(normalized)) return false;
   const words = normalized.split(" ").filter(Boolean);
-  if (words.some((word) => word.length <= 2 && !/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(word))) return false;
+  if (words.some((word) => word.length <= 2 && !TITLE_PARTICLES.has(word) && !/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(word))) return false;
   if (words.length === 1 && words[0].length < 6) return false;
   return true;
 }
@@ -73,6 +75,8 @@ export function cleanProfessorCourses(subjects: Subject[]) {
     const labels = splitSubjectAliases(raw).flatMap((part) => {
       const resolved = resolveCanonicalSubjectNames(part);
       if (resolved.length) return resolved;
+      const accented = accentedSubjectTitle(part);
+      if (accented) return [accented];
       return isPlausibleCourseTitle(part) ? [displayCourseTitle(part)] : [];
     });
     if (!labels.length) continue;

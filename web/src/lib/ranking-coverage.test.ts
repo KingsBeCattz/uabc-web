@@ -4,7 +4,7 @@ import rawCatalog from "@/data/oferta-2027-1.json";
 import { importedPrograms } from "./faculty-catalog";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
-import { facultyNamesForProfile, pdfCourseKey } from "./ranking-facets";
+import { facultyNamesForProfile, pdfCourseKey, profileFacultyLabels } from "./ranking-facets";
 import { teacherCluster } from "./teacher-names";
 
 const professorByCluster = new Map(rankingProfessors.map((professor) => [teacherCluster(professor.key), professor]));
@@ -50,7 +50,7 @@ describe("ranking source coverage", () => {
 
   it("maps verified faculty aliases without assigning ambiguous source labels", () => {
     const ratedMapped = publicProfessorIndex.filter((profile) => profile.rating_count > 0 &&
-      profile.campuses.some((campus) => facultyNamesForProfile(profile.departments, campus).length));
+      profile.campuses.some((campus) => profileFacultyLabels(profile, campus).length));
     expect(ratedMapped.length).toBeGreaterThanOrEqual(1000);
     expect(facultyNamesForProfile(["Uabc Fca"], "Mexicali")).toEqual(["Facultad de Ciencias Administrativas"]);
     expect(facultyNamesForProfile(["Facultad de Ciencas Sociales y Politicas"], "Mexicali")).toEqual(["Facultad de Ciencias Sociales y Políticas"]);

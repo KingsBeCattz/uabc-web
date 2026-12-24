@@ -65,4 +65,10 @@ describe("cleanProfessorCourses", () => {
     expect(rankingCourseTitles("Calculo diferencias")).toEqual(["Cálculo Diferencial"]);
     expect(rankingCourseTitles("Quimica / Quimica")).toEqual(["Química"]);
   });
+
+  it("keeps Spanish particle titles and maps Hermenéuticas spelling", () => {
+    expect(cleanProfessorCourses([{ name: "Taller de Teatro", mentions: 3 }])).toEqual(["Taller de Teatro"]);
+    expect(rankingCourseTitles("Criticas Hermenuticas")).toEqual(["Críticas Hermenéuticas"]);
+    expect(rankingCourseTitles("Críticas Hermenéuticas")).toEqual(["Críticas Hermenéuticas"]);
+  });
 });

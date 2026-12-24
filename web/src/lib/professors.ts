@@ -8,7 +8,7 @@ import { importedPrograms } from "@/lib/faculty-catalog";
 import { teacherCluster, teacherIdentity } from "@/lib/teacher-names";
 import { canonicalPublicProfessorKey, publicProfessorIndex } from "@/lib/public-professors";
 import { officialCourseTitle, rankingCourseTitles } from "@/lib/professor-courses";
-import { facultyNamesForProfile, pdfCourseKey, pdfCourseName } from "@/lib/ranking-facets";
+import { profileFacultyLabels, pdfCourseKey, pdfCourseName } from "@/lib/ranking-facets";
 import { academicOptions } from "@/lib/academic-offer";
 import { curriculumTitlesForOption } from "@/lib/curriculum";
 
@@ -184,10 +184,10 @@ for (const profile of publicProfessorIndex) {
   professor.name = pickDisplayName(professor.name, profile.name || properName(profile.catalog_key));
   const subjects = profile.subjects.map((subject) => subject.name).filter(Boolean);
   for (const campus of profile.campuses) {
-    const faculties = facultyNamesForProfile(profile.departments, campus);
+    const faculties = profileFacultyLabels(profile, campus);
     for (const faculty of faculties) {
       if (subjects.length) for (const subject of subjects) attachRankingCourse(professor, campus, faculty, subject);
-      else if (!professor.locations?.some((item) => item.campus === campus && item.faculty === faculty)) {
+      if (!professor.locations?.some((item) => item.campus === campus && item.faculty === faculty)) {
         professor.locations = [...(professor.locations ?? []), { campus, faculty, courses: [] }];
       }
     }

@@ -100,6 +100,11 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     feyriuabc: "Facultad de Economía y Relaciones Internacionales",
     economia: "Facultad de Economía y Relaciones Internacionales",
     economiayrelacionesinternacionales: "Facultad de Economía y Relaciones Internacionales",
+    ftym: "Facultad de Turismo y Mercadotecnia",
+    facultadturismo: "Facultad de Turismo y Mercadotecnia",
+    tecate: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+    fcias: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+    fciastecate: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
   },
   Mexicali: {
     fca: "Facultad de Ciencias Administrativas",
@@ -135,6 +140,7 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     odontologia: "Facultad de Odontología",
     odontologiamexicali: "Facultad de Odontología",
     odontologiaortodoncia: "Facultad de Odontología",
+    odontolojia: "Facultad de Odontología",
     enfermeria: "Facultad de Enfermería",
     facenfermeria: "Facultad de Enfermería",
     deportes: "Facultad de Deportes",
@@ -162,6 +168,7 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     psicologia: "Facultad de Ciencias Administrativas y Sociales",
     deportes: "Facultad de Deportes",
     idiomas: "Facultad de Idiomas",
+    cecidiomas: "Facultad de Idiomas",
     gastronomia: "Facultad de Enología y Gastronomía",
     enologia: "Facultad de Enología y Gastronomía",
     cienciasmarinas: "Facultad de Ciencias Marinas",
@@ -187,48 +194,103 @@ function programIdentity(value: string) {
   return rankingIdentity(value.replace(/^(Licenciatura en |Licenciatura |Licenciado en |Licenciado |Ingeniero en |Ingeniera en |Ingeniero |Ingeniera )/i, ""));
 }
 
+function asFacultyList(value: string | string[] | undefined) {
+  if (!value) return;
+  return Array.isArray(value) ? value : [value];
+}
+
 function aliasFaculties(campus: string, key: string) {
   const table = aliases[campus];
-  if (!table) return;
-  const exact = table[key];
-  if (exact) return Array.isArray(exact) ? exact : [exact];
+  if (!table || !key) return;
+  const exact = asFacultyList(table[key]);
+  if (exact) return exact;
   const prefix = Object.keys(table)
     .filter((alias) => {
       if (!key.startsWith(alias) || key.length <= alias.length) return false;
       return alias.length >= 5 || key.slice(alias.length).length >= 6;
     })
     .sort((a, b) => b.length - a.length)[0];
-  if (!prefix) return;
-  const value = table[prefix];
-  return Array.isArray(value) ? value : [value];
+  if (prefix) return asFacultyList(table[prefix]);
+  const contained = Object.keys(table)
+    .filter((alias) => alias.length >= 5 && key.includes(alias))
+    .sort((a, b) => b.length - a.length);
+  if (!contained.length) return;
+  const matched = new Set<string>();
+  for (const alias of contained) for (const faculty of asFacultyList(table[alias]) ?? []) matched.add(faculty);
+  return [...matched];
 }
 
-export function facultyNamesForProfile(departments: string[], campus: string) {
+const SKIP_MAPPING_KEYS = new Set(["uabc", "maestro", "profesor", "docente", "campus"]);
+
+function mappingKeys(department: string) {
+  const full = rankingIdentity(department);
+  if (!full || SKIP_MAPPING_KEYS.has(full)) return [];
+  const stripped = full.replace(/uabc|campus|tijuana|mexicali|ensenada|mxli|valledelaspalmas|valledelas/g, "");
+  const noUnit = stripped.replace(/^(facultadde|facultad|escuelade|escuela|institutode|instituto)/, "");
+  return [...new Set([full, stripped, noUnit].filter((key) => key.length >= 3 && !SKIP_MAPPING_KEYS.has(key)))];
+}
+
+const SUBJECT_FACULTY_HINTS: Record<string, { pattern: RegExp; faculty: string }[]> = {
+  Tijuana: [
+    { pattern: /artesplasticas|tallerdeteatro|danzafolklor|cinematograf|animaciondigital|efectosvisuales/, faculty: "Facultad de Artes" },
+    { pattern: /ensenanzadelenguas|traduccioninterpretacion|lenguainglesa|facultaddeidiomas/, faculty: "Facultad de Idiomas" },
+    { pattern: /cirujanodentista|odontologia|ortodoncia|endodoncia/, faculty: "Facultad de Odontología" },
+    { pattern: /actividadfisica|entrenamientodeportivo|educacionfisica/, faculty: "Facultad de Deportes" },
+    { pattern: /turismoymercadotecnia|gestionturistica|gastronomia/, faculty: "Facultad de Turismo y Mercadotecnia" },
+  ],
+  Mexicali: [
+    { pattern: /cirujanodentista|odontologia|ortodoncia|endodoncia/, faculty: "Facultad de Odontología" },
+    { pattern: /actividadfisica|entrenamientodeportivo|educacionfisica|facultaddeportes/, faculty: "Facultad de Deportes" },
+    { pattern: /ensenanzadelenguas|traduccioninterpretacion|facultaddeidiomas/, faculty: "Facultad de Idiomas" },
+  ],
+  Ensenada: [
+    { pattern: /artesplasticas|escueladeartes|tallerdeteatro/, faculty: "Facultad de Artes" },
+    { pattern: /ensenanzadelenguas|facultaddeidiomas/, faculty: "Facultad de Idiomas" },
+    { pattern: /actividadfisica|educacionfisica/, faculty: "Facultad de Deportes" },
+  ],
+};
+
+function facultiesFromSubjects(campus: string, subjects: string[]) {
+  const text = rankingIdentity(subjects.join(" "));
+  if (!text) return [];
+  return (SUBJECT_FACULTY_HINTS[campus] ?? []).filter((hint) => hint.pattern.test(text)).map((hint) => hint.faculty);
+}
+
+export function facultyNamesForProfile(departments: string[], campus: string, subjects: string[] = []) {
   const options = academicOptions.filter((option) => option.campus === campus);
   const faculties = [...new Set(options.map((option) => option.faculty))];
   const found = new Set<string>();
   for (const department of departments.flatMap(departmentParts)) {
-    const key = rankingIdentity(department);
-    if (!key || key === "maestro" || key === "uabc" || key === "profesor") continue;
-    const alias = aliasFaculties(campus, key);
-    if (alias) { for (const faculty of alias) found.add(faculty); continue; }
-    const exactFaculty = faculties.find((faculty) => rankingIdentity(faculty) === key || rankingIdentity(faculty.replace(/^(Facultad|Escuela|Instituto) de /, "")) === key);
-    if (exactFaculty) { found.add(exactFaculty); continue; }
-    const careerFaculties = [...new Set(options.filter((option) => {
-      const careerKey = rankingIdentity(option.career);
-      const stripped = programIdentity(option.career);
-      return careerKey === key || stripped === key || (key.length >= 8 && (stripped.includes(key) || key.includes(stripped)));
-    }).map((option) => option.faculty))];
-    if (careerFaculties.length === 1) { found.add(careerFaculties[0]); continue; }
-    const partial = faculties.filter((faculty) => key.length >= 10 && (rankingIdentity(faculty).includes(key) || key.includes(rankingIdentity(faculty))));
-    if (partial.length === 1) found.add(partial[0]);
+    for (const key of mappingKeys(department)) {
+      const alias = aliasFaculties(campus, key);
+      if (alias) { for (const faculty of alias) found.add(faculty); continue; }
+      const exactFaculty = faculties.find((faculty) => rankingIdentity(faculty) === key || rankingIdentity(faculty.replace(/^(Facultad|Escuela|Instituto) de /, "")) === key);
+      if (exactFaculty) { found.add(exactFaculty); continue; }
+      const careerFaculties = [...new Set(options.filter((option) => {
+        const careerKey = rankingIdentity(option.career);
+        const stripped = programIdentity(option.career);
+        return careerKey === key || stripped === key || (key.length >= 8 && (stripped.includes(key) || key.includes(stripped)));
+      }).map((option) => option.faculty))];
+      if (careerFaculties.length === 1) { found.add(careerFaculties[0]); continue; }
+      const partial = faculties.filter((faculty) => key.length >= 10 && (rankingIdentity(faculty).includes(key) || key.includes(rankingIdentity(faculty))));
+      if (partial.length === 1) found.add(partial[0]);
+    }
   }
+  if (!found.size) for (const faculty of facultiesFromSubjects(campus, subjects)) found.add(faculty);
   return [...found];
 }
 
-export function facultyNamesWithSchedule(departments: string[], campus: string, locations: { campus: string; faculty: string }[] = []) {
+export function profileFacultyLabels(profile: { departments: string[]; school_names?: string[]; subjects?: { name: string }[] }, campus: string) {
+  return facultyNamesForProfile(
+    [...profile.departments, ...(profile.school_names ?? [])],
+    campus,
+    profile.subjects?.map((subject) => subject.name) ?? [],
+  );
+}
+
+export function facultyNamesWithSchedule(departments: string[], campus: string, locations: { campus: string; faculty: string }[] = [], subjects: string[] = []) {
   return [...new Set([
-    ...facultyNamesForProfile(departments, campus),
+    ...facultyNamesForProfile(departments, campus, subjects),
     ...locations.filter((location) => location.campus === campus).map((location) => location.faculty),
   ])];
 }

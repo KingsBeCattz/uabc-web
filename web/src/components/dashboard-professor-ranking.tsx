@@ -11,7 +11,7 @@ import type { Professor, RankingSubject } from "@/lib/professors";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
-import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
+import { facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
 import { matchesTeacherQuery, teacherCluster } from "@/lib/teacher-names";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
@@ -159,7 +159,10 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
   const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus)), [campus]);
   const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(
-    entry.departments, campus, localByName.get(normalizedName(entry.catalog_key))?.locations,
+    [...entry.departments, ...(entry.school_names ?? [])],
+    campus,
+    localByName.get(normalizedName(entry.catalog_key))?.locations,
+    entry.courses,
   )])), [campusProfiles, campus, localByName]);
   const campusLocalEntries = useMemo(() => {
     const scores = new Map<string, { sum: number; count: number }>();
@@ -185,7 +188,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     const localCourses = localByName.get(normalizedName(entry.catalog_key))?.locations
       ?.filter((location) => location.campus === campus && location.faculty === faculty)
       .flatMap((location) => location.courses) ?? [];
-    const profileCourses = facultyNamesForProfile(entry.departments, campus).includes(faculty) ? entry.courses : [];
+    const profileCourses = profileFacultyLabels(entry, campus).includes(faculty) ? entry.courses : [];
     return [entry.key, [...new Set([...profileCourses, ...localCourses])]];
   })), [facultyProfiles, localByName, campus, faculty]);
   const subjectBoards = useMemo(() => {
@@ -225,8 +228,8 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
       [...(profilesBySubject.get(key)?.values() ?? [])],
       [...(localBySubject.get(key)?.values() ?? [])],
       [{ key, title, includes: () => true, includesLocal: () => true }],
-      5, Infinity, true,
-    )[0]).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
+      5, Infinity, false,
+    )[0]).filter(Boolean).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
   }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const visibleFacultyBoards = facultyBoardsToShow(facultyBoards, campus, viewerFaculty);
   const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))

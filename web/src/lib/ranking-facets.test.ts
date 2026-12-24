@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, rankingSubjectLabels, ratingScore } from "./ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
 import { matchesTeacherQuery, sameTeacher, teacherCluster, teacherIdentity } from "./teacher-names";
@@ -39,6 +39,11 @@ describe("ranking facets", () => {
     expect(facultyNamesForProfile(["Sistemas"], "Mexicali")).toEqual(["Facultad de Ingeniería"]);
     expect(facultyNamesForProfile(["Feyri"], "Tijuana")).toEqual(["Facultad de Economía y Relaciones Internacionales"]);
     expect(facultyNamesForProfile(["Artes"], "Ensenada")).toEqual(["Facultad de Artes"]);
+    expect(facultyNamesForProfile(["Uabc tijuana FTYM"], "Tijuana")).toEqual(["Facultad de Turismo y Mercadotecnia"]);
+    expect(facultyNamesForProfile(["FACULTAD DE ARTES UABC TIJUANA"], "Tijuana")).toEqual(["Facultad de Artes"]);
+    expect(facultyNamesForProfile(["uabc deportes"], "Mexicali")).toEqual(["Facultad de Deportes"]);
+    expect(facultyNamesForProfile(["uabc facultad odontologia"], "Mexicali")).toEqual(["Facultad de Odontología"]);
+    expect(facultyNamesForProfile(["Tecate"], "Tijuana")).toEqual(["Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate"]);
     expect(facultyNamesForProfile(["Fca/Derecho"], "Mexicali")).toEqual([
       "Facultad de Ciencias Administrativas",
       "Facultad de Derecho",
@@ -47,9 +52,9 @@ describe("ranking facets", () => {
 
   it("has enough rated faculties and subjects to populate a campus drilldown", () => {
     const profiles = publicProfessorIndex.filter((entry) => entry.campuses.includes("Tijuana") && entry.rating_count > 0);
-    const faculties = new Set(profiles.flatMap((entry) => facultyNamesForProfile(entry.departments, "Tijuana")));
+    const faculties = new Set(profiles.flatMap((entry) => profileFacultyLabels(entry, "Tijuana")));
     expect(faculties.size).toBeGreaterThanOrEqual(8);
-    const profilesInFaculty = profiles.filter((entry) => facultyNamesForProfile(entry.departments, "Tijuana").includes("Facultad de Ciencias Químicas e Ingeniería"));
+    const profilesInFaculty = profiles.filter((entry) => profileFacultyLabels(entry, "Tijuana").includes("Facultad de Ciencias Químicas e Ingeniería"));
     expect(new Set(profilesInFaculty.flatMap((entry) => entry.subjects.map((subject) => subject.name))).size).toBeGreaterThanOrEqual(3);
   });
 
@@ -80,7 +85,7 @@ describe("ranking facets", () => {
       official[0], { key: "mercadotecnia", name: "Mercadotecnia" },
     ]);
     const fcaProfiles = publicProfessorIndex.filter((profile) =>
-      profile.campuses.includes("Mexicali") && facultyNamesForProfile(profile.departments, "Mexicali").includes("Facultad de Ciencias Administrativas"),
+      profile.campuses.includes("Mexicali") && profileFacultyLabels(profile, "Mexicali").includes("Facultad de Ciencias Administrativas"),
     );
     const fcaCurrent = rankingSubjects.filter((subject) => subject.campus === "Mexicali" && subject.faculty === "Facultad de Ciencias Administrativas");
     expect(fcaCurrent.length).toBeGreaterThan(100);
@@ -153,5 +158,24 @@ describe("ranking facets", () => {
     });
     expect(duplicateCourses).toBeUndefined();
     expect(rankingProfessors.every((professor) => professor.courses.every((course) => course.length < 8 || course !== course.toLocaleUpperCase("es-MX")))).toBe(true);
+  });
+
+  it("places scraped MisProfesores teachers on the faculty that their school or department names", () => {
+    const publicOn = (campus: string, faculty: string) => publicProfessorIndex.filter((profile) =>
+      profile.campuses.includes(campus) && profileFacultyLabels(profile, campus).includes(faculty));
+    const unique = (campus: string, faculty: string) => new Set(publicOn(campus, faculty).map((profile) => teacherCluster(profile.catalog_key) || teacherCluster(profile.name))).size;
+    // Dedicated Artes Tijuana school page only lists two teachers.
+    expect(unique("Tijuana", "Facultad de Artes")).toBeGreaterThanOrEqual(2);
+    expect(publicOn("Tijuana", "Facultad de Artes").every((profile) =>
+      (profile.school_names ?? []).some((name) => /artes/i.test(name)) || profile.departments.some((name) => /arte/i.test(name)))).toBe(true);
+    expect(unique("Tijuana", "Facultad de Idiomas")).toBeGreaterThanOrEqual(3);
+    expect(unique("Tijuana", "Facultad de Turismo y Mercadotecnia")).toBeGreaterThanOrEqual(3);
+    expect(unique("Tijuana", "Facultad de Ciencias Químicas e Ingeniería")).toBeGreaterThan(30);
+    expect(unique("Mexicali", "Facultad de Deportes")).toBeGreaterThan(10);
+    expect(unique("Mexicali", "Facultad de Odontología")).toBeGreaterThan(5);
+    expect(unique("Mexicali", "Facultad de Idiomas")).toBeGreaterThan(5);
+    const deportes = rankingProfessors.filter((professor) => professor.locations?.some((location) => location.campus === "Mexicali" && location.faculty === "Facultad de Deportes"));
+    expect(new Set(deportes.map((professor) => teacherCluster(professor.key))).size).toBe(deportes.length);
+    expect(deportes.length).toBeGreaterThan(10);
   });
 });
