@@ -17,17 +17,19 @@ The repository's earlier imports also cover Mexicali Engineering and Medicine/Nu
 
 ### Missing faculties sweep (24 December 2026)
 
-The new verified 2027-1 catalog is Deportes Mexicali. Other empty faculties still lack a parseable group list. Notable checks:
+A second pass the same day still found **no new Periodo 2027-1 group PDFs**. WordPress media search, encoded FCA Mexicali download URLs, and common `Horarios-2027-1.pdf` guesses all failed. Do not import the 2026-2 / 2026-1 / 2025-2 files below into the schedule creator.
 
-- [FCA Mexicali](https://fca.uabc.mx/horarios.php) still lists only **2026-2** careers; linked PDFs currently 404.
+- [FCA Mexicali](https://fca.uabc.mx/horarios.php) still lists **2026-2** careers; the linked PDFs still 404 after URL-encoding spaces.
 - [FCA Tijuana](https://fca.tij.uabc.mx/) publishes 2027-1 calendar dates, not group catalogs.
-- [FCIAS Tecate](https://sites.google.com/uabc.edu.mx/fcias/horarios) publishes image schedules for Ingeniería / administrativas careers, but Drive titles are still **Horarios 2025-1**, so they must not enter the 2027-1 creator.
+- [Facisalud Valle de las Palmas](https://uabcfacisalud.com/horarios/) WordPress media is still **2026-2** (Medicina, Enfermería, Psicología, Fisioterapia, Cirujano Dentista). The only 2027-1 PDF is the academic calendar.
+- [Turismo Tijuana](https://ftm.tij.uabc.mx/alumnos/) media is still **2026-1** (`Horario-TC/LM/LGT/LG-2026-1.pdf`). There is no `/wp-content/uploads/2026/12/` 2027-1 drop.
+- [Artes Mexicali](http://www.facultaddeartesmexicaliuabc.com/) media search for horario still returns **2025-2** visual-arts / danza / cine / animación PDFs. Search for `2027-1` has no timetable file.
+- [Medicina Tijuana](https://medicina.tij.uabc.mx/) media is still **2026-2** (optativas, PP, CUES).
+- [Enfermería Mexicali](https://enfermeria.mxl.uabc.mx/) posted December 2026 **JPG** “Horarios del Centro de Ciencias de la Salud” images, not parseable 2027-1 PDFs.
+- [Gastronomía Ensenada](https://feg.ens.uabc.mx/) still publishes **2026-2** Enología / Gastronomía PDFs; 2027-1 files are induction and school-calendar dates.
+- [FCIAS Tecate](https://sites.google.com/uabc.edu.mx/fcias/horarios) image schedules remain titled **Horarios 2025-1**.
+- [Arquitectura Mexicali](http://arquitectura.mxl.uabc.mx/?page_id=545), Derecho Mexicali/Tijuana, FEYRI, Humanidades, Idiomas, Artes Ensenada/Tijuana, Odontología Tijuana, Deportes Ensenada/Tijuana, Ciencias Marinas, and San Quintín still have no reachable parseable 2027-1 group PDF.
 - Ciencias Ensenada's public [horarios](https://ciencias.ens.uabc.mx/horarios/) page still surfaces 2026-2 links; the existing `documentos/horarios/2027/` PDFs remain available and already imported.
-- [Turismo Tijuana](https://ftm.tij.uabc.mx/alumnos/) still has undated class-schedule links, not parseable 2027-1 PDFs.
-- [Derecho Mexicali](https://derecho.mxl.uabc.mx/) has no public timetable download.
-- [Facisalud Valle de las Palmas](https://uabcfacisalud.com/horarios/) still serves **2026-2** PDFs (Medicina, Enfermería, Psicología, Fisioterapia, Cirujano Dentista).
-- [Arquitectura Mexicali](http://arquitectura.mxl.uabc.mx/?page_id=545) still lists **2026-2** group PDFs.
-- Contaduría Tijuana, Derecho Tijuana, Humanidades Tijuana, Enfermería Mexicali, Artes, Idiomas, Deportes Ensenada/Tijuana, and most other empty units still lack a public parseable 2027-1 timetable PDF.
 
 ## 2025-2 and 2026-1/2
 
