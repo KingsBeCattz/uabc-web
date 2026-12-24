@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { generateTotpSecret, groupedSecret, otpauthUrl, verifyTotp } from "@/lib/totp";
@@ -112,7 +113,15 @@ export function isAdminHost(host: string) {
   return name === "admin.uabc.app" || name === "admin.localhost";
 }
 
-export async function adminBasePath() {
-  const host = (await headers()).get("host") ?? "";
-  return isAdminHost(host) ? "" : "/admin";
+export async function currentAdminHost() {
+  return isAdminHost((await headers()).get("host") ?? "");
+}
+
+export async function adminHostGate() {
+  if (await currentAdminHost()) return null;
+  return new NextResponse(null, { status: 404 });
+}
+
+export function adminBasePath() {
+  return "";
 }

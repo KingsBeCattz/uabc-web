@@ -20,7 +20,8 @@ export function AppTheme() {
   const pathname = usePathname();
   useLayoutEffect(() => {
     const sync = () => {
-      if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/profile/") || pathname.startsWith("/profesor/") || /^\/status\/\d+$/.test(pathname)) setAppTheme(getAppTheme());
+      const adminHost = window.location.hostname === "admin.uabc.app" || window.location.hostname === "admin.localhost";
+      if (adminHost || pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/profile/") || pathname.startsWith("/profesor/") || /^\/status\/\d+$/.test(pathname)) setAppTheme(getAppTheme());
       else {
         delete document.documentElement.dataset.appTheme;
         delete document.documentElement.dataset.theme;

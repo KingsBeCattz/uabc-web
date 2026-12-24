@@ -4,6 +4,7 @@ import {
   adminSessionCookie,
   adminSessionOptions,
   adminSetupPayload,
+  adminHostGate,
   currentAdminSession,
   newAdminSession,
   recordAdminAttempt,
@@ -16,6 +17,8 @@ import { readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 export const runtime = "nodejs";
 
 export async function GET() {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   if (await currentAdminSession()) {
     return NextResponse.json({ authenticated: true, setup: false }, { headers: { "Cache-Control": "private, no-store" } });
   }
@@ -24,6 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   let body: { code?: unknown };
   try { body = await readBoundedJson(request, 4_096); }
   catch (error) {
@@ -44,6 +49,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   const { cookies } = await import("next/headers");
   const token = (await cookies()).get(adminSessionCookie)?.value;
   if (token) await removeAdminSession(token);

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentAdminSession } from "@/lib/admin-auth";
+import { adminHostGate, currentAdminSession } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -34,6 +34,8 @@ function fillDays(rows: DayRow[], days = 14) {
 }
 
 export async function GET() {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   if (!await currentAdminSession()) {
     return NextResponse.json({ error: "Entra con tu código de autenticador." }, { status: 401 });
   }

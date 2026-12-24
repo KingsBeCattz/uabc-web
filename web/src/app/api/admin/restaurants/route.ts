@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { currentAdminSession } from "@/lib/admin-auth";
+import { adminHostGate, currentAdminSession } from "@/lib/admin-auth";
 import { createAdminRestaurant, deleteAdminRestaurant, listAdminRestaurants, listHiddenPlaces, readPlaceImage, restaurantFromRow } from "@/lib/admin-restaurants";
 import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 
 export const runtime = "nodejs";
 
 export async function GET() {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   if (!await currentAdminSession()) {
     return NextResponse.json({ error: "Entra con tu código de autenticador." }, { status: 401 });
   }
@@ -50,6 +52,8 @@ async function fieldsFromRequest(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   if (!await currentAdminSession()) {
     return NextResponse.json({ error: "Entra con tu código de autenticador." }, { status: 401 });
   }
@@ -80,6 +84,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const blocked = await adminHostGate();
+  if (blocked) return blocked;
   if (!await currentAdminSession()) {
     return NextResponse.json({ error: "Entra con tu código de autenticador." }, { status: 401 });
   }

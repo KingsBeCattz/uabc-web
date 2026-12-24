@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { adminBasePath, currentAdminSession } from "@/lib/admin-auth";
+import { notFound } from "next/navigation";
+import { adminBasePath, currentAdminHost, currentAdminSession } from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
 import "../admin.css";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const basePath = await adminBasePath();
+  if (!await currentAdminHost()) notFound();
   const signedIn = await currentAdminSession();
-  return <AdminShell basePath={basePath} signedIn={signedIn}>{children}</AdminShell>;
+  return <AdminShell basePath={adminBasePath()} signedIn={signedIn}>{children}</AdminShell>;
 }
