@@ -20,6 +20,30 @@ import { coursesForCareer, type Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
 import { canModerateMessages, isTechnicalStaff, technicalStaffPinLabel } from "@/lib/staff";
+import { FEED_COMMENT_BODY_MAX, FEED_POST_BODY_MAX } from "@/lib/feed-limits";
+import { insertAtRange, restoreCaret, selectionRangeFrom, type CaretRange } from "@/lib/caret-text";
+
+function rememberCaret(range: { current: CaretRange | null }, event: { currentTarget: { selectionStart: number | null; selectionEnd: number | null } }) {
+  range.current = selectionRangeFrom(event.currentTarget);
+}
+
+function insertEmojiAtCaret(
+  setValue: (updater: (value: string) => string) => void,
+  fieldRef: { current: HTMLInputElement | HTMLTextAreaElement | null },
+  range: { current: CaretRange | null },
+  max: number,
+) {
+  return (emoji: string) => {
+    setValue((value) => {
+      const field = fieldRef.current;
+      const live = field && document.activeElement === field ? selectionRangeFrom(field) : range.current;
+      const next = insertAtRange(value, emoji, live, max);
+      range.current = { start: next.caret, end: next.caret };
+      requestAnimationFrame(() => restoreCaret(fieldRef.current, next.caret));
+      return next.value;
+    });
+  };
+}
 
 export type FeedPost = FeedPostRow;
 type FeedComment = { id: string; user_id: string; parent_id: string | null; body: string; media_json: string; created_at: string; author: string; handle: string | null; avatar_id: string | null; author_xp: number; favorite_color?: string | null; mine: number; likes: number; liked: number };
@@ -319,6 +343,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
+  const commentSelection = useRef<CaretRange | null>(null);
   const [commentOpen, setCommentOpen] = useState(startOpen);
   const [comments, setComments] = useState<FeedComment[]>([]);
   const [commentText, setCommentText] = useState("");
@@ -709,7 +734,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   const bodyText = visiblePostBody(post.body, post.media_json);
   const commentsBlock = <>
     {loadingComments ? <p className="feed-comment-state">Cargando comentarios…</p> : comments.length ? <div className="feed-comment-list">{(replies.get("") ?? []).map(comment => renderComment(comment, 0))}</div> : <p className="feed-comment-state">Sé la primera persona en comentar.</p>}
-    {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}>{replyTo && <div className="feed-replying-to"><span>Respondiendo a <strong>{replyTo.author}</strong></span><button type="button" aria-label="Cancelar respuesta" onClick={() => setReplyTo(null)}><X size={15} /></button></div>}<div className="feed-comment-compose"><label className="sr-only" htmlFor={"comment-" + post.id + (detailOpen ? "-detail" : "")}>Escribe un comentario</label><input ref={commentInputRef} id={"comment-" + post.id + (detailOpen ? "-detail" : "")} value={commentText} maxLength={500} placeholder={replyTo ? "Escribe una respuesta" : "Escribe un comentario"} onChange={(event) => setCommentText(event.target.value)} onPaste={(event) => { const pasteError = pasteAttachedImages(event, commentFiles, setCommentFiles); if (pasteError) setCommentError(pasteError); }} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={(!commentText.trim() && !commentFiles.length) || sendingComment} aria-label={replyTo ? "Enviar respuesta" : "Enviar comentario"} data-cuelume-tap=""><Send size={16} /></Button></div><MediaFilesPicker files={commentFiles} onChange={setCommentFiles} compact onEmojiSelect={emoji => setCommentText(value => (value + emoji).slice(0, 500))} /></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
+    {Boolean(post.allow_post_comments) ? <form className="feed-comment-form" onSubmit={(event) => void sendComment(event)}>{replyTo && <div className="feed-replying-to"><span>Respondiendo a <strong>{replyTo.author}</strong></span><button type="button" aria-label="Cancelar respuesta" onClick={() => setReplyTo(null)}><X size={15} /></button></div>}<div className="feed-comment-compose"><label className="sr-only" htmlFor={"comment-" + post.id + (detailOpen ? "-detail" : "")}>Escribe un comentario</label><input ref={commentInputRef} id={"comment-" + post.id + (detailOpen ? "-detail" : "")} value={commentText} maxLength={FEED_COMMENT_BODY_MAX} placeholder={replyTo ? "Escribe una respuesta" : "Escribe un comentario"} onChange={(event) => { setCommentText(event.target.value); rememberCaret(commentSelection, event); }} onSelect={(event) => rememberCaret(commentSelection, event)} onClick={(event) => rememberCaret(commentSelection, event)} onKeyUp={(event) => rememberCaret(commentSelection, event)} onBlur={(event) => rememberCaret(commentSelection, event)} onPaste={(event) => { const pasteError = pasteAttachedImages(event, commentFiles, setCommentFiles); if (pasteError) setCommentError(pasteError); }} data-cuelume-type="" /><Button type="submit" variant="primary" size="sm" isIconOnly isDisabled={(!commentText.trim() && !commentFiles.length) || sendingComment} aria-label={replyTo ? "Enviar respuesta" : "Enviar comentario"} data-cuelume-tap=""><Send size={16} /></Button></div><MediaFilesPicker files={commentFiles} onChange={setCommentFiles} compact onEmojiSelect={insertEmojiAtCaret(setCommentText, commentInputRef, commentSelection, FEED_COMMENT_BODY_MAX)} /></form> : <p className="feed-comment-state">Comentarios desactivados.</p>}
     {commentError && <p className="feed-error" role="alert">{commentError}</p>}
   </>;
 
@@ -790,10 +815,12 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
   const [profileSelection, setProfileSelection] = useState<{ userId: string; anchor: HTMLElement } | null>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef<HTMLTextAreaElement>(null);
+  const draftSelection = useRef<CaretRange | null>(null);
   const cleanedPollOptions = pollOpen
     ? [...new Set(pollOptions.map((option) => option.trim().replace(/\s+/g, " ")).filter(Boolean))].slice(0, 4)
     : [];
-  const canPublish = Boolean(draft.trim() || files.length || cleanedPollOptions.length >= 2);
+  const overLimit = draft.length > FEED_POST_BODY_MAX;
+  const canPublish = Boolean((draft.trim() || files.length || cleanedPollOptions.length >= 2) && !overLimit);
 
   useEffect(() => {
     const node = draftRef.current;
@@ -823,6 +850,10 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
   async function publish() {
     const body = draft.trim();
     if ((!body && !files.length && cleanedPollOptions.length < 2) || busy) return;
+    if (draft.length > FEED_POST_BODY_MAX) {
+      setError(`El texto puede tener hasta ${FEED_POST_BODY_MAX} caracteres.`);
+      return;
+    }
     if (pollOpen && (cleanedPollOptions.length < 2 || cleanedPollOptions.length > 4)) {
       setError("La encuesta necesita entre 2 y 4 opciones.");
       return;
@@ -851,7 +882,7 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
     } finally { setBusy(false); }
   }
 
-  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación" style={composerAccentStyle}><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea ref={draftRef} className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={1000} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); setError(""); }} onPaste={(event) => { const pasteError = pasteAttachedImages(event, files, setFiles); if (pasteError) setError(pasteError); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{pollOpen && <div className="feed-poll-composer" aria-label="Opciones de encuesta">
+  return <div className="feed-column"><section className="feed-composer" aria-label="Crear publicación" style={composerAccentStyle}><div className="feed-composer-top"><FeedAvatar name={username} own hasAvatar={hasAvatar} /><div className="feed-composer-field"><label className="sr-only" htmlFor="feed-post-text">¿Qué quieres compartir?</label><div className="feed-composer-edit">{draft.includes("@") && <div className="feed-composer-highlight" aria-hidden="true">{draft.split(/(@[\w.-]+)/g).map((part, index) => part.startsWith("@") ? <strong key={index}>{part}</strong> : part)}</div>}<textarea ref={draftRef} className={draft.includes("@") ? "has-mention" : undefined} id="feed-post-text" value={draft} maxLength={FEED_POST_BODY_MAX} rows={2} placeholder={"¿Qué está pasando, " + username + "?"} onChange={(event) => { setDraft(event.target.value); rememberCaret(draftSelection, event); setError(""); }} onSelect={(event) => rememberCaret(draftSelection, event)} onClick={(event) => rememberCaret(draftSelection, event)} onKeyUp={(event) => rememberCaret(draftSelection, event)} onBlur={(event) => rememberCaret(draftSelection, event)} onPaste={(event) => { const pasteError = pasteAttachedImages(event, files, setFiles); if (pasteError) setError(pasteError); }} data-cuelume-type="" /></div>{mentionUsers.length > 0 && <div className="feed-mention-list" role="listbox" aria-label="Personas para etiquetar">{mentionUsers.map(user => <button type="button" key={user.id} onClick={() => { setDraft(value => value.replace(/@[\w.-]{1,32}$/, `@${user.handle} `)); setMentionUsers([]); }}><FeedAvatar name={user.name} avatarId={user.avatar_id} /><span className="feed-mention-identity"><strong>{user.name}<LevelBadge xp={user.xp} /></strong><small>@{user.handle}</small></span></button>)}</div>}<MediaFilesPreviews files={files} onChange={setFiles} /></div></div>{pollOpen && <div className="feed-poll-composer" aria-label="Opciones de encuesta">
       {pollOptions.map((option, index) => <label key={index} className="feed-poll-composer-row">
         <span className="sr-only">Opción {index + 1}</span>
         <input value={option} maxLength={80} placeholder={`Opción ${index + 1}`} onChange={(event) => setPollOptions((current) => current.map((value, i) => i === index ? event.target.value : value))} />
@@ -859,5 +890,5 @@ export function CommunityFeed({ username, viewerId, viewerRole, hasAvatar, viewe
       </label>)}
       {pollOptions.length < 4 && <button type="button" className="feed-poll-composer-add" onClick={() => setPollOptions((current) => current.length < 4 ? [...current, ""] : current)}>Agregar opción</button>}
     </div>}
-    {error && <p className="feed-error" role="alert">{error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 1000))}><button type="button" className="media-picker-button feed-poll-toggle" aria-label="Encuesta" title="Encuesta" aria-pressed={pollOpen} onClick={() => { setPollOpen((value) => !value); setError(""); if (pollOpen) setPollOptions(["", ""]); else setPollOptions((current) => current.length >= 2 ? current : ["", ""]); }}><ChartColumn size={19} aria-hidden="true" /></button></MediaFilesPicker><span>{draft.length}/1000</span><Button type="button" size="sm" variant="primary" isDisabled={!canPublish || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><FeedSuggestionsCard onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} viewerId={viewerId} viewerRole={viewerRole} focus={focus?.postId === post.id ? focus : undefined} startOpen={openedPostId === post.id} routeDetailOpen={openedPostId === post.id} onDetailChange={onPostDetailChange} onUpdate={onUpdate} onRemove={onRemove} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
+    {(overLimit || error) && <p className="feed-error" role="alert">{overLimit ? `El texto puede tener hasta ${FEED_POST_BODY_MAX} caracteres.` : error}</p>}<div className="feed-composer-bottom"><MediaFilesPicker files={files} onChange={setFiles} showPreviews={false} onEmojiSelect={insertEmojiAtCaret(setDraft, draftRef, draftSelection, FEED_POST_BODY_MAX)}><button type="button" className="media-picker-button feed-poll-toggle" aria-label="Encuesta" title="Encuesta" aria-pressed={pollOpen} onClick={() => { setPollOpen((value) => !value); setError(""); if (pollOpen) setPollOptions(["", ""]); else setPollOptions((current) => current.length >= 2 ? current : ["", ""]); }}><ChartColumn size={19} aria-hidden="true" /></button></MediaFilesPicker><span>{draft.length}/{FEED_POST_BODY_MAX}</span><Button type="button" size="sm" variant="primary" isDisabled={!canPublish || busy} onPress={() => void publish()} data-cuelume-tap="">{busy ? "Publicando…" : "Publicar"}<Send size={16} aria-hidden="true" /></Button></div></section><div className="feed-sidebar"><PeriodsCard /><FeedSuggestionsCard onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /><CampusCoverageCard /><RecentUpdates changes={recentChanges} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} /></div><div className="feed-list">{posts.map((post) => <FeedPostCard key={post.id} post={post} username={username} hasAvatar={hasAvatar} viewerId={viewerId} viewerRole={viewerRole} focus={focus?.postId === post.id ? focus : undefined} startOpen={openedPostId === post.id} routeDetailOpen={openedPostId === post.id} onDetailChange={onPostDetailChange} onUpdate={onUpdate} onRemove={onRemove} onOpenProfile={(userId, anchor) => setProfileSelection({ userId, anchor })} />)}{hasMore && <div ref={loadMoreRef} className="feed-load-more"><Button variant="ghost" onPress={onLoadMore} isDisabled={loadingMore}>{loadingMore ? "Cargando publicaciones…" : "Ver publicaciones anteriores"}</Button></div>}</div><FeedProfilePreview userId={profileSelection?.userId ?? null} anchor={profileSelection?.anchor ?? null} viewerId={viewerId} onClose={() => setProfileSelection(null)} onMessage={onMessage} onOpenFullProfile={(id) => { setProfileSelection(null); onOpenFullProfile(id); }} /></div>;
 }

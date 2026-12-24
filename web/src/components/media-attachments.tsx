@@ -25,8 +25,8 @@ function EmojiPicker({ onSelect }: { onSelect: (emoji: string) => void }) {
     return () => { document.removeEventListener("pointerdown", closeOnOutside); document.removeEventListener("keydown", closeOnEscape); window.removeEventListener("scroll", closeOnScroll, true); };
   }, [open]);
   return <div className="media-emoji-picker" ref={root}>
-    <button type="button" className="media-picker-button" aria-label="Elegir emoji" aria-expanded={open} aria-haspopup="dialog" title="Emoji" onClick={() => { if (!open && root.current) { const rect = root.current.getBoundingClientRect(); setPosition({ top: rect.top >= 172 ? rect.top - 164 : rect.bottom + 8, left: Math.max(8, Math.min(rect.left, window.innerWidth - 288)) }); } setOpen(value => !value); }}><Smile size={19} aria-hidden="true" /></button>
-    {open && createPortal(<div className="media-emoji-grid" role="dialog" aria-label="Elegir emoji" ref={menu} style={position}>{emojis.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onClick={() => { onSelect(emoji); setOpen(false); }}>{emoji}</button>)}</div>, document.body)}
+    <button type="button" className="media-picker-button" aria-label="Elegir emoji" aria-expanded={open} aria-haspopup="dialog" title="Emoji" onMouseDown={(event) => event.preventDefault()} onClick={() => { if (!open && root.current) { const rect = root.current.getBoundingClientRect(); setPosition({ top: rect.top >= 172 ? rect.top - 164 : rect.bottom + 8, left: Math.max(8, Math.min(rect.left, window.innerWidth - 288)) }); } setOpen(value => !value); }}><Smile size={19} aria-hidden="true" /></button>
+    {open && createPortal(<div className="media-emoji-grid" role="dialog" aria-label="Elegir emoji" ref={menu} style={position}>{emojis.map(emoji => <button key={emoji} type="button" aria-label={`Insertar ${emoji}`} onMouseDown={(event) => event.preventDefault()} onClick={() => { onSelect(emoji); setOpen(false); }}>{emoji}</button>)}</div>, document.body)}
   </div>;
 }
 

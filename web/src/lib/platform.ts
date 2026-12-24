@@ -1,8 +1,50 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { FEED_POST_BODY_MAX } from "@/lib/feed-limits";
 
 let connection: Database.Database | undefined;
+
+function ensureFeedPostBodyMax(database: Database.Database) {
+  const table = database.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'feed_posts'").get() as { sql: string } | undefined;
+  if (!table?.sql || table.sql.includes(`BETWEEN 1 AND ${FEED_POST_BODY_MAX}`)) return;
+  const present = new Set((database.pragma("table_info(feed_posts)") as { name: string }[]).map((column) => column.name));
+  const copy = [
+    "id", "user_id", "body", "created_at", "author_label", "base_views",
+    "schedule_id", "pinned_at", "staff_pinned_at", "staff_pinned_by", "staff_pinned_until",
+  ].filter((name) => present.has(name));
+  database.pragma("foreign_keys = OFF");
+  try {
+    database.transaction(() => {
+      database.exec("DROP TRIGGER IF EXISTS post_public_ids_insert");
+      database.exec("DROP TABLE IF EXISTS feed_posts_new");
+      database.exec(`CREATE TABLE feed_posts_new (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND ${FEED_POST_BODY_MAX}),
+        schedule_id TEXT,
+        author_label TEXT,
+        base_views INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        pinned_at TEXT,
+        staff_pinned_at TEXT,
+        staff_pinned_by TEXT,
+        staff_pinned_until TEXT
+      )`);
+      database.exec(`INSERT INTO feed_posts_new (${copy.join(", ")}) SELECT ${copy.join(", ")} FROM feed_posts`);
+      database.exec("DROP TABLE feed_posts");
+      database.exec("ALTER TABLE feed_posts_new RENAME TO feed_posts");
+      database.exec("CREATE INDEX IF NOT EXISTS feed_posts_recent ON feed_posts(created_at DESC)");
+      database.exec("CREATE INDEX IF NOT EXISTS feed_posts_author_pinned ON feed_posts(user_id, pinned_at DESC, created_at DESC)");
+      database.exec("CREATE INDEX IF NOT EXISTS feed_posts_staff_pinned ON feed_posts(staff_pinned_until DESC, staff_pinned_at DESC, created_at DESC)");
+      database.exec("CREATE UNIQUE INDEX IF NOT EXISTS feed_posts_schedule ON feed_posts(schedule_id) WHERE schedule_id IS NOT NULL");
+      database.exec(`CREATE TRIGGER IF NOT EXISTS post_public_ids_insert AFTER INSERT ON feed_posts
+        BEGIN INSERT INTO post_public_ids (post_id) VALUES (NEW.id); END`);
+    })();
+  } finally {
+    database.pragma("foreign_keys = ON");
+  }
+}
 
 export function db() {
   if (connection) return connection;
@@ -84,7 +126,7 @@ export function db() {
     CREATE TABLE IF NOT EXISTS feed_posts (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+      body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND ${FEED_POST_BODY_MAX}),
       schedule_id TEXT,
       author_label TEXT,
       base_views INTEGER NOT NULL DEFAULT 0,
@@ -354,6 +396,7 @@ export function db() {
   )`);
   database.exec("CREATE INDEX IF NOT EXISTS professor_reports_user ON professor_reports(user_id, created_at DESC)");
   database.exec("CREATE INDEX IF NOT EXISTS professor_reports_status ON professor_reports(status, created_at DESC)");
+  ensureFeedPostBodyMax(database);
   connection = database;
   return database;
 }

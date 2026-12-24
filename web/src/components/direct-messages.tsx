@@ -12,6 +12,7 @@ import { parseGroupPeer } from "@/lib/group-peer";
 import { LevelBadge } from "@/components/level-badge";
 import { isEmojiOnlyText } from "@/lib/emoji-text";
 import { accentCssVars } from "@/lib/profile-accents";
+import { insertAtRange, restoreCaret, selectionRangeFrom, type CaretRange } from "@/lib/caret-text";
 
 type Thread = {
   id: string;
@@ -130,6 +131,8 @@ export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerC
   const [groupBusy, setGroupBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const threadScroll = useRef<HTMLDivElement>(null);
+  const draftFieldRef = useRef<HTMLInputElement>(null);
+  const draftSelection = useRef<CaretRange | null>(null);
   const activePeer = useRef<string | null>(peer);
   const activeOpen = useRef(open);
   const onUnreadRef = useRef(onUnreadChange);
@@ -590,13 +593,27 @@ export function DirectMessages({ userId, viewerRole, viewerAccent, peer, onPeerC
                 onChange={setFiles}
                 compact
                 inline
-                onEmojiSelect={emoji => setDraft(value => (value + emoji).slice(0, 2000))}
+                onEmojiSelect={(emoji) => {
+                  setDraft((value) => {
+                    const field = draftFieldRef.current;
+                    const live = field && document.activeElement === field ? selectionRangeFrom(field) : draftSelection.current;
+                    const next = insertAtRange(value, emoji, live, 2000);
+                    draftSelection.current = { start: next.caret, end: next.caret };
+                    requestAnimationFrame(() => restoreCaret(draftFieldRef.current, next.caret));
+                    return next.value;
+                  });
+                }}
               />
             )}
             <input
+              ref={draftFieldRef}
               aria-label="Mensaje"
               value={draft}
-              onChange={event => setDraft(event.target.value)}
+              onChange={(event) => { setDraft(event.target.value); draftSelection.current = selectionRangeFrom(event.currentTarget); }}
+              onSelect={(event) => { draftSelection.current = selectionRangeFrom(event.currentTarget); }}
+              onClick={(event) => { draftSelection.current = selectionRangeFrom(event.currentTarget); }}
+              onKeyUp={(event) => { draftSelection.current = selectionRangeFrom(event.currentTarget); }}
+              onBlur={(event) => { draftSelection.current = selectionRangeFrom(event.currentTarget); }}
               onPaste={(event) => {
                 if (ticketPeer) return;
                 const pasteError = pasteAttachedImages(event, files, setFiles);

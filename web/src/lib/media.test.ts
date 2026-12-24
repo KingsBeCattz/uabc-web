@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MediaError, readSubmission, reserveMediaBytes, releaseMediaBytes, saveMedia } from "./media";
+import { MediaError, readFormSubmission, readSubmission, reserveMediaBytes, releaseMediaBytes, saveMedia } from "./media";
 import { db, feedPostFor, personalNotificationsFor } from "./db";
+import { FEED_POST_BODY_MAX } from "./feed-limits";
 
 function requestWith(file: File) {
   const form = new FormData();
@@ -9,6 +10,32 @@ function requestWith(file: File) {
 }
 
 describe("adjuntos", () => {
+  it("counts a 992-character composer body as 992 even when multipart uses CRLF", async () => {
+    const composer = `${"x".repeat(491)}${"\n".repeat(10)}${"x".repeat(491)}`;
+    expect(composer.length).toBe(992);
+    const form = new FormData();
+    form.set("body", composer.replaceAll("\n", "\r\n"));
+    expect(String(form.get("body")).length).toBe(1002);
+    const result = await readFormSubmission(form, 1000);
+    expect(result.body).toBe(composer);
+    expect(result.body.length).toBe(992);
+  });
+
+  it("rejects only after newline folding exceeds the cap", async () => {
+    const form = new FormData();
+    form.set("body", `${"x".repeat(1000)}\r\n`);
+    await expect(readFormSubmission(form, 1000)).resolves.toMatchObject({ body: "x".repeat(1000) });
+    form.set("body", "x".repeat(1001));
+    await expect(readFormSubmission(form, 1000)).rejects.toBeInstanceOf(MediaError);
+  });
+
+  it("accepts a post at the raised character cap", async () => {
+    const form = new FormData();
+    form.set("body", "ñ".repeat(FEED_POST_BODY_MAX));
+    const result = await readFormSubmission(form, FEED_POST_BODY_MAX);
+    expect(result.body.length).toBe(FEED_POST_BODY_MAX);
+  });
+
   it("enforces an atomic per-account storage budget", async () => {
     process.env.RUTA_DB_PATH = ":memory:";
     db().prepare("INSERT OR IGNORE INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)")

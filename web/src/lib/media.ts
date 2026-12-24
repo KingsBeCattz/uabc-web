@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { deleteMedia, storeMedia } from "@/lib/platform";
 import { readBoundedFormData, readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
+import { normalizeFeedBody } from "@/lib/feed-limits";
 
 export type MediaOwner = "post" | "comment" | "message";
 export type MediaItem = { id: string; filename: string; mime: string; size: number };
@@ -16,6 +17,12 @@ const fileTypes = new Set([
 ]);
 
 export class MediaError extends Error {}
+
+function readBody(raw: string, maxBody: number) {
+  const body = normalizeFeedBody(raw);
+  if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
+  return body;
+}
 
 function matchesMime(data: Buffer, mime: string): boolean {
   if (mime === "image/jpeg") return data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
@@ -36,11 +43,11 @@ function pollOptionsFromValues(values: unknown[]) {
 export async function readSubmission(request: Request, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null; pollOptions: string[] }> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("multipart/form-data")) {
-    const input = await readBoundedJson(request, 4_096).catch(error => {
+    const input = await readBoundedJson(request, 32_768).catch(error => {
       if (error instanceof RequestBodyTooLargeError) throw error;
       return null;
     });
-    const body = typeof input?.body === "string" ? input.body.trim() : "";
+    const body = typeof input?.body === "string" ? readBody(input.body, maxBody) : "";
     const pollRaw = input && typeof input === "object" && Array.isArray((input as { poll_options?: unknown }).poll_options)
       ? (input as { poll_options: unknown[] }).poll_options
       : [];
@@ -52,7 +59,7 @@ export async function readSubmission(request: Request, maxBody: number): Promise
 }
 
 export async function readFormSubmission(form: FormData, maxBody: number): Promise<{ body: string; media: PreparedMedia[]; parentId: string | null; pollOptions: string[] }> {
-  let body = String(form.get("body") ?? "").trim();
+  let body = readBody(String(form.get("body") ?? ""), maxBody);
   const parentValue = form.get("parent_id");
   const parentId = typeof parentValue === "string" && parentValue ? parentValue : null;
   const pollOptions = pollOptionsFromValues(form.getAll("poll_option"));
@@ -68,7 +75,6 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
     if (!matchesMime(data, entry.type)) throw new MediaError("El contenido del archivo no coincide con su formato.");
     media.push({ filename: entry.name.replace(/[\\/\r\n]/g, "_").slice(0, 120) || "archivo", mime: entry.type, data });
   }
-  if (body.length > maxBody) throw new MediaError(`El texto puede tener hasta ${maxBody} caracteres.`);
   // DB CHECKs require length(body) >= 1; keep media-only rows as a single space (hidden by trim in the UI).
   if (!body && media.length) body = " ";
   return { body, media, parentId, pollOptions };

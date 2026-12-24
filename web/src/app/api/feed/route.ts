@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, feedPostsPageFor, feedPostFor } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
+import { FEED_POST_BODY_MAX } from "@/lib/feed-limits";
 import { RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { XP } from "@/lib/levels";
 import { awardAppXp } from "@/lib/levels-store";
@@ -22,11 +23,11 @@ export async function POST(request: Request) {
   if (!account) return NextResponse.json({ error: "Inicia sesión para publicar." }, { status: 401 });
 
   let submission;
-  try { submission = await readSubmission(request, 1000); }
+  try { submission = await readSubmission(request, FEED_POST_BODY_MAX); }
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer la publicación." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, pollOptions } = submission;
-  if ((!body && !media.length && !pollOptions.length) || body.length > 1000) {
-    return NextResponse.json({ error: "Escribe una publicación de hasta 1000 caracteres o adjunta una foto." }, { status: 400 });
+  if ((!body && !media.length && !pollOptions.length) || body.length > FEED_POST_BODY_MAX) {
+    return NextResponse.json({ error: `Escribe una publicación de hasta ${FEED_POST_BODY_MAX} caracteres o adjunta una foto.` }, { status: 400 });
   }
   if (pollOptions.length === 1 || pollOptions.length > 4) {
     return NextResponse.json({ error: "La encuesta necesita entre 2 y 4 opciones." }, { status: 400 });

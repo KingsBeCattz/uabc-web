@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, mediaJsonSelect } from "@/lib/db";
 import { MediaError, readSubmission, saveMedia } from "@/lib/media";
+import { FEED_COMMENT_BODY_MAX } from "@/lib/feed-limits";
 import { RequestBodyTooLargeError } from "@/lib/bounded-body";
 import { XP } from "@/lib/levels";
 import { awardAppXp } from "@/lib/levels-store";
@@ -35,10 +36,10 @@ export async function POST(request: Request, context: Context) {
   if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
   if (!post.allow_post_comments) return NextResponse.json({ error: "Esta publicación no acepta comentarios." }, { status: 403 });
   let submission;
-  try { submission = await readSubmission(request, 500); }
+  try { submission = await readSubmission(request, FEED_COMMENT_BODY_MAX); }
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer el comentario." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, parentId } = submission;
-  if ((!body && !media.length) || body.length > 500) return NextResponse.json({ error: "Escribe un comentario de hasta 500 caracteres o adjunta una foto." }, { status: 400 });
+  if ((!body && !media.length) || body.length > FEED_COMMENT_BODY_MAX) return NextResponse.json({ error: `Escribe un comentario de hasta ${FEED_COMMENT_BODY_MAX} caracteres o adjunta una foto.` }, { status: 400 });
   if (parentId) {
     if (parentId.length > 100 || !await db().prepare("SELECT 1 FROM feed_comments WHERE id = ? AND post_id = ?").get(parentId, id))
       return NextResponse.json({ error: "El comentario al que respondes ya no está disponible." }, { status: 400 });

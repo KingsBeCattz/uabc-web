@@ -81,4 +81,67 @@ describe("notificaciones personales", () => {
     const notification = (await personalNotificationsFor("me")).find((item) => item.id === "friend-1:friend_request");
     expect(notification).toMatchObject({ kind: "friend_request", actor_id: "other", actor_avatar_id: "other", post_id: "friend-1" });
   });
+
+  it("stores a 4000 character feed post and rejects one character more", async () => {
+    process.env.RUTA_DB_PATH = ":memory:";
+    vi.resetModules();
+    const { db } = await import("./db");
+    const { FEED_POST_BODY_MAX } = await import("./feed-limits");
+    const database = db();
+    database.prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES ('me', 'Diane', 'diane@test.invalid', 'x', 'x')").run();
+    database.prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run("long", "me", "x".repeat(FEED_POST_BODY_MAX));
+    expect(() => database.prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run("too", "me", "x".repeat(FEED_POST_BODY_MAX + 1))).toThrow();
+  });
+});
+
+describe("feed post body check rebuild", () => {
+  it("raises the body cap without deleting comments or public numbers", async () => {
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const Database = (await import("better-sqlite3")).default;
+    const file = path.join(os.tmpdir(), `uabc-feed-limit-${process.pid}.sqlite`);
+    for (const suffix of ["", "-wal", "-shm"]) try { fs.unlinkSync(file + suffix); } catch { /* previous run */ }
+    const old = new Database(file);
+    old.pragma("foreign_keys = ON");
+    old.exec(`
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE feed_posts (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE feed_comments (
+        id TEXT PRIMARY KEY,
+        post_id TEXT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 500),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE post_public_ids (
+        number INTEGER PRIMARY KEY AUTOINCREMENT,
+        post_id TEXT NOT NULL UNIQUE REFERENCES feed_posts(id) ON DELETE CASCADE
+      );
+    `);
+    old.prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES ('me', 'Diane', 'd@test.invalid', 'x', 'x')").run();
+    old.prepare("INSERT INTO feed_posts (id, user_id, body) VALUES ('p1', 'me', 'Hola')").run();
+    old.prepare("INSERT INTO feed_comments (id, post_id, user_id, body) VALUES ('c1', 'p1', 'me', 'Ok')").run();
+    old.prepare("INSERT INTO post_public_ids (post_id) VALUES ('p1')").run();
+    old.close();
+
+    process.env.RUTA_DB_PATH = file;
+    vi.resetModules();
+    const { db } = await import("./db");
+    const { FEED_POST_BODY_MAX } = await import("./feed-limits");
+    const database = db();
+    expect((database.prepare("SELECT COUNT(*) AS n FROM feed_comments").get() as { n: number }).n).toBe(1);
+    expect((database.prepare("SELECT number FROM post_public_ids WHERE post_id = 'p1'").get() as { number: number }).number).toBe(1);
+    const sql = (database.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'feed_posts'").get() as { sql: string }).sql;
+    expect(sql).toContain(`BETWEEN 1 AND ${FEED_POST_BODY_MAX}`);
+    database.prepare("INSERT INTO feed_posts (id, user_id, body) VALUES (?, ?, ?)").run("long", "me", "x".repeat(FEED_POST_BODY_MAX));
+  });
 });
