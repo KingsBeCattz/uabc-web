@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Avatar, Breadcrumbs, Card, Input, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, RotateCcw, Search, Star } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
 import type { Professor, RankingSubject } from "@/lib/professors";
@@ -12,7 +12,7 @@ import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
 import { facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
-import { matchesTeacherQuery, teacherCluster } from "@/lib/teacher-names";
+import { createTeacherSeen, matchesTeacherQuery, sameTeacher, teacherCluster } from "@/lib/teacher-names";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -32,10 +32,13 @@ const publicProfessors = publicProfessorIndex.map((entry) => {
     courses,
   };
 });
-const publicCatalogKeys = new Set(publicProfessors.map((entry) => normalizedName(entry.catalog_key)));
 type BoardEntry = { professor: Professor; rating: number | null; count: number };
 type Board = { key: string; title: string; entries: BoardEntry[]; reviewedCount: number; score: number };
 const asProfessor = (entry: typeof publicProfessors[number]): Professor => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 });
+
+function teacherAlreadySeen(seen: ReturnType<typeof createTeacherSeen>, ...labels: string[]) {
+  return seen.checkAndAdd(...labels);
+}
 
 function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[], labels: {
   key: string; title: string;
@@ -44,17 +47,24 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
 }[], priorVotes = 5, limit = 7, includeEmpty = false): Board[] {
   const entryScore = (entry: BoardEntry) => entry.rating === null ? -1 : ratingScore([{ rating: entry.rating, count: entry.count }]);
   return labels.map(({ key, title, includes, includesLocal }) => {
-    const matchedProfiles = entries.filter(includes);
-    const publicKeys = new Set(matchedProfiles.flatMap((entry) => [teacherCluster(entry.catalog_key), teacherCluster(entry.name)]));
+    const profileSeen = createTeacherSeen();
+    const matchedProfiles = entries.filter(includes).filter((entry) => !teacherAlreadySeen(profileSeen, entry.catalog_key, entry.name));
+    const publicNames = matchedProfiles.flatMap((entry) => [entry.catalog_key, entry.name]);
     const matchedLocal = localEntries.filter(includesLocal);
-    const locallyRatedKeys = new Set(matchedLocal.filter((entry) => entry.rating !== null).map((entry) => teacherCluster(entry.professor.key)));
+    const locallyRated = matchedLocal.filter((entry) => entry.rating !== null);
     const all: BoardEntry[] = [
-      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(teacherCluster(entry.catalog_key)) && !locallyRatedKeys.has(teacherCluster(entry.name))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count })),
-      ...matchedLocal.filter((entry) => entry.rating !== null || !publicKeys.has(teacherCluster(entry.professor.key))),
+      ...matchedProfiles.filter((entry) => !locallyRated.some((item) => sameTeacher(item.professor.key, entry.catalog_key) || sameTeacher(item.professor.key, entry.name) || sameTeacher(item.professor.name, entry.name))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count })),
+      ...matchedLocal.filter((entry) => entry.rating !== null || !publicNames.some((name) => sameTeacher(entry.professor.key, name) || sameTeacher(entry.professor.name, name))),
     ];
-    all.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
-    const rated = all.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
-    return { key, title, entries: all.slice(0, limit), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
+    const unique: BoardEntry[] = [];
+    const uniqueSeen = createTeacherSeen();
+    for (const entry of all) {
+      if (teacherAlreadySeen(uniqueSeen, entry.professor.key, entry.professor.name)) continue;
+      unique.push(entry);
+    }
+    unique.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
+    const rated = unique.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
+    return { key, title, entries: unique.slice(0, limit), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
   }).filter((board) => includeEmpty || board.entries.length > 0).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
 }
 
@@ -95,13 +105,11 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
   const [selectedKey, setSelectedKey] = useState(routeProfessorKey ?? "");
-  const [detailMode, setDetailMode] = useState<"inline" | "fullscreen" | null>(routeProfessorKey ? "fullscreen" : null);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (selectedKey === (routeProfessorKey ?? "")) return;
     setSelectedKey(routeProfessorKey ?? "");
-    setDetailMode(routeProfessorKey ? "fullscreen" : null);
   }, [routeProfessorKey]);
   const detailRef = useRef<HTMLDivElement>(null);
   const chipRail = useRef<HTMLDivElement>(null);
@@ -125,38 +133,42 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     }
     const reviewed = [...byProfessor].map(([key, score]) => ({ professor: professorByKey.get(key)!, rating: score.sum / score.count, count: score.count }))
       .sort((a, b) => b.rating - a.rating || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
-    const reviewedClusters = new Set(reviewed.map((entry) => teacherCluster(entry.professor.key)));
-    const external: BoardEntry[] = [];
-    const externalSeen = new Set<string>();
+    const external: { professor: Professor; rating: number; count: number }[] = [];
+    const externalSeen = createTeacherSeen();
+    for (const entry of reviewed) externalSeen.add(entry.professor.key);
     for (const entry of publicProfessors.filter((item) => item.campuses.includes(campus) && item.rating_count > 0)
       .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)) {
-      const cluster = teacherCluster(entry.catalog_key) || teacherCluster(entry.name);
-      if (reviewedClusters.has(cluster) || externalSeen.has(cluster)) continue;
+      if (teacherAlreadySeen(externalSeen, entry.catalog_key, entry.name)) continue;
       const local = localByCluster.get(teacherCluster(entry.catalog_key)) ?? localByCluster.get(teacherCluster(entry.name));
-      externalSeen.add(cluster);
       external.push({
         professor: local ? { ...local, name: entry.name, courses: entry.courses.length ? entry.courses : local.courses } : asProfessor(entry),
         rating: entry.rating,
         count: entry.rating_count,
       });
     }
-    const rankedClusters = new Set([...reviewed, ...external].map((entry) => teacherCluster(entry.professor.key)));
-    const unreviewed = professors.filter((professor) => !rankedClusters.has(teacherCluster(professor.key)) && professor.locations?.some((location) => location.campus === campus))
-      .sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name, "es"))
-      .map((professor) => ({ professor, rating: null, count: 0 }));
     const ranked = [...reviewed, ...external].sort((a, b) => ((b.rating * b.count + 17.5) / (b.count + 5)) - ((a.rating * a.count + 17.5) / (a.count + 5)) || b.count - a.count);
-    return { campus, entries: [...ranked, ...unreviewed].slice(0, 7), reviewedCount: ranked.length };
+    const previewSeen = createTeacherSeen();
+    for (const entry of ranked) previewSeen.add(entry.professor.key);
+    const unreviewed = professors.filter((professor) => professor.locations?.some((location) => location.campus === campus) && !teacherAlreadySeen(previewSeen, professor.key, professor.name))
+      .sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name, "es"))
+      .slice(0, 7)
+      .map((professor) => ({ professor, rating: null as number | null, count: 0 }));
+    return { campus, ranked, preview: [...ranked, ...unreviewed].slice(0, 7), reviewedCount: ranked.length };
   }), [reviews, professorByKey, localByName, localByCluster, professors]);
-  const currentPositions = useMemo(() => Object.fromEntries(leaders.flatMap(({ campus, entries }) => entries.map(({ professor }, index) => [`${campus}:${professor.key}`, index + 1]))), [leaders]);
+  const currentPositions = useMemo(() => Object.fromEntries(leaders.flatMap(({ campus, preview }) => preview.map(({ professor }, index) => [`${campus}:${professor.key}`, index + 1]))), [leaders]);
   useEffect(() => {
     const saved = window.localStorage.getItem("uabc-professor-ranks");
     if (saved) { try { setPreviousPositions(JSON.parse(saved)); } catch { /* Old ranking snapshot is ignored. */ } }
     window.localStorage.setItem("uabc-professor-ranks", JSON.stringify(currentPositions));
   }, [currentPositions]);
-  const publicClusters = useMemo(() => new Set(publicProfessors.flatMap((entry) => [teacherCluster(entry.catalog_key), teacherCluster(entry.name)])), []);
-  const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...professors.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)) && !publicClusters.has(teacherCluster(professor.key)))]
-    .filter((professor) => matchesTeacherQuery(professor.name, professor.courses, query.trim())).slice(0, 12) : [], [professors, publicClusters, query]);
-  const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
+  const selectedPublic = useMemo(() => {
+    if (!selectedKey) return;
+    const selected = professorByKey.get(selectedKey);
+    return publicProfessors.find((entry) => entry.key === selectedKey
+      || sameTeacher(entry.name, selected?.name ?? selectedKey)
+      || sameTeacher(entry.catalog_key, selected?.key ?? selectedKey)
+      || sameTeacher(entry.catalog_key, selected?.name ?? selectedKey));
+  }, [selectedKey, professorByKey]);
   const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus)), [campus]);
   const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(
     [...entry.departments, ...(entry.school_names ?? [])],
@@ -232,9 +244,36 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     )[0]).filter(Boolean).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
   }, [rankingSubjects, facultyProfiles, facultyLocalEntries, facultyProfileCourses, campus, faculty]);
   const visibleFacultyBoards = facultyBoardsToShow(facultyBoards, campus, viewerFaculty);
-  const boards: Board[] = !campus ? leaders.map(({ campus: name, entries, reviewedCount }) => ({ key: name, title: name, entries, reviewedCount, score: 0 }))
+  const campusBoards: Board[] = leaders.map(({ campus: name, ranked, preview, reviewedCount }) => {
+    if (!query.trim()) return { key: name, title: name, entries: preview, reviewedCount, score: 0 };
+    const seen = createTeacherSeen();
+    const matches: BoardEntry[] = [];
+    for (const entry of ranked) {
+      if (!matchesTeacherQuery(entry.professor.name, entry.professor.courses, query)) continue;
+      if (teacherAlreadySeen(seen, entry.professor.key, entry.professor.name)) continue;
+      matches.push(entry);
+    }
+    for (const professor of professors) {
+      if (!professor.locations?.some((location) => location.campus === name)) continue;
+      if (!matchesTeacherQuery(professor.name, professor.courses, query)) continue;
+      if (teacherAlreadySeen(seen, professor.key, professor.name)) continue;
+      matches.push({ professor, rating: null, count: 0 });
+    }
+    for (const entry of publicProfessors) {
+      if (!entry.campuses.includes(name)) continue;
+      if (!matchesTeacherQuery(entry.name, entry.courses, query) && !matchesTeacherQuery(entry.catalog_key, entry.courses, query)) continue;
+      if (teacherAlreadySeen(seen, entry.catalog_key, entry.name)) continue;
+      matches.push({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count });
+    }
+    return { key: name, title: name, entries: matches.slice(0, 24), reviewedCount, score: 0 };
+  });
+  const boards: Board[] = !campus
+    ? campusBoards.filter((board) => !query.trim() || board.entries.length > 0)
     : !faculty ? visibleFacultyBoards : !subject ? subjectBoards : subjectBoards.filter((board) => board.key === subject);
-  const heading = !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
+  const showSearch = !campus && !selectedKey;
+  const heading = selectedKey
+    ? (selectedPublic?.name ?? professorByKey.get(selectedKey)?.name ?? "Profesor")
+    : !campus ? "Ranking por campus" : !faculty ? `Facultades en ${campus}` : !subject ? `Materias en ${faculty}` : subjectBoards.find((board) => board.key === subject)?.title ?? "Materia";
   const phase = !campus ? 0 : !faculty ? 1 : !subject ? 2 : 3;
   const phaseLabel = ["Campus", "Facultad", "Materia"][phase];
   const phaseOptions = phase === 0 ? campuses.map((name) => ({ key: name, title: name })) : phase === 1 ? facultyBoardsToShow(facultyBoards, campus, viewerFaculty) : phase === 2 ? subjectBoards : [];
@@ -300,7 +339,6 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
 
   function clearProfessorSelection() {
     setSelectedKey("");
-    setDetailMode(null);
     onProfessorSelection?.(null);
   }
 
@@ -326,34 +364,19 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     setFaculty(""); setSubject(""); clearProfessorSelection(); setQuery("");
   }
 
-  function selectProfessor(professor: Professor, mode: "inline" | "fullscreen") {
+  function selectProfessor(professor: Professor) {
     setSelectedKey(professor.key);
-    setDetailMode(mode);
     onProfessorSelection?.(professor.key);
     setQuery(professor.name);
-    setFocused(false);
   }
 
   useEffect(() => {
-    if (!selectedKey || detailMode !== "inline") return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!selectedKey) return;
     const frame = window.requestAnimationFrame(() => {
       detailRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [selectedKey, detailMode]);
-
-  useEffect(() => {
-    if (detailMode !== "fullscreen") return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") clearProfessorSelection(); };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [detailMode]);
+  }, [selectedKey, reduceMotion]);
 
   return <div className="dashboard-ranking">
     <div className="dashboard-ranking-heading"><Typography type="h2">{heading}</Typography></div>
@@ -364,12 +387,12 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
           {phase >= 1 && <Breadcrumbs.Item onPress={returnToFaculty}>{faculty || "Facultad"}</Breadcrumbs.Item>}
           {phase >= 2 && <Breadcrumbs.Item>{subject ? subjectBoards.find((board) => board.key === subject)?.title : "Materia"}</Breadcrumbs.Item>}
         </Breadcrumbs>
-        {phase > 0 && <div className="dashboard-ranking-navigation">
-          <button type="button" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" /> Volver a {phase === 1 ? "campus" : phase === 2 ? "facultades" : "materias"}</button>
-          <button type="button" onClick={resetRanking}><RotateCcw size={16} aria-hidden="true" /> Ver todos los campus</button>
+        {(phase > 0 || selectedKey) && <div className="dashboard-ranking-navigation">
+          {selectedKey ? <button type="button" onClick={clearProfessorSelection}><ArrowLeft size={16} aria-hidden="true" /> Volver al ranking</button> : <button type="button" onClick={goBack}><ArrowLeft size={16} aria-hidden="true" /> Volver a {phase === 1 ? "campus" : phase === 2 ? "facultades" : "materias"}</button>}
+          {phase > 0 && <button type="button" onClick={resetRanking}><RotateCcw size={16} aria-hidden="true" /> Ver todos los campus</button>}
         </div>}
       </div>
-      {phase < 3 && <div key={phase} className="dashboard-ranking-facet-row" data-phase={phase}>
+      {phase < 3 && !selectedKey && <div key={phase} className="dashboard-ranking-facet-row" data-phase={phase}>
         <span className="dashboard-ranking-facet-label">{phaseLabel}</span>
         <div className="dashboard-ranking-chip-viewport" data-fade-left={chipFade.left} data-fade-right={chipFade.right}>
           <div ref={chipRail} className="dashboard-ranking-chips" data-dragging={draggingChips} onPointerDown={startChipDrag} onPointerMove={moveChipDrag} onPointerUp={endChipDrag} onPointerCancel={endChipDrag} onClickCapture={stopDraggedChipClick} onScroll={() => {
@@ -379,9 +402,17 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
             {phaseOptions.map((option) => <button type="button" key={option.key} title={option.title} onClick={() => choosePhaseOption(option.key)}><span>{option.title}</span><ChevronRight size={14} aria-hidden="true" /></button>)}
           </div>
         </div>
+        <AnimatePresence initial={false}>
+          {showSearch && <motion.div key="ranking-search" className="dashboard-ranking-search-slot" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
+            <div className="dashboard-ranking-search"><Search size={16} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Buscar profesor" value={query} onChange={(event) => setQuery(event.target.value)} data-cuelume-type="" /></div>
+          </motion.div>}
+        </AnimatePresence>
       </div>}
     </div>
-    <AnimatePresence mode="wait" initial={false}><motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
+    <AnimatePresence mode="wait" initial={false}>
+      {selectedKey ? <motion.div key={`profile:${selectedKey}`} className="dashboard-ranking-detail" ref={detailRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
+        <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
+      </motion.div> : <motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
       {boards.map(({ key, title, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={key}>
         <div className="dashboard-ranking-card-header"><Typography type="h3">{title}</Typography><span aria-label={`${reviewedCount} docentes calificados`}>{reviewedCount}</span></div>
         <ScrollShadow className="dashboard-ranking-scroll" size={16}>
@@ -389,38 +420,24 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
             {entries.map(({ professor, rating, count }, index) => {
               const previous = previousPositions[`${key}:${professor.key}`];
               const movement = !campus && previous && previous !== index + 1 && rating !== null ? previous - (index + 1) : 0;
-              return <ListBox.Item id={`${key}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" data-selected={selectedKey === professor.key || undefined} onAction={() => selectProfessor(professor, "inline")}>
+              return <ListBox.Item id={`${key}-${professor.key}`} textValue={professor.name} key={professor.key} className="dashboard-ranking-row" data-selected={selectedKey === professor.key || undefined} onAction={() => selectProfessor(professor)}>
               <span className="dashboard-ranking-place" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
               <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(professor.name)} alt="" /><Avatar.Fallback>{professor.name.slice(0, 1)}</Avatar.Fallback></Avatar>
               <span className="dashboard-ranking-name">{professor.name}<span className="dashboard-ranking-stars" aria-label={rating === null ? "Sin calificación" : `${rating.toFixed(1)} de 5, ${count} valoraciones${professor.key.startsWith("misprofesores:") ? " en MisProfesores" : " en UABC.app"}`}>{Array.from({ length: 5 }, (_, star) => <Star key={star} size={12} fill={rating !== null && star < Math.round(rating) ? "currentColor" : "none"} />)}{rating !== null && <small>{rating.toFixed(1)}</small>}</span></span>
               <span className="dashboard-ranking-movement" data-direction={movement > 0 ? "up" : movement < 0 ? "down" : undefined} aria-label={movement > 0 ? `Subió ${movement} puestos` : movement < 0 ? `Bajó ${-movement} puestos` : "Sin cambio registrado"}>{movement > 0 ? <><ArrowUp size={14} />{movement}</> : movement < 0 ? <><ArrowDown size={14} />{-movement}</> : "—"}</span>
             </ListBox.Item>;
             })}
-          </ListBox> : <p className="dashboard-ranking-empty">Aún no hay valoraciones.{phase >= 1 && !facultyHasLocalTeachers ? " La cobertura de horarios locales es limitada; prueba buscar por nombre abajo." : ""}</p>}
+          </ListBox> : <p className="dashboard-ranking-empty">Aún no hay valoraciones.{phase >= 1 && !facultyHasLocalTeachers ? " La cobertura de horarios locales es limitada." : ""}</p>}
         </ScrollShadow>
       </Card>)}
-      {!boards.length && <p className="dashboard-ranking-empty">{phase >= 2
+      {!boards.length && <p className="dashboard-ranking-empty">{query.trim() && !campus
+        ? "No encontramos profesores con esa búsqueda."
+        : phase >= 2
         ? (facultyHasLocalTeachers
           ? "Aún no hay materias registradas para esta facultad."
-          : "Aún no hay docentes con horario local en esta facultad. Busca por nombre abajo; la cobertura de Valle/Salud todavía es limitada.")
+          : "Aún no hay docentes con horario local en esta facultad.")
         : "Aún no hay valoraciones para esta selección."}</p>}
-    </motion.div></AnimatePresence>
-    <div className="dashboard-ranking-search-area">
-      <Typography type="h3">Buscar profesor</Typography>
-      <div className="dashboard-ranking-search"><Search size={18} aria-hidden="true" /><Input aria-label="Buscar profesor o materia" placeholder="Nombre del profesor o materia" value={query} onChange={(event) => { setQuery(event.target.value); clearProfessorSelection(); }} onFocus={() => setFocused(true)} onBlur={() => window.setTimeout(() => setFocused(false), 150)} data-cuelume-type="" /></div>
-      {focused && query.trim() && <div className="dashboard-ranking-suggestions" role="listbox" aria-label="Sugerencias de profesores">
-        {suggestions.length ? suggestions.map((professor) => <button key={professor.key} type="button" role="option" aria-selected={false} onMouseDown={(event) => event.preventDefault()} onClick={() => selectProfessor(professor, "fullscreen")}>{professor.name}<small>{professor.courses[0]}</small></button>) : <p>No encontramos profesores.</p>}
-      </div>}
-    </div>
-    {selectedKey && detailMode === "inline" && <div className="dashboard-ranking-detail" ref={detailRef}>
-      <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
-    </div>}
-    {selectedKey && detailMode === "fullscreen" && <div className="professor-detail-fullscreen" role="dialog" aria-modal="true" aria-label={`Perfil de ${selectedPublic?.name ?? professorByKey.get(selectedKey)?.name ?? "profesor"}`}>
-      <div className="professor-detail-fullscreen-backdrop" onClick={clearProfessorSelection} aria-hidden="true" />
-      <div className="professor-detail-fullscreen-panel">
-        <button type="button" className="professor-detail-fullscreen-close" aria-label="Cerrar perfil" onClick={clearProfessorSelection}><X size={20} strokeWidth={1.8} aria-hidden="true" /></button>
-        <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
-      </div>
-    </div>}
+    </motion.div>}
+    </AnimatePresence>
   </div>;
 }

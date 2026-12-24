@@ -1,6 +1,6 @@
 import rawIndex from "@/data/misprofesores-uabc-index.json";
 import { inferredCampuses } from "./ranking-facets";
-import { cleanTeacherName } from "./teacher-names";
+import { cleanTeacherName, preferGivenNameFirst } from "./teacher-names";
 
 function identity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
@@ -11,7 +11,7 @@ function withInferredCampuses(profile: (typeof rawIndex)[number]) {
     ...profile.campuses,
     ...inferredCampuses([...profile.departments, ...(profile.school_names ?? [])]),
   ])].sort((left, right) => left.localeCompare(right, "es"));
-  const name = cleanTeacherName(profile.name) || profile.name;
+  const name = preferGivenNameFirst(cleanTeacherName(profile.name) || profile.name, profile.catalog_key);
   const catalog_key = cleanTeacherName(profile.catalog_key) || profile.catalog_key;
   return { ...profile, name, catalog_key, campuses };
 }

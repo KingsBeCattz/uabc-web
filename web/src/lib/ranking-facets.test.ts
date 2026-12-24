@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facultyNamesForProfile, facultyNamesWithSchedule, inferredCampuses, matchesPdfCourse, pdfCourseKey, pdfCourseName, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "./ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, filterRankingBoards, inferredCampuses, matchesPdfCourse, pdfCourseKey, pdfCourseName, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
 import { matchesTeacherQuery, sameTeacher, teacherCluster, teacherIdentity } from "./teacher-names";
@@ -174,6 +174,33 @@ describe("ranking facets", () => {
     expect(artsMexicali.some((subject) => subject.key === pdfCourseKey("Fundamentos de Dibujo") || subject.key === pdfCourseKey("Fundamentos del Dibujo"))).toBe(true);
     const idiomas = rankingSubjects.filter((subject) => subject.campus === "Tijuana" && subject.faculty === "Facultad de Idiomas");
     expect(idiomas.length).toBeGreaterThan(20);
+  });
+
+  it("filters campus boards live by the professor search query", () => {
+    const boards = [
+      {
+        key: "Tijuana",
+        title: "Tijuana",
+        entries: [
+          { professor: { name: "Julian Aguilar Duque", courses: ["Estadística"] } },
+          { professor: { name: "Ana Perez", courses: ["Cálculo"] } },
+        ],
+      },
+      {
+        key: "Mexicali",
+        title: "Mexicali",
+        entries: [{ professor: { name: "Juliana Lopez", courses: ["Lingüística"] } }],
+      },
+      {
+        key: "Ensenada",
+        title: "Ensenada",
+        entries: [{ professor: { name: "Carlos Garcia", courses: ["Derecho"] } }],
+      },
+    ];
+    const filtered = filterRankingBoards(boards, "julian");
+    expect(filtered.map((board) => board.key)).toEqual(["Tijuana", "Mexicali"]);
+    expect(filtered[0]?.entries.map((entry) => entry.professor.name)).toEqual(["Julian Aguilar Duque"]);
+    expect(filterRankingBoards(boards, "").length).toBe(3);
   });
 
   it("does not list the same teacher twice and title-cases names and courses", () => {

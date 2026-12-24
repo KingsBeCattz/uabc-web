@@ -1,4 +1,5 @@
 import { academicOptions } from "./academic-offer";
+import { matchesTeacherQuery } from "./teacher-names";
 
 export function rankingIdentity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
@@ -356,4 +357,15 @@ export function ratingScore(entries: { rating: number; count: number }[], priorV
   const votes = entries.reduce((sum, entry) => sum + entry.count, 0);
   const sum = entries.reduce((total, entry) => total + entry.rating * entry.count, 0);
   return (sum + 3.5 * priorVotes) / (votes + priorVotes);
+}
+
+export function filterRankingBoards<T extends { entries: { professor: { name: string; courses: string[] } }[] }>(boards: T[], query: string): T[] {
+  const needle = query.trim();
+  if (!needle) return boards;
+  return boards
+    .map((board) => ({
+      ...board,
+      entries: board.entries.filter((entry) => matchesTeacherQuery(entry.professor.name, entry.professor.courses, needle)),
+    }))
+    .filter((board) => board.entries.length > 0);
 }

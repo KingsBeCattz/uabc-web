@@ -3,7 +3,7 @@ import historical from "@/data/ranking-history.json";
 import rawCatalog from "@/data/oferta-2027-1.json";
 import { importedPrograms } from "./faculty-catalog";
 import { publicProfessorIndex } from "./public-professors";
-import { professors, rankingProfessors, rankingSubjects } from "./professors";
+import { professors, rankingProfessorFor, rankingProfessors, rankingSubjects } from "./professors";
 import { facultyNamesForProfile, pdfCourseKey, profileFacultyLabels } from "./ranking-facets";
 import { cleanTeacherName, teacherCluster } from "./teacher-names";
 
@@ -24,7 +24,7 @@ describe("ranking source coverage", () => {
     ];
     const named = [...current, ...historical.map((row) => ({ campus: row.campus, faculty: row.faculty, teacher: cleanTeacherName(row.teacher), subject: row.subject }))]
       .filter((row) => row.teacher.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE|VACANTE)$/i.test(row.teacher.trim()));
-    const missing = named.filter((row) => !professorByCluster.get(teacherCluster(row.teacher))?.locations?.some((location) =>
+    const missing = named.filter((row) => !(rankingProfessorFor(row.teacher) ?? professorByCluster.get(teacherCluster(row.teacher)))?.locations?.some((location) =>
       location.campus === row.campus && location.faculty === row.faculty && location.courses.some((course) => pdfCourseKey(course) === pdfCourseKey(row.subject))));
     expect(missing).toEqual([]);
     expect(professors.length).toBeGreaterThan(0);

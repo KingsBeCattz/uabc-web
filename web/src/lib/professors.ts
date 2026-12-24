@@ -5,7 +5,7 @@ import historicalCatalog from "@/data/ranking-history.json";
 import reportedCatalog from "@/data/reported-professors.json";
 import { type Offering } from "@/lib/scheduler";
 import { importedPrograms } from "@/lib/faculty-catalog";
-import { cleanTeacherName, teacherCluster, teacherIdentity } from "@/lib/teacher-names";
+import { cleanTeacherName, preferGivenNameFirst, properName, sameTeacher, teacherCluster, teacherIdentity, teacherTokens } from "@/lib/teacher-names";
 import { canonicalPublicProfessorKey, publicProfessorIndex } from "@/lib/public-professors";
 import { officialCourseTitle, rankingCourseTitles } from "@/lib/professor-courses";
 import { profileFacultyLabels, pdfCourseKey, pdfCourseName } from "@/lib/ranking-facets";
@@ -22,10 +22,6 @@ export type Professor = {
 };
 
 export type RankingSubject = { campus: string; faculty: string; key: string; name: string };
-
-function properName(value: string) {
-  return value.toLocaleLowerCase("es-MX").replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-MX"));
-}
 
 const grouped = new Map<string, { key: string; careers: Set<string>; courses: Set<string>; groups: Set<string>; locationCourses: Map<string, Set<string>> }>();
 const sourcedOfferings = [
@@ -68,7 +64,7 @@ for (const { offering, campus, faculty, career } of sourcedOfferings) {
 
 export const professors: Professor[] = [...grouped.values()].map((data) => ({
   key: data.key,
-  name: properName(data.key),
+  name: preferGivenNameFirst(data.key),
   careers: [...data.careers].sort((a, b) => a.localeCompare(b, "es")),
   courses: [...data.courses].sort((a, b) => a.localeCompare(b, "es")),
   groups: data.groups.size,
@@ -133,7 +129,7 @@ function attachRankingCourse(professor: Professor, campus: string, faculty: stri
 function polishProfessor(professor: Professor): Professor {
   return {
     ...professor,
-    name: properName(professor.name),
+    name: preferGivenNameFirst(professor.name, professor.key),
     courses: uniqueLabeled(professor.courses.map((course) => officialCourseTitle(course) || course)),
     locations: (professor.locations ?? []).map((location) => ({
       ...location,
@@ -144,47 +140,89 @@ function polishProfessor(professor: Professor): Professor {
 
 // Historical, reported, and public catalog rows stay in the ranking even without a 2027-1 timetable.
 const rankingByCluster = new Map<string, Professor>();
+const clustersByToken = new Map<string, Set<string>>();
 function cloneProfessor(professor: Professor): Professor {
   return { ...professor, courses: [...professor.courses], locations: professor.locations?.map((location) => ({ ...location, courses: [...location.courses] })) ?? [] };
 }
-for (const professor of professors) {
-  const cluster = teacherCluster(professor.key);
-  const existing = rankingByCluster.get(cluster);
-  if (!existing) {
-    rankingByCluster.set(cluster, cloneProfessor(professor));
-    continue;
+function rememberCluster(label: string, professor: Professor) {
+  const cluster = teacherCluster(label);
+  rankingByCluster.set(cluster, professor);
+  for (const token of new Set(teacherTokens(label))) {
+    const set = clustersByToken.get(token) ?? new Set();
+    set.add(cluster);
+    clustersByToken.set(token, set);
   }
-  existing.groups += professor.groups;
-  existing.name = pickDisplayName(existing.name, professor.name);
-  for (const career of professor.careers) if (!existing.careers.includes(career)) existing.careers.push(career);
-  for (const location of professor.locations ?? []) {
+  return cluster;
+}
+function findRankingCluster(labels: string[]) {
+  for (const label of labels) {
+    if (!label) continue;
+    const exact = teacherCluster(label);
+    if (rankingByCluster.has(exact)) return exact;
+  }
+  for (const label of labels) {
+    if (!label) continue;
+    const tokens = [...new Set(teacherTokens(label))];
+    if (tokens.length < 3) continue;
+    const counts = new Map<string, number>();
+    for (const token of tokens) {
+      for (const cluster of clustersByToken.get(token) ?? []) counts.set(cluster, (counts.get(cluster) ?? 0) + 1);
+    }
+    for (const [cluster, count] of counts) {
+      if (count < 3) continue;
+      const professor = rankingByCluster.get(cluster);
+      if (professor && (sameTeacher(label, professor.key) || sameTeacher(label, professor.name))) return cluster;
+    }
+  }
+}
+function aliasClusters(labels: string[], professor: Professor) {
+  for (const label of labels) if (label) rememberCluster(label, professor);
+}
+function mergeProfessor(existing: Professor, incoming: Professor) {
+  existing.groups += incoming.groups;
+  existing.name = pickDisplayName(existing.name, incoming.name);
+  if (incoming.key.length > existing.key.length) existing.key = incoming.key;
+  for (const career of incoming.careers) if (!existing.careers.includes(career)) existing.careers.push(career);
+  for (const location of incoming.locations ?? []) {
     for (const course of location.courses) attachRankingCourse(existing, location.campus, location.faculty, course, true);
   }
 }
-function rankingEntry(labels: string[], fallbackKey: string) {
-  for (const label of labels) {
-    const cluster = teacherCluster(label);
-    if (cluster && rankingByCluster.has(cluster)) return { cluster, professor: rankingByCluster.get(cluster)! };
+for (const professor of professors) {
+  const compatible = findRankingCluster([professor.key, professor.name]);
+  if (!compatible) {
+    rememberCluster(professor.key, cloneProfessor(professor));
+    continue;
   }
-  const cluster = teacherCluster(fallbackKey);
-  const professor = rankingByCluster.get(cluster) ?? {
+  const existing = rankingByCluster.get(compatible)!;
+  aliasClusters([professor.key, professor.name], existing);
+  mergeProfessor(existing, professor);
+}
+function rankingEntry(labels: string[], fallbackKey: string) {
+  const found = findRankingCluster(labels);
+  if (found) {
+    const professor = rankingByCluster.get(found)!;
+    aliasClusters(labels, professor);
+    return { cluster: found, professor };
+  }
+  const professor = {
     key: fallbackKey, name: properName(fallbackKey), careers: [], courses: [], groups: 0, locations: [],
   };
+  const cluster = rememberCluster(fallbackKey, professor);
+  aliasClusters(labels, professor);
   return { cluster, professor };
 }
 for (const row of [...historicalCatalog, ...reportedCatalog]) {
   const teacher = cleanTeacherName(row.teacher);
   if (!teacher) continue;
-  const { cluster, professor } = rankingEntry([teacher], teacher);
+  const { professor } = rankingEntry([teacher], teacher);
   attachRankingCourse(professor, row.campus, row.faculty, row.subject, true);
-  rankingByCluster.set(cluster, professor);
 }
 for (const profile of publicProfessorIndex) {
   const name = cleanTeacherName(profile.name);
   const catalogKey = cleanTeacherName(profile.catalog_key);
   if (!name && !catalogKey) continue;
   const labels = [catalogKey, name].filter(Boolean);
-  const { cluster, professor } = rankingEntry(labels, catalogKey || name);
+  const { professor } = rankingEntry(labels, catalogKey || name);
   professor.name = pickDisplayName(professor.name, name || properName(catalogKey));
   const subjects = profile.subjects.map((subject) => subject.name).filter(Boolean);
   for (const campus of profile.campuses) {
@@ -196,7 +234,6 @@ for (const profile of publicProfessorIndex) {
       }
     }
   }
-  rankingByCluster.set(cluster, professor);
 }
 for (const option of academicOptions) {
   for (const title of curriculumTitlesForOption(option)) {
@@ -204,10 +241,17 @@ for (const option of academicOptions) {
   }
 }
 export const rankingSubjects = [...pdfSubjects.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
-export const rankingProfessors: Professor[] = [...rankingByCluster.values()].map(polishProfessor).sort((a, b) => a.name.localeCompare(b.name, "es"));
+const rankingOriginals = [...new Set(rankingByCluster.values())];
+const polishedOf = new Map(rankingOriginals.map((professor) => [professor, polishProfessor(professor)] as const));
+export const rankingProfessors: Professor[] = [...polishedOf.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+const polishedByCluster = new Map([...rankingByCluster].map(([cluster, original]) => [cluster, polishedOf.get(original)!]));
+export function rankingProfessorFor(label: string) {
+  return polishedByCluster.get(teacherCluster(label));
+}
 
 export const professorKeys = new Set(rankingProfessors.map((professor) => professor.key));
-const canonicalKeys = new Map([...rankingByCluster].map(([, professor]) => [teacherCluster(professor.key), professor.key]));
+const canonicalKeys = new Map([...rankingByCluster].map(([cluster, professor]) => [cluster, professor.key]));
 export function canonicalProfessorKey(key: string) {
-  return key.startsWith("misprofesores:") ? canonicalPublicProfessorKey(key) : canonicalKeys.get(teacherCluster(key)) ?? key;
+  if (key.startsWith("misprofesores:")) return canonicalPublicProfessorKey(key);
+  return canonicalKeys.get(teacherCluster(key)) ?? rankingProfessorFor(key)?.key ?? key;
 }
