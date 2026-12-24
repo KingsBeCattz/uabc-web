@@ -280,52 +280,9 @@ export type RestaurantReview = {
   own?: boolean;
 };
 
-const REVIEW_AUTHORS = [
-  "Mariana Soto", "Diego Peña", "Andrea Valdez", "Luis Cárdenas", "Sofía Navarro", "Pablo Méndez",
-  "Valeria Ortiz", "Bruno Ibarra", "Camila Reyes", "Hugo Salinas", "Fernanda Gil", "Iván Rocha",
-];
-
-const REVIEW_NOTES = [
-  "Pedí lo de siempre después de clase y salió caliente, sin tanta espera.",
-  "Sirven bien la porción. El precio se siente justo para estar a una cuadra.",
-  "Fui con compañeros de la facultad. La salsa pica de verdad y el lugar se llena a las 2.",
-  "Buena opción cuando se hace tarde en el laboratorio. No es fino, pero llena.",
-  "El agua del día está rica y no endulzan de más. Volvería entre clases.",
-  "Hay fila cerca del mediodía. Vale la pena si no traes prisa para el siguiente bloque.",
-  "Pedí para llevar rumbo a la biblioteca. Llegó bien cerrado y todavía tibio.",
-  "El sabor está casero. Gasté poco más de lo que pensaba, pero repetiría el plato.",
-  "Cerca del campus y rápido. Ideal cuando solo hay una hora libre.",
-  "La atención es de barrio. Pregunté por el más pedido y no me equivoqué.",
-];
-
-function reviewSeed(value: string) {
-  let n = 2166136261;
-  for (let i = 0; i < value.length; i += 1) n = Math.imul(n ^ value.charCodeAt(i), 16777619);
-  return n >>> 0;
-}
-
 export function typicalSpend(place: CampusRestaurant) {
   const band = priceBand(place).length;
   return band === 1 ? 45 : band === 2 ? 90 : 140;
-}
-
-export function sampleReviewsFor(place: CampusRestaurant): RestaurantReview[] {
-  const seed = reviewSeed(place.id);
-  const mid = typicalSpend(place);
-  const base = place.rating > 0 ? Math.round(place.rating) : 4;
-  return Array.from({ length: 6 }, (_, index) => {
-    const n = reviewSeed(`${place.id}:${index}:${seed}`);
-    const rating = Math.min(5, Math.max(3, base + (n % 3) - 1));
-    const spent = mid - 20 + (n % 5) * 10;
-    return {
-      id: `${place.id}-review-${index}`,
-      restaurantId: place.id,
-      author: REVIEW_AUTHORS[(seed + index * 3) % REVIEW_AUTHORS.length],
-      rating,
-      text: REVIEW_NOTES[(seed + index * 5) % REVIEW_NOTES.length],
-      spent: `$${spent}`,
-    };
-  });
 }
 
 export function restaurantMapSrc(restaurant: CampusRestaurant) {

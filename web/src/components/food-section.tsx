@@ -8,7 +8,6 @@ import {
   bestRatedNearby,
   nearbyRestaurants,
   priceBand,
-  sampleReviewsFor,
   typicalSpend,
   walkMinutesBetween,
   type CampusRestaurant,
@@ -80,10 +79,13 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const [draftRating, setDraftRating] = useState(0);
   const [draftText, setDraftText] = useState("");
   const [draftSpent, setDraftSpent] = useState(() => String(typicalSpend(selected)));
-  const reviews = useMemo(() => {
-    const mine = ownReviews.filter((review) => review.restaurantId === selected.id);
-    return [...mine, ...sampleReviewsFor(selected)];
-  }, [ownReviews, selected]);
+  const reviews = useMemo(
+    () => ownReviews.filter((review) => review.restaurantId === selected.id),
+    [ownReviews, selected.id],
+  );
+  const reviewAverage = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
 
   useEffect(() => {
     setSelectedId(bestRatedNearby(site).id);
@@ -177,11 +179,10 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
           <p className="restaurants-bento-hours">{selected.hours}</p>
         </div>
         <div className="restaurants-reviews">
-          <p className="restaurants-reviews-head">
-            {selected.rating > 0
-              ? <><Star size={14} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews + ownReviews.filter((review) => review.restaurantId === selected.id).length} reseñas</span></>
-              : <span>Reseñas de estudiantes</span>}
-          </p>
+          {reviews.length > 0 && <p className="restaurants-reviews-head">
+            <Star size={14} strokeWidth={1.8} aria-hidden="true" />
+            <span>{reviewAverage.toFixed(1)} · {reviews.length} {reviews.length === 1 ? "reseña" : "reseñas"}</span>
+          </p>}
           <AnimatePresence initial={false} mode="wait">
             {writing ? <motion.form key="form" className="restaurants-review-form" {...fade} onSubmit={(event) => { event.preventDefault(); publishReview(); }}>
               <ol className="review-steps" aria-label="Progreso de tu reseña">{REVIEW_STEPS.map((label, index) => <li key={label} aria-current={reviewStep === index ? "step" : undefined} data-complete={reviewStep > index}><span>{index + 1}</span>{label}</li>)}</ol>
@@ -224,24 +225,31 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
                 </div>
               </div>
             </motion.form> : <motion.div key={`list-${selected.id}`} className="restaurants-review-feed" {...fade}>
-              <ul className="restaurants-review-list">
-                <AnimatePresence initial={false}>
-                  {reviews.map((review, index) => <motion.li key={review.id} initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }} transition={{ duration, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.04, ease }}>
-                    <article className="restaurants-review">
-                      <span className="restaurants-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span>
-                      <span>
-                        <strong>{review.author}{review.own ? " · tú" : ""}</strong>
-                        <small>{review.text}</small>
-                      </span>
-                      <em>
-                        <StarRow rating={review.rating} />
-                        <small>{review.spent}</small>
-                      </em>
-                    </article>
-                  </motion.li>)}
-                </AnimatePresence>
-              </ul>
-              <button type="button" className="restaurants-review-write" onClick={startReview}>Escribir reseña</button>
+              {reviews.length ? <>
+                <ul className="restaurants-review-list">
+                  <AnimatePresence initial={false}>
+                    {reviews.map((review, index) => <motion.li key={review.id} initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }} transition={{ duration, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.04, ease }}>
+                      <article className="restaurants-review">
+                        <span className="restaurants-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span>
+                        <span>
+                          <strong>{review.author}{review.own ? " · tú" : ""}</strong>
+                          <small>{review.text}</small>
+                        </span>
+                        <em>
+                          <StarRow rating={review.rating} />
+                          <small>{review.spent}</small>
+                        </em>
+                      </article>
+                    </motion.li>)}
+                  </AnimatePresence>
+                </ul>
+                <button type="button" className="restaurants-review-write" onClick={startReview}>Escribir reseña</button>
+              </> : <div className="restaurants-reviews-empty">
+                <span className="restaurants-reviews-empty-icon"><Star size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+                <h3>Aún no hay reseñas</h3>
+                <p>Sé el primero en contar cómo estuvo este lugar</p>
+                <button type="button" className="restaurants-review-write" onClick={startReview}>Escribir reseña</button>
+              </div>}
             </motion.div>}
           </AnimatePresence>
         </div>

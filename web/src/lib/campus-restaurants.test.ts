@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { academicOptions } from "@/lib/academic-offer";
-import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, restaurantMapSrc, sampleReviewsFor } from "@/data/campus-restaurants";
+import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, restaurantMapSrc } from "@/data/campus-restaurants";
 import { campusOutlineFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 
 describe("campus restaurants", () => {
@@ -23,20 +23,6 @@ describe("campus restaurants", () => {
     const best = bestRatedNearby(defaultFacultySite);
     expect(best.rating).toBe(Math.max(...nearby.map((place) => place.rating)));
     expect(priceBand(best)).toMatch(/^\$+$/);
-  });
-
-  it("builds student reviews with stars, text and spend", () => {
-    const place = campusRestaurants.find((item) => item.id === "cenaduria-mxl") ?? campusRestaurants[0];
-    const reviews = sampleReviewsFor(place);
-    expect(reviews.length).toBe(6);
-    expect(new Set(reviews.map((review) => review.author)).size).toBeGreaterThan(3);
-    for (const review of reviews) {
-      expect(review.restaurantId).toBe(place.id);
-      expect(review.rating).toBeGreaterThanOrEqual(3);
-      expect(review.rating).toBeLessThanOrEqual(5);
-      expect(review.text.length).toBeGreaterThan(20);
-      expect(review.spent).toMatch(/^\$\d+$/);
-    }
   });
 });
 
