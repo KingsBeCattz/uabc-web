@@ -18,7 +18,7 @@ const CAMPUS_LABEL = "uabc-campus-label";
 function mapPadding() {
   return window.matchMedia("(max-width: 800px)").matches
     ? { top: 16, right: 16, bottom: 16, left: 16 }
-    : { top: 16, right: 40, bottom: 24, left: 448 };
+    : { top: 16, right: 40, bottom: 24, left: 496 };
 }
 
 type RestaurantsMapProps = {
@@ -163,6 +163,8 @@ export function RestaurantsMap({ precinct, places, selectedId, onSelect }: Resta
       map.touchZoomRotate.disableRotation();
       map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
 
+      let painted = false;
+
       function syncMarkers() {
         const next = stateRef.current;
         const keep = new Set(next.places.map((place) => place.id));
@@ -198,17 +200,28 @@ export function RestaurantsMap({ precinct, places, selectedId, onSelect }: Resta
         fitCampus(map, stateRef.current.precinct, duration);
       }
 
-      map.on("load", () => {
-        applyAmazonMapStyle(map);
+      function onReady() {
+        if (cancelled) return;
+        if (!painted) {
+          applyAmazonMapStyle(map);
+          painted = true;
+        }
         frame(0);
+      }
+
+      if (map.loaded() || map.isStyleLoaded()) onReady();
+      map.on("load", onReady);
+      map.on("idle", () => {
+        const missingCampus = !map.getLayer(CAMPUS_FILL);
+        const missingPins = stateRef.current.places.length > 0 && markersRef.current.size === 0;
+        if (missingCampus || missingPins) frame(0);
       });
       map.on("error", (event) => {
         console.error(event.error ?? event);
       });
       requestAnimationFrame(() => frame(0));
       resizeObserver = new ResizeObserver(() => {
-        map.resize();
-        map.setPadding(mapPadding());
+        frame(0);
       });
       resizeObserver.observe(root);
       mapRef.current = map;

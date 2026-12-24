@@ -393,8 +393,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-content:has(.restaurants-view) { width: calc(100% - 48px); }
 .dashboard-shell:has(.restaurants-view) > .dashboard-content { width: calc(100% - 360px); margin-left: 280px; margin-right: 80px; }
 .restaurants-view { display: grid; gap: 16px; padding-bottom: 80px; }
-.restaurants-stage { position: relative; padding-bottom: 88px; }
-.restaurants-map { overflow: hidden; position: relative; width: calc(100% + 36px); height: min(480px,calc(100dvh - 320px)); min-height: 400px; margin-left: -36px; border: 0; background: #f5f1ed; cursor: grab; }
+.restaurants-stage { position: relative; padding-bottom: 120px; }
+.restaurants-map { overflow: hidden; position: relative; width: calc(100% + 36px); height: min(560px,calc(100dvh - 250px)); min-height: 480px; margin-left: -36px; border: 0; background: #f5f1ed; cursor: grab; }
 .restaurants-map:active { cursor: grabbing; }
 .restaurants-map::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg,#fff 0,transparent 16px,transparent calc(100% - 16px),#fff 100%),linear-gradient(180deg,#fff 0,transparent 12px,transparent calc(100% - 12px),#fff 100%); }
 .restaurants-map-canvas { width: 100%; height: 100%; }
@@ -407,24 +407,26 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .restaurants-map-pin { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #00723f; box-shadow: 0 2px 6px rgb(20 40 26 / 28%); cursor: pointer; }
 .restaurants-map-pin img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #eef3ee; }
 .restaurants-map-pin[data-selected="true"] { width: 40px; height: 40px; border-width: 3px; }
-.restaurants-bento { position: absolute; z-index: 2; top: 24px; left: 24px; bottom: 0; display: flex; width: min(400px,calc(100% - 72px)); flex-direction: column; overflow: hidden; padding: 16px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(20 40 26 / 8%); }
-.restaurants-bento-body { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 12px; overflow: auto; }
-.restaurants-bento-photo { overflow: hidden; height: 180px; border-radius: 12px; background: #eef2ef; }
-.restaurants-bento-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.restaurants-bento-photo[data-photo="logo"] { background: #f4f6f4; }
-.restaurants-bento-photo img[data-photo="logo"] { object-fit: contain; padding: 24px; }
-.restaurants-bento-copy { display: grid; gap: 4px; }
-.restaurants-bento-kicker,.restaurants-bento-copy p { margin: 0; color: #68746a; font-size: 13px; line-height: 1.45; }
+.restaurants-bento { position: absolute; z-index: 2; top: 24px; left: 24px; bottom: 0; display: flex; width: min(448px,calc(100% - 72px)); flex-direction: column; overflow: hidden; padding: 16px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(20 40 26 / 8%); }
+.restaurants-bento-hero { position: relative; flex: none; height: 220px; overflow: visible; }
+.restaurants-bento-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: #eef2ef; }
+.restaurants-bento-logo { position: absolute; left: 50%; bottom: -28px; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: #eef3ee; box-shadow: 0 2px 8px rgb(20 40 26 / 12%); transform: translateX(-50%); }
+.restaurants-bento-logo img { width: 100%; height: 100%; object-fit: cover; }
+.restaurants-bento-logo span { color: #00723f; font-size: 20px; font-weight: 600; }
+.restaurants-bento-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 40px; padding-top: 36px; }
+.restaurants-bento-price,.restaurants-bento-hours { display: flex; align-items: baseline; gap: 6px; min-height: 36px; margin: 0; padding: 6px 10px; border: 1px solid #e3e8e4; border-radius: 8px; background: #fff; }
+.restaurants-bento-price { justify-self: start; }
+.restaurants-bento-hours { justify-self: end; grid-column: 3; color: #27342b; font-size: 13px; }
+.restaurants-bento-price span { color: #68746a; font-size: 13px; }
+.restaurants-bento-price strong { color: #202420; font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+.restaurants-bento-price small { color: #68746a; font-size: 11px; }
+.restaurants-bento-copy { display: grid; gap: 4px; margin-top: 8px; }
 .restaurants-bento-copy h2 { margin: 0; color: #202420; font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
-.restaurants-bento-copy strong { color: #202420; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.restaurants-bento-back { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin: 0; padding: 0; border: 0; background: transparent; color: #526057; font: inherit; font-size: 13px; cursor: pointer; }
-.restaurants-bento-back:hover { color: var(--uabc-green); }
-.restaurants-dishes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.restaurants-dishes button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.restaurants-dishes button:hover { background: #f4f7f4; }
-.restaurants-dishes span { min-width: 0; color: #27342b; font-size: 14px; font-weight: 500; }
-.restaurants-dishes small { color: #68746a; font-size: 13px; font-variant-numeric: tabular-nums; }
-.restaurants-meta { position: absolute; z-index: 2; left: 448px; right: 8px; bottom: 24px; display: flex; justify-content: flex-end; align-items: center; gap: 20px; }
+.restaurants-bento-copy p { margin: 0; color: #68746a; font-size: 13px; line-height: 1.45; }
+.restaurants-reviews { display: flex; flex: 1; min-height: 120px; margin-top: 12px; padding: 16px; border: 1px solid #e3e8e4; border-radius: 12px; background: #fafbfa; }
+.restaurants-reviews p { display: flex; align-items: center; gap: 8px; margin: 0; color: #526057; font-size: 13px; }
+.restaurants-reviews svg { flex: none; color: var(--uabc-green); }
+.restaurants-meta { position: absolute; z-index: 2; left: 496px; right: 8px; bottom: 24px; display: flex; justify-content: flex-end; align-items: center; gap: 20px; }
 .restaurants-faculty { display: grid; gap: 4px; min-width: 0; }
 .restaurants-faculty span { color: #68746a; font-size: 12px; line-height: 1.2; }
 .restaurants-faculty select { max-width: 280px; min-height: 36px; padding: 6px 10px; border: 1px solid #e3e8e4; border-radius: 10px; background: #fff; color: #202420; font: inherit; font-size: 13px; }

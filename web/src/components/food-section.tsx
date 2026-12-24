@@ -1,24 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, Clock, MapPin, Star, Utensils } from "lucide-react";
-import { bestRatedNearby, nearbyRestaurants, walkMinutesBetween, type CampusRestaurant } from "@/data/campus-restaurants";
+import { Clock, MapPin, Star, Utensils } from "lucide-react";
+import { bestRatedNearby, nearbyRestaurants, priceBand, walkMinutesBetween, type CampusRestaurant } from "@/data/campus-restaurants";
 import { facultiesByCity, facultySiteKey, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 import { RestaurantsMap } from "@/components/restaurants-map";
 
-function RestaurantPhoto({ place, sizes }: { place: CampusRestaurant; sizes: "card" | "chip" }) {
+function RestaurantPhoto({ place }: { place: CampusRestaurant }) {
   const fallback = place.photo;
   const [src, setSrc] = useState(place.logo || fallback);
   useEffect(() => {
     setSrc(place.logo || fallback);
   }, [place.logo, fallback]);
   const isLogo = Boolean(place.logo) && src === place.logo;
-  return <img src={src} alt="" data-photo={isLogo ? "logo" : "dish"} data-size={sizes} onError={() => { if (src !== fallback) setSrc(fallback); }} />;
+  return <img src={src} alt="" data-photo={isLogo ? "logo" : "dish"} onError={() => { if (src !== fallback) setSrc(fallback); }} />;
 }
 
 export function FoodSection({ campus, faculty }: { campus: string | null; faculty: string | null }) {
-  const reduceMotion = useReducedMotion();
   const initialSite = resolveFacultySite(campus, faculty);
   const [facultyKey, setFacultyKey] = useState(facultySiteKey(initialSite.campus, initialSite.faculty));
   const site = useMemo(() => {
@@ -28,20 +26,16 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
   const nearby = useMemo(() => nearbyRestaurants(site), [site]);
   const precinct = useMemo(() => precinctForSite(site), [site]);
   const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
-  const [dishId, setDishId] = useState<string | null>(null);
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
-  const dish = selected.dishes.find((item) => item.id === dishId) ?? null;
-  const duration = reduceMotion ? 0 : 0.2;
   const walkMinutes = walkMinutesBetween(site, selected);
+  const band = priceBand(selected);
 
   useEffect(() => {
     setSelectedId(bestRatedNearby(site).id);
-    setDishId(null);
   }, [site]);
 
   function chooseRestaurant(id: string) {
     setSelectedId(id);
-    setDishId(null);
   }
 
   return <div className="restaurants-view">
@@ -55,35 +49,25 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
         />
       </div>
       <article className="restaurants-bento">
-        <AnimatePresence mode="wait" initial={false}>
-          {dish ? <motion.div key={`dish-${dish.id}`} className="restaurants-bento-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
-            <button type="button" className="restaurants-bento-back" onClick={() => setDishId(null)}><ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" /> Platillos</button>
-            <div className="restaurants-bento-photo"><img src={dish.photo} alt="" /></div>
-            <div className="restaurants-bento-copy">
-              <p className="restaurants-bento-kicker">{selected.name}</p>
-              <h2>{dish.name}</h2>
-              <p>{dish.note}</p>
-              <strong>{dish.price}</strong>
-            </div>
-          </motion.div> : <motion.div key={`place-${selected.id}`} className="restaurants-bento-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
-            <div className="restaurants-bento-photo" data-photo={selected.logo ? "logo" : "dish"}><RestaurantPhoto place={selected} sizes="card" /></div>
-            <div className="restaurants-bento-copy">
-              <p className="restaurants-bento-kicker">{selected.campus}</p>
-              <h2>{selected.name}</h2>
-            </div>
-            {selected.dishes.length ? <>
-              <p className="restaurants-bento-kicker">Mejores platillos</p>
-              <ul className="restaurants-dishes">
-                {selected.dishes.map((item) => <li key={item.id}>
-                  <button type="button" onClick={() => setDishId(item.id)}>
-                    <span>{item.name}</span>
-                    <small>{item.price}</small>
-                  </button>
-                </li>)}
-              </ul>
-            </> : <p className="restaurants-bento-kicker">{selected.area}</p>}
-          </motion.div>}
-        </AnimatePresence>
+        <div className="restaurants-bento-hero">
+          <img src={selected.photo} alt="" />
+          <div className="restaurants-bento-logo">
+            {selected.logo ? <img src={selected.logo} alt="" /> : <span>{selected.name.slice(0, 1)}</span>}
+          </div>
+        </div>
+        <div className="restaurants-bento-bar">
+          <p className="restaurants-bento-price"><span>$</span><strong>{band}</strong><small>precio aprox</small></p>
+          <p className="restaurants-bento-hours">{selected.hours}</p>
+        </div>
+        <div className="restaurants-bento-copy">
+          <h2>{selected.name}</h2>
+          <p>{selected.cuisine}</p>
+        </div>
+        <div className="restaurants-reviews">
+          {selected.rating > 0
+            ? <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews} reseñas</span></p>
+            : <p>Aún no hay reseñas</p>}
+        </div>
       </article>
       <div className="restaurants-meta">
         <label className="restaurants-faculty">
@@ -97,7 +81,6 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
         <aside className="restaurants-facts" aria-label={`Datos de ${selected.name}`}>
           <p><MapPin size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.area}</span></p>
           <p><Clock size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.hours}</span></p>
-          <p><Star size={16} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating > 0 ? `${selected.rating.toFixed(1)} · ${selected.reviews} reseñas` : "Sin calificación pública"}</span></p>
           <p><Utensils size={16} strokeWidth={1.8} aria-hidden="true" /><span>{walkMinutes} min a pie</span></p>
         </aside>
       </div>
@@ -107,10 +90,10 @@ export function FoodSection({ campus, faculty }: { campus: string | null; facult
       <ul>
         {nearby.map((place) => <li key={place.id}>
           <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
-            <RestaurantPhoto place={place} sizes="chip" />
+            <RestaurantPhoto place={place} />
             <span>
               <strong>{place.name}</strong>
-              <small>{place.area}</small>
+              <small>{place.cuisine} · {place.area}</small>
             </span>
             <em>{place.rating > 0 ? place.rating.toFixed(1) : "—"}</em>
           </button>

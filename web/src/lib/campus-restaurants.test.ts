@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { academicOptions } from "@/lib/academic-offer";
-import { bestRatedNearby, campusRestaurants, nearbyRestaurants, restaurantMapSrc } from "@/data/campus-restaurants";
+import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, restaurantMapSrc } from "@/data/campus-restaurants";
 import { campusOutlineFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 
 describe("campus restaurants", () => {
@@ -11,6 +11,7 @@ describe("campus restaurants", () => {
       expect(place.lat).toBeGreaterThan(29);
       expect(place.lng).toBeLessThan(-114);
       expect(place.photo.length).toBeGreaterThan(8);
+      expect(place.cuisine.length).toBeGreaterThan(2);
       expect(restaurantMapSrc(place)).toContain("openstreetmap.org");
       expect(restaurantMapSrc(place)).toContain(String(place.lat));
     }
@@ -21,6 +22,7 @@ describe("campus restaurants", () => {
     expect(nearby.length).toBeGreaterThan(0);
     const best = bestRatedNearby(defaultFacultySite);
     expect(best.rating).toBe(Math.max(...nearby.map((place) => place.rating)));
+    expect(priceBand(best)).toMatch(/^\$+$/);
   });
 });
 
