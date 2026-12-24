@@ -213,6 +213,17 @@ describe("ranking facets", () => {
     expect(inferredCampuses(["UABC (Campus Ensenada) - FIAD"])).toEqual(["Ensenada"]);
   });
 
+  it("keeps FIAD and FCITEC teachers published in the 2027-1 grids", () => {
+    const herrera = rankingProfessors.find((professor) => teacherCluster(professor.key) === teacherCluster("DRA CLAUDIA SOLEDAD HERRERA OLIVA"));
+    expect(herrera?.locations?.some((location) => location.campus === "Ensenada" && location.faculty === "Facultad de Ingeniería, Arquitectura y Diseño")).toBe(true);
+    expect(importedPrograms.some((program) => program.name === "Ingeniería Civil" && program.offerings.some((row) =>
+      row.grupoPagina === "231" && row.clave === "33537" && teacherCluster(row.docente) === teacherCluster("DRA CLAUDIA SOLEDAD HERRERA OLIVA")))).toBe(true);
+    const tamayo = rankingProfessors.find((professor) => teacherCluster(professor.key) === teacherCluster("Monserrat Tamayo Parra"));
+    expect(tamayo?.locations?.some((location) => location.campus === "Tijuana" && location.faculty.includes("Valle de las Palmas"))).toBe(true);
+    expect(importedPrograms.some((program) => program.name === "Diseño Gráfico" && program.offerings.some((row) =>
+      row.grupoPagina === "231" && /tipograf/i.test(row.materia) && teacherCluster(row.docente) === teacherCluster("Monserrat Tamayo Parra")))).toBe(true);
+  });
+
   it("leaves faculties empty when MisProfesores has no people there", () => {
     const publicOn = (campus: string, faculty: string) => publicProfessorIndex.filter((profile) =>
       profile.campuses.includes(campus) && profileFacultyLabels(profile, campus).includes(faculty));

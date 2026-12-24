@@ -55,11 +55,115 @@ SOURCES = {
         'Ingeniería en Software y Tecnologías Emergentes', 10, 11, 33, [91]),
 }
 TIME = re.compile(r"(?<!\d)(\d{1,2}):00")
+HONORIFIC = re.compile(
+    r"^(?:DRA?|MTRA?|ING|LIC|ARQ|QFB|MTRO|M\.?V\.?I?|M\.?C|M\.?I|ME|MV|MVT)\.?$",
+    re.I,
+)
+SKIP_TEACHER = re.compile(
+    r"^(VACANTE|POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE|HORARIO COM[UÚ]N|TRONCO COM[UÚ]N|XXXXX)\b",
+    re.I,
+)
+PARTICLE = {"de", "del", "la", "las", "los", "y", "e"}
+COLUMN_HEADERS = {
+    "clave", "materia", "hc", "ht", "hl", "hpc", "cr", "creditos", "credit",
+    "et", "tipo", "modalidad", "maestro", "profesor", "profesora", "docente",
+    "empleado", "capacidad", "horas",
+}
 
 
 def norm(text):
     value = unicodedata.normalize("NFD", text.lower())
     return re.sub("[^a-z0-9]", "", value)
+
+
+def clean_teacher(name):
+    name = re.sub(r"\s+", " ", name).strip(" -/")
+    name = re.sub(r"NOMBRE\s*(?:g\s*)?DEL\s*PROFESOR\s*", "", name, flags=re.I)
+    name = re.sub(r"\([^)]*\)", " ", name)
+    name = re.sub(r"^\d{4,5}\s+", "", name)
+    name = re.sub(r"\s+\d{4,5}\b.*", "", name)
+    kept = []
+    for part in name.split():
+        if re.fullmatch(r"\[?[PSVCTL]\]?", part, re.I):
+            break
+        if norm(part) in {"obligatoria", "optativa", "presencial", "virtual", "semipresencial"}:
+            break
+        if re.fullmatch(r"[A-Z]{0,2}\d{1,3}", part) or re.fullmatch(r"\d{1,2}", part):
+            continue
+        kept.append(part)
+    name = " ".join(kept).strip(" -/,")
+    name = name.split("/")[0].strip()
+    name = re.sub(r"(?:\s+(?:DRA?|MTRA?|ING|LIC|ARQ|QFB|MTRO|M\.?I|M\.?C|ME|MV|MVT)\.?)+$", "", name, flags=re.I)
+    tokens = name.split()
+    if len(tokens) >= 6 and len(tokens) % 2 == 0 and tokens[:len(tokens)//2] == tokens[len(tokens)//2:]:
+        name = " ".join(tokens[:len(tokens)//2])
+    # Keep the class teacher when a lab/taller name follows another honorific.
+    real, first = 0, []
+    for part in name.split():
+        if HONORIFIC.fullmatch(part) and real >= 2:
+            break
+        first.append(part)
+        if not HONORIFIC.fullmatch(part) and part.lower() not in PARTICLE:
+            real += 1
+    name = " ".join(first).strip()
+    if not name or SKIP_TEACHER.match(name) or re.fullmatch(r"X+", name.replace(" ", ""), re.I):
+        return ""
+    people = [p for p in name.split() if not HONORIFIC.fullmatch(p) and p.lower() not in PARTICLE]
+    if len(people) < 2:
+        return ""
+    return name
+
+
+def teacher_bounds(ws):
+    labeled = [(x, y, norm(t)) for x, y, t in ws]
+    headers = []
+    for x, y, n in labeled:
+        if n not in {"maestro", "profesor", "profesora", "docente"}:
+            continue
+        row = "".join(nn for xx, yy, nn in labeled if abs(yy - y) < 8 and xx >= x - 2)
+        if re.search(r"lab[12]|pc[12]", row) and "clase" not in row[:24]:
+            continue
+        headers.append((x, y, n))
+    if not headers:
+        return None
+    max_y = max(y for _, y, _ in ws)
+    footer = [item for item in headers if item[1] > max_y * 0.38] or headers
+    hx, hy, _ = min(footer, key=lambda item: (item[0], -item[1]))
+    same = [(x, n) for x, y, n in labeled if abs(y - hy) < 8 and n in COLUMN_HEADERS]
+    prevs = [x for x, _ in same if x < hx - 4]
+    rights = [x for x, _ in same if x > hx + 8]
+    right = min(rights) - 0.8 if rights else 99
+    if prevs:
+        prev = max(prevs)
+        left = prev + 1.5 if (hx - prev) < 30 else hx - 6
+    else:
+        left = hx - 6
+    return left, right, hy
+
+
+def footer_teachers(ws):
+    bounds = teacher_bounds(ws)
+    if not bounds:
+        return {}
+    left, right, header_y = bounds
+    keys = sorted({(round(y, 1), t) for x, y, t in ws
+                   if y > header_y - 8 and x < 22 and re.fullmatch(r"\d{5}", t)})
+    found = {}
+    for i, (y, key) in enumerate(keys):
+        y0 = (keys[i - 1][0] + y) / 2 if i else y - 10
+        y1 = (y + keys[i + 1][0]) / 2 if i + 1 < len(keys) else y + 16
+        name = clean_teacher(" ".join(t for x, v, t in ws if left <= x < right and y0 <= v < y1))
+        if name:
+            found[key] = name
+    return found
+
+
+def cell_teacher(cell):
+    match = re.search(
+        r"\b\d{4,5}\s+((?:(?:Dra?|Mtra?|Ing|Mtro|Lic)\.?\s+)?[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñ.]+){1,5})",
+        cell,
+    )
+    return clean_teacher(match.group(1)) if match else ""
 
 
 def words(page):
@@ -148,7 +252,9 @@ def read_document(source, pdf):
             continue
         courses = dict(subjects(words(pdf[n+1]) if source==5 else ws, layout))
         sessions = defaultdict(set)
+        named = defaultdict(list)
         cells = dict((slot, cell) for cell,slot in grid(ws,source,page))
+        teachers = footer_teachers(ws)
         for slot,cell in cells.items():
             cell = cell.replace("MAGENTISMO", "MAGNETISMO")
             ids = set(re.findall(r"\b\d{5}\b",cell)) & courses.keys()
@@ -169,7 +275,11 @@ def read_document(source, pdf):
                         if source == 22 and other[1]<a and k in adjacent and re.match(r"^[A-Z0-9]",cell) and not re.search(r"\[.\]",cell):
                             ids.add(k)
             if len(ids)==1:
-                sessions[ids.pop()].add(slot)
+                key = ids.pop()
+                sessions[key].add(slot)
+                maestro = cell_teacher(cell)
+                if maestro:
+                    named[key].append(maestro)
         for key, slots in sessions.items():
             title,hours = courses[key]
             if sum(b-a for _,a,b in slots)!=hours or any(d>=5 for d,_,_ in slots):
@@ -180,7 +290,9 @@ def read_document(source, pdf):
                     merged[-1][2]=b
                 else:
                     merged.append([d,a,b])
+            docente = teachers.get(key) or (named[key][0] if named[key] else "")
             yield {"paginaPdf":n+1, "grupoPagina":group[1], "clave":key, "materia":title,
+                   "docente": docente,
                    "sesiones":[{"dia":DAYS[d],"inicio":f"{a:02}:00","fin":f"{b:02}:00"} for d,a,b in merged]}
 
 

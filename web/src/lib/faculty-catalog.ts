@@ -77,7 +77,9 @@ export const importedPrograms = [
     const offerings: Offering[] = program.rows.map(row => {
       const id = `${site}-${row.grupoPagina}-${row.clave}`;
       return { ...row, id, carrera: key, plan: "", control: id, tipo: "C",
-        capacidad: null, salon: null, docente: "", sesiones: row.sesiones as Offering["sesiones"] };
+        capacidad: null, salon: null,
+        docente: "docente" in row ? String(row.docente ?? "") : "",
+        sesiones: row.sesiones as Offering["sesiones"] };
     });
     const faculty = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
     return { campus: "Tijuana", faculty, key, name: program.name, urls: [program.url], offerings,

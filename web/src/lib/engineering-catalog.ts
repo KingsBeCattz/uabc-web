@@ -9,7 +9,9 @@ export const gridPrograms = grids.map(({ campus, name, url, rows }) => {
     const id = `${site}-${row.grupoPagina}-${row.clave}`;
     return {
       ...row, id, carrera: key, plan: "", control: id, tipo: "C",
-      capacidad: null, salon: null, docente: "", sesiones: row.sesiones as Session[],
+      capacidad: null, salon: null,
+      docente: "docente" in row ? String(row.docente ?? "") : "",
+      sesiones: row.sesiones as Session[],
     };
   });
   return { key, name, site, url, offerings, core: `Tronco común de Ingeniería · ${site}` };

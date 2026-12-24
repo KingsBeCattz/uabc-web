@@ -25,6 +25,16 @@ SOURCES = (
 DAYS = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado")
 TIME = re.compile(r"^\d{1,2}:00$")
 CODE = re.compile(r"(?m)^(\d{5})\s+(?:\[[CTLP]\]\s*)?(.+)")
+SKIP_TEACHER = re.compile(r"^(VACANTE|POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE)\b", re.I)
+
+
+def clean_teacher(name):
+    name = re.sub(r"\s+", " ", name).strip()
+    name = re.sub(r"^\d{4,5}\s+", "", name)
+    name = re.sub(r"\s+[A-Z]?\d{1,3}$", "", name)
+    if not name or SKIP_TEACHER.match(name) or len(name.split()) < 2:
+        return ""
+    return name
 
 
 def normalized(value):
@@ -53,6 +63,7 @@ def page_rows(page, name):
              and item["rect"].x0 > first_day - 65 and item["rect"].y0 > header_y]
     slots = defaultdict(set)
     titles = defaultdict(list)
+    teachers = defaultdict(list)
     rejected = 0
     for block in page.get_text("dict")["blocks"]:
         lines = block.get("lines", [])
@@ -72,10 +83,17 @@ def page_rows(page, name):
                 if index and any(CODE.match(other) for other in line_texts[:index]):
                     continue
             continuation = []
+            teacher = ""
             for following in line_texts[index + 1:]:
-                if re.match(r"^\d{4,5}\b", following):
+                if re.match(r"^\d{4,5}\s+\[[CTLP]\]", following):
                     break
-                if re.match(r"^(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+){2}[A-ZÁÉÍÓÚÑ]", following):
+                if re.match(r"^\d{4,5}\s+[A-ZÁÉÍÓÚÑ]", following) or re.match(
+                    r"^(?:(?:Dra?|Mtra?|Ing|Lic|Arq|Mtro)\.?\s+)?(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+){2}[A-ZÁÉÍÓÚÑ]",
+                    following,
+                ):
+                    teacher = clean_teacher(following)
+                    break
+                if re.match(r"^\d{4,5}\b", following):
                     break
                 if following and not following.startswith("VIR ") and len(continuation) < 2:
                     continuation.append(following)
@@ -103,6 +121,8 @@ def page_rows(page, name):
                 continue
             slots[code].add((day, start, end))
             titles[code].append(title.strip())
+            if teacher:
+                teachers[code].append(teacher)
     rows = []
     for code, sessions in slots.items():
         title = max(titles[code], key=len)
@@ -116,8 +136,9 @@ def page_rows(page, name):
                 merged[-1]["fin"] = f"{end:02}:00"
             else:
                 merged.append({"dia": day, "inicio": f"{start:02}:00", "fin": f"{end:02}:00"})
+        docente = teachers[code][0] if teachers[code] else ""
         rows.append({"paginaPdf": page.number + 1, "grupoPagina": group, "clave": code,
-                     "materia": title, "sesiones": merged})
+                     "materia": title, "docente": docente, "sesiones": merged})
     return rows, rejected
 
 
