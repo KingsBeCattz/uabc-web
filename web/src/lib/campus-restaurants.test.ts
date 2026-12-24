@@ -58,6 +58,7 @@ describe("campus restaurants", () => {
       dishes: [],
     }];
     expect(nearbyRestaurants(site, extra).some((place) => place.id === "admin-test-pin")).toBe(true);
+    expect(nearbyRestaurants(site, extra, ["admin-test-pin"]).some((place) => place.id === "admin-test-pin")).toBe(false);
   });
 });
 

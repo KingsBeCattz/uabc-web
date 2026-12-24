@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Drawer, Input, Label, ListBox, Select, Toast, Typography, toast, useOverlayState } from "@heroui/react";
+import { ImagePlus } from "lucide-react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { applyAmazonMapStyle } from "@/lib/amazon-map-style";
@@ -13,7 +14,19 @@ const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 const WORKER_URL = "/maplibre-gl-worker.mjs";
 const cities: CampusCity[] = ["Tijuana", "Mexicali", "Ensenada"];
 
-function pinEl(kind: "admin" | "catalog" | "draft", label: string) {
+function precinctLabel(precinct: CampusPrecinct) {
+  if (precinct.id === "mxl") return "Mexicali central";
+  return precinct.label.replace(/^UABC /, "");
+}
+
+function groupedPrecincts() {
+  return cities.map((city) => ({
+    city,
+    items: campusPrecincts.filter((item) => campusCityForPrecinct(item) === city),
+  }));
+}
+
+function pinEl(kind: "admin" | "catalog" | "draft" | "selected", label: string) {
   const pin = document.createElement("button");
   pin.type = "button";
   pin.className = "admin-map-pin";
@@ -29,25 +42,40 @@ export function AdminMap() {
   const draftRef = useRef<Marker | null>(null);
   const [precinct, setPrecinct] = useState<CampusPrecinct>(() => campusPrecincts.find((item) => item.id === "mxl") ?? campusPrecincts[0]);
   const [places, setPlaces] = useState<CampusRestaurant[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
   const [draft, setDraft] = useState<{ lat: number; lng: number } | null>(null);
+  const [selected, setSelected] = useState<CampusRestaurant | null>(null);
   const [name, setName] = useState("");
-  const [campus, setCampus] = useState<CampusCity>("Mexicali");
   const [area, setArea] = useState("");
   const [hours, setHours] = useState("");
   const [cuisine, setCuisine] = useState("");
   const [photo, setPhoto] = useState("");
   const [logo, setLogo] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const form = useOverlayState();
   const formRef = useRef(form);
   formRef.current = form;
-  const catalog = useMemo(() => campusRestaurants.filter((place) => place.campus === campus), [campus]);
+  const hiddenSet = useMemo(() => new Set(hidden), [hidden]);
+  const catalog = useMemo(() => campusRestaurants.filter((place) => !hiddenSet.has(place.id) && nearestPrecinct(place.lat, place.lng).id === precinct.id), [precinct, hiddenSet]);
+  const visiblePlaces = useMemo(() => places.filter((place) => !hiddenSet.has(place.id) && nearestPrecinct(place.lat, place.lng).id === precinct.id), [places, hiddenSet, precinct]);
+  const photoPreview = photoFile ? URL.createObjectURL(photoFile) : "";
+  const logoPreview = logoFile ? URL.createObjectURL(logoFile) : "";
+
+  useEffect(() => () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+  }, [photoPreview, logoPreview]);
 
   useEffect(() => {
     void fetch("/api/admin/restaurants", { cache: "no-store" })
       .then((response) => response.json())
-      .then((payload) => setPlaces(payload.places ?? []));
+      .then((payload) => {
+        setPlaces(payload.places ?? []);
+        setHidden(payload.hidden ?? []);
+      });
   }, []);
 
   useEffect(() => {
@@ -81,11 +109,13 @@ export function AdminMap() {
         map.addLayer({ id: "admin-campus-line", type: "line", source: "admin-campus", paint: { "line-color": "#00723f", "line-width": 2, "line-dasharray": [2, 1.4] } });
       });
       map.on("click", (event) => {
+        const target = event.originalEvent.target as HTMLElement | null;
+        if (target?.closest(".admin-map-pin")) return;
         const next = { lat: event.lngLat.lat, lng: event.lngLat.lng };
         const near = nearestPrecinct(next.lat, next.lng);
+        setSelected(null);
         setDraft(next);
         setPrecinct(near);
-        setCampus(campusCityForPrecinct(near));
         formRef.current.open();
         play("select", { theme: "bubble", emphasis: "subtle" });
       });
@@ -116,29 +146,34 @@ export function AdminMap() {
     void import("maplibre-gl").then(({ Marker }) => {
       const current = mapRef.current;
       if (!current) return;
-      const keep = new Set([...catalog.map((place) => place.id), ...places.map((place) => place.id)]);
+      const keep = new Set([...catalog.map((place) => place.id), ...visiblePlaces.map((place) => place.id)]);
       for (const [id, marker] of markersRef.current) {
         if (keep.has(id)) continue;
         marker.remove();
         markersRef.current.delete(id);
       }
-      for (const place of catalog) {
-        if (markersRef.current.has(place.id)) continue;
-        const marker = new Marker({ element: pinEl("catalog", place.name), anchor: "center" }).setLngLat([place.lng, place.lat]).addTo(current);
-        markersRef.current.set(place.id, marker);
-      }
-      for (const place of places) {
+      const add = (place: CampusRestaurant, kind: "admin" | "catalog") => {
         let marker = markersRef.current.get(place.id);
+        const selectedKind = selected?.id === place.id ? "selected" : kind;
         if (!marker) {
-          marker = new Marker({ element: pinEl("admin", place.name), anchor: "center" }).setLngLat([place.lng, place.lat]).addTo(current);
+          marker = new Marker({ element: pinEl(selectedKind, place.name), anchor: "center" }).setLngLat([place.lng, place.lat]).addTo(current);
+          marker.getElement().addEventListener("click", (event) => {
+            event.stopPropagation();
+            setDraft(null);
+            setSelected(place);
+            formRef.current.open();
+            play("select", { theme: "bubble", emphasis: "subtle" });
+          });
           markersRef.current.set(place.id, marker);
         } else {
           marker.setLngLat([place.lng, place.lat]);
-          marker.getElement().dataset.kind = "admin";
+          marker.getElement().dataset.kind = selectedKind;
         }
-      }
+      };
+      for (const place of catalog) add(place, "catalog");
+      for (const place of visiblePlaces) add(place, "admin");
     });
-  }, [catalog, places]);
+  }, [catalog, visiblePlaces, selected]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -153,35 +188,56 @@ export function AdminMap() {
     });
   }, [draft]);
 
-  function chooseCampus(value: CampusCity) {
-    setCampus(value);
-    const next = campusPrecincts.find((item) => item.id === (value === "Ensenada" ? "sauzal" : value === "Tijuana" ? "otay" : "mxl"));
-    if (next) setPrecinct(next);
+  function choosePrecinct(id: string) {
+    const next = campusPrecincts.find((item) => item.id === id);
+    if (!next) return;
+    setPrecinct(next);
+    setSelected(null);
+    setDraft(null);
+  }
+
+  function resetForm() {
+    setName("");
+    setArea("");
+    setHours("");
+    setCuisine("");
+    setPhoto("");
+    setLogo("");
+    setPhotoFile(null);
+    setLogoFile(null);
+    setError("");
   }
 
   async function save() {
-    if (!draft || name.trim().length < 2) {
-      setError("Toca el mapa y escribe el nombre.");
+    if (!draft) {
+      setError("Toca el mapa para dejar el pin.");
+      return;
+    }
+    if (name.trim().length < 2) {
+      setError("El nombre necesita al menos 2 letras.");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/restaurants", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, name, campus, area, hours, cuisine, photo, logo }),
-      });
+      const body = new FormData();
+      body.set("name", name);
+      body.set("campus", campusCityForPrecinct(precinct));
+      body.set("area", area);
+      body.set("hours", hours);
+      body.set("cuisine", cuisine);
+      body.set("lat", String(draft.lat));
+      body.set("lng", String(draft.lng));
+      body.set("photo", photo);
+      body.set("logo", logo);
+      if (photoFile) body.set("photoFile", photoFile);
+      if (logoFile) body.set("logoFile", logoFile);
+      const response = await fetch("/api/admin/restaurants", { method: "POST", body });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "No se pudo guardar.");
       setPlaces((current) => [payload.place, ...current.filter((place) => place.id !== payload.place.id)]);
       setDraft(null);
-      setName("");
-      setArea("");
-      setHours("");
-      setCuisine("");
-      setPhoto("");
-      setLogo("");
+      resetForm();
       form.close();
       toast("Lugar guardado", { variant: "success" });
       play("success", { theme: "bubble", emphasis: "subtle" });
@@ -195,8 +251,11 @@ export function AdminMap() {
   async function remove(id: string) {
     const response = await fetch(`/api/admin/restaurants?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (!response.ok) return;
-    setPlaces((current) => current.filter((place) => place.id !== id));
+    if (id.startsWith("admin-")) setPlaces((current) => current.filter((place) => place.id !== id));
+    else setHidden((current) => current.includes(id) ? current : [...current, id]);
+    if (selected?.id === id) setSelected(null);
     toast("Lugar quitado", { variant: "success" });
+    form.close();
   }
 
   return <div className="admin-map-page">
@@ -204,19 +263,25 @@ export function AdminMap() {
     <header className="admin-header">
       <div>
         <Typography type="h1">Restaurantes</Typography>
-        <p>Toca el mapa para dejar un pin y completar su ficha. Los puntos grises ya están en la app.</p>
+        <p>Elige un campus, toca el mapa para un pin nuevo o un punto para quitarlo. Puedes subir foto y logo.</p>
       </div>
       <ChipCount count={places.length} />
     </header>
     <div className="admin-map-stage">
       <div className="admin-map-toolbar">
-        <Select value={campus} onChange={(value) => chooseCampus(String(value) as CampusCity)}>
+        <Select value={precinct.id} onChange={(value) => choosePrecinct(String(value))}>
           <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-          <Select.Popover><ListBox>{cities.map((item) => <ListBox.Item id={item} key={item} textValue={item}>{item}</ListBox.Item>)}</ListBox></Select.Popover>
+          <Select.Popover>
+            <ListBox>
+              {groupedPrecincts().flatMap((group) => group.items.map((item) => (
+                <ListBox.Item id={item.id} key={item.id} textValue={`${group.city} ${precinctLabel(item)}`}>{group.city} · {precinctLabel(item)}</ListBox.Item>
+              )))}
+            </ListBox>
+          </Select.Popover>
         </Select>
       </div>
       <div ref={rootRef} className="admin-map-canvas" />
-      <p className="admin-map-hint">Haz clic en el mapa para agregar un lugar</p>
+      <p className="admin-map-hint">Haz clic en el mapa para agregar, o en un punto para quitarlo</p>
     </div>
     <Drawer state={form}>
       <Drawer.Backdrop>
@@ -224,35 +289,43 @@ export function AdminMap() {
           <Drawer.Dialog>
             <Drawer.CloseTrigger />
             <Drawer.Header>
-              <Drawer.Heading>Nuevo lugar</Drawer.Heading>
-              <Typography type="body-sm" color="muted">{draft ? `${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)}` : "Toca el mapa para el pin."}</Typography>
+              <Drawer.Heading>{selected ? selected.name : "Nuevo lugar"}</Drawer.Heading>
+              <Typography type="body-sm" color="muted">
+                {selected ? `${selected.area || precinctLabel(precinct)} · ${selected.campus}` : draft ? `${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)}` : "Toca el mapa para el pin."}
+              </Typography>
             </Drawer.Header>
             <Drawer.Body>
-              <form className="admin-map-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-                <div className="admin-field"><Label>Nombre</Label><Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Restaurant Sara's" required /></div>
-                <Select value={campus} onChange={(value) => setCampus(String(value) as CampusCity)}>
-                  <Label>Campus</Label>
-                  <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover><ListBox>{cities.map((item) => <ListBox.Item id={item} key={item} textValue={item}>{item}</ListBox.Item>)}</ListBox></Select.Popover>
-                </Select>
+              {selected ? <div className="admin-map-form">
+                <Typography type="body-sm">{selected.hours}</Typography>
+                <Typography type="body-sm" color="muted">{selected.cuisine}</Typography>
+                {selected.photo ? <img className="admin-map-preview" src={selected.photo} alt="" /> : null}
+              </div> : <form className="admin-map-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+                <div className="admin-field"><Label>Nombre</Label><Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Restaurant Sara's" required minLength={2} /></div>
+                <div className="admin-field"><Label>Campus</Label><Input value={`${campusCityForPrecinct(precinct)} · ${precinctLabel(precinct)}`} isDisabled /></div>
                 <div className="admin-field"><Label>Zona o calle</Label><Input value={area} onChange={(event) => setArea(event.target.value)} placeholder="Blvd. Juárez, frente a FIM" /></div>
                 <div className="admin-field"><Label>Horario</Label><Input value={hours} onChange={(event) => setHours(event.target.value)} placeholder="8:00 – 19:30" /></div>
                 <div className="admin-field"><Label>Tipo de comida</Label><Input value={cuisine} onChange={(event) => setCuisine(event.target.value)} placeholder="Mexicana" /></div>
-                <div className="admin-field"><Label>Banner (URL)</Label><Input value={photo} onChange={(event) => setPhoto(event.target.value)} placeholder="https://" /></div>
-                <div className="admin-field"><Label>Logo (URL)</Label><Input value={logo} onChange={(event) => setLogo(event.target.value)} placeholder="https://" /></div>
+                <label className="admin-upload">
+                  <span>Banner</span>
+                  <span className="admin-upload-preview">{photoPreview ? <img src={photoPreview} alt="" /> : <ImagePlus size={20} aria-hidden="true" />}</span>
+                  <span>Subir imagen</span>
+                  <input aria-label="Subir banner" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setPhotoFile(event.target.files?.[0] ?? null); event.target.value = ""; }} />
+                </label>
+                <div className="admin-field"><Label>o URL del banner</Label><Input value={photo} onChange={(event) => setPhoto(event.target.value)} placeholder="https://" /></div>
+                <label className="admin-upload">
+                  <span>Logo</span>
+                  <span className="admin-upload-preview">{logoPreview ? <img src={logoPreview} alt="" /> : <ImagePlus size={20} aria-hidden="true" />}</span>
+                  <span>Subir imagen</span>
+                  <input aria-label="Subir logo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setLogoFile(event.target.files?.[0] ?? null); event.target.value = ""; }} />
+                </label>
+                <div className="admin-field"><Label>o URL del logo</Label><Input value={logo} onChange={(event) => setLogo(event.target.value)} placeholder="https://" /></div>
                 {error ? <p className="admin-error" role="alert">{error}</p> : null}
-              </form>
-              {places.length ? <div className="admin-bars" style={{ marginTop: 16 }}>
-                {places.slice(0, 8).map((place) => <div className="admin-bar" key={place.id}>
-                  <span>{place.name}</span>
-                  <span />
-                  <Button size="sm" variant="ghost" onPress={() => void remove(place.id)}>Quitar</Button>
-                </div>)}
-              </div> : null}
+              </form>}
             </Drawer.Body>
             <Drawer.Footer>
               <Button variant="outline" onPress={() => form.close()}>Cancelar</Button>
-              <Button variant="primary" isDisabled={busy || !draft} onPress={() => void save()}>{busy ? "Guardando" : "Guardar lugar"}</Button>
+              {selected ? <Button variant="ghost" onPress={() => void remove(selected.id)}>Quitar pin</Button>
+                : <Button variant="primary" isDisabled={busy || !draft} onPress={() => void save()}>{busy ? "Guardando" : "Guardar lugar"}</Button>}
             </Drawer.Footer>
           </Drawer.Dialog>
         </Drawer.Content>

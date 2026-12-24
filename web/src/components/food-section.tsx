@@ -102,7 +102,8 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     return resolveFacultySite(facultyKey.slice(0, split), facultyKey.slice(split + 2));
   }, [facultyKey]);
   const [extras, setExtras] = useState<CampusRestaurant[]>([]);
-  const nearby = useMemo(() => nearbyRestaurants(site, extras), [site, extras]);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const nearby = useMemo(() => nearbyRestaurants(site, extras, hidden), [site, extras, hidden]);
   const precinct = useMemo(() => precinctForSite(site), [site]);
   const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
@@ -151,8 +152,11 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   useEffect(() => {
     void fetch("/api/restaurants")
       .then((response) => response.ok ? response.json() : { places: [] })
-      .then((payload) => setExtras(Array.isArray(payload.places) ? payload.places : []))
-      .catch(() => setExtras([]));
+      .then((payload) => {
+        setExtras(Array.isArray(payload.places) ? payload.places : []);
+        setHidden(Array.isArray(payload.hidden) ? payload.hidden : []);
+      })
+      .catch(() => { setExtras([]); setHidden([]); });
   }, []);
 
   useEffect(() => {

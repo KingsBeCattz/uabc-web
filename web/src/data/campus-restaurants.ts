@@ -448,11 +448,11 @@ export const campusRestaurants: CampusRestaurant[] = [...featuredWithLogos, ...s
 
 const NEARBY_METERS = 1400;
 
-export function mergeRestaurantCatalog(extra: CampusRestaurant[] = []) {
-  if (!extra.length) return campusRestaurants;
-  const next = [...campusRestaurants];
+export function mergeRestaurantCatalog(extra: CampusRestaurant[] = [], hidden: string[] = []) {
+  const skip = new Set(hidden);
+  const next = campusRestaurants.filter((place) => !skip.has(place.id));
   for (const place of extra) {
-    if (next.some((item) => item.id === place.id || isDuplicate(item, place))) continue;
+    if (skip.has(place.id) || next.some((item) => item.id === place.id || isDuplicate(item, place))) continue;
     next.push(place);
   }
   return next;
@@ -465,8 +465,8 @@ function ranked(site: FacultySite, places: CampusRestaurant[]) {
   });
 }
 
-export function nearbyRestaurants(site: FacultySite, extra: CampusRestaurant[] = []) {
-  const catalog = mergeRestaurantCatalog(extra);
+export function nearbyRestaurants(site: FacultySite, extra: CampusRestaurant[] = [], hidden: string[] = []) {
+  const catalog = mergeRestaurantCatalog(extra, hidden);
   const close = ranked(site, catalog.filter((place) => distanceMeters(site, place) <= NEARBY_METERS));
   if (close.length) return close;
   const wider = ranked(site, catalog.filter((place) => distanceMeters(site, place) <= 3000));
