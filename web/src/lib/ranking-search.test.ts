@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { highlightQuery, matchesRankingSearchQuery, rankRankingSearchHits, type RankingSearchRecord } from "./ranking-search";
+import { buildRankingSearchIndex, highlightQuery, matchesRankingSearchQuery, rankRankingSearchHits, rankRankingSearchHitsFromIndex, type RankingSearchRecord } from "./ranking-search";
+import { matchesTeacherQuery } from "./teacher-names";
 
 function record(partial: Partial<RankingSearchRecord> & Pick<RankingSearchRecord, "key" | "name">): RankingSearchRecord {
   return {
@@ -57,5 +58,19 @@ describe("ranking search typeahead", () => {
       { text: " Luis", match: false },
     ]);
     expect(rankRankingSearchHits([], "julian")).toEqual([]);
+  });
+
+  it("uses the first-token index and still filters with matchesTeacherQuery", () => {
+    const records = [
+      record({ key: "edgar", name: "Edgar Josue Garcia Lopez", catalogKey: "GARCIA LOPEZ EDGAR JOSUE", courses: ["Intervención comunicativa en el espacio público"] }),
+      record({ key: "ana", name: "Ana Perez", courses: ["Juicios Orales"] }),
+      record({ key: "julian", name: "Julian Aguilar Duque" }),
+    ];
+    const index = buildRankingSearchIndex(records);
+    expect(rankRankingSearchHitsFromIndex(index, "j").map((hit) => hit.name)).toEqual(["Julian Aguilar Duque"]);
+    expect(matchesTeacherQuery(records[0].catalogKey ?? "", records[0].courses, "edgar garcia")).toBe(true);
+    expect(rankRankingSearchHitsFromIndex(index, "edgar garcia")[0]?.name).toBe("Edgar Josue Garcia Lopez");
+    expect(rankRankingSearchHitsFromIndex(index, "radio")).toEqual([]);
+    expect(rankRankingSearchHitsFromIndex(index, "alviua")).toEqual([]);
   });
 });

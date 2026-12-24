@@ -1,4 +1,13 @@
-import { createTeacherSeen, matchesTeacherQuery, teacherIdentity, teacherTokens } from "./teacher-names";
+import {
+  createTeacherQueryIndex,
+  createTeacherSeen,
+  indexTeacherQueryEntry,
+  matchesTeacherQuery,
+  teacherIdentity,
+  teacherQueryCandidateIds,
+  teacherTokens,
+  type TeacherQueryIndex,
+} from "./teacher-names";
 
 export const RANKING_SEARCH_LIMIT = 8;
 
@@ -166,10 +175,20 @@ function hitDetail(record: RankingSearchRecord, matchedCourse: string | null) {
   return [campus, matchedCourse || faculty].filter(Boolean).join(" · ");
 }
 
-/** Instant client-side ranking for the campus search typeahead. */
-export function rankRankingSearchHits(records: RankingSearchRecord[], query: string, limit = RANKING_SEARCH_LIMIT): RankingSearchHit[] {
-  const needle = query.trim();
-  if (!needle) return [];
+export type RankingSearchIndex = {
+  records: RankingSearchRecord[];
+  tokens: TeacherQueryIndex;
+};
+
+export function buildRankingSearchIndex(records: RankingSearchRecord[]): RankingSearchIndex {
+  const tokens = createTeacherQueryIndex();
+  records.forEach((record, id) => {
+    indexTeacherQueryEntry(tokens, id, [record.name, record.catalogKey ?? ""].filter(Boolean), record.courses);
+  });
+  return { records, tokens };
+}
+
+function hitsFromRecords(records: Iterable<RankingSearchRecord>, needle: string, limit: number) {
   const seen = createTeacherSeen();
   const hits: RankingSearchHit[] = [];
   for (const record of records) {
@@ -188,4 +207,17 @@ export function rankRankingSearchHits(records: RankingSearchRecord[], query: str
   }
   hits.sort((left, right) => right.score - left.score || left.name.localeCompare(right.name, "es"));
   return hits.slice(0, limit);
+}
+
+/** Rank from a precomputed first-token index so the first key does not scan every course. */
+export function rankRankingSearchHitsFromIndex(index: RankingSearchIndex, query: string, limit = RANKING_SEARCH_LIMIT): RankingSearchHit[] {
+  const needle = query.trim();
+  if (!needle) return [];
+  const ids = teacherQueryCandidateIds(index.tokens, needle);
+  return hitsFromRecords(ids.map((id) => index.records[id]), needle, limit);
+}
+
+/** Instant client-side ranking for the campus search typeahead. */
+export function rankRankingSearchHits(records: RankingSearchRecord[], query: string, limit = RANKING_SEARCH_LIMIT): RankingSearchHit[] {
+  return rankRankingSearchHitsFromIndex(buildRankingSearchIndex(records), query, limit);
 }

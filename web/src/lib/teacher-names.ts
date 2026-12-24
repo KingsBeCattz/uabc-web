@@ -145,3 +145,46 @@ export function matchesTeacherQuery(name: string, courses: string[], query: stri
   const haystack = teacherTokens([name, ...courses].join(" "));
   return wanted.every((token) => haystack.some((part) => part === token || part.startsWith(token) || (token.length >= 4 && part.includes(token))));
 }
+
+function pushUniqueIndex(map: Map<string, number[]>, key: string, id: number) {
+  if (!key) return;
+  const list = map.get(key);
+  if (list) {
+    if (list[list.length - 1] !== id) list.push(id);
+  } else map.set(key, [id]);
+}
+
+/** First-character inverted index so typeahead does not scan every name and course. */
+export type TeacherQueryIndex = {
+  firstToken: Map<string, number[]>;
+  anyToken: Map<string, number[]>;
+};
+
+export function createTeacherQueryIndex(): TeacherQueryIndex {
+  return { firstToken: new Map(), anyToken: new Map() };
+}
+
+export function indexTeacherQueryEntry(index: TeacherQueryIndex, id: number, names: string[], courses: string[] = []) {
+  for (const name of names) {
+    const tokens = teacherTokens(name);
+    if (tokens[0]) pushUniqueIndex(index.firstToken, tokens[0][0], id);
+    else {
+      const compact = teacherIdentity(name);
+      if (compact) pushUniqueIndex(index.firstToken, compact[0], id);
+    }
+    for (const token of tokens) pushUniqueIndex(index.anyToken, token[0], id);
+  }
+  for (const course of courses) {
+    for (const token of teacherTokens(course)) pushUniqueIndex(index.anyToken, token[0], id);
+  }
+}
+
+export function teacherQueryCandidateIds(index: TeacherQueryIndex, query: string) {
+  const needle = query.trim();
+  if (!needle) return [];
+  const compact = teacherIdentity(needle);
+  if (!compact) return [];
+  if (compact.length === 1) return index.firstToken.get(compact) ?? [];
+  const first = teacherTokens(needle)[0] ?? compact;
+  return index.anyToken.get(first[0]) ?? [];
+}

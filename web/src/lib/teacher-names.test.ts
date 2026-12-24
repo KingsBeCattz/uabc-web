@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { rankingProfessors } from "./professors";
-import { cleanTeacherName, preferGivenNameFirst, sameTeacher, teacherCluster } from "./teacher-names";
+import {
+  cleanTeacherName,
+  createTeacherQueryIndex,
+  indexTeacherQueryEntry,
+  matchesTeacherQuery,
+  preferGivenNameFirst,
+  sameTeacher,
+  teacherCluster,
+  teacherQueryCandidateIds,
+} from "./teacher-names";
 
 describe("cleanTeacherName", () => {
   it("strips employee numbers, leftover titles and school labels", () => {
@@ -37,5 +46,27 @@ describe("cleanTeacherName", () => {
     expect(aguilar[0]?.name).not.toMatch(/\bM\.?I\.?\b/i);
     expect(aguilar[0]?.name).toBe(aguilar[0]?.name.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase("es-MX")));
     expect(new Set(rankingProfessors.map((professor) => teacherCluster(professor.key))).size).toBe(rankingProfessors.length);
+  });
+});
+
+describe("teacher query index", () => {
+  it("still matches last-first names and course tokens after a first-token lookup", () => {
+    const entries = [
+      { name: "GARCIA LOPEZ EDGAR JOSUE", courses: ["Intervención comunicativa en el espacio público"] },
+      { name: "IBANEZ BADILLO JULIETA J", courses: ["Implementación y evaluación de proyectos de comunicación"] },
+      { name: "BEDOLLA HUERTA BRENDA BEATRIZ", courses: ["Radio digital y podcast"] },
+      { name: "Ana Perez", courses: ["Cálculo"] },
+      { name: "Julian Aguilar Duque", courses: [] },
+    ];
+    const index = createTeacherQueryIndex();
+    entries.forEach((entry, id) => indexTeacherQueryEntry(index, id, [entry.name], entry.courses));
+    expect(teacherQueryCandidateIds(index, "edgar garcia")).toContain(0);
+    expect(matchesTeacherQuery(entries[0].name, entries[0].courses, "edgar garcia")).toBe(true);
+    expect(teacherQueryCandidateIds(index, "julieta ibanez")).toContain(1);
+    expect(matchesTeacherQuery(entries[1].name, entries[1].courses, "julieta ibanez")).toBe(true);
+    expect(teacherQueryCandidateIds(index, "bedolla radio")).toContain(2);
+    expect(matchesTeacherQuery(entries[2].name, entries[2].courses, "bedolla radio")).toBe(true);
+    expect(teacherQueryCandidateIds(index, "j")).toEqual([4]);
+    expect(teacherQueryCandidateIds(index, "j")).not.toContain(3);
   });
 });

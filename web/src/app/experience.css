@@ -367,19 +367,37 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-ranking-movement[data-direction="up"] { color: var(--uabc-green); }.dashboard-ranking-movement[data-direction="down"] { color: #b8564c; }
 .dashboard-ranking-empty { margin: 12px 0; color: #6b766e; font-size: 13px; line-height: 1.5; }
 .dashboard-ranking-search-slot { position: relative; z-index: 2; flex: 0 1 280px; width: 280px; min-width: 180px; }
+.dashboard-ranking-search-slot:has(.dashboard-ranking-suggestions),.dashboard-ranking-search-slot:has(.dashboard-ranking-suggest) { z-index: 8; }
 .dashboard-ranking-search { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid #dce4dd; border-radius: 20px; color: #738077; background: #fff; }
 .dashboard-ranking-search:focus-within { border-color: var(--uabc-green); }
 .dashboard-ranking-search input { flex: 1; min-width: 0; height: 36px; border: 0; box-shadow: none; background: transparent; }
 .dashboard-ranking-suggestions { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; left: auto; width: max(100%, 360px); max-height: 360px; overflow: auto; padding: 4px; border: 1px solid #e3e8e4; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgb(20 40 26 / 14%); scrollbar-width: none; }
+.dashboard-ranking-suggestions[data-empty="true"] { overflow: hidden; }
 .dashboard-ranking-suggestions::-webkit-scrollbar { display: none; }
-.dashboard-ranking-suggestions button { display: grid; grid-template-columns: 32px minmax(0,1fr); align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #202420; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.dashboard-ranking-suggestions button:hover,.dashboard-ranking-suggestions button[data-active="true"] { background: #f4f7f4; }
+.dashboard-ranking-hit { display: grid; grid-template-columns: 32px minmax(0,1fr); align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #202420; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.dashboard-ranking-hit:hover,.dashboard-ranking-hit[data-active="true"] { background: #f4f7f4; }
 .dashboard-ranking-hit-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .dashboard-ranking-hit-name { min-width: 0; overflow: hidden; color: #202420; font-weight: 500; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-ranking-hit-name mark,.dashboard-ranking-hit-meta mark { background: none; color: inherit; font-weight: 700; }
-.dashboard-ranking-suggestions small,.dashboard-ranking-suggestions p,.dashboard-ranking-hit-meta { color: #748078; font-size: 11px; }
+.dashboard-ranking-suggestions small,.dashboard-ranking-empty-search p,.dashboard-ranking-hit-meta { color: #748078; font-size: 11px; }
 .dashboard-ranking-hit-meta { min-width: 0; overflow: hidden; font-weight: 400; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-ranking-suggestions p { margin: 0; padding: 10px 12px; font-size: 13px; }
+.dashboard-ranking-empty-search { display: grid; gap: 12px; padding: 12px; }
+.dashboard-ranking-empty-search p { margin: 0; color: #6b766e; font-size: 13px; line-height: 1.45; }
+.dashboard-ranking-suggest-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 14px; border: 1px solid var(--uabc-green); border-radius: 10px; background: var(--uabc-green); color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.dashboard-ranking-suggest-cta:hover { background: #006534; border-color: #006534; }
+.dashboard-ranking-suggest-cta:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; }
+.dashboard-ranking-suggest { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; width: min(440px, 92vw); max-height: min(560px, calc(100dvh - 120px)); overflow: auto; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(20 40 26 / 14%); }
+.dashboard-ranking-suggest-form { margin: 0; padding: 0; border: 0; gap: 16px; }
+.dashboard-ranking-suggest-form .review-step-frame { min-height: 148px; }
+.dashboard-ranking-suggest-form input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #dfe5df; border-radius: 10px; background: #fff; color: #202420; font: inherit; font-size: 14px; }
+.dashboard-ranking-suggest-form input:focus { border-color: var(--uabc-green); box-shadow: 0 0 0 2px #d9eee1; outline: none; }
+.dashboard-ranking-suggest-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.dashboard-ranking-suggest-choices button { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid #dce4dd; border-radius: 20px; background: #fff; color: #27362d; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.dashboard-ranking-suggest-choices button:hover { background: #f3f8f4; border-color: #78ad8e; color: #005b31; }
+.dashboard-ranking-suggest-choices button[aria-pressed="true"] { border-color: var(--uabc-green); background: #eef6f1; color: #005b31; }
+.dashboard-ranking-suggest-choices button:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; }
+.dashboard-ranking-suggest-faculties { max-height: 168px; overflow: auto; padding-bottom: 2px; scrollbar-width: none; }
+.dashboard-ranking-suggest-faculties::-webkit-scrollbar { display: none; }
 .profile-tags { margin-top: 20px; }
 .profile-tags > p { margin: 0; font-size: 14px; }
 .profile-tags > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -1350,7 +1368,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   .dashboard-ranking-facet-row { gap: 8px; flex-wrap: wrap; }
   .dashboard-ranking-facet-label { flex-basis: 52px; }
   .dashboard-ranking-search-slot { flex: 1 1 220px; width: auto; max-width: none; }
-  .dashboard-ranking-suggestions { left: 0; right: 0; width: auto; }
+  .dashboard-ranking-suggestions,.dashboard-ranking-suggest { left: 0; right: 0; width: auto; }
   .dashboard-ranking-path strong { max-width: 24vw; }
   .feed-schedule-card .saved-calendar { width: calc(100% + 44px); margin-left: -44px; }
 }
