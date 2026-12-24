@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Clock, MapPin, Star, Utensils } from "lucide-react";
+import { ArrowRight, Clock, ImagePlus, MapPin, Star, Utensils, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { play } from "cuelume";
 import {
   bestRatedNearby,
   nearbyRestaurants,
-  priceBand,
+  priceBandFromSpends,
   typicalSpend,
   walkMinutesBetween,
   type CampusRestaurant,
@@ -36,6 +36,44 @@ function readOwnReviews(viewerId: string): RestaurantReview[] {
 
 function writeOwnReviews(viewerId: string, reviews: RestaurantReview[]) {
   window.localStorage.setItem(reviewsKey(viewerId), JSON.stringify(reviews));
+}
+
+function persistReviews(viewerId: string, reviews: RestaurantReview[]) {
+  try {
+    writeOwnReviews(viewerId, reviews);
+    return reviews;
+  } catch {
+    const compact = reviews.map((review) => ({ ...review, photo: undefined }));
+    writeOwnReviews(viewerId, compact);
+    return compact;
+  }
+}
+
+function compressReviewPhoto(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 720;
+      const scale = Math.min(1, max / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        reject(new Error("canvas"));
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("image"));
+    };
+    image.src = url;
+  });
 }
 
 function RestaurantPhoto({ place }: { place: CampusRestaurant }) {
@@ -68,7 +106,6 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
   const walkMinutes = walkMinutesBetween(site, selected);
-  const band = priceBand(selected);
   const spendChoices = useMemo(() => {
     const mid = typicalSpend(selected);
     return [...new Set([Math.max(20, mid - 30), mid, mid + 40])];
@@ -79,6 +116,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const [draftRating, setDraftRating] = useState(0);
   const [draftText, setDraftText] = useState("");
   const [draftSpent, setDraftSpent] = useState(() => String(typicalSpend(selected)));
+  const [draftPhoto, setDraftPhoto] = useState("");
   const reviews = useMemo(
     () => ownReviews.filter((review) => review.restaurantId === selected.id),
     [ownReviews, selected.id],
@@ -86,6 +124,20 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const reviewAverage = reviews.length
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
+  const band = priceBandFromSpends(reviews.map((review) => review.spent));
+  const ratingsByPlace = useMemo(() => {
+    const groups = new Map<string, number[]>();
+    for (const review of ownReviews) {
+      const list = groups.get(review.restaurantId) ?? [];
+      list.push(review.rating);
+      groups.set(review.restaurantId, list);
+    }
+    const averages = new Map<string, number>();
+    for (const [id, ratings] of groups) {
+      averages.set(id, ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length);
+    }
+    return averages;
+  }, [ownReviews]);
 
   useEffect(() => {
     setSelectedId(bestRatedNearby(site).id);
@@ -100,6 +152,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     setReviewStep(0);
     setDraftRating(0);
     setDraftText("");
+    setDraftPhoto("");
     setDraftSpent(String(typicalSpend(selected)));
   }, [selected.id]);
 
@@ -112,7 +165,17 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     setReviewStep(0);
     setDraftRating(0);
     setDraftText("");
+    setDraftPhoto("");
     setDraftSpent(String(typicalSpend(selected)));
+  }
+
+  async function attachReviewPhoto(file?: File) {
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      setDraftPhoto(await compressReviewPhoto(file));
+    } catch {
+      setDraftPhoto("");
+    }
   }
 
   function publishReview() {
@@ -126,15 +189,16 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
       rating: draftRating,
       text,
       spent: `$${spent}`,
+      photo: draftPhoto || undefined,
       own: true,
     };
-    const next = [review, ...ownReviews];
+    const next = persistReviews(viewerId, [review, ...ownReviews]);
     setOwnReviews(next);
-    writeOwnReviews(viewerId, next);
     setWriting(false);
     setReviewStep(0);
     setDraftRating(0);
     setDraftText("");
+    setDraftPhoto("");
     play("success", { theme: "bubble", emphasis: "subtle" });
   }
 
@@ -169,7 +233,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
           </div>
         </div>
         <div className="restaurants-bento-bar">
-          <p className="restaurants-bento-price"><span>$</span><strong>{band}</strong> precio aprox</p>
+          <p className="restaurants-bento-price">{band ? <><span>$</span><strong>{band}</strong> precio aprox</> : "precio aprox"}</p>
           <AnimatePresence initial={false} mode="wait">
             <motion.div key={selected.id} className="restaurants-bento-copy" initial={{ opacity: 0, y: reduceMotion ? 0 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration, ease }}>
               <h2>{selected.name}</h2>
@@ -212,6 +276,14 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
                     <label className="review-form-label" htmlFor="food-review-text">¿Cómo fue tu experiencia?</label>
                     <p className="review-form-hint">Qué pediste y si vale la pena entre clases. Mínimo 12 caracteres.</p>
                     <textarea id="food-review-text" value={draftText} onChange={(event) => setDraftText(event.target.value)} minLength={12} maxLength={280} required placeholder="Por ejemplo: las burritas salen bien y no hay tanta fila" />
+                    {draftPhoto ? <div className="restaurants-review-photo-preview">
+                      <img src={draftPhoto} alt="" />
+                      <button type="button" onClick={() => setDraftPhoto("")} aria-label="Quitar foto"><X size={14} strokeWidth={2} aria-hidden="true" /></button>
+                    </div> : <label className="restaurants-review-photo">
+                      <ImagePlus size={16} strokeWidth={1.8} aria-hidden="true" />
+                      Agregar foto
+                      <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Agregar foto a la reseña" onChange={(event) => { void attachReviewPhoto(event.target.files?.[0]); event.target.value = ""; }} />
+                    </label>}
                   </motion.div>}
                 </AnimatePresence>
               </div>
@@ -229,7 +301,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
                 <ul className="restaurants-review-list">
                   <AnimatePresence initial={false}>
                     {reviews.map((review, index) => <motion.li key={review.id} initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }} transition={{ duration, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.04, ease }}>
-                      <article className="restaurants-review">
+                      <article className="restaurants-review" data-photo={review.photo ? "" : undefined}>
                         <span className="restaurants-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span>
                         <span>
                           <strong>{review.author}{review.own ? " · tú" : ""}</strong>
@@ -239,6 +311,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
                           <StarRow rating={review.rating} />
                           <small>{review.spent}</small>
                         </em>
+                        {review.photo ? <img className="restaurants-review-shot" src={review.photo} alt="" /> : null}
                       </article>
                     </motion.li>)}
                   </AnimatePresence>
@@ -281,7 +354,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
                 <strong>{place.name}</strong>
                 <small>{place.cuisine} · {place.area}</small>
               </span>
-              <em>{place.rating > 0 ? place.rating.toFixed(1) : "—"}</em>
+              <em>{ratingsByPlace.has(place.id) ? (ratingsByPlace.get(place.id) ?? 0).toFixed(1) : "—"}</em>
             </button>
           </motion.li>)}
         </AnimatePresence>

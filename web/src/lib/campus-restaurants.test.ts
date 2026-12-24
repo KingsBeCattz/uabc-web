@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { academicOptions } from "@/lib/academic-offer";
-import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, restaurantMapSrc } from "@/data/campus-restaurants";
+import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, priceBandFromSpends, restaurantMapSrc } from "@/data/campus-restaurants";
 import { campusOutlineFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 
 describe("campus restaurants", () => {
@@ -23,6 +23,21 @@ describe("campus restaurants", () => {
     const best = bestRatedNearby(defaultFacultySite);
     expect(best.rating).toBe(Math.max(...nearby.map((place) => place.rating)));
     expect(priceBand(best)).toMatch(/^\$+$/);
+  });
+
+  it("pins named places around UABC Mexicali central", () => {
+    const site = resolveFacultySite("Mexicali", "Facultad de Ingeniería");
+    const names = nearbyRestaurants(site).map((place) => place.name);
+    for (const name of ["Restaurant Sara's", "El Burrito Cimarrón", "Little Caesars", "B19 Coffee Bar", "Sakura Restaurant Bar"]) {
+      expect(names).toContain(name);
+    }
+    const saras = campusRestaurants.find((place) => place.id === "saras-mxl");
+    expect(saras?.hours).toContain("8:00");
+    expect(saras?.photo.startsWith("https://")).toBe(true);
+    expect(saras?.rating).toBe(0);
+    expect(priceBandFromSpends([])).toBe("");
+    expect(priceBandFromSpends(["$32", "$40"])).toBe("$");
+    expect(priceBandFromSpends(["$80", "$95"])).toBe("$$");
   });
 });
 
