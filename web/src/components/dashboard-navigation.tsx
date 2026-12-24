@@ -456,7 +456,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
         active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
           onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
         active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} viewerFaculty={account.faculty} routeProfessorKey={selectedProfessorKey} onProfessorSelection={onProfessorSelection} /> :
-        active === "comida" ? <FoodSection campus={account.campus} faculty={account.faculty} /> :
+        active === "comida" ? <FoodSection campus={account.campus} faculty={account.faculty} viewerId={account.id} viewerName={account.name} /> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onOpenProfile={openFullProfile} onFriendResponded={(id) => setPersonalNotifications((current) => current.filter((item) => item.id !== id))} /> :

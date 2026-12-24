@@ -380,17 +380,19 @@ html[data-app-theme="dark"] .feed-link-preview:hover { background: var(--app-dar
 html[data-app-theme="dark"] .feed-link-preview-media { background: var(--app-dark-raised); }
 html[data-app-theme="dark"] .feed-link-preview-copy small,html[data-app-theme="dark"] .feed-link-preview-copy > span { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .feed-link-preview-copy strong { color: var(--app-dark-text); }
-html[data-app-theme="dark"] :is(.restaurants-bento,.restaurants-chip,.restaurants-faculty select) { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.restaurants-bento,.restaurants-chip,.restaurants-review,.restaurants-review-write,.restaurants-faculty select,.restaurants-review-form textarea,.restaurants-review-spent input,.restaurants-review-form-actions button) { background: var(--app-dark-card); border-color: var(--app-dark-line); color: var(--app-dark-text); }
 html[data-app-theme="dark"] .restaurants-map { background: #f5f1ed; }
 html[data-app-theme="dark"] .restaurants-map::before { background: linear-gradient(90deg,var(--app-dark-bg) 0,transparent 16px,transparent calc(100% - 16px),var(--app-dark-bg) 100%),linear-gradient(180deg,var(--app-dark-bg) 0,transparent 12px,transparent calc(100% - 12px),var(--app-dark-bg) 100%); }
 html[data-app-theme="dark"] .restaurants-facts { background: transparent; border: 0; box-shadow: none; }
 html[data-app-theme="dark"] .restaurants-faculty span { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .restaurants-map .maplibregl-ctrl-group { background: var(--app-dark-card); border-color: var(--app-dark-line); }
-html[data-app-theme="dark"] :is(.restaurants-bento-copy h2,.restaurants-bento-price strong,.restaurants-facts p,.restaurants-list h3,.restaurants-chip strong,.restaurants-chip em) { color: var(--app-dark-text); }
-html[data-app-theme="dark"] :is(.restaurants-bento-copy p,.restaurants-bento-price span,.restaurants-bento-price small,.restaurants-chip small) { color: var(--app-dark-muted); }
-html[data-app-theme="dark"] :is(.restaurants-bento-price,.restaurants-bento-hours,.restaurants-reviews) { background: var(--app-dark-raised); border-color: var(--app-dark-line); color: var(--app-dark-text); }
-html[data-app-theme="dark"] .restaurants-bento-logo { border-color: var(--app-dark-card); background: var(--app-dark-raised); }
-html[data-app-theme="dark"] :is(.restaurants-chip:hover,.restaurants-chip[data-selected="true"]) { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] :is(.restaurants-bento-copy h2,.restaurants-bento-price strong,.restaurants-facts p,.restaurants-list h3,.restaurants-chip strong,.restaurants-chip em,.restaurants-review strong,.restaurants-review em) { color: var(--app-dark-text); }
+html[data-app-theme="dark"] :is(.restaurants-bento-copy p,.restaurants-bento-price,.restaurants-bento-hours,.restaurants-bento-price span,.restaurants-reviews-head,.restaurants-chip small,.restaurants-review small,.restaurants-review-spent) { color: var(--app-dark-muted); }
+html[data-app-theme="dark"] :is(.restaurants-bento-logo,.restaurants-review-avatar) { border-color: var(--app-dark-card); background: var(--app-dark-raised); color: var(--app-dark-green); }
+html[data-app-theme="dark"] :is(.restaurants-chip:hover,.restaurants-chip[data-selected="true"],.restaurants-review-write:hover) { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .restaurants-review-stars { color: var(--app-dark-green); }
+html[data-app-theme="dark"] .restaurants-review-form-actions button[type="submit"] { background: var(--app-dark-green); border-color: var(--app-dark-green); color: #102016; }
+html[data-app-theme="dark"] :is(.restaurants-review-form textarea:focus,.restaurants-review-spent input:focus) { border-color: var(--app-dark-green); box-shadow: 0 0 0 2px #385744; }
 html[data-app-theme="dark"] .restaurants-bento-back:hover { color: var(--app-dark-green); }
 html[data-app-theme="dark"] .restaurants-facts svg { color: var(--app-dark-green); }
 
