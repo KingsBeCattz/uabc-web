@@ -12,6 +12,7 @@ import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
 import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
+import { matchesTeacherQuery } from "@/lib/teacher-names";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -55,10 +56,6 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
     const rated = all.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
     return { key, title, entries: all.slice(0, limit), reviewedCount: rated.length, score: rated.length ? ratingScore(rated, priorVotes) : -1 };
   }).filter((board) => includeEmpty || board.entries.length > 0).sort((a, b) => b.score - a.score || b.reviewedCount - a.reviewedCount || a.title.localeCompare(b.title, "es"));
-}
-
-function matches(value: string, query: string) {
-  return normalizedName(value).includes(normalizedName(query));
 }
 
 const valleSaludFaculty = "Facultad de Ciencias de la Salud, Valle de las Palmas";
@@ -144,7 +141,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     window.localStorage.setItem("uabc-professor-ranks", JSON.stringify(currentPositions));
   }, [currentPositions]);
   const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...professors.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)))]
-    .filter((professor) => matches(`${professor.name} ${professor.courses.join(" ")}`, query.trim())).slice(0, 8) : [], [professors, query]);
+    .filter((professor) => matchesTeacherQuery(professor.name, professor.courses, query.trim())).slice(0, 12) : [], [professors, query]);
   const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
   const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus)), [campus]);
   const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(

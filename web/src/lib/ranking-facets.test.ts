@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
+import { matchesTeacherQuery, teacherIdentity } from "./teacher-names";
 import { importedPrograms } from "./faculty-catalog";
 import recentSchedules from "@/data/recent-2027-1.json";
 import rankingHistory from "@/data/ranking-history.json";
@@ -97,5 +98,24 @@ describe("ranking facets", () => {
     expect(rankingHistory.every((row) => row.period.startsWith("2025-") || row.period.startsWith("2026-"))).toBe(true);
     expect(rankingProfessors.length).toBeGreaterThan(professors.length);
     expect(rankingProfessors.some((professor) => professor.key === "BELTRAN PRADO PAOLA XIMENA" && professor.locations?.some((location) => location.campus === "Ensenada"))).toBe(true);
+  });
+
+  it("lists reported communication teachers and matches first-last searches", () => {
+    const faculty = "Facultad de Humanidades y Ciencias Sociales";
+    for (const name of [
+      "GARCIA LOPEZ EDGAR JOSUE",
+      "REYNA GARCIA CARLOS",
+      "IBANEZ BADILLO JULIETA J",
+      "BAXIN MELGOZA CONCEPCION",
+      "RUIZ RIOS ANGEL CLISERIO",
+      "BEDOLLA HUERTA BRENDA BEATRIZ",
+    ]) {
+      const professor = rankingProfessors.find((entry) => teacherIdentity(entry.key) === teacherIdentity(name));
+      expect(professor?.locations?.some((location) => location.campus === "Tijuana" && location.faculty === faculty)).toBe(true);
+    }
+    expect(rankingSubjects.some((subject) => subject.campus === "Tijuana" && subject.faculty === faculty && subject.key === pdfCourseKey("Periodismo"))).toBe(true);
+    expect(matchesTeacherQuery("GARCIA LOPEZ EDGAR JOSUE", ["Intervención comunicativa en el espacio público"], "edgar garcia")).toBe(true);
+    expect(matchesTeacherQuery("IBANEZ BADILLO JULIETA J", ["Implementación y evaluación de proyectos de comunicación"], "julieta ibanez")).toBe(true);
+    expect(matchesTeacherQuery("BEDOLLA HUERTA BRENDA BEATRIZ", ["Radio digital y podcast"], "bedolla radio")).toBe(true);
   });
 });

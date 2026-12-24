@@ -2,6 +2,7 @@ import { careerName } from "./career-names";
 export { careerName };
 import rawCatalog from "@/data/oferta-2027-1.json";
 import historicalCatalog from "@/data/ranking-history.json";
+import reportedCatalog from "@/data/reported-professors.json";
 import { type Offering } from "@/lib/scheduler";
 import { importedPrograms } from "@/lib/faculty-catalog";
 import { teacherIdentity } from "@/lib/teacher-names";
@@ -38,7 +39,7 @@ for (const { offering, campus, faculty } of sourcedOfferings) {
   const labelScore = (label: string) => Number(/[áéíóúñ]/i.test(label)) * 2 + Number(/[a-z]/.test(label) && /[A-Z]/.test(label));
   if (!previous || labelScore(name) > labelScore(previous.name)) pdfSubjects.set(id, { campus, faculty, key, name });
 }
-for (const row of historicalCatalog) {
+for (const row of [...historicalCatalog, ...reportedCatalog]) {
   const name = pdfCourseName(row.subject);
   const key = pdfCourseKey(name);
   if (!key) continue;
@@ -79,8 +80,9 @@ export const professors: Professor[] = [...grouped.values()].map((data) => ({
 const rankingByIdentity = new Map(professors.map((professor) => [teacherIdentity(professor.key), {
   ...professor, courses: [...professor.courses], locations: professor.locations?.map((location) => ({ ...location, courses: [...location.courses] })) ?? [],
 }]));
-for (const row of historicalCatalog) {
+for (const row of [...historicalCatalog, ...reportedCatalog]) {
   const identity = teacherIdentity(row.teacher);
+  if (!identity) continue;
   const professor = rankingByIdentity.get(identity) ?? {
     key: row.teacher, name: properName(row.teacher), careers: [], courses: [], groups: 0, locations: [],
   };

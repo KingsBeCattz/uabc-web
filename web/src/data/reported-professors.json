@@ -1,0 +1,65 @@
+[
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "GARCIA LOPEZ EDGAR JOSUE",
+    "subject": "Intervención comunicativa en el espacio público",
+    "source": "student-report"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "REYNA GARCIA CARLOS",
+    "subject": "Emprendimiento en comunicación",
+    "source": "faculty-directory"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "IBANEZ BADILLO JULIETA J",
+    "subject": "Implementación y evaluación de proyectos de comunicación",
+    "source": "student-report"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "BAXIN MELGOZA CONCEPCION",
+    "subject": "Comunicación pública de la ciencia y la cultura",
+    "source": "faculty-directory"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "RUIZ RIOS ANGEL CLISERIO",
+    "subject": "Periodismo",
+    "source": "student-report"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "BEDOLLA HUERTA BRENDA BEATRIZ",
+    "subject": "Radio digital y podcast",
+    "source": "student-report"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "VILLANUEVA URUETA ROCIO ALEJANDRA",
+    "subject": "Ciencias de la comunicación",
+    "source": "faculty-directory"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "ALCARAZ LOPEZ HUMBERTO",
+    "subject": "Fotografía",
+    "source": "faculty-directory"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Humanidades y Ciencias Sociales",
+    "teacher": "BECERRA LUGO CLAUDIA IVETH",
+    "subject": "Radio",
+    "source": "faculty-directory"
+  }
+]
