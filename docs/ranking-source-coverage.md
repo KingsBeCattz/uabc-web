@@ -1,6 +1,6 @@
 # Ranking and schedule source coverage
 
-Checked on 22 December 2026. Run `python scripts/extract_ranking_schedules.py` to refresh the source files. The command validates each PDF's `Periodo` and records imported and rejected source counts in `web/src/data/ranking-schedule-sources.json`.
+Checked on 24 December 2026. Run `python scripts/extract_ranking_schedules.py` to refresh the source files. The command validates each PDF's `Periodo` and records imported and rejected source counts in `web/src/data/ranking-schedule-sources.json`. Deportes Mexicali groups come from `python scripts/extract_deportes_2027_1.py`.
 
 ## 2027-1
 
@@ -11,12 +11,13 @@ The schedule creator uses only 2027-1 sources. This import adds 17 official PDFs
 - [FPIE Mexicali](https://fpie.mxl.uabc.mx/): five programs in one PDF.
 - [Odontología Mexicali](https://odontologia.mxl.uabc.mx/odo3/horarios/): one program.
 - [FCH Mexicali](https://fch.mxl.uabc.mx/) now advertises reinscripciones 2027-1 on the homepage; those career PDFs were already imported.
+- [Deportes Mexicali](https://deportes.mxl.uabc.mx/sistemaTutorias/oferta) publishes 19 groups for 2027-1 in its tutoring portal (Licenciatura en Actividad Física y Deportes). Imported 24 December.
 
 The repository's earlier imports also cover Mexicali Engineering and Medicine/Nutrition, Ensenada Science and FIAD, and Tijuana FCITEC. The academic registry lists programs without a verified current timetable as unavailable in the creator.
 
-### Missing faculties sweep (22 December 2026)
+### Missing faculties sweep (24 December 2026)
 
-No new verified 2027-1 group catalogs were added for faculties that are still empty in the creator. Notable checks:
+The new verified 2027-1 catalog is Deportes Mexicali. Other empty faculties still lack a parseable group list. Notable checks:
 
 - [FCA Mexicali](https://fca.uabc.mx/horarios.php) still lists only **2026-2** careers; linked PDFs currently 404.
 - [FCA Tijuana](https://fca.tij.uabc.mx/) publishes 2027-1 calendar dates, not group catalogs.
@@ -24,7 +25,9 @@ No new verified 2027-1 group catalogs were added for faculties that are still em
 - Ciencias Ensenada's public [horarios](https://ciencias.ens.uabc.mx/horarios/) page still surfaces 2026-2 links; the existing `documentos/horarios/2027/` PDFs remain available and already imported.
 - [Turismo Tijuana](https://ftm.tij.uabc.mx/alumnos/) still has undated class-schedule links, not parseable 2027-1 PDFs.
 - [Derecho Mexicali](https://derecho.mxl.uabc.mx/) has no public timetable download.
-- Contaduría Tijuana, Derecho Tijuana, Humanidades Tijuana, Enfermería, Artes, Idiomas, Deportes, and most other empty units still lack a public parseable 2027-1 timetable PDF.
+- [Facisalud Valle de las Palmas](https://uabcfacisalud.com/horarios/) still serves **2026-2** PDFs (Medicina, Enfermería, Psicología, Fisioterapia, Cirujano Dentista).
+- [Arquitectura Mexicali](http://arquitectura.mxl.uabc.mx/?page_id=545) still lists **2026-2** group PDFs.
+- Contaduría Tijuana, Derecho Tijuana, Humanidades Tijuana, Enfermería Mexicali, Artes, Idiomas, Deportes Ensenada/Tijuana, and most other empty units still lack a public parseable 2027-1 timetable PDF.
 
 ## 2025-2 and 2026-1/2
 

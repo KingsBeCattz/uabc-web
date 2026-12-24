@@ -257,6 +257,7 @@ function main() {
   ingestProgramRows(state, readJson("sciences-2027-1.json"));
   ingestProgramRows(state, readJson("recent-2027-1.json"));
   ingestProgramRows(state, readJson("additional-2027-1.json"));
+  ingestProgramRows(state, readJson("sports-2027-1.json"));
   ingestProgramRows(state, readJson("design-2027-1.json"), {
     defaultFaculty: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
   });

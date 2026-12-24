@@ -91,6 +91,8 @@ describe("ranking facets", () => {
     const fcqi = importedPrograms.find((program) => program.campus === "Tijuana" && program.name === "Ingeniería Industrial" && program.faculty.includes("Químicas"));
     expect(fcqi?.offerings.length).toBeGreaterThan(100);
     expect(importedPrograms.some((program) => program.campus === "Mexicali" && program.name === "Licenciatura en Cirujano Dentista")).toBe(true);
+    const deportes = importedPrograms.find((program) => program.campus === "Mexicali" && program.faculty === "Facultad de Deportes");
+    expect(deportes?.offerings.length).toBeGreaterThan(200);
     expect(recentSchedules.every((program) => program.rows.every((row) => row.materia.length > 0 && !row.materia.includes("�")))).toBe(true);
     expect(rankingHistory.every((row) => row.period.startsWith("2025-") || row.period.startsWith("2026-"))).toBe(true);
     expect(rankingProfessors.length).toBeGreaterThan(professors.length);
