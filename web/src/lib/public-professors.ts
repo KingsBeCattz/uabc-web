@@ -1,13 +1,23 @@
 import rawIndex from "@/data/misprofesores-uabc-index.json";
+import { inferredCampuses } from "./ranking-facets";
 
 function identity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
+function withInferredCampuses(profile: (typeof rawIndex)[number]) {
+  const campuses = [...new Set([
+    ...profile.campuses,
+    ...inferredCampuses([...profile.departments, ...(profile.school_names ?? [])]),
+  ])].sort((left, right) => left.localeCompare(right, "es"));
+  return { ...profile, campuses };
+}
+
 // The source can list the same person several times at one campus. Keep the
 // most complete profile; ratings from those records may overlap, so do not sum them.
+const enrichedIndex = rawIndex.map(withInferredCampuses);
 const byPersonAndCampus = new Map<string, (typeof rawIndex)[number]>();
-for (const profile of rawIndex) {
+for (const profile of enrichedIndex) {
   const key = `${identity(profile.name)}:${[...profile.campuses].sort().join("|")}`;
   const previous = byPersonAndCampus.get(key);
   if (!previous || profile.rating_count > previous.rating_count
@@ -17,7 +27,7 @@ for (const profile of rawIndex) {
 }
 
 export const publicProfessorIndex = [...byPersonAndCampus.values()];
-const canonicalIds = new Map(rawIndex.map((profile) => {
+const canonicalIds = new Map(enrichedIndex.map((profile) => {
   const key = `${identity(profile.name)}:${[...profile.campuses].sort().join("|")}`;
   return [profile.id, byPersonAndCampus.get(key)!.id] as const;
 }));

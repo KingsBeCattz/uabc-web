@@ -24,6 +24,7 @@ const ACCENTED_WORDS: Record<string, string> = {
   ingles: "inglés",
   introduccion: "introducción",
   investigacion: "investigación",
+  composicion: "composición",
   matematicas: "matemáticas",
   mecanica: "mecánica",
   metodos: "métodos",
@@ -52,6 +53,14 @@ function isPlausibleCourseTitle(name: string) {
   return true;
 }
 
+function expandCollapsedTaller(name: string) {
+  if (/\btaller\b/i.test(name) && /\bde\b/i.test(name)) return name;
+  const compact = key(name).replace(/ /g, "");
+  const match = compact.match(/^taller(?:de)?([a-z0-9].+)$/);
+  if (!match || match[1].length < 4) return name;
+  return `Taller de ${displayCourseTitle(match[1])}`;
+}
+
 export function displayCourseTitle(value: string) {
   const particles = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "para", "por", "un", "una", "y"]);
   return value.trim().replace(/\s+/g, " ").split(" ").map((word, index) => {
@@ -70,7 +79,7 @@ export function displayCourseTitle(value: string) {
 export function cleanProfessorCourses(subjects: Subject[]) {
   const canonical = new Map<string, { name: string; mentions: number }>();
   for (const subject of subjects) {
-    const raw = subject.name.trim().replace(/\s+/g, " ");
+    const raw = expandCollapsedTaller(subject.name.trim().replace(/\s+/g, " "));
     if (!raw) continue;
     const labels = splitSubjectAliases(raw).flatMap((part) => {
       const resolved = resolveCanonicalSubjectNames(part);

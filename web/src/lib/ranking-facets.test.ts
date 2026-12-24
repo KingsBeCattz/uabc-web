@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "./ranking-facets";
+import { facultyNamesForProfile, facultyNamesWithSchedule, inferredCampuses, matchesPdfCourse, pdfCourseKey, pdfCourseName, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
 import { matchesTeacherQuery, sameTeacher, teacherCluster, teacherIdentity } from "./teacher-names";
@@ -44,6 +44,28 @@ describe("ranking facets", () => {
     expect(facultyNamesForProfile(["uabc deportes"], "Mexicali")).toEqual(["Facultad de Deportes"]);
     expect(facultyNamesForProfile(["uabc facultad odontologia"], "Mexicali")).toEqual(["Facultad de Odontología"]);
     expect(facultyNamesForProfile(["Tecate"], "Tijuana")).toEqual(["Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate"]);
+    expect(facultyNamesForProfile(["Direccion Fcqi"], "Tijuana")).toEqual(["Facultad de Ciencias Químicas e Ingeniería"]);
+    expect(facultyNamesForProfile(["Ciencis Quimicas"], "Tijuana")).toEqual(["Facultad de Ciencias Químicas e Ingeniería"]);
+    expect(facultyNamesForProfile(["Ingenieroa Quimica"], "Tijuana")).toEqual(["Facultad de Ciencias Químicas e Ingeniería"]);
+    expect(facultyNamesForProfile(["Bufete Juridico"], "Tijuana")).toEqual(["Facultad de Derecho"]);
+    expect(facultyNamesForProfile(["Maestria en Contaduria"], "Tijuana")).toEqual(["Facultad de Contaduría y Administración"]);
+    expect(facultyNamesForProfile(["Diseño", "Uabc Valle de las palmas"], "Tijuana")).toEqual([
+      "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+    ]);
+    expect(facultyNamesForProfile(["Ing Electrica", "Uabc Valle de las palmas"], "Tijuana")).toEqual([
+      "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+    ]);
+    expect(facultyNamesForProfile(["Feyri-Uabc"], "Tijuana")).toEqual(["Facultad de Economía y Relaciones Internacionales"]);
+    expect(facultyNamesForProfile(["Deporte"], "Mexicali")).toEqual(["Facultad de Deportes"]);
+    expect(facultyNamesForProfile(["Facultad de Infenieria"], "Mexicali")).toEqual(["Facultad de Ingeniería"]);
+    expect(facultyNamesForProfile(["Ciencias Administativas"], "Mexicali")).toEqual(["Facultad de Ciencias Administrativas"]);
+    expect(facultyNamesForProfile(["Dereccho"], "Mexicali")).toEqual(["Facultad de Derecho"]);
+    expect(facultyNamesForProfile(["Ciencias de la Salud"], "Mexicali")).toEqual(["Facultad de Medicina y Nutrición"]);
+    expect(facultyNamesForProfile(["Cisa / Anatomía"], "Mexicali")).toEqual(["Facultad de Medicina y Nutrición"]);
+    expect(facultyNamesForProfile(["Medicina Cisalud"], "Mexicali")).toEqual([]);
+    expect(facultyNamesForProfile(["Investigaciones Oceanográficas"], "Ensenada")).toEqual(["Facultad de Ciencias Marinas"]);
+    expect(facultyNamesForProfile(["Dercho0"], "Ensenada")).toEqual(["Facultad de Ciencias Administrativas y Sociales"]);
+    expect(facultyNamesForProfile(["Ingnieria"], "Ensenada")).toEqual(["Facultad de Ingeniería, Arquitectura y Diseño"]);
     expect(facultyNamesForProfile(["Fca/Derecho"], "Mexicali")).toEqual([
       "Facultad de Ciencias Administrativas",
       "Facultad de Derecho",
@@ -177,5 +199,31 @@ describe("ranking facets", () => {
     const deportes = rankingProfessors.filter((professor) => professor.locations?.some((location) => location.campus === "Mexicali" && location.faculty === "Facultad de Deportes"));
     expect(new Set(deportes.map((professor) => teacherCluster(professor.key))).size).toBe(deportes.length);
     expect(deportes.length).toBeGreaterThan(10);
+    expect(unique("Tijuana", "Facultad de Economía y Relaciones Internacionales")).toBeGreaterThanOrEqual(5);
+    expect(unique("Tijuana", "Facultad de Humanidades y Ciencias Sociales")).toBeGreaterThanOrEqual(8);
+    expect(unique("Mexicali", "Facultad de Medicina y Nutrición")).toBeGreaterThan(5);
+    expect(publicProfessorIndex.some((profile) => profile.name === "Jorge Humberto Vargas Ramirez" && profile.campuses.includes("Mexicali"))).toBe(true);
+    expect(publicProfessorIndex.some((profile) => /cisalud/i.test([...profile.departments, ...(profile.school_names ?? [])].join(" ")) && profile.campuses.includes("Tijuana"))).toBe(true);
+  });
+
+  it("infers campus from department toponyms and unique faculty codes", () => {
+    expect(inferredCampuses(["Facultad de Derecho Mexicali"])).toEqual(["Mexicali"]);
+    expect(inferredCampuses(["Cisalud"])).toEqual(["Tijuana"]);
+    expect(inferredCampuses(["Feyri-Uabc"])).toEqual(["Tijuana"]);
+    expect(inferredCampuses(["UABC (Campus Ensenada) - FIAD"])).toEqual(["Ensenada"]);
+  });
+
+  it("leaves faculties empty when MisProfesores has no people there", () => {
+    const publicOn = (campus: string, faculty: string) => publicProfessorIndex.filter((profile) =>
+      profile.campuses.includes(campus) && profileFacultyLabels(profile, campus).includes(faculty));
+    // Dedicated Deportes page is Mexicali-only: https://www.misprofesores.com/escuelas/uabc-deportes_3935
+    expect(publicOn("Tijuana", "Facultad de Deportes")).toEqual([]);
+    // Dedicated Odontología page is Mexicali-only: https://www.misprofesores.com/escuelas/uabc-facultad-odontologia_6136
+    expect(publicOn("Tijuana", "Facultad de Odontología")).toEqual([]);
+    expect(publicOn("Tijuana", "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate")).toEqual([]);
+    expect(publicOn("Mexicali", "Facultad de Artes")).toEqual([]);
+    expect(publicOn("Mexicali", "Unidad Universitaria Ciudad Morelos")).toEqual([]);
+    expect(publicOn("Mexicali", "Unidad Universitaria San Felipe")).toEqual([]);
+    expect(publicOn("Ensenada", "Facultad de Ingeniería y Negocios, San Quintín")).toEqual([]);
   });
 });

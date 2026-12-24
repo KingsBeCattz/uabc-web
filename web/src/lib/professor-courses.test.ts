@@ -68,6 +68,8 @@ describe("cleanProfessorCourses", () => {
 
   it("keeps Spanish particle titles and maps Hermenéuticas spelling", () => {
     expect(cleanProfessorCourses([{ name: "Taller de Teatro", mentions: 3 }])).toEqual(["Taller de Teatro"]);
+    expect(cleanProfessorCourses([{ name: "Tallerdecomposicion", mentions: 2 }])).toEqual(["Taller de Composición"]);
+    expect(rankingCourseTitles("Tallerdecomposicion")).toEqual(["Taller de Composición"]);
     expect(rankingCourseTitles("Criticas Hermenuticas")).toEqual(["Críticas Hermenéuticas"]);
     expect(rankingCourseTitles("Críticas Hermenéuticas")).toEqual(["Críticas Hermenéuticas"]);
   });

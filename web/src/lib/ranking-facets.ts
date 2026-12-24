@@ -100,11 +100,20 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     feyriuabc: "Facultad de Economía y Relaciones Internacionales",
     economia: "Facultad de Economía y Relaciones Internacionales",
     economiayrelacionesinternacionales: "Facultad de Economía y Relaciones Internacionales",
+    relacionesinternacionales: "Facultad de Economía y Relaciones Internacionales",
     ftym: "Facultad de Turismo y Mercadotecnia",
     facultadturismo: "Facultad de Turismo y Mercadotecnia",
     tecate: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
     fcias: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
     fciastecate: "Facultad de Ciencias de la Ingeniería, Administrativas y Sociales, Tecate",
+    ciencisquimicas: "Facultad de Ciencias Químicas e Ingeniería",
+    ingenieroa: "Facultad de Ciencias Químicas e Ingeniería",
+    direccionfcqi: "Facultad de Ciencias Químicas e Ingeniería",
+    bufetejuridico: "Facultad de Derecho",
+    maestriaencontaduria: "Facultad de Contaduría y Administración",
+    diseno: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
+    comunicacion: "Facultad de Humanidades y Ciencias Sociales",
+    periodismo: "Facultad de Humanidades y Ciencias Sociales",
   },
   Mexicali: {
     fca: "Facultad de Ciencias Administrativas",
@@ -144,9 +153,21 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     enfermeria: "Facultad de Enfermería",
     facenfermeria: "Facultad de Enfermería",
     deportes: "Facultad de Deportes",
+    deporte: "Facultad de Deportes",
     escueladedeportes: "Facultad de Deportes",
     idiomas: "Facultad de Idiomas",
     artes: "Facultad de Artes",
+    infenieria: "Facultad de Ingeniería",
+    cienciasadministativas: "Facultad de Ciencias Administrativas",
+    adminstracion: "Facultad de Ciencias Administrativas",
+    dereccho: "Facultad de Derecho",
+    cienciasdelasalud: "Facultad de Medicina y Nutrición",
+    unidadcienciassalud: "Facultad de Medicina y Nutrición",
+    cisa: "Facultad de Medicina y Nutrición",
+    cisalud: [] as string[],
+    facisalud: [] as string[],
+    fasisalud: [] as string[],
+    medicinacisalud: [] as string[],
     iicv: "Instituto de Investigaciones en Ciencias Veterinarias",
     veterinaria: "Instituto de Investigaciones en Ciencias Veterinarias",
     ica: "Instituto de Ciencias Agrícolas",
@@ -173,10 +194,16 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     enologia: "Facultad de Enología y Gastronomía",
     cienciasmarinas: "Facultad de Ciencias Marinas",
     fcm: "Facultad de Ciencias Marinas",
+    oceanografica: "Facultad de Ciencias Marinas",
     sanquintin: "Facultad de Ingeniería y Negocios, San Quintín",
     fcaysyfiad: ["Facultad de Ciencias Administrativas y Sociales", "Facultad de Ingeniería, Arquitectura y Diseño"],
+    dercho: "Facultad de Ciencias Administrativas y Sociales",
+    ingnieria: "Facultad de Ingeniería, Arquitectura y Diseño",
+    ingeniaria: "Facultad de Ingeniería, Arquitectura y Diseño",
   },
 };
+
+const SHORT_CONTAINED_ALIASES = new Set(["fcqi", "ftm", "fad", "fch", "fim", "fcm"]);
 
 function departmentParts(department: string) {
   const slash = department.split(/\s*\/+\s*/).map((part) => part.trim()).filter(Boolean);
@@ -212,7 +239,7 @@ function aliasFaculties(campus: string, key: string) {
     .sort((a, b) => b.length - a.length)[0];
   if (prefix) return asFacultyList(table[prefix]);
   const contained = Object.keys(table)
-    .filter((alias) => alias.length >= 5 && key.includes(alias))
+    .filter((alias) => (alias.length >= 5 || SHORT_CONTAINED_ALIASES.has(alias)) && key.includes(alias))
     .sort((a, b) => b.length - a.length);
   if (!contained.length) return;
   const matched = new Set<string>();
@@ -223,11 +250,12 @@ function aliasFaculties(campus: string, key: string) {
 const SKIP_MAPPING_KEYS = new Set(["uabc", "maestro", "profesor", "docente", "campus"]);
 
 function mappingKeys(department: string) {
-  const full = rankingIdentity(department);
+  const full = rankingIdentity(department).replace(/\d+$/g, "");
   if (!full || SKIP_MAPPING_KEYS.has(full)) return [];
+  const valle = /valledelaspalmas|valledelas/.test(full);
   const stripped = full.replace(/uabc|campus|tijuana|mexicali|ensenada|mxli|valledelaspalmas|valledelas/g, "");
   const noUnit = stripped.replace(/^(facultadde|facultad|escuelade|escuela|institutode|instituto)/, "");
-  return [...new Set([full, stripped, noUnit].filter((key) => key.length >= 3 && !SKIP_MAPPING_KEYS.has(key)))];
+  return [...new Set([full, stripped, noUnit, ...(valle ? ["valledelaspalmas"] : [])].filter((key) => key.length >= 3 && !SKIP_MAPPING_KEYS.has(key)))];
 }
 
 const SUBJECT_FACULTY_HINTS: Record<string, { pattern: RegExp; faculty: string }[]> = {
@@ -237,6 +265,7 @@ const SUBJECT_FACULTY_HINTS: Record<string, { pattern: RegExp; faculty: string }
     { pattern: /cirujanodentista|odontologia|ortodoncia|endodoncia/, faculty: "Facultad de Odontología" },
     { pattern: /actividadfisica|entrenamientodeportivo|educacionfisica/, faculty: "Facultad de Deportes" },
     { pattern: /turismoymercadotecnia|gestionturistica|gastronomia/, faculty: "Facultad de Turismo y Mercadotecnia" },
+    { pattern: /periodismo|comunicacionmediatica|cienciasdelacomunicacion|psicopedagogia/, faculty: "Facultad de Humanidades y Ciencias Sociales" },
   ],
   Mexicali: [
     { pattern: /cirujanodentista|odontologia|ortodoncia|endodoncia/, faculty: "Facultad de Odontología" },
@@ -254,6 +283,22 @@ function facultiesFromSubjects(campus: string, subjects: string[]) {
   const text = rankingIdentity(subjects.join(" "));
   if (!text) return [];
   return (SUBJECT_FACULTY_HINTS[campus] ?? []).filter((hint) => hint.pattern.test(text)).map((hint) => hint.faculty);
+}
+
+const valleFcitec = "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas";
+const valleSalud = "Facultad de Ciencias de la Salud, Valle de las Palmas";
+
+export function inferredCampuses(labels: string[]) {
+  const blob = rankingIdentity(labels.join(" "));
+  if (!blob) return [];
+  const found = new Set<string>();
+  if (/tijuana|tecate|rosarito|valledelaspalmas|valledelas/.test(blob)) found.add("Tijuana");
+  if (/mexicali|mxli/.test(blob)) found.add("Mexicali");
+  if (/ensenada|sanquintin/.test(blob)) found.add("Ensenada");
+  if (/fcqi|fcitec|cisalud|facisalud|fasisalud|feyri|ftym|fcias/.test(blob)) found.add("Tijuana");
+  if (/fpie|iicv|fingv|guadalupevictoria/.test(blob)) found.add("Mexicali");
+  if (/fcays|fiad/.test(blob)) found.add("Ensenada");
+  return [...found];
 }
 
 export function facultyNamesForProfile(departments: string[], campus: string, subjects: string[] = []) {
@@ -275,6 +320,11 @@ export function facultyNamesForProfile(departments: string[], campus: string, su
       const partial = faculties.filter((faculty) => key.length >= 10 && (rankingIdentity(faculty).includes(key) || key.includes(rankingIdentity(faculty))));
       if (partial.length === 1) found.add(partial[0]);
     }
+  }
+  if (campus === "Tijuana" && departments.some((department) => /valledelaspalmas|valledelas/.test(rankingIdentity(department)))) {
+    const blob = rankingIdentity(departments.join(" "));
+    if (/diseno|fcitec|ingenier|electric|mecanic|civil|comput|industrial|sistemas/.test(blob)) found.add(valleFcitec);
+    if (/salud|medicina|psicolog|enfermer|nutricion|cisalud/.test(blob)) found.add(valleSalud);
   }
   if (!found.size) for (const faculty of facultiesFromSubjects(campus, subjects)) found.add(faculty);
   return [...found];
