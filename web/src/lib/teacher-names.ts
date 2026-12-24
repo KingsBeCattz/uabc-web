@@ -6,6 +6,17 @@ export function teacherTokens(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g)?.filter((token) => token.length > 1) ?? [];
 }
 
+/** Stable id for last-first catalog keys and first-last public names. */
+export function teacherCluster(value: string) {
+  const tokens = [...new Set(teacherTokens(value))];
+  return tokens.length >= 2 ? `sig:${tokens.sort().join(" ")}` : `id:${teacherIdentity(value)}`;
+}
+
+/** Last-first catalog keys and first-last public names of the same person. */
+export function sameTeacher(left: string, right: string) {
+  return teacherCluster(left) === teacherCluster(right);
+}
+
 /** Match last-first catalog names against first-last student searches. */
 export function matchesTeacherQuery(name: string, courses: string[], query: string) {
   const needle = query.trim();

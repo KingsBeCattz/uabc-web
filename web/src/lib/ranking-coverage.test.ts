@@ -5,9 +5,9 @@ import { importedPrograms } from "./faculty-catalog";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
 import { facultyNamesForProfile, pdfCourseKey } from "./ranking-facets";
-import { teacherIdentity } from "./teacher-names";
+import { teacherCluster } from "./teacher-names";
 
-const professorByIdentity = new Map(rankingProfessors.map((professor) => [teacherIdentity(professor.key), professor]));
+const professorByCluster = new Map(rankingProfessors.map((professor) => [teacherCluster(professor.key), professor]));
 
 describe("ranking source coverage", () => {
   it("keeps every named teacher and course from official current and historical schedules", () => {
@@ -24,7 +24,7 @@ describe("ranking source coverage", () => {
     ];
     const named = [...current, ...historical.map((row) => ({ campus: row.campus, faculty: row.faculty, teacher: row.teacher, subject: row.subject }))]
       .filter((row) => row.teacher.trim() && !/^(POR ASIGNAR|SIN ASIGNAR|PENDIENTE|DOCENTE|VACANTE)$/i.test(row.teacher.trim()));
-    const missing = named.filter((row) => !professorByIdentity.get(teacherIdentity(row.teacher))?.locations?.some((location) =>
+    const missing = named.filter((row) => !professorByCluster.get(teacherCluster(row.teacher))?.locations?.some((location) =>
       location.campus === row.campus && location.faculty === row.faculty && location.courses.some((course) => pdfCourseKey(course) === pdfCourseKey(row.subject))));
     expect(missing).toEqual([]);
     expect(professors.length).toBeGreaterThan(0);

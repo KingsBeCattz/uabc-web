@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanProfessorCourses } from "./professor-courses";
+import { cleanProfessorCourses, rankingCourseTitles } from "./professor-courses";
 
 describe("cleanProfessorCourses", () => {
   it("keeps only catalog subjects and drops institution or junk labels", () => {
@@ -58,5 +58,11 @@ describe("cleanProfessorCourses", () => {
     expect(cleaned).toContain("Introducción a la Administración");
     expect(cleaned).toContain("Ética");
     expect(cleaned.every((name) => !/,/.test(name) && !/^(Esem|Coe|Conta)$/i.test(name))).toBe(true);
+  });
+
+  it("title-cases schedule labels and maps them onto catalog titles", () => {
+    expect(rankingCourseTitles("COMUNICACION ORAL Y ESCRITA")).toEqual(["Comunicación Oral y Escrita"]);
+    expect(rankingCourseTitles("Calculo diferencias")).toEqual(["Cálculo Diferencial"]);
+    expect(rankingCourseTitles("Quimica / Quimica")).toEqual(["Química"]);
   });
 });

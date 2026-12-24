@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, pdfCourseName, rankingSubjectLabels, ratingScore } from "./ranking-facets";
 import { publicProfessorIndex } from "./public-professors";
 import { professors, rankingProfessors, rankingSubjects } from "./professors";
-import { matchesTeacherQuery, teacherIdentity } from "./teacher-names";
+import { matchesTeacherQuery, sameTeacher, teacherCluster, teacherIdentity } from "./teacher-names";
 import { importedPrograms } from "./faculty-catalog";
 import recentSchedules from "@/data/recent-2027-1.json";
 import rankingHistory from "@/data/ranking-history.json";
@@ -83,7 +83,7 @@ describe("ranking facets", () => {
       profile.campuses.includes("Mexicali") && facultyNamesForProfile(profile.departments, "Mexicali").includes("Facultad de Ciencias Administrativas"),
     );
     const fcaCurrent = rankingSubjects.filter((subject) => subject.campus === "Mexicali" && subject.faculty === "Facultad de Ciencias Administrativas");
-    expect(fcaCurrent).toHaveLength(0);
+    expect(fcaCurrent.length).toBeGreaterThan(100);
     expect(fcaProfiles.filter((profile) => profile.rating_count > 0).length).toBeGreaterThan(100);
     expect(rankingSubjectLabels(fcaCurrent, fcaProfiles.flatMap((profile) => profile.subjects.map((subject) => subject.name)), rankingSubjects).length).toBeGreaterThan(100);
   });
@@ -114,8 +114,29 @@ describe("ranking facets", () => {
       expect(professor?.locations?.some((location) => location.campus === "Tijuana" && location.faculty === faculty)).toBe(true);
     }
     expect(rankingSubjects.some((subject) => subject.campus === "Tijuana" && subject.faculty === faculty && subject.key === pdfCourseKey("Periodismo"))).toBe(true);
+    expect(sameTeacher("GARCIA LOPEZ EDGAR JOSUE", "Edgar Josue Garcia Lopez")).toBe(true);
+    expect(sameTeacher("Murillo Belem", "Belem Murillo")).toBe(true);
+    expect(sameTeacher("GARCIA LOPEZ EDGAR JOSUE", "Carlos Garcia Lopez")).toBe(false);
     expect(matchesTeacherQuery("GARCIA LOPEZ EDGAR JOSUE", ["Intervención comunicativa en el espacio público"], "edgar garcia")).toBe(true);
     expect(matchesTeacherQuery("IBANEZ BADILLO JULIETA J", ["Implementación y evaluación de proyectos de comunicación"], "julieta ibanez")).toBe(true);
     expect(matchesTeacherQuery("BEDOLLA HUERTA BRENDA BEATRIZ", ["Radio digital y podcast"], "bedolla radio")).toBe(true);
+  });
+
+  it("keeps public catalog teachers in the ranking without a 2027-1 timetable", () => {
+    const roa = rankingProfessors.find((professor) => teacherCluster(professor.key) === teacherCluster("Raquel Olivia Roa Rivera"));
+    expect(roa?.name).toBe("Raquel Olivia Roa Rivera");
+    expect(roa?.locations?.some((location) => location.campus === "Mexicali" && location.faculty === "Facultad de Ciencias Administrativas")).toBe(true);
+    expect(rankingProfessors.length).toBeGreaterThan(professors.length + 500);
+  });
+
+  it("does not list the same teacher twice and title-cases names and courses", () => {
+    expect(new Set(rankingProfessors.map((professor) => teacherCluster(professor.key))).size).toBe(rankingProfessors.length);
+    expect(rankingProfessors.every((professor) => professor.name !== professor.name.toLocaleUpperCase("es-MX"))).toBe(true);
+    const duplicateCourses = rankingProfessors.find((professor) => {
+      const keys = professor.courses.map((course) => pdfCourseKey(course));
+      return new Set(keys).size !== keys.length;
+    });
+    expect(duplicateCourses).toBeUndefined();
+    expect(rankingProfessors.every((professor) => professor.courses.every((course) => course.length < 8 || course !== course.toLocaleUpperCase("es-MX")))).toBe(true);
   });
 });

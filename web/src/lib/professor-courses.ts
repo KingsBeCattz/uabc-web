@@ -1,4 +1,5 @@
-import { resolveCanonicalSubjectNames, splitSubjectAliases } from "./subjects-catalog";
+import { pdfCourseName } from "./ranking-facets";
+import { accentedSubjectTitle, resolveCanonicalSubjectNames, splitSubjectAliases } from "./subjects-catalog";
 
 type Subject = { name: string; mentions?: number };
 
@@ -49,7 +50,7 @@ function isPlausibleCourseTitle(name: string) {
   return true;
 }
 
-function displayCourseTitle(value: string) {
+export function displayCourseTitle(value: string) {
   const particles = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "para", "por", "un", "una", "y"]);
   return value.trim().replace(/\s+/g, " ").split(" ").map((word, index) => {
     const lower = word.toLocaleLowerCase("es-MX");
@@ -90,4 +91,21 @@ export function cleanProfessorCourses(subjects: Subject[]) {
   return [...canonical.values()]
     .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, "es"))
     .map(({ name }) => name);
+}
+
+/** Title-case a schedule label without inventing a different course. */
+export function officialCourseTitle(raw: string) {
+  const prepared = pdfCourseName(raw);
+  if (!prepared) return "";
+  return accentedSubjectTitle(prepared) ?? displayCourseTitle(prepared);
+}
+
+/** Title-case a public course, mapping typos onto official catalog names. */
+export function rankingCourseTitles(raw: string) {
+  const prepared = pdfCourseName(raw);
+  if (!prepared) return [];
+  const cleaned = cleanProfessorCourses([{ name: prepared, mentions: 1 }]);
+  if (cleaned.length) return cleaned;
+  const titled = officialCourseTitle(prepared);
+  return titled.length >= 3 ? [titled] : [];
 }

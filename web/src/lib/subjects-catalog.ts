@@ -207,6 +207,12 @@ export function completeSubjectDisplayName(subject: CatalogSubject) {
   return COMPLETE_DISPLAY_NAMES[subject.nameKey] ?? subject.name;
 }
 
+/** Accents for a known title, without mapping it onto a different course. */
+export function accentedSubjectTitle(raw: string) {
+  const key = normalizeSubjectKey(raw);
+  return key ? COMPLETE_DISPLAY_NAMES[key] ?? null : null;
+}
+
 /**
  * Map a raw MisProfesores subject string (including slash-/comma-joined titles) to the
  * best canonical catalog names. Returns null when nothing matches.

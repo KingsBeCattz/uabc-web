@@ -12,7 +12,7 @@ import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { publicProfessorIndex } from "@/lib/public-professors";
 import { facultyNamesForProfile, facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
-import { matchesTeacherQuery } from "@/lib/teacher-names";
+import { matchesTeacherQuery, teacherCluster } from "@/lib/teacher-names";
 
 const campuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
 
@@ -45,12 +45,12 @@ function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[]
   const entryScore = (entry: BoardEntry) => entry.rating === null ? -1 : ratingScore([{ rating: entry.rating, count: entry.count }]);
   return labels.map(({ key, title, includes, includesLocal }) => {
     const matchedProfiles = entries.filter(includes);
-    const publicKeys = new Set(matchedProfiles.map((entry) => normalizedName(entry.catalog_key)));
+    const publicKeys = new Set(matchedProfiles.flatMap((entry) => [teacherCluster(entry.catalog_key), teacherCluster(entry.name)]));
     const matchedLocal = localEntries.filter(includesLocal);
-    const locallyRatedKeys = new Set(matchedLocal.filter((entry) => entry.rating !== null).map((entry) => normalizedName(entry.professor.key)));
+    const locallyRatedKeys = new Set(matchedLocal.filter((entry) => entry.rating !== null).map((entry) => teacherCluster(entry.professor.key)));
     const all: BoardEntry[] = [
-      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(normalizedName(entry.catalog_key))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count })),
-      ...matchedLocal.filter((entry) => entry.rating !== null || !publicKeys.has(normalizedName(entry.professor.key))),
+      ...matchedProfiles.filter((entry) => !locallyRatedKeys.has(teacherCluster(entry.catalog_key)) && !locallyRatedKeys.has(teacherCluster(entry.name))).map((entry) => ({ professor: asProfessor(entry), rating: entry.rating_count > 0 ? entry.rating : null, count: entry.rating_count })),
+      ...matchedLocal.filter((entry) => entry.rating !== null || !publicKeys.has(teacherCluster(entry.professor.key))),
     ];
     all.sort((a, b) => entryScore(b) - entryScore(a) || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
     const rated = all.filter((entry): entry is BoardEntry & { rating: number } => entry.rating !== null);
@@ -111,10 +111,12 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
   const [previousPositions, setPreviousPositions] = useState<Record<string, number>>({});
   const professorByKey = useMemo(() => new Map(professors.map((professor) => [professor.key, professor])), [professors]);
   const localByName = useMemo(() => new Map(professors.map((professor) => [normalizedName(professor.key), professor])), [professors]);
+  const localByCluster = useMemo(() => new Map(professors.map((professor) => [teacherCluster(professor.key), professor])), [professors]);
   const leaders = useMemo(() => campuses.map((campus) => {
     const byProfessor = new Map<string, { sum: number; count: number }>();
     for (const review of reviews) {
-      const key = localByName.get(normalizedName(review.teacher_key))?.key ?? review.teacher_key;
+      const local = localByName.get(normalizedName(review.teacher_key)) ?? localByCluster.get(teacherCluster(review.teacher_key));
+      const key = local?.key ?? review.teacher_key;
       if (review.campus !== campus || !professorByKey.has(key)) continue;
       const current = byProfessor.get(key) ?? { sum: 0, count: 0 };
       current.sum += review.rating;
@@ -123,25 +125,37 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     }
     const reviewed = [...byProfessor].map(([key, score]) => ({ professor: professorByKey.get(key)!, rating: score.sum / score.count, count: score.count }))
       .sort((a, b) => b.rating - a.rating || b.count - a.count || a.professor.name.localeCompare(b.professor.name, "es"));
-    const external = publicProfessors.filter((entry) => entry.campuses.includes(campus) && entry.rating_count > 0)
-      .filter((entry) => !byProfessor.has(localByName.get(normalizedName(entry.catalog_key))?.key ?? ""))
-      .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
-      .map((entry) => ({ professor: { key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 }, rating: entry.rating, count: entry.rating_count }));
-    const externalNames = new Set(publicProfessors.filter((entry) => entry.campuses.includes(campus) && entry.rating_count > 0).map((entry) => normalizedName(entry.catalog_key)));
-    const unreviewed = professors.filter((professor) => !byProfessor.has(professor.key) && !externalNames.has(normalizedName(professor.key)) && professor.locations?.some((location) => location.campus === campus))
+    const reviewedClusters = new Set(reviewed.map((entry) => teacherCluster(entry.professor.key)));
+    const external: BoardEntry[] = [];
+    const externalSeen = new Set<string>();
+    for (const entry of publicProfessors.filter((item) => item.campuses.includes(campus) && item.rating_count > 0)
+      .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)) {
+      const cluster = teacherCluster(entry.catalog_key) || teacherCluster(entry.name);
+      if (reviewedClusters.has(cluster) || externalSeen.has(cluster)) continue;
+      const local = localByCluster.get(teacherCluster(entry.catalog_key)) ?? localByCluster.get(teacherCluster(entry.name));
+      externalSeen.add(cluster);
+      external.push({
+        professor: local ? { ...local, name: entry.name, courses: entry.courses.length ? entry.courses : local.courses } : asProfessor(entry),
+        rating: entry.rating,
+        count: entry.rating_count,
+      });
+    }
+    const rankedClusters = new Set([...reviewed, ...external].map((entry) => teacherCluster(entry.professor.key)));
+    const unreviewed = professors.filter((professor) => !rankedClusters.has(teacherCluster(professor.key)) && professor.locations?.some((location) => location.campus === campus))
       .sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name, "es"))
       .map((professor) => ({ professor, rating: null, count: 0 }));
     const ranked = [...reviewed, ...external].sort((a, b) => ((b.rating * b.count + 17.5) / (b.count + 5)) - ((a.rating * a.count + 17.5) / (a.count + 5)) || b.count - a.count);
     return { campus, entries: [...ranked, ...unreviewed].slice(0, 7), reviewedCount: ranked.length };
-  }), [reviews, professorByKey, localByName, professors]);
+  }), [reviews, professorByKey, localByName, localByCluster, professors]);
   const currentPositions = useMemo(() => Object.fromEntries(leaders.flatMap(({ campus, entries }) => entries.map(({ professor }, index) => [`${campus}:${professor.key}`, index + 1]))), [leaders]);
   useEffect(() => {
     const saved = window.localStorage.getItem("uabc-professor-ranks");
     if (saved) { try { setPreviousPositions(JSON.parse(saved)); } catch { /* Old ranking snapshot is ignored. */ } }
     window.localStorage.setItem("uabc-professor-ranks", JSON.stringify(currentPositions));
   }, [currentPositions]);
-  const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...professors.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)))]
-    .filter((professor) => matchesTeacherQuery(professor.name, professor.courses, query.trim())).slice(0, 12) : [], [professors, query]);
+  const publicClusters = useMemo(() => new Set(publicProfessors.flatMap((entry) => [teacherCluster(entry.catalog_key), teacherCluster(entry.name)])), []);
+  const suggestions = useMemo(() => query.trim() ? [...publicProfessors.map((entry) => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 })), ...professors.filter((professor) => !publicCatalogKeys.has(normalizedName(professor.key)) && !publicClusters.has(teacherCluster(professor.key)))]
+    .filter((professor) => matchesTeacherQuery(professor.name, professor.courses, query.trim())).slice(0, 12) : [], [professors, publicClusters, query]);
   const selectedPublic = useMemo(() => publicProfessors.find((entry) => entry.key === selectedKey), [selectedKey]);
   const campusProfiles = useMemo(() => publicProfessors.filter((entry) => campus && entry.campuses.includes(campus)), [campus]);
   const campusProfileFaculties = useMemo(() => new Map(campusProfiles.map((entry) => [entry.key, facultyNamesWithSchedule(
