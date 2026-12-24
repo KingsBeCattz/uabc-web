@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Clock, MapPin, Star, Utensils } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Star, Utensils } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { play } from "cuelume";
 import {
   bestRatedNearby,
   nearbyRestaurants,
@@ -14,6 +16,9 @@ import {
 } from "@/data/campus-restaurants";
 import { facultiesByCity, facultySiteKey, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 import { RestaurantsMap } from "@/components/restaurants-map";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+const REVIEW_STEPS = ["Calificación", "Precio", "Reseña"] as const;
 
 function reviewsKey(viewerId: string) {
   return `uabc-food-reviews:${viewerId}`;
@@ -52,6 +57,8 @@ function StarRow({ rating }: { rating: number }) {
 
 export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus: string | null; faculty: string | null; viewerId: string; viewerName: string }) {
   const initialSite = resolveFacultySite(campus, faculty);
+  const reduceMotion = useReducedMotion();
+  const duration = reduceMotion ? 0 : 0.28;
   const [facultyKey, setFacultyKey] = useState(facultySiteKey(initialSite.campus, initialSite.faculty));
   const site = useMemo(() => {
     const split = facultyKey.indexOf("::");
@@ -63,9 +70,14 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
   const walkMinutes = walkMinutesBetween(site, selected);
   const band = priceBand(selected);
+  const spendChoices = useMemo(() => {
+    const mid = typicalSpend(selected);
+    return [...new Set([Math.max(20, mid - 30), mid, mid + 40])];
+  }, [selected]);
   const [ownReviews, setOwnReviews] = useState<RestaurantReview[]>([]);
   const [writing, setWriting] = useState(false);
-  const [draftRating, setDraftRating] = useState(5);
+  const [reviewStep, setReviewStep] = useState<0 | 1 | 2>(0);
+  const [draftRating, setDraftRating] = useState(0);
   const [draftText, setDraftText] = useState("");
   const [draftSpent, setDraftSpent] = useState(() => String(typicalSpend(selected)));
   const reviews = useMemo(() => {
@@ -83,7 +95,8 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
 
   useEffect(() => {
     setWriting(false);
-    setDraftRating(5);
+    setReviewStep(0);
+    setDraftRating(0);
     setDraftText("");
     setDraftSpent(String(typicalSpend(selected)));
   }, [selected.id]);
@@ -92,10 +105,18 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     setSelectedId(id);
   }
 
+  function startReview() {
+    setWriting(true);
+    setReviewStep(0);
+    setDraftRating(0);
+    setDraftText("");
+    setDraftSpent(String(typicalSpend(selected)));
+  }
+
   function publishReview() {
     const text = draftText.trim();
     const spent = Number.parseInt(draftSpent, 10);
-    if (text.length < 12 || !draftRating || !Number.isFinite(spent) || spent < 10) return;
+    if (reviewStep !== 2 || text.length < 12 || !draftRating || !Number.isFinite(spent) || spent < 10) return;
     const review: RestaurantReview = {
       id: `${selected.id}-own-${Date.now()}`,
       restaurantId: selected.id,
@@ -109,8 +130,18 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     setOwnReviews(next);
     writeOwnReviews(viewerId, next);
     setWriting(false);
+    setReviewStep(0);
+    setDraftRating(0);
     setDraftText("");
+    play("success", { theme: "bubble", emphasis: "subtle" });
   }
+
+  const fade = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: reduceMotion ? 0 : -6 },
+    transition: { duration, ease },
+  };
 
   return <div className="restaurants-view">
     <div className="restaurants-stage">
@@ -124,17 +155,25 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
       </div>
       <article className="restaurants-bento">
         <div className="restaurants-bento-hero">
-          <img src={selected.photo} alt="" />
+          <AnimatePresence initial={false} mode="wait">
+            <motion.img key={selected.photo} src={selected.photo} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration, ease }} />
+          </AnimatePresence>
           <div className="restaurants-bento-logo">
-            {selected.logo ? <img src={selected.logo} alt="" /> : <span>{selected.name.slice(0, 1)}</span>}
+            <AnimatePresence initial={false} mode="wait">
+              <motion.span key={selected.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration, ease }}>
+                {selected.logo ? <img src={selected.logo} alt="" /> : selected.name.slice(0, 1)}
+              </motion.span>
+            </AnimatePresence>
           </div>
         </div>
         <div className="restaurants-bento-bar">
           <p className="restaurants-bento-price"><span>$</span><strong>{band}</strong> precio aprox</p>
-          <div className="restaurants-bento-copy">
-            <h2>{selected.name}</h2>
-            <p>{selected.cuisine}</p>
-          </div>
+          <AnimatePresence initial={false} mode="wait">
+            <motion.div key={selected.id} className="restaurants-bento-copy" initial={{ opacity: 0, y: reduceMotion ? 0 : 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration, ease }}>
+              <h2>{selected.name}</h2>
+              <p>{selected.cuisine}</p>
+            </motion.div>
+          </AnimatePresence>
           <p className="restaurants-bento-hours">{selected.hours}</p>
         </div>
         <div className="restaurants-reviews">
@@ -143,38 +182,68 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
               ? <><Star size={14} strokeWidth={1.8} aria-hidden="true" /><span>{selected.rating.toFixed(1)} · {selected.reviews + ownReviews.filter((review) => review.restaurantId === selected.id).length} reseñas</span></>
               : <span>Reseñas de estudiantes</span>}
           </p>
-          {writing ? <form className="restaurants-review-form" onSubmit={(event) => { event.preventDefault(); publishReview(); }}>
-            <div className="rating-picker" role="group" aria-label="Calificación">
-              {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-label={`${value} ${value === 1 ? "estrella" : "estrellas"}`} aria-pressed={draftRating === value} onClick={() => setDraftRating(value)}>
-                <Star size={18} fill={value <= draftRating ? "currentColor" : "none"} />
-              </button>)}
-            </div>
-            <label className="restaurants-review-spent">Gastaste aprox
-              <span>$<input type="number" min={10} max={800} step={5} value={draftSpent} onChange={(event) => setDraftSpent(event.target.value)} /></span>
-            </label>
-            <textarea value={draftText} onChange={(event) => setDraftText(event.target.value)} minLength={12} maxLength={280} required placeholder="Cómo estuvo, qué pediste, si vale la pena entre clases" />
-            <div className="restaurants-review-form-actions">
-              <button type="button" onClick={() => setWriting(false)}>Cancelar</button>
-              <button type="submit" disabled={draftText.trim().length < 12}>Publicar</button>
-            </div>
-          </form> : <>
-            <ul className="restaurants-review-list">
-              {reviews.map((review) => <li key={review.id}>
-                <article className="restaurants-review">
-                  <span className="restaurants-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span>
-                  <span>
-                    <strong>{review.author}{review.own ? " · tú" : ""}</strong>
-                    <small>{review.text}</small>
-                  </span>
-                  <em>
-                    <StarRow rating={review.rating} />
-                    <small>{review.spent}</small>
-                  </em>
-                </article>
-              </li>)}
-            </ul>
-            <button type="button" className="restaurants-review-write" onClick={() => setWriting(true)}>Escribir reseña</button>
-          </>}
+          <AnimatePresence initial={false} mode="wait">
+            {writing ? <motion.form key="form" className="restaurants-review-form" {...fade} onSubmit={(event) => { event.preventDefault(); publishReview(); }}>
+              <ol className="review-steps" aria-label="Progreso de tu reseña">{REVIEW_STEPS.map((label, index) => <li key={label} aria-current={reviewStep === index ? "step" : undefined} data-complete={reviewStep > index}><span>{index + 1}</span>{label}</li>)}</ol>
+              <div className="review-step-frame">
+                <AnimatePresence initial={false} mode="wait">
+                  {reviewStep === 0 ? <motion.div key="rating" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
+                    <span className="review-form-label" id="food-review-rating-label">¿Cómo estuvo?</span>
+                    <p className="review-form-hint">Elige una calificación de 1 a 5 estrellas.</p>
+                    <div className="review-rating-row">
+                      <div className="rating-picker" role="group" aria-labelledby="food-review-rating-label">
+                        {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-label={`${value} ${value === 1 ? "estrella" : "estrellas"}`} aria-pressed={draftRating === value} onClick={() => setDraftRating(value)}>
+                          <Star size={22} fill={value <= draftRating ? "currentColor" : "none"} />
+                        </button>)}
+                      </div>
+                      <span aria-live="polite">{draftRating ? `${draftRating} de 5` : "Sin calificar"}</span>
+                    </div>
+                  </motion.div> : reviewStep === 1 ? <motion.div key="spent" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
+                    <span className="review-form-label">¿Cuánto gastaste?</span>
+                    <p className="review-form-hint">Pon el gasto aproximado de tu visita.</p>
+                    <div className="restaurants-spend-choices">
+                      {spendChoices.map((amount) => <button key={amount} type="button" aria-pressed={draftSpent === String(amount)} onClick={() => setDraftSpent(String(amount))}>${amount}</button>)}
+                    </div>
+                    <label className="restaurants-review-spent">Otro monto
+                      <span>$<input type="number" min={10} max={800} step={5} value={draftSpent} onChange={(event) => setDraftSpent(event.target.value)} /></span>
+                    </label>
+                  </motion.div> : <motion.div key="text" className="review-form-field review-step-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration }}>
+                    <label className="review-form-label" htmlFor="food-review-text">¿Cómo fue tu experiencia?</label>
+                    <p className="review-form-hint">Qué pediste y si vale la pena entre clases. Mínimo 12 caracteres.</p>
+                    <textarea id="food-review-text" value={draftText} onChange={(event) => setDraftText(event.target.value)} minLength={12} maxLength={280} required placeholder="Por ejemplo: las burritas salen bien y no hay tanta fila" />
+                  </motion.div>}
+                </AnimatePresence>
+              </div>
+              <div className="review-form-bottom">
+                <span aria-live="polite">{reviewStep === 2 ? `${draftText.length}/280 caracteres` : `Paso ${reviewStep + 1} de 3`}</span>
+                <div className="restaurants-review-form-actions">
+                  {reviewStep > 0 ? <button type="button" onClick={() => setReviewStep(reviewStep === 2 ? 1 : 0)}>Volver</button> : <button type="button" onClick={() => setWriting(false)}>Cancelar</button>}
+                  {reviewStep < 2
+                    ? <button type="button" disabled={reviewStep === 0 && !draftRating} onClick={() => setReviewStep(reviewStep === 0 ? 1 : 2)}>Continuar <ArrowRight size={16} aria-hidden="true" /></button>
+                    : <button type="submit" disabled={!draftRating || draftText.trim().length < 12}>Publicar reseña</button>}
+                </div>
+              </div>
+            </motion.form> : <motion.div key={`list-${selected.id}`} className="restaurants-review-feed" {...fade}>
+              <ul className="restaurants-review-list">
+                <AnimatePresence initial={false}>
+                  {reviews.map((review, index) => <motion.li key={review.id} initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }} transition={{ duration, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.04, ease }}>
+                    <article className="restaurants-review">
+                      <span className="restaurants-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span>
+                      <span>
+                        <strong>{review.author}{review.own ? " · tú" : ""}</strong>
+                        <small>{review.text}</small>
+                      </span>
+                      <em>
+                        <StarRow rating={review.rating} />
+                        <small>{review.spent}</small>
+                      </em>
+                    </article>
+                  </motion.li>)}
+                </AnimatePresence>
+              </ul>
+              <button type="button" className="restaurants-review-write" onClick={startReview}>Escribir reseña</button>
+            </motion.div>}
+          </AnimatePresence>
         </div>
       </article>
       <div className="restaurants-meta">
@@ -196,16 +265,18 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     <section className="restaurants-list" aria-label="Restaurantes cercanos">
       <h3>Cerca de {site.faculty}</h3>
       <ul>
-        {nearby.map((place) => <li key={place.id}>
-          <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
-            <RestaurantPhoto place={place} />
-            <span>
-              <strong>{place.name}</strong>
-              <small>{place.cuisine} · {place.area}</small>
-            </span>
-            <em>{place.rating > 0 ? place.rating.toFixed(1) : "—"}</em>
-          </button>
-        </li>)}
+        <AnimatePresence initial={false}>
+          {nearby.map((place, index) => <motion.li key={place.id} initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration, delay: reduceMotion ? 0 : Math.min(index, 10) * 0.04, ease }}>
+            <button type="button" className="restaurants-chip" data-selected={place.id === selected.id || undefined} onClick={() => chooseRestaurant(place.id)}>
+              <RestaurantPhoto place={place} />
+              <span>
+                <strong>{place.name}</strong>
+                <small>{place.cuisine} · {place.area}</small>
+              </span>
+              <em>{place.rating > 0 ? place.rating.toFixed(1) : "—"}</em>
+            </button>
+          </motion.li>)}
+        </AnimatePresence>
       </ul>
     </section>
   </div>;
