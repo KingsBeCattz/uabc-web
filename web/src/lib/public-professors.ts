@@ -44,6 +44,14 @@ const canonicalIds = new Map(enrichedIndex.map((profile) => {
   return [profile.id, byPersonAndCampus.get(key)!.id] as const;
 }));
 
+export function canonicalPublicProfessorIds() {
+  const ids: Record<string, string> = {};
+  for (const [id, canonical] of canonicalIds) {
+    if (id !== canonical) ids[id] = canonical;
+  }
+  return ids;
+}
+
 export function canonicalPublicProfessorKey(key: string) {
   if (!key.startsWith("misprofesores:")) return key;
   const id = key.slice("misprofesores:".length);

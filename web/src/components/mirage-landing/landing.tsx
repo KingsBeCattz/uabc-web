@@ -15,12 +15,12 @@ import { useRouter } from "next/navigation";
 import { Avatar, Card, Chip, Description, Label, ListBox, ScrollShadow, Typography } from "@heroui/react";
 import { LogIn, Star } from "lucide-react";
 import { LuArrowUpRight, LuGraduationCap, LuStar } from "react-icons/lu";
-import { SiDiscord } from "react-icons/si";
+import { DiscordMark } from "@/components/discord-mark";
 import { play } from "cuelume";
 import cardStyles from "./cards.module.css";
 import "./landing-theme.css";
-import { publicProfessorIndex as publicIndex } from "@/lib/public-professors";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import type { LandingRankingPreview } from "@/lib/ranking-catalog-types";
 
 const columns = [
   { title: "Producto", links: [
@@ -167,10 +167,6 @@ const tradingCards = [
 ] as const;
 
 const rankingCampuses = ["Tijuana", "Mexicali", "Ensenada"] as const;
-const rankingTeachersByCampus = Object.fromEntries(rankingCampuses.map((campus) => [campus, publicIndex
-  .filter((teacher) => teacher.campuses.includes(campus) && teacher.rating_count > 0)
-  .sort((a, b) => ((b.rating_10 * b.rating_count + 35) / (b.rating_count + 5)) - ((a.rating_10 * a.rating_count + 35) / (a.rating_count + 5)) || b.rating_count - a.rating_count)
-  .slice(0, 7)])) as Record<(typeof rankingCampuses)[number], typeof publicIndex>;
 
 export function MirageNav({ forceDark = false, onGreen = false, onLoginClick = () => {} }: { forceDark?: boolean; onGreen?: boolean; onLoginClick?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const navRef = useRef<HTMLElement | null>(null);
@@ -741,7 +737,7 @@ function SecurityRevealSection({
   );
 }
 
-function RankingSection({ isLight }: { isLight: boolean }) {
+function RankingSection({ isLight, rankingPreview }: { isLight: boolean; rankingPreview: LandingRankingPreview }) {
   return (
     <section className="phantom-pricing-section" data-theme={isLight ? "light" : "dark"} id="ranking">
       <div className="phantom-pricing-inner">
@@ -757,7 +753,7 @@ function RankingSection({ isLight }: { isLight: boolean }) {
               </div>
               <ScrollShadow className="phantom-ranking-list" size={16}>
                 <ListBox aria-label={`Profesores de ${campus}`} className="phantom-ranking-listbox">
-                  {rankingTeachersByCampus[campus].map((teacher, index) => (
+                  {rankingPreview[campus].map((teacher, index) => (
                     <ListBox.Item aria-label={`Puesto ${index + 1}: ${teacher.name}, ${teacher.rating_10.toFixed(1)} de 10`} className="phantom-ranking-teacher" data-cuelume-hover="" id={`${campus}-${teacher.id}`} key={`${campus}-${teacher.id}`} textValue={teacher.name}>
                       <span aria-hidden="true" className="phantom-ranking-position" data-medal={index < 3 ? ["gold", "silver", "bronze"][index] : undefined}>{index + 1}</span>
                       <Avatar size="sm"><Avatar.Image src={defaultAvatarFor(teacher.name)} alt="" /><Avatar.Fallback /></Avatar>
@@ -809,7 +805,7 @@ function FinalRevealSection({
   );
 }
 
-export default function Home() {
+export default function Home({ rankingPreview }: { rankingPreview: LandingRankingPreview }) {
   const router = useRouter();
   const [leavingForLogin, setLeavingForLogin] = useState(false);
   const loginTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -952,7 +948,7 @@ export default function Home() {
       />
 
       <SecurityRevealSection cardsWindowRef={cardsWindowRef} isDark={isDark} />
-      <RankingSection isLight={pricingLight} />
+      <RankingSection isLight={pricingLight} rankingPreview={rankingPreview} />
       <FinalRevealSection introRef={finalIntroRef} isLight={pricingLight} onLoginClick={handleLoginClick} />
 
       <section className="phantom-footer-shell">
@@ -984,7 +980,7 @@ export default function Home() {
                   {column.links.map((link) => (
                     <li key={link.href}>
                       <a data-cuelume-hover="" data-cuelume-navigate="" href={link.href} rel={column.title === "Redes" ? "noopener noreferrer" : undefined} target={column.title === "Redes" ? "_blank" : undefined}>
-                        {column.title === "Redes" && <SiDiscord aria-hidden="true" className="phantom-social-mark" />}
+                        {column.title === "Redes" && <DiscordMark className="phantom-social-mark" />}
                         {link.label}
                       </a>
                     </li>

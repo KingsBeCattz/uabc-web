@@ -1,25 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
 import { DirectMessages } from "@/components/direct-messages";
 import { getMessageDockSize, messageDockSizeEvent, type MessageDockSize } from "@/components/message-dock-size";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CommunityFeed, type FeedFocus, type FeedPost, type RecentChange } from "@/components/community-feed";
-import { MarketplacePreview } from "@/components/marketplace-preview";
-import { FoodSection, SupportSection } from "@/components/dashboard-sections";
+import { SupportSection } from "@/components/dashboard-sections";
 import { NotificationsSection, ProfileSection, SavedSchedulesSection, SettingsSection, type DashboardAccount } from "@/components/dashboard-personal-sections";
 import { PublicProfilePage } from "@/components/user-profile-modal";
-import { DashboardProfessorRanking } from "@/components/dashboard-professor-ranking";
 import type { MarketplaceItemRow, PersonalNotification, ReviewRow, SavedPlanRow } from "@/lib/db";
-import type { Professor, RankingSubject } from "@/lib/professors";
+import { prefetchRankingCatalog } from "@/lib/ranking-catalog-client";
+import type { RankingCatalogPayload } from "@/lib/ranking-catalog-types";
 import { Avatar } from "@heroui/react";
 import packageInfo from "../../package.json";
 import { LevelStatus } from "@/components/level-badge";
 import { ProfileSearch } from "@/components/profile-search";
 import type { LevelSummary } from "@/lib/levels";
 import { dashboardRoutePath, parseDashboardPath, publicPostPath, publicProfilePath, publicProfessorPath, type DashboardRoute } from "@/lib/dashboard-routes";
+
+const DashboardProfessorRanking = lazy(() => import("@/components/dashboard-professor-ranking").then((mod) => ({ default: mod.DashboardProfessorRanking })));
+const FoodSection = lazy(() => import("@/components/food-section").then((mod) => ({ default: mod.FoodSection })));
+const MarketplacePreview = lazy(() => import("@/components/marketplace-preview").then((mod) => ({ default: mod.MarketplacePreview })));
 
 function RankingPodium({ size = 24, strokeWidth = 2 }: { size?: number; strokeWidth?: number; "aria-hidden"?: boolean }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -64,7 +67,7 @@ const sectionVariants = {
   exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
 };
 
-export function DashboardNavigation({ initialRoute, username, hasAvatar, initialLevel, initialPosts, initialItems, initialReviews, initialPlans, notifications, professors, rankingSubjects, recentChanges, account }: { initialRoute: DashboardRoute; username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialReviews: ReviewRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; professors: Professor[]; rankingSubjects: RankingSubject[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
+export function DashboardNavigation({ initialRoute, username, hasAvatar, initialLevel, initialPosts, initialItems, initialPlans, notifications, recentChanges, account }: { initialRoute: DashboardRoute; username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
   const router = useRouter();
   const [active, setActive] = useState<Destination | SidebarSection>(initialRoute.kind === "section" ? initialRoute.section : initialRoute.kind === "professor" ? "profesores" : initialRoute.kind === "user" ? "perfil" : "feed");
   const [messagePeer, setMessagePeer] = useState<string | null>(null);
@@ -83,6 +86,9 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   const [viewedUserId, setViewedUserId] = useState<string | null>(initialRoute.kind === "user" && initialRoute.id !== account.id ? initialRoute.id : null);
   const [openedPostId, setOpenedPostId] = useState<string | null>(initialRoute.kind === "post" ? initialRoute.id : null);
   const [selectedProfessorKey, setSelectedProfessorKey] = useState<string | null>(initialRoute.kind === "professor" ? initialRoute.id : null);
+  const [rankingCatalog, setRankingCatalog] = useState<RankingCatalogPayload | null>(null);
+  const [rankingReviews, setRankingReviews] = useState<ReviewRow[] | null>(null);
+  const [rankingError, setRankingError] = useState("");
   const [personalNotifications, setPersonalNotifications] = useState(notifications);
   const [lastSeenNotification, setLastSeenNotification] = useState("");
   const [notificationSeenReady, setNotificationSeenReady] = useState(false);
@@ -118,6 +124,25 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
     setLastSeenNotification(window.localStorage.getItem(`uabc-notifications-seen:${account.id}`) ?? "");
     setNotificationSeenReady(true);
   }, [account.id]);
+  const rankingOpen = active === "profesores";
+  useEffect(() => {
+    if (!rankingOpen) return;
+    const controller = new AbortController();
+    setRankingError("");
+    prefetchRankingCatalog()
+      .then((catalog) => { if (!controller.signal.aborted) setRankingCatalog(catalog); })
+      .catch(() => { if (!controller.signal.aborted) setRankingError("No se pudo cargar el ranking."); });
+    const loadReviews = () => fetch("/api/ranking/reviews", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.ok ? response.json() as Promise<{ reviews: ReviewRow[] }> : null)
+      .then((result) => { if (!controller.signal.aborted) setRankingReviews(result?.reviews ?? []); })
+      .catch(() => { if (!controller.signal.aborted) setRankingReviews((current) => current ?? []); });
+    void loadReviews();
+    window.addEventListener("uabc:reviews-updated", loadReviews);
+    return () => {
+      controller.abort();
+      window.removeEventListener("uabc:reviews-updated", loadReviews);
+    };
+  }, [rankingOpen]);
   useEffect(() => {
     const sync = () => setMessageDockSizeState(getMessageDockSize());
     sync();
@@ -410,6 +435,8 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
             aria-label={id === "feed" && unreadFeed ? `${label}, ${unreadFeed} publicaciones nuevas` : label}
             aria-pressed={active === id}
             title={label}
+            onPointerEnter={() => { if (id === "profesores") void prefetchRankingCatalog(); }}
+            onFocus={() => { if (id === "profesores") void prefetchRankingCatalog(); }}
             onClick={() => selectNav(id)}
           >
             <span className="dashboard-nav-icon"><Icon size={26} strokeWidth={1.8} aria-hidden={true} />{id === "feed" && unreadFeed > 0 && <span className="dashboard-feed-badge" aria-hidden="true">{unreadFeed > 9 ? "9+" : unreadFeed}</span>}</span>
@@ -453,10 +480,10 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
           if (changes.staff_pinned === 1) return [...next].sort((a, b) => Number(b.staff_pinned ?? 0) - Number(a.staff_pinned ?? 0));
           return next;
         })} onRemove={(id) => setPosts((current) => current.filter((post) => post.id !== id))} onNavigate={selectNav} onMessage={userId => { setMessagePeer(userId); openMessages(); }} onOpenFullProfile={openFullProfile} /> :
-        active === "marketplace" ? <MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
-          onMessage={seller => { setMessagePeer(seller); openMessages(); }} /> :
-        active === "profesores" ? <DashboardProfessorRanking professors={professors} reviews={initialReviews} rankingSubjects={rankingSubjects} viewerFaculty={account.faculty} routeProfessorKey={selectedProfessorKey} onProfessorSelection={onProfessorSelection} /> :
-        active === "comida" ? <FoodSection campus={account.campus} faculty={account.faculty} viewerId={account.id} viewerName={account.name} /> :
+        active === "marketplace" ? <Suspense fallback={<p className="dashboard-ranking-empty">Cargando marketplace…</p>}><MarketplacePreview initialItems={initialItems} userId={account.id} userCampus={account.campus}
+          onMessage={seller => { setMessagePeer(seller); openMessages(); }} /></Suspense> :
+        active === "profesores" ? <Suspense fallback={<p className="dashboard-ranking-empty">Cargando ranking…</p>}>{rankingError && !rankingCatalog ? <p className="dashboard-ranking-empty">{rankingError}</p> : rankingCatalog && rankingReviews ? <DashboardProfessorRanking professors={rankingCatalog.professors} publicProfiles={rankingCatalog.publicProfessors} canonicalIds={rankingCatalog.canonicalIds} reviews={rankingReviews} rankingSubjects={rankingCatalog.subjects} viewerFaculty={account.faculty} routeProfessorKey={selectedProfessorKey} onProfessorSelection={onProfessorSelection} /> : <p className="dashboard-ranking-empty">Cargando ranking…</p>}</Suspense> :
+        active === "comida" ? <Suspense fallback={<p className="dashboard-ranking-empty">Cargando restaurantes…</p>}><FoodSection campus={account.campus} faculty={account.faculty} viewerId={account.id} viewerName={account.name} /></Suspense> :
         active === "perfil" ? <ProfileSection account={account} username={username} hasAvatar={hasAvatar} onOpenFullProfile={openFullProfile} onMessage={userId => { setMessagePeer(userId); openMessages(); }} /> :
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onOpenProfile={openFullProfile} onFriendResponded={(id) => setPersonalNotifications((current) => current.filter((item) => item.id !== id))} /> :

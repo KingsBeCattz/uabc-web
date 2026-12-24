@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db, plansForUser } from "@/lib/db";
 import { programs, coursesForCareer, catalogMeta } from "@/lib/scheduler";
-import { careerName } from "@/lib/professors";
+import { careerName } from "@/lib/career-names";
 import { XP } from "@/lib/levels";
 
 export const runtime = "nodejs";

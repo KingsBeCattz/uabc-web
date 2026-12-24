@@ -8,10 +8,9 @@ import { Avatar, Button, Card, Chip, Input, Typography } from "@heroui/react";
 import { play } from "cuelume";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReviewRow } from "@/lib/db";
-import type { Professor } from "@/lib/professors";
-import { canonicalPublicProfessorKey } from "@/lib/public-professors";
+import type { RankingCatalogProfessor, RankingPublicProfessor } from "@/lib/ranking-catalog-types";
+import { canonicalPublicProfessorKeyFromMap } from "@/lib/ranking-catalog-types";
 import { canonicalReviewTag, parseReviewTags, reviewTags } from "@/lib/review-tags";
-import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { profileFacultyLabels } from "@/lib/ranking-facets";
 
@@ -23,20 +22,7 @@ function ratingOf(reviews: ReviewRow[]) {
   return reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : null;
 }
 
-type PublicProfile = {
-  name: string;
-  catalog_key: string;
-  campuses: string[];
-  departments: string[];
-  school_names?: string[];
-  rating_10: number;
-  rating_count: number;
-  subjects: { name: string; mentions: number }[];
-  tags: { name: string; count: number }[];
-  average_grade_received: number | null;
-  grade_count: number;
-  profile_url: string;
-};
+type PublicProfile = RankingPublicProfessor;
 
 function affiliationLine(profile: PublicProfile | undefined, careers: string[]) {
   if (careers.length) return careers.join(" · ");
@@ -54,7 +40,7 @@ function tagKey(value: string) {
   return normalizedName(canonicalReviewTag(value));
 }
 
-export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile }: { professors: Professor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile }) {
+export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfessorKey, publicProfile, canonicalIds = {} }: { professors: RankingCatalogProfessor[]; reviews: ReviewRow[]; signedIn: boolean; selectedProfessorKey?: string; publicProfile?: PublicProfile; canonicalIds?: Record<string, string> }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedKey, setSelectedKey] = useState(professors[0]?.key ?? "");
@@ -74,27 +60,25 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
     const localKeys = new Map(professors.map((professor) => [normalizedName(professor.key), professor.key]));
     for (const review of reviews) {
       const key = review.teacher_key.startsWith("misprofesores:")
-        ? canonicalPublicProfessorKey(review.teacher_key)
+        ? canonicalPublicProfessorKeyFromMap(canonicalIds, review.teacher_key)
         : localKeys.get(normalizedName(review.teacher_key)) ?? review.teacher_key;
       grouped.set(key, [...(grouped.get(key) ?? []), review]);
     }
     return grouped;
-  }, [reviews, professors]);
+  }, [reviews, professors, canonicalIds]);
   const filtered = useMemo(() => {
+    if (selectedProfessorKey) return professors;
     const normalized = query.trim().toLocaleLowerCase("es-MX");
     return professors.filter((professor) => !normalized || `${professor.name} ${professor.courses.join(" ")} ${professor.careers.join(" ")}`.toLocaleLowerCase("es-MX").includes(normalized));
-  }, [professors, query]);
+  }, [professors, query, selectedProfessorKey]);
   const localForPublic = publicProfile ? professors.find((professor) => normalizedName(professor.key) === normalizedName(publicProfile.catalog_key)) : undefined;
   const selected = selectedProfessorKey
-    ? localForPublic ?? professors.find((professor) => professor.key === selectedProfessorKey) ?? (publicProfile ? { key: selectedProfessorKey, name: publicProfile.name, careers: [], courses: publicProfile.subjects.map((subject) => subject.name), groups: 0 } : undefined)
+    ? localForPublic ?? professors.find((professor) => professor.key === selectedProfessorKey) ?? (publicProfile ? { key: selectedProfessorKey, name: publicProfile.name, careers: [], courses: publicProfile.courses, groups: 0 } : undefined)
     : filtered.find((professor) => professor.key === selectedKey) ?? filtered[0];
   const reviewTeacherKey = publicProfile && selectedProfessorKey ? selectedProfessorKey : selected?.key ?? "";
   const selectedReviews = selected ? [...new Map([...(reviewsByTeacher.get(selected.key) ?? []), ...(reviewsByTeacher.get(reviewTeacherKey) ?? [])].map((review) => [review.id, review])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
   const displayedName = publicProfile?.name ?? selected?.name ?? "";
-  const displayedCourses = cleanProfessorCourses([
-    ...(publicProfile?.subjects ?? []),
-    ...(selected?.courses ?? []).map((name) => ({ name })),
-  ]);
+  const displayedCourses = [...new Set([...(publicProfile?.courses ?? []), ...(selected?.courses ?? [])])];
   const displayedTags = new Map<string, string>();
   for (const review of selectedReviews) for (const tag of parseReviewTags(review.tags)) displayedTags.set(tagKey(tag), canonicalReviewTag(tag));
   for (const tag of publicProfile?.tags ?? []) if (!displayedTags.has(tagKey(tag.name))) displayedTags.set(tagKey(tag.name), canonicalReviewTag(tag.name));
@@ -118,6 +102,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
       setReviewStep(0);
       setFeedback("Reseña guardada");
       window.dispatchEvent(new Event("uabc:xp-updated"));
+      window.dispatchEvent(new Event("uabc:reviews-updated"));
       play("success", { theme: "bubble", emphasis: "subtle" });
       router.refresh();
     } catch (error) {

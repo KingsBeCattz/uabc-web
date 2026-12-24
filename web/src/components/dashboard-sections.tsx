@@ -6,7 +6,6 @@ import { Avatar, Button, Card, Typography } from "@heroui/react";
 import { Bell, CalendarDays, GraduationCap, LifeBuoy, LogOut, MessageSquare, Store, UserRound } from "lucide-react";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import type { FeedPostRow, MarketplaceItemRow, ReviewRow, SupportTicketRow } from "@/lib/db";
-export { FoodSection } from "@/components/food-section";
 
 export type DashboardAccount = { id: string; email: string; name: string; campus: string | null; faculty: string | null; career: string | null; bio: string | null; savedPlans: number; role: string };
 

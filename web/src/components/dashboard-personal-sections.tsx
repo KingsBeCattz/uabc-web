@@ -8,7 +8,7 @@ import { Alert, AlertDialog, Avatar, Button, Card, EmptyState, Input, Label, Lis
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Bell, Camera, Check, Download, FolderOpen, Heart, Link2, Mail, MessageCircle, Moon, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
-import { SiDiscord } from "react-icons/si";
+import { DiscordMark } from "@/components/discord-mark";
 import { getAppTheme, setAppTheme } from "@/components/app-theme";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { getMessageDockSize, setMessageDockSize, type MessageDockSize } from "@/components/message-dock-size";
@@ -349,7 +349,7 @@ export function SettingsSection({ account, onProfile }: { account: DashboardAcco
     <div className="dashboard-toggle-list"><div><span><strong><Heart size={16} aria-hidden="true" />Permitir me gusta</strong><small>Otras personas pueden reaccionar a tus publicaciones.</small></span><Switch aria-label="Permitir me gusta" isSelected={likes} isDisabled={busy} onChange={(value) => void update(value, comments)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div>
     <div><span><strong><MessageCircle size={16} aria-hidden="true" />Permitir comentarios</strong><small>Otras personas pueden responder a tus publicaciones.</small></span><Switch aria-label="Permitir comentarios" isSelected={comments} isDisabled={busy} onChange={(value) => void update(likes, value)}><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch></div></div>
     {error && <p role="alert" className="dashboard-form-message">{error}</p>}</Card>
-    <Card className="dashboard-info-card dashboard-settings-account"><Typography type="h3">Cuenta</Typography><dl><div><dt><Mail size={16} aria-hidden="true" />Correo</dt><dd>{account.email}</dd></div><div><dt><Link2 size={16} aria-hidden="true" />Discord</dt><dd>{discordUser ? `@${discordUser}` : "Sin vincular"}</dd></div></dl><div className="dashboard-account-actions"><Button variant="outline" onPress={onProfile}><Pencil size={16} aria-hidden="true" />Editar perfil</Button>{discordUser ? <Button variant="outline" onPress={() => void unlinkDiscord()}>Desvincular Discord</Button> : <a className="dashboard-discord-link" href="/api/discord/connect"><SiDiscord size={20} aria-hidden="true" />Conectar con Discord</a>}</div>{discordMessage && <p className="dashboard-form-message" role="status">{discordMessage}</p>}</Card>
+    <Card className="dashboard-info-card dashboard-settings-account"><Typography type="h3">Cuenta</Typography><dl><div><dt><Mail size={16} aria-hidden="true" />Correo</dt><dd>{account.email}</dd></div><div><dt><Link2 size={16} aria-hidden="true" />Discord</dt><dd>{discordUser ? `@${discordUser}` : "Sin vincular"}</dd></div></dl><div className="dashboard-account-actions"><Button variant="outline" onPress={onProfile}><Pencil size={16} aria-hidden="true" />Editar perfil</Button>{discordUser ? <Button variant="outline" onPress={() => void unlinkDiscord()}>Desvincular Discord</Button> : <a className="dashboard-discord-link" href="/api/discord/connect"><DiscordMark />Conectar con Discord</a>}</div>{discordMessage && <p className="dashboard-form-message" role="status">{discordMessage}</p>}</Card>
   </div>;
 }
 

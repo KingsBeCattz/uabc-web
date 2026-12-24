@@ -1,9 +1,7 @@
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import recentChanges from "@/generated/recent-changes.json";
 import { currentAccount } from "@/lib/auth";
-import { allReviews, db, feedPostFor, feedPostsFor, marketplaceItems, personalNotificationsFor, plansForUser } from "@/lib/db";
-import { rankingProfessors, rankingSubjects } from "@/lib/professors";
-import { publicProfessorIndex } from "@/lib/public-professors";
+import { db, feedPostFor, feedPostsFor, marketplaceItems, personalNotificationsFor, plansForUser } from "@/lib/db";
 import { levelForUser } from "@/lib/levels-store";
 import { notFound, redirect } from "next/navigation";
 import { dashboardRoutePath, type DashboardRoute } from "@/lib/dashboard-routes";
@@ -24,13 +22,12 @@ export async function renderDashboardRoute(initialRoute: DashboardRoute) {
     const user = await db().prepare("SELECT id FROM users WHERE id = ?").get(initialRoute.id);
     if (!user) notFound();
   } else if (initialRoute.kind === "professor") {
-    const isCurrent = rankingProfessors.some((professor) => professor.key === initialRoute.id);
-    const isHistorical = publicProfessorIndex.some((professor) => `misprofesores:${professor.id}` === initialRoute.id);
-    if (!isCurrent && !isHistorical) notFound();
+    const { knownRankingProfessorKey } = await import("@/lib/ranking-catalog");
+    if (!knownRankingProfessorKey(initialRoute.id)) notFound();
   }
   const items = await marketplaceItems();
   const plans = await plansForUser(account.id);
   const level = await levelForUser(account.id);
   const discordLink = await db().prepare("SELECT discord_username FROM discord_links WHERE user_id = ?").get(account.id) as { discord_username: string } | undefined;
-  return <main className="dashboard-page"><DashboardNavigation initialRoute={initialRoute} username={username} hasAvatar={Boolean(profile?.has_avatar)} initialLevel={level} initialPosts={posts} initialItems={items} initialReviews={await allReviews()} initialPlans={plans} notifications={await personalNotificationsFor(account.id)} professors={rankingProfessors} rankingSubjects={rankingSubjects} recentChanges={recentChanges} account={{ id: account.id, email: account.email, name: account.name, firstName: profile?.first_name ?? "", lastName: profile?.last_name ?? "", campus: profile?.campus ?? null, faculty: profile?.faculty ?? null, career: profile?.career ?? null, bio: profile?.bio ?? null, birthDate: profile?.birth_date ?? null, website: profile?.website ?? null, usernameChangedAt: profile?.username_changed_at ?? null, hasBanner: Boolean(profile?.has_banner), favoriteColor: profile?.favorite_color ?? null, savedPlans: plans.length, role: profile?.role ?? "user", discordUsername: discordLink?.discord_username ?? null, showCampus: Boolean(profile?.show_campus ?? 1), showFaculty: Boolean(profile?.show_faculty ?? 1), showCareer: Boolean(profile?.show_career ?? 1), allowPostLikes: Boolean(profile?.allow_post_likes ?? 1), allowPostComments: Boolean(profile?.allow_post_comments ?? 1), xp: level.xp }} /></main>;
+  return <main className="dashboard-page"><DashboardNavigation initialRoute={initialRoute} username={username} hasAvatar={Boolean(profile?.has_avatar)} initialLevel={level} initialPosts={posts} initialItems={items} initialPlans={plans} notifications={await personalNotificationsFor(account.id)} recentChanges={recentChanges} account={{ id: account.id, email: account.email, name: account.name, firstName: profile?.first_name ?? "", lastName: profile?.last_name ?? "", campus: profile?.campus ?? null, faculty: profile?.faculty ?? null, career: profile?.career ?? null, bio: profile?.bio ?? null, birthDate: profile?.birth_date ?? null, website: profile?.website ?? null, usernameChangedAt: profile?.username_changed_at ?? null, hasBanner: Boolean(profile?.has_banner), favoriteColor: profile?.favorite_color ?? null, savedPlans: plans.length, role: profile?.role ?? "user", discordUsername: discordLink?.discord_username ?? null, showCampus: Boolean(profile?.show_campus ?? 1), showFaculty: Boolean(profile?.show_faculty ?? 1), showCareer: Boolean(profile?.show_career ?? 1), allowPostLikes: Boolean(profile?.allow_post_likes ?? 1), allowPostComments: Boolean(profile?.allow_post_comments ?? 1), xp: level.xp }} /></main>;
 }

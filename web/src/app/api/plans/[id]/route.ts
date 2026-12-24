@@ -2,7 +2,7 @@ import { currentAccount } from "@/lib/auth";
 import { batch } from "@/lib/platform";
 import { db, type SavedPlanRow } from "@/lib/db";
 import { programs, catalogMeta, coursesForCareer, type Bundle } from "@/lib/scheduler";
-import { careerName } from "@/lib/professors";
+import { careerName } from "@/lib/career-names";
 
 export const runtime = "nodejs";
 

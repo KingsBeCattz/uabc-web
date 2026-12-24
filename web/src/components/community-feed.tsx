@@ -11,12 +11,12 @@ import { defaultAvatarFor } from "@/lib/default-avatar";
 import { SavedScheduleCalendar } from "@/components/saved-schedule-calendar";
 import { MediaFilesPicker, MediaFilesPreviews, MediaGallery, pasteAttachedImages } from "@/components/media-attachments";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
-import { campuses, faculties } from "@/lib/faculty-catalog";
+import { campusCoverage } from "@/lib/campus-coverage";
 import { firstHttpUrl } from "@/lib/feed-links";
 import { FeedMarkdown } from "@/components/feed-markdown";
 import { accentCssVars } from "@/lib/profile-accents";
 import { publicPostPath } from "@/lib/dashboard-routes";
-import { coursesForCareer, type Bundle } from "@/lib/scheduler";
+import type { Bundle } from "@/lib/scheduler";
 import { activitiesAround } from "@/lib/school-calendar";
 import { LevelBadge } from "@/components/level-badge";
 import { canModerateMessages, isTechnicalStaff, technicalStaffPinLabel } from "@/lib/staff";
@@ -50,13 +50,6 @@ type FeedComment = { id: string; user_id: string; parent_id: string | null; body
 export type FeedFocus = { postId: string; commentId: string | null; token: number };
 type Destination = "profesores" | "marketplace" | "comida";
 export type RecentChange = { hash: string; title: string; committedAt: string; reporter?: { userId: string; handle: string } | null };
-
-const campusCoverage = campuses.map((name) => {
-  const items = faculties.filter((unit) => unit.campus === name).flatMap((unit) => unit.items);
-  const available = items.filter((item) => item.key && coursesForCareer(item.key).length).length;
-  const percent = items.length ? Math.round((100 * available) / items.length) : 0;
-  return { name, percent };
-});
 
 function PeriodsCard() {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Tijuana", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());

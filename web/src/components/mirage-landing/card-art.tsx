@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { LuArrowDownLeft, LuArrowUpRight, LuBellRing, LuCheck, LuGift, LuHeadphones, LuServer, LuTerminal } from "react-icons/lu";
-import { SiDiscord } from "react-icons/si";
+import { DiscordMark } from "@/components/discord-mark";
 import styles from "./cards.module.css";
 
 const portraits = {
@@ -42,7 +42,7 @@ function ActivityArtwork() {
 
   return (
     <div className={styles.activityWindow}>
-      <div className={styles.activityHeader}><SiDiscord /><span>Your activity</span><small><i /> LIVE</small></div>
+      <div className={styles.activityHeader}><DiscordMark size={16} /><span>Your activity</span><small><i /> LIVE</small></div>
       <div className={styles.feedViewport}>
         <div className={styles.feedTrack} data-advancing={advancing}>
           {Array.from({ length: 4 }, (_, index) => {
@@ -70,7 +70,7 @@ function ProfileArtwork() {
   return <>
     <div className={styles.profileWindow}>
       <div className={styles.profileCover}><Portrait person="noa" /><span>in my own world.</span></div>
-      <div className={styles.profileIdentity}><Portrait person="noa" /><span><strong>noa</strong><small>@noa.wav</small></span><SiDiscord /></div>
+      <div className={styles.profileIdentity}><Portrait person="noa" /><span><strong>noa</strong><small>@noa.wav</small></span><DiscordMark size={16} /></div>
       <div className={styles.profileBio}><small>ABOUT ME</small><span key={bio}>{bios[bio]}</span></div>
       <div className={styles.profileMusic}><LuHeadphones /><span><strong>Late night playlist</strong><small>Listening to music</small></span><i /><i /><i /><i /></div>
     </div>
@@ -119,7 +119,7 @@ export function FeatureArtwork({ visual }: { visual: string }) {
       <span className={`${styles.command} ${styles.commandHelp}`}><LuTerminal />/help</span>
       <span className={`${styles.command} ${styles.commandServer}`}><LuServer />/serverinfo</span>
       <span className={`${styles.command} ${styles.commandAvatar}`}><Portrait person="kai" />/useravatar</span>
-      <span className={`${styles.command} ${styles.commandBanner}`}><SiDiscord />/userbanner</span>
+      <span className={`${styles.command} ${styles.commandBanner}`}><DiscordMark size={16} />/userbanner</span>
       <span className={`${styles.command} ${styles.commandRpc}`}><LuHeadphones />/userrpc</span>
     </>; break;
     default: artwork = <div className={styles.settingsArtwork}>

@@ -7,12 +7,10 @@ import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Plus, RotateCcw, Search, S
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { academicOptions } from "@/lib/academic-offer";
 import type { ReviewRow } from "@/lib/db";
-import type { Professor, RankingSubject } from "@/lib/professors";
-import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { ProfessorExplorer } from "@/components/professor-explorer";
 import { SuggestProfessorForm } from "@/components/suggest-professor-form";
-import { publicProfessorIndex } from "@/lib/public-professors";
 import { facultyNamesWithSchedule, matchesPdfCourse, pdfCourseKey, profileFacultyLabels, rankingSubjectLabels, ratingScore } from "@/lib/ranking-facets";
+import type { RankingCatalogProfessor, RankingCatalogSubject, RankingPublicProfessor } from "@/lib/ranking-catalog-types";
 import { buildRankingSearchIndex, rankRankingSearchHitsFromIndex, type HighlightPart, type RankingSearchHit, type RankingSearchIndex, type RankingSearchRecord } from "@/lib/ranking-search";
 import { rankingEmptySearchCta } from "@/lib/professor-reports";
 import { createTeacherSeen, sameTeacher, teacherCluster } from "@/lib/teacher-names";
@@ -23,26 +21,18 @@ function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
-const publicProfessors = publicProfessorIndex.map((entry) => {
-  const courses = cleanProfessorCourses(entry.subjects);
-  return {
-    ...entry,
-    key: `misprofesores:${entry.id}`,
-    rating: entry.rating_10 / 2,
-    courses,
-  };
-});
+type Professor = RankingCatalogProfessor;
 type BoardEntry = { professor: Professor; rating: number | null; count: number };
 type Board = { key: string; title: string; entries: BoardEntry[]; reviewedCount: number; score: number };
-const asProfessor = (entry: typeof publicProfessors[number]): Professor => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 });
+const asProfessor = (entry: RankingPublicProfessor): Professor => ({ key: entry.key, name: entry.name, careers: [], courses: entry.courses, groups: 0 });
 
 function teacherAlreadySeen(seen: ReturnType<typeof createTeacherSeen>, ...labels: string[]) {
   return seen.checkAndAdd(...labels);
 }
 
-function makeBoards(entries: typeof publicProfessors, localEntries: BoardEntry[], labels: {
+function makeBoards(entries: RankingPublicProfessor[], localEntries: BoardEntry[], labels: {
   key: string; title: string;
-  includes: (entry: typeof publicProfessors[number]) => boolean;
+  includes: (entry: RankingPublicProfessor) => boolean;
   includesLocal: (entry: BoardEntry) => boolean;
 }[], priorVotes = 5, limit = 7, includeEmpty = false): Board[] {
   const entryScore = (entry: BoardEntry) => entry.rating === null ? -1 : ratingScore([{ rating: entry.rating, count: entry.count }]);
@@ -158,14 +148,17 @@ function RankingSearchField({ index, listId, onSelect }: { index: RankingSearchI
   </>;
 }
 
-export function DashboardProfessorRanking({ professors, reviews, rankingSubjects, viewerFaculty = null, routeProfessorKey = null, onProfessorSelection }: {
-  professors: Professor[];
+export function DashboardProfessorRanking({ professors, publicProfiles, canonicalIds, reviews, rankingSubjects, viewerFaculty = null, routeProfessorKey = null, onProfessorSelection }: {
+  professors: RankingCatalogProfessor[];
+  publicProfiles: RankingPublicProfessor[];
+  canonicalIds: Record<string, string>;
   reviews: ReviewRow[];
-  rankingSubjects: RankingSubject[];
+  rankingSubjects: RankingCatalogSubject[];
   viewerFaculty?: string | null;
   routeProfessorKey?: string | null;
   onProfessorSelection?: (key: string | null) => void;
 }) {
+  const publicProfessors = publicProfiles;
   const [campus, setCampus] = useState("");
   const [faculty, setFaculty] = useState("");
   const [subject, setSubject] = useState("");
@@ -287,7 +280,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     });
   }, [campus, professors, reviews, localByName]);
   const facultyBoards = useMemo(() => makeBoards(campusProfiles, campusLocalEntries, [...new Set(academicOptions.filter((option) => option.campus === campus).map((option) => option.faculty))].map((name) => ({
-    key: name, title: name, includes: (entry: typeof publicProfessors[number]) => campusProfileFaculties.get(entry.key)?.includes(name) ?? false,
+    key: name, title: name, includes: (entry: RankingPublicProfessor) => campusProfileFaculties.get(entry.key)?.includes(name) ?? false,
     includesLocal: (entry: BoardEntry) => entry.professor.locations?.some((location) => location.campus === campus && location.faculty === name) ?? false,
   })), 100, Infinity, true), [campusProfiles, campusLocalEntries, campus, campusProfileFaculties]);
   const facultyProfiles = useMemo(() => campusProfiles.filter((entry) => campusProfileFaculties.get(entry.key)?.includes(faculty)), [campusProfiles, campusProfileFaculties, faculty]);
@@ -304,7 +297,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     const pdfSubjects = rankingSubjects.filter((item) => item.campus === campus && item.faculty === faculty);
     const labels = rankingSubjectLabels(pdfSubjects, facultyProfiles.flatMap((entry) => entry.courses), rankingSubjects);
     const subjectsByKey = new Map(labels.map((item) => [item.key, item]));
-    const profilesBySubject = new Map<string, Map<string, typeof publicProfessors[number]>>();
+    const profilesBySubject = new Map<string, Map<string, RankingPublicProfessor>>();
     const localBySubject = new Map<string, Map<string, BoardEntry>>();
     const resolvedCourses = new Map<string, typeof labels[number] | undefined>();
     const resolveSubject = (course: string) => {
@@ -494,7 +487,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     </div>
     <AnimatePresence mode="wait" initial={false}>
       {selectedKey ? <motion.div key={`profile:${selectedKey}`} className="dashboard-ranking-detail" ref={detailRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
-        <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} />
+        <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} canonicalIds={canonicalIds} />
       </motion.div> : <motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
       {boards.map(({ key, title, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={key}>
         <div className="dashboard-ranking-card-header"><Typography type="h3">{title}</Typography><span aria-label={`${reviewedCount} docentes calificados`}>{reviewedCount}</span></div>
