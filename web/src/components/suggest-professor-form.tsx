@@ -71,7 +71,7 @@ export function SuggestProfessorForm({ initialName, onClose }: { initialName: st
     >
       <span className="dashboard-ranking-suggest-check" aria-hidden="true"><Check size={24} strokeWidth={2} /></span>
       <h4>Enviado</h4>
-      <p>{ticketNumber ? `Ticket #${ticketNumber}. El equipo lo revisa en Soporte.` : "El equipo lo revisa en Soporte."}</p>
+      {ticketNumber ? <p>Ticket #{ticketNumber}</p> : null}
       <button className="dashboard-ranking-suggest-cta" type="button" onClick={onClose}>Cerrar</button>
     </motion.div> : <motion.form
       key="form"
