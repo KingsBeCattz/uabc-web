@@ -301,7 +301,7 @@ export function AdminMap() {
                 {selected.photo ? <img className="admin-map-preview" src={selected.photo} alt="" /> : null}
               </div> : <form className="admin-map-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
                 <div className="admin-field"><Label>Nombre</Label><Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Restaurant Sara's" required minLength={2} /></div>
-                <div className="admin-field"><Label>Campus</Label><Input value={`${campusCityForPrecinct(precinct)} · ${precinctLabel(precinct)}`} isDisabled /></div>
+                <div className="admin-field"><Label>Campus</Label><Input value={`${campusCityForPrecinct(precinct)} · ${precinctLabel(precinct)}`} disabled /></div>
                 <div className="admin-field"><Label>Zona o calle</Label><Input value={area} onChange={(event) => setArea(event.target.value)} placeholder="Blvd. Juárez, frente a FIM" /></div>
                 <div className="admin-field"><Label>Horario</Label><Input value={hours} onChange={(event) => setHours(event.target.value)} placeholder="8:00 – 19:30" /></div>
                 <div className="admin-field"><Label>Tipo de comida</Label><Input value={cuisine} onChange={(event) => setCuisine(event.target.value)} placeholder="Mexicana" /></div>
