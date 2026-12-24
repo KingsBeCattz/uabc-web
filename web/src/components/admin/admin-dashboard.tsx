@@ -2,10 +2,33 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Card, Chip, Input, Table, Typography } from "@heroui/react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  RadialBar,
+  RadialBarChart,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 
 type Totals = { users: number; sessions: number; online: number; places: number };
 type DayPoint = { day: string; count: number };
-type CampusPoint = { campus: string; count: number };
+type NamedPoint = { name: string; count: number };
 type UserRow = {
   id: string;
   name: string;
@@ -19,50 +42,50 @@ type UserRow = {
 };
 
 function formatDay(day: string) {
-  const date = new Date(`${day}T00:00:00Z`);
-  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "UTC" });
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 function timeAgo(value: string | null) {
   if (!value) return "Sin actividad";
-  const delta = Date.now() - new Date(value).getTime();
-  const minutes = Math.round(delta / 60000);
+  const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);
   if (minutes < 2) return "Ahora";
   if (minutes < 60) return `Hace ${minutes} min`;
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `Hace ${hours} h`;
-  const days = Math.round(hours / 24);
-  return `Hace ${days} d`;
+  return `Hace ${Math.round(hours / 24)} d`;
 }
 
-function SignupChart({ points }: { points: DayPoint[] }) {
-  const width = 640;
-  const height = 280;
-  const pad = { top: 16, right: 12, bottom: 28, left: 28 };
-  const innerW = width - pad.left - pad.right;
-  const innerH = height - pad.top - pad.bottom;
-  const max = Math.max(1, ...points.map((point) => point.count));
-  const coords = points.map((point, index) => {
-    const x = pad.left + (points.length === 1 ? innerW / 2 : (index / (points.length - 1)) * innerW);
-    const y = pad.top + innerH - (point.count / max) * innerH;
-    return `${x},${y}`;
-  });
-  const area = `${pad.left},${pad.top + innerH} ${coords.join(" ")} ${pad.left + innerW},${pad.top + innerH}`;
-  return <svg className="admin-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Altas de los últimos 14 días">
-    <polyline fill="none" stroke="#dce5df" strokeWidth="1" points={`${pad.left},${pad.top + innerH} ${pad.left + innerW},${pad.top + innerH}`} />
-    <polygon fill="#d9eee1" points={area} />
-    <polyline fill="none" stroke="#00723f" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={coords.join(" ")} />
-    {points.filter((_, index) => index % 2 === 0).map((point, index) => {
-      const x = pad.left + (points.length === 1 ? innerW / 2 : ((index * 2) / (points.length - 1)) * innerW);
-      return <text key={point.day} x={x} y={height - 8} textAnchor="middle" fill="#5e6b62" fontSize="11">{formatDay(point.day)}</text>;
-    })}
-  </svg>;
+function roleLabel(role: string | null) {
+  if (!role || role === "user") return "estudiante";
+  return role;
 }
+
+const trendConfig = {
+  altas: { label: "Altas", color: "var(--chart-1)" },
+  activos: { label: "Activos", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
+const campusConfig = {
+  count: { label: "Cuentas", color: "var(--chart-1)" },
+} satisfies ChartConfig;
+
+const facultyConfig = {
+  cuentas: { label: "Cuentas", color: "var(--chart-1)" },
+} satisfies ChartConfig;
+
+const onlineConfig = {
+  value: { label: "Personas", color: "var(--chart-1)" },
+} satisfies ChartConfig;
+
+const roleColors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export function AdminDashboard() {
   const [totals, setTotals] = useState<Totals | null>(null);
   const [signups, setSignups] = useState<DayPoint[]>([]);
-  const [campuses, setCampuses] = useState<CampusPoint[]>([]);
+  const [activity, setActivity] = useState<DayPoint[]>([]);
+  const [campuses, setCampuses] = useState<NamedPoint[]>([]);
+  const [roles, setRoles] = useState<NamedPoint[]>([]);
+  const [faculties, setFaculties] = useState<NamedPoint[]>([]);
   const [recent, setRecent] = useState<UserRow[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
@@ -73,9 +96,12 @@ export function AdminDashboard() {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error ?? "No se pudo cargar el panel.");
         setTotals(payload.totals);
-        setSignups(payload.signups);
-        setCampuses(payload.campuses);
-        setRecent(payload.recent);
+        setSignups(payload.signups ?? []);
+        setActivity(payload.activity ?? []);
+        setCampuses(payload.campuses ?? []);
+        setRoles(payload.roles ?? []);
+        setFaculties(payload.faculties ?? []);
+        setRecent(payload.recent ?? []);
       })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "No se pudo cargar el panel."));
   }, []);
@@ -85,13 +111,37 @@ export function AdminDashboard() {
     if (!needle) return recent;
     return recent.filter((row) => [row.name, row.handle, row.email, row.campus, row.faculty].some((value) => value?.toLowerCase().includes(needle)));
   }, [query, recent]);
-  const maxCampus = Math.max(1, ...campuses.map((item) => item.count));
+
+  const trend = signups.map((point, index) => ({
+    day: formatDay(point.day),
+    altas: point.count,
+    activos: activity[index]?.count ?? 0,
+  }));
+  const campusBars = campuses.map((item) => ({ campus: item.name, count: item.count }));
+  const roleConfig = Object.fromEntries(
+    roles.map((item, index) => [roleLabel(item.name), { label: roleLabel(item.name), color: roleColors[index % roleColors.length] }]),
+  ) as ChartConfig;
+  const roleSlices = roles.map((item, index) => ({
+    name: roleLabel(item.name),
+    value: item.count,
+    fill: roleColors[index % roleColors.length],
+  }));
+  const facultyRadar = faculties.map((item) => ({
+    facultad: item.name.length > 18 ? `${item.name.slice(0, 16)}…` : item.name,
+    cuentas: item.count,
+  }));
+  const onlineShare = totals ? Math.round((totals.online / Math.max(1, totals.users)) * 100) : 0;
+  const radial = totals ? [
+    { name: "En línea", value: totals.online, fill: "var(--chart-1)" },
+    { name: "Fuera", value: Math.max(0, totals.users - totals.online), fill: "var(--chart-5)" },
+  ] : [];
+  const hasTrend = trend.some((point) => point.altas > 0 || point.activos > 0);
 
   return <>
     <header className="admin-header">
       <div>
         <Typography type="h1">Actividad</Typography>
-        <p>Quién entra, cuántas cuentas hay y cómo se reparte el campus.</p>
+        <p>Cuentas, campus y quién entra a UABC.app</p>
       </div>
     </header>
     {error ? <p className="admin-error" role="alert">{error}</p> : null}
@@ -108,18 +158,95 @@ export function AdminDashboard() {
     </section>
     <section className="admin-grid">
       <Card className="admin-panel">
-        <h2>Altas, últimos 14 días</h2>
-        {signups.some((point) => point.count > 0) ? <SignupChart points={signups} /> : <div className="admin-chart-empty">Todavía no hay altas en esta ventana.</div>}
+        <h2>Altas y gente activa, 14 días</h2>
+        {hasTrend ? <ChartContainer config={trendConfig} className="h-[320px] w-full">
+          <ComposedChart accessibilityLayer data={trend}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            <Area dataKey="altas" type="monotone" fill="var(--color-altas)" fillOpacity={0.22} stroke="var(--color-altas)" strokeWidth={2} />
+            <Line dataKey="activos" type="monotone" stroke="var(--color-activos)" strokeWidth={2} dot={false} />
+          </ComposedChart>
+        </ChartContainer> : <div className="admin-chart-empty">Todavía no hay altas en esta ventana</div>}
       </Card>
+      <div className="admin-stack">
+        <Card className="admin-panel">
+          <h2>Quién está en línea</h2>
+          {totals && totals.users > 0 ? <>
+            <ChartContainer config={onlineConfig} className="h-[180px] w-full">
+              <RadialBarChart data={radial} innerRadius={48} outerRadius={80} startAngle={90} endAngle={-270}>
+                <RadialBar dataKey="value" background cornerRadius={8} />
+                <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+              </RadialBarChart>
+            </ChartContainer>
+            <p className="admin-chart-caption"><b>{onlineShare}%</b> de las cuentas con actividad reciente</p>
+          </> : <div className="admin-chart-empty">Sin cuentas todavía</div>}
+        </Card>
+        <Card className="admin-panel">
+          <h2>Roles</h2>
+          {roleSlices.some((item) => item.value > 0) ? <ChartContainer config={roleConfig} className="h-[180px] w-full">
+            <PieChart>
+              <Pie data={roleSlices} dataKey="value" nameKey="name" innerRadius={44} outerRadius={68} paddingAngle={3} stroke="none">
+                {roleSlices.map((item) => <Cell key={item.name} fill={item.fill} />)}
+              </Pie>
+              <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+            </PieChart>
+          </ChartContainer> : <div className="admin-chart-empty">Sin roles</div>}
+        </Card>
+      </div>
+    </section>
+    <section className="admin-grid admin-grid-even">
       <Card className="admin-panel">
         <h2>Por campus</h2>
-        {campuses.length ? <div className="admin-bars">
-          {campuses.map((item) => <div className="admin-bar" key={item.campus}>
-            <span>{item.campus}</span>
-            <span className="admin-bar-track"><i style={{ width: `${Math.max(6, (item.count / maxCampus) * 100)}%` }} /></span>
-            <span>{item.count}</span>
-          </div>)}
-        </div> : <div className="admin-chart-empty">Sin datos de campus.</div>}
+        {campusBars.length ? <ChartContainer config={campusConfig} className="h-[280px] w-full">
+          <BarChart accessibilityLayer data={campusBars} layout="vertical">
+            <CartesianGrid horizontal={false} />
+            <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
+            <YAxis type="category" dataKey="campus" width={96} tickLine={false} axisLine={false} />
+            <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+            <Bar dataKey="count" fill="var(--color-count)" radius={[0, 6, 6, 0]} maxBarSize={18} />
+          </BarChart>
+        </ChartContainer> : <div className="admin-chart-empty">Sin datos de campus</div>}
+      </Card>
+      <Card className="admin-panel">
+        <h2>Facultades</h2>
+        {facultyRadar.length ? <ChartContainer config={facultyConfig} className="h-[280px] w-full">
+          <RadarChart data={facultyRadar} cx="50%" cy="50%" outerRadius="72%">
+            <PolarGrid />
+            <PolarAngleAxis dataKey="facultad" tick={{ fontSize: 10, fill: "#737373" }} />
+            <PolarRadiusAxis tick={false} axisLine={false} />
+            <Radar dataKey="cuentas" fill="var(--color-cuentas)" fillOpacity={0.18} stroke="var(--color-cuentas)" />
+            <ChartTooltip content={<ChartTooltipContent />} />
+          </RadarChart>
+        </ChartContainer> : <div className="admin-chart-empty">Sin facultades</div>}
+      </Card>
+    </section>
+    <section className="admin-grid admin-grid-even">
+      <Card className="admin-panel">
+        <h2>Altas</h2>
+        {hasTrend ? <ChartContainer config={trendConfig} className="h-[220px] w-full">
+          <AreaChart accessibilityLayer data={trend}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Area dataKey="altas" type="monotone" fill="var(--color-altas)" fillOpacity={0.22} stroke="var(--color-altas)" strokeWidth={2} />
+          </AreaChart>
+        </ChartContainer> : <div className="admin-chart-empty">Sin altas</div>}
+      </Card>
+      <Card className="admin-panel">
+        <h2>Activos</h2>
+        {hasTrend ? <ChartContainer config={trendConfig} className="h-[220px] w-full">
+          <LineChart accessibilityLayer data={trend}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Line dataKey="activos" type="monotone" stroke="var(--color-activos)" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ChartContainer> : <div className="admin-chart-empty">Sin actividad</div>}
       </Card>
     </section>
     <Card className="admin-panel admin-users">
@@ -146,13 +273,13 @@ export function AdminDashboard() {
                   </div>
                 </Table.Cell>
                 <Table.Cell>{row.campus ?? "—"}</Table.Cell>
-                <Table.Cell><Chip size="sm" variant="soft">{row.role && row.role !== "user" ? row.role : "estudiante"}</Chip></Table.Cell>
+                <Table.Cell><Chip size="sm" variant="soft">{roleLabel(row.role)}</Chip></Table.Cell>
                 <Table.Cell>{timeAgo(row.last_active_at)}</Table.Cell>
               </Table.Row>)}
             </Table.Body>
           </Table.Content>
         </Table.ScrollContainer>
-      </Table> : <div className="admin-table-empty">Nadie coincide con esa búsqueda.</div>}
+      </Table> : <div className="admin-table-empty">Nadie coincide con esa búsqueda</div>}
     </Card>
   </>;
 }

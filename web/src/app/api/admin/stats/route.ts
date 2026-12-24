@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 type CountRow = { count: number };
 type DayRow = { day: string; count: number };
-type CampusRow = { campus: string; count: number };
+type NamedRow = { name: string; count: number };
 type UserRow = {
   id: string;
   name: string;
@@ -44,8 +44,15 @@ export async function GET() {
   const places = await database.prepare("SELECT COUNT(*) AS count FROM admin_restaurants").get() as CountRow;
   const signups = await database.prepare(`SELECT date(created_at) AS day, COUNT(*) AS count FROM users
     WHERE date(created_at) >= date('now', '-13 days') GROUP BY date(created_at) ORDER BY day`).all() as DayRow[];
-  const campuses = await database.prepare(`SELECT COALESCE(NULLIF(trim(campus), ''), 'Sin campus') AS campus, COUNT(*) AS count
-    FROM users GROUP BY COALESCE(NULLIF(trim(campus), ''), 'Sin campus') ORDER BY count DESC`).all() as CampusRow[];
+  const activity = await database.prepare(`SELECT date(last_active_at) AS day, COUNT(*) AS count FROM users
+    WHERE last_active_at IS NOT NULL AND date(last_active_at) >= date('now', '-13 days')
+    GROUP BY date(last_active_at) ORDER BY day`).all() as DayRow[];
+  const campuses = await database.prepare(`SELECT COALESCE(NULLIF(trim(campus), ''), 'Sin campus') AS name, COUNT(*) AS count
+    FROM users GROUP BY COALESCE(NULLIF(trim(campus), ''), 'Sin campus') ORDER BY count DESC LIMIT 8`).all() as NamedRow[];
+  const roles = await database.prepare(`SELECT COALESCE(NULLIF(trim(role), ''), 'estudiante') AS name, COUNT(*) AS count
+    FROM users GROUP BY COALESCE(NULLIF(trim(role), ''), 'estudiante') ORDER BY count DESC`).all() as NamedRow[];
+  const faculties = await database.prepare(`SELECT COALESCE(NULLIF(trim(faculty), ''), 'Sin facultad') AS name, COUNT(*) AS count
+    FROM users GROUP BY COALESCE(NULLIF(trim(faculty), ''), 'Sin facultad') ORDER BY count DESC LIMIT 6`).all() as NamedRow[];
   const recent = await database.prepare(`SELECT id,
     COALESCE(NULLIF(trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')), ''), name) AS name,
     username AS handle, email, campus, faculty, role, created_at, last_active_at
@@ -58,7 +65,10 @@ export async function GET() {
       places: Number(places?.count ?? 0),
     },
     signups: fillDays(signups.map((row) => ({ day: row.day, count: Number(row.count) }))),
-    campuses: campuses.map((row) => ({ campus: row.campus, count: Number(row.count) })),
+    activity: fillDays(activity.map((row) => ({ day: row.day, count: Number(row.count) }))),
+    campuses: campuses.map((row) => ({ name: row.name, count: Number(row.count) })),
+    roles: roles.map((row) => ({ name: row.name, count: Number(row.count) })),
+    faculties: faculties.map((row) => ({ name: row.name, count: Number(row.count) })),
     recent,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
