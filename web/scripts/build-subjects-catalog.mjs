@@ -217,25 +217,74 @@ function ingestLegacyOferta(state, oferta) {
   }
 }
 
+function careerCore(value) {
+  return normalizeSubjectKey(String(value ?? "").replace(/\u200b/g, "").split("·")[0] ?? value)
+    .replace(/^(licenciaturaen|licenciatura|licenciadoen|licenciado)/, "")
+    .replace(/^(ingenieroen|ingenieraen|ingenieriaen|ingenieria)/, "");
+}
+
+function facultyForCareer(campus, careerKey) {
+  const offer = facultyOfferCache();
+  const core = careerCore(careerKey);
+  const campusName = campus === "Valle de las Palmas" ? "Tijuana" : campus;
+  const hits = offer.filter((option) => {
+    if (careerCore(option.career) !== core) return false;
+    if (!campusName) return true;
+    return option.campus === campusName;
+  });
+  const faculties = [...new Set(hits.map((option) => option.faculty))];
+  return faculties.length === 1 ? faculties[0] : null;
+}
+
+let offerOptions = null;
+function facultyOfferCache() {
+  if (!offerOptions) offerOptions = readJson("uabc-academic-offer.json").options ?? [];
+  return offerOptions;
+}
+
 function ingestCurricula(state, dataset, source) {
+  const titlesByCareer = dataset.titlesByCareer ?? {};
   for (const [careerKey, courses] of Object.entries(dataset.byCareer ?? {})) {
     const { career, campus } = parseCareerMeta(careerKey);
+    const titles = titlesByCareer[careerKey] ?? titlesByCareer[career] ?? {};
+    const faculty = facultyForCareer(campus, careerKey);
     for (const [claveRaw, entry] of Object.entries(courses ?? {})) {
       const clave = String(claveRaw);
       const semester = typeof entry?.semester === "number" ? entry.semester : null;
       const elective = entry?.elective === true;
+      const name = entry?.title || titles[clave] || null;
       let subject = state.byClave.get(clave) ?? null;
-      if (!subject) {
-        subject = ensureSubject(state, { clave, name: null });
+      if (!subject || name) {
+        subject = ensureSubject(state, { clave, name });
       }
       pushCareerSubject(state, {
         career: careerKey,
         campus,
-        faculty: null,
+        faculty,
         subjectId: subject?.id ?? null,
         clave,
         semester,
         elective,
+        source,
+      });
+    }
+  }
+  for (const [careerKey, named] of Object.entries(dataset.namedByCareer ?? {})) {
+    const { campus } = parseCareerMeta(careerKey);
+    const faculty = facultyForCareer(campus, careerKey);
+    for (const row of named ?? []) {
+      const title = collapseWhitespace(row?.title ?? "");
+      if (!title) continue;
+      const subject = ensureSubject(state, { clave: null, name: title, rawNames: [title] });
+      if (!subject) continue;
+      pushCareerSubject(state, {
+        career: careerKey,
+        campus,
+        faculty,
+        subjectId: subject.id,
+        clave: subject.clave,
+        semester: typeof row?.semester === "number" ? row.semester : null,
+        elective: row?.elective === true,
         source,
       });
     }

@@ -10,8 +10,12 @@ import currentAdditional from "../data/additional-curricula.json";
 import currentMexicali from "../data/mexicali-curricula.json";
 import currentDesign from "../data/design-curricula.json";
 import currentMissing from "../data/missing-curricula.json";
+import currentArts from "../data/arts-curricula.json";
 import { importedByKey } from "./faculty-catalog";
 import { type Course } from "./scheduler";
+import { academicOptions } from "./academic-offer";
+import { rankingIdentity } from "./ranking-facets";
+import { subjectByClave } from "./subjects-catalog";
 
 export type CourseStage = "basica" | "disciplinaria" | "terminal" | "sin-confirmar";
 
@@ -27,12 +31,32 @@ type CurriculumEntry = { semester: number | null; elective: boolean };
 const quarterlyCareer = "Ingeniería de Datos e Inteligencia Artificial";
 const quarterlyFirst = Object.fromEntries(["52193", "52194", "52195", "52196", "52197", "52198"]
   .map((code, index) => [code, { semester: index < 3 ? 1 : 2, elective: false }])) as Record<string, CurriculumEntry>;
+type TitledCurriculum = {
+  byCareer?: Record<string, Record<string, CurriculumEntry & { title?: string }>>;
+  titlesByCareer?: Record<string, Record<string, string>>;
+  namedByCareer?: Record<string, { title: string; elective?: boolean; semester?: number | null }[]>;
+  sources?: { career: string; url: string; plan: string }[];
+};
+const currentDatasets: TitledCurriculum[] = [currentFpie, currentSciences, currentFcqi,
+  currentBrochures, currentEngineering, currentAdditional, currentMexicali,
+  currentDesign, currentMissing, currentArts];
 const currentCurricula: Record<string, Record<string, CurriculumEntry>> = {};
-for (const dataset of [currentFpie.byCareer, currentSciences.byCareer, currentFcqi.byCareer,
-  currentBrochures.byCareer, currentEngineering.byCareer, currentAdditional.byCareer, currentMexicali.byCareer,
-  currentDesign.byCareer, currentMissing.byCareer]) {
-  for (const [career, courses] of Object.entries(dataset)) {
+const titlesByCareer: Record<string, Record<string, string>> = {};
+const namedByCareer: Record<string, { title: string; elective?: boolean }[]> = {};
+for (const dataset of currentDatasets) {
+  for (const [career, courses] of Object.entries(dataset.byCareer ?? {})) {
     currentCurricula[career] = { ...currentCurricula[career], ...courses };
+    for (const [clave, item] of Object.entries(courses)) {
+      if (item?.title) {
+        titlesByCareer[career] = { ...titlesByCareer[career], [clave]: item.title };
+      }
+    }
+  }
+  for (const [career, titles] of Object.entries(dataset.titlesByCareer ?? {})) {
+    titlesByCareer[career] = { ...titlesByCareer[career], ...titles };
+  }
+  for (const [career, named] of Object.entries(dataset.namedByCareer ?? {})) {
+    namedByCareer[career] = [...(namedByCareer[career] ?? []), ...named];
   }
 }
 currentCurricula[quarterlyCareer] = quarterlyFirst;
@@ -83,7 +107,75 @@ export function coursePeriodUnitForCareer(career: string): "semestre" | "cuatrim
 
 export function curriculumSourceForCareer(career: string) {
   if (career === quarterlyCareer) return { career, url: "https://cgfp.uabc.mx/wp-content/uploads/2026/08/MC_Ingenieria-de-Datos-e-Inteligencia-Artificial_07-de-abril-1.svg", plan: "2026-7" };
-  const current = [...currentFpie.sources, ...currentSciences.sources, ...currentFcqi.sources, ...currentBrochures.sources, ...currentEngineering.sources, ...currentAdditional.sources, ...currentMexicali.sources, ...currentDesign.sources, ...currentMissing.sources, ...currentElectives.sources].find(source => source.career === career);
+  const current = [...currentDatasets.flatMap((dataset) => dataset.sources ?? []), ...currentElectives.sources].find(source => source.career === career);
   if (current) return current;
   return stageData.fuentes.find((source) => source.carrera === career);
+}
+
+function careerCore(value: string) {
+  const key = rankingIdentity(value.replace(/\u200b/g, "").split("·")[0] ?? value);
+  return key
+    .replace(/^(licenciaturaen|licenciatura|licenciadoen|licenciado)/, "")
+    .replace(/^(ingenieroen|ingenieraen|ingenieriaen|ingenieria)/, "");
+}
+
+function campusFromCareerKey(career: string) {
+  const parts = career.split("·").map((part) => part.trim());
+  return parts.length > 1 ? parts[1] : null;
+}
+
+function campusMatchesOption(careerCampus: string | null, optionCampus: string) {
+  if (!careerCampus) return true;
+  if (careerCampus === optionCampus) return true;
+  return careerCampus === "Valle de las Palmas" && optionCampus === "Tijuana";
+}
+
+function usableCurriculumTitle(value: string | null | undefined) {
+  const title = value?.trim();
+  if (!title || /^materia\s*\d+$/i.test(title)) return null;
+  return title;
+}
+
+/** Official course titles for one academic-offer option (claves resolved via catalog when needed). */
+export function curriculumTitlesForOption(option: { campus: string; faculty: string; career: string }) {
+  const core = careerCore(option.career);
+  if (!core) return [];
+  const seen = new Set<string>();
+  const titles: string[] = [];
+  const add = (raw: string | null | undefined) => {
+    const title = usableCurriculumTitle(raw);
+    if (!title) return;
+    const key = rankingIdentity(title);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    titles.push(title);
+  };
+  for (const career of Object.keys(currentCurricula)) {
+    if (careerCore(career) !== core) continue;
+    if (!campusMatchesOption(campusFromCareerKey(career), option.campus)) continue;
+    for (const [clave, item] of Object.entries(currentCurricula[career] ?? {})) {
+      add(titlesByCareer[career]?.[clave] ?? (item as { title?: string }).title ?? subjectByClave(clave)?.name);
+    }
+    for (const row of namedByCareer[career] ?? []) add(row.title);
+  }
+  for (const career of Object.keys(namedByCareer)) {
+    if (currentCurricula[career] || careerCore(career) !== core) continue;
+    if (!campusMatchesOption(campusFromCareerKey(career), option.campus)) continue;
+    for (const row of namedByCareer[career] ?? []) add(row.title);
+  }
+  return titles;
+}
+
+export function curriculumTitlesForFaculty(campus: string, faculty: string) {
+  const seen = new Set<string>();
+  const titles: string[] = [];
+  for (const option of academicOptions.filter((item) => item.campus === campus && item.faculty === faculty)) {
+    for (const title of curriculumTitlesForOption(option)) {
+      const key = rankingIdentity(title);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      titles.push(title);
+    }
+  }
+  return titles;
 }

@@ -37,6 +37,17 @@ describe("ranking source coverage", () => {
     }
   });
 
+  it("keeps a unique pdfCourseKey per faculty after seeding official curricula", () => {
+    const seen = new Map<string, string>();
+    for (const subject of rankingSubjects) {
+      const id = `${subject.campus}:${subject.faculty}:${subject.key}`;
+      expect(seen.has(id)).toBe(false);
+      seen.set(id, subject.name);
+    }
+    const artes = rankingSubjects.filter((subject) => subject.campus === "Tijuana" && subject.faculty === "Facultad de Artes");
+    expect(artes.length).toBeGreaterThan(2);
+  });
+
   it("maps verified faculty aliases without assigning ambiguous source labels", () => {
     const ratedMapped = publicProfessorIndex.filter((profile) => profile.rating_count > 0 &&
       profile.campuses.some((campus) => facultyNamesForProfile(profile.departments, campus).length));

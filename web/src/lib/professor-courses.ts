@@ -54,7 +54,7 @@ export function displayCourseTitle(value: string) {
   const particles = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "para", "por", "un", "una", "y"]);
   return value.trim().replace(/\s+/g, " ").split(" ").map((word, index) => {
     const lower = word.toLocaleLowerCase("es-MX");
-    if (/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/i.test(word)) return word.toUpperCase();
+    if (/^(i|ii|iii|iv|v|vi{0,3}|ix|x|xix|xx|xxi|3d)$/i.test(word)) return word.toUpperCase() === "3D" || word.toLowerCase() === "3d" ? "3D" : word.toUpperCase();
     const accented = ACCENTED_WORDS[lower.normalize("NFD").replace(/[\u0300-\u036f]/g, "")] ?? lower;
     if (index && particles.has(accented)) return accented;
     return accented.charAt(0).toLocaleUpperCase("es-MX") + accented.slice(1);

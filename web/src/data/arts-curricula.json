@@ -1,0 +1,2001 @@
+{
+  "sources": [
+    {
+      "career": "Artes Visuales",
+      "url": "https://docs.wixstatic.com/ugd/40ea86_6993a2b87ce94f579aba8a7ed72df4f6.pdf",
+      "plan": "2024-2 plan de estudios (Tijuana faculty brochure) + Mexicali 2026-2 timetable claves"
+    },
+    {
+      "career": "Artes Visuales · Mexicali",
+      "url": "http://www.facultaddeartesmexicaliuabc.com/wp-content/uploads/2026/06/ARTES-VISUALES-2026-2-.pdf",
+      "plan": "2026-2 horarios por grupo (claves + titles)"
+    },
+    {
+      "career": "Teatro · Tijuana",
+      "url": "https://docs.wixstatic.com/ugd/40ea86_d35af1fa3b624b0085938b385e7f5f8d.pdf",
+      "plan": "2018-2 mapa curricular (titles from brochure; no claves printed)"
+    },
+    {
+      "career": "Danza · Mexicali",
+      "url": "http://www.facultaddeartesmexicaliuabc.com/wp-content/uploads/2026/06/DANZA-2026-2.pdf",
+      "plan": "2026-2 horarios por grupo (official titles; claves only when paired with tronco común)"
+    },
+    {
+      "career": "Artes Cinematográficas y Producción Audiovisual · Mexicali",
+      "url": "http://www.facultaddeartesmexicaliuabc.com/wp-content/uploads/2026/06/ARTES-CINEMATOGRAFICAS-2026-2.pdf",
+      "plan": "2026-2 horarios por grupo (claves + titles when printed together)"
+    },
+    {
+      "career": "Animación Digital y Efectos Visuales · Mexicali",
+      "url": "http://www.facultaddeartesmexicaliuabc.com/wp-content/uploads/2026/06/AMINACION-Y-EFECTOS-VISUALES-1.pdf",
+      "plan": "2026-2 RPLAN005 (claves + titles)"
+    },
+    {
+      "career": "Artes Visuales · Ensenada",
+      "url": "https://artes.ens.uabc.mx/assets/pdfs/mapaCurricular-ArtesPlasticas.pdf",
+      "plan": "mapa curricular Artes Visuales / Plásticas (shared 2024-2 titles)"
+    }
+  ],
+  "byCareer": {
+    "Artes Visuales · Tijuana": {
+      "32086": {
+        "semester": 1,
+        "elective": false
+      },
+      "32087": {
+        "semester": 1,
+        "elective": false
+      },
+      "32088": {
+        "semester": 1,
+        "elective": false
+      },
+      "32089": {
+        "semester": 1,
+        "elective": false
+      },
+      "32090": {
+        "semester": 1,
+        "elective": false
+      },
+      "32091": {
+        "semester": 1,
+        "elective": false
+      },
+      "38920": {
+        "semester": 1,
+        "elective": true
+      },
+      "47402": {
+        "semester": 2,
+        "elective": false
+      },
+      "47403": {
+        "semester": 2,
+        "elective": false
+      },
+      "47404": {
+        "semester": 2,
+        "elective": false
+      },
+      "47405": {
+        "semester": 2,
+        "elective": false
+      },
+      "47406": {
+        "semester": 2,
+        "elective": false
+      },
+      "47407": {
+        "semester": 2,
+        "elective": false
+      },
+      "47441": {
+        "semester": 2,
+        "elective": true
+      },
+      "47408": {
+        "semester": 3,
+        "elective": false
+      },
+      "47409": {
+        "semester": 3,
+        "elective": false
+      },
+      "47410": {
+        "semester": 3,
+        "elective": false
+      },
+      "47411": {
+        "semester": 3,
+        "elective": false
+      },
+      "47412": {
+        "semester": 3,
+        "elective": false
+      },
+      "47413": {
+        "semester": 3,
+        "elective": false
+      },
+      "47440": {
+        "semester": 3,
+        "elective": true
+      },
+      "47414": {
+        "semester": 4,
+        "elective": false
+      },
+      "47415": {
+        "semester": 4,
+        "elective": false
+      },
+      "47416": {
+        "semester": 4,
+        "elective": false
+      },
+      "47417": {
+        "semester": 4,
+        "elective": false
+      },
+      "47418": {
+        "semester": 4,
+        "elective": false
+      },
+      "47419": {
+        "semester": 4,
+        "elective": false
+      },
+      "47447": {
+        "semester": 4,
+        "elective": true
+      },
+      "47420": {
+        "semester": 5,
+        "elective": false
+      },
+      "47421": {
+        "semester": 5,
+        "elective": false
+      },
+      "47422": {
+        "semester": 5,
+        "elective": false
+      },
+      "47423": {
+        "semester": 5,
+        "elective": false
+      },
+      "47424": {
+        "semester": 5,
+        "elective": false
+      },
+      "47450": {
+        "semester": 5,
+        "elective": true
+      },
+      "47449": {
+        "semester": 5,
+        "elective": true
+      },
+      "13985": {
+        "semester": null,
+        "elective": false
+      },
+      "13986": {
+        "semester": null,
+        "elective": false
+      },
+      "13987": {
+        "semester": null,
+        "elective": false
+      },
+      "13988": {
+        "semester": null,
+        "elective": false
+      },
+      "13989": {
+        "semester": null,
+        "elective": false
+      },
+      "13990": {
+        "semester": null,
+        "elective": false
+      },
+      "14012": {
+        "semester": null,
+        "elective": true
+      },
+      "13991": {
+        "semester": null,
+        "elective": false
+      },
+      "13992": {
+        "semester": null,
+        "elective": false
+      },
+      "13993": {
+        "semester": null,
+        "elective": false
+      },
+      "13994": {
+        "semester": null,
+        "elective": false
+      },
+      "13995": {
+        "semester": null,
+        "elective": false
+      },
+      "12240": {
+        "semester": null,
+        "elective": true
+      },
+      "13996": {
+        "semester": null,
+        "elective": false
+      },
+      "13997": {
+        "semester": null,
+        "elective": false
+      },
+      "13998": {
+        "semester": null,
+        "elective": false
+      },
+      "14024": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Artes Visuales · Mexicali": {
+      "32086": {
+        "semester": 1,
+        "elective": false
+      },
+      "32087": {
+        "semester": 1,
+        "elective": false
+      },
+      "32088": {
+        "semester": 1,
+        "elective": false
+      },
+      "32089": {
+        "semester": 1,
+        "elective": false
+      },
+      "32090": {
+        "semester": 1,
+        "elective": false
+      },
+      "32091": {
+        "semester": 1,
+        "elective": false
+      },
+      "38920": {
+        "semester": 1,
+        "elective": true
+      },
+      "47402": {
+        "semester": 2,
+        "elective": false
+      },
+      "47403": {
+        "semester": 2,
+        "elective": false
+      },
+      "47404": {
+        "semester": 2,
+        "elective": false
+      },
+      "47405": {
+        "semester": 2,
+        "elective": false
+      },
+      "47406": {
+        "semester": 2,
+        "elective": false
+      },
+      "47407": {
+        "semester": 2,
+        "elective": false
+      },
+      "47441": {
+        "semester": 2,
+        "elective": true
+      },
+      "47408": {
+        "semester": 3,
+        "elective": false
+      },
+      "47409": {
+        "semester": 3,
+        "elective": false
+      },
+      "47410": {
+        "semester": 3,
+        "elective": false
+      },
+      "47411": {
+        "semester": 3,
+        "elective": false
+      },
+      "47412": {
+        "semester": 3,
+        "elective": false
+      },
+      "47413": {
+        "semester": 3,
+        "elective": false
+      },
+      "47440": {
+        "semester": 3,
+        "elective": true
+      },
+      "47414": {
+        "semester": 4,
+        "elective": false
+      },
+      "47415": {
+        "semester": 4,
+        "elective": false
+      },
+      "47416": {
+        "semester": 4,
+        "elective": false
+      },
+      "47417": {
+        "semester": 4,
+        "elective": false
+      },
+      "47418": {
+        "semester": 4,
+        "elective": false
+      },
+      "47419": {
+        "semester": 4,
+        "elective": false
+      },
+      "47447": {
+        "semester": 4,
+        "elective": true
+      },
+      "47420": {
+        "semester": 5,
+        "elective": false
+      },
+      "47421": {
+        "semester": 5,
+        "elective": false
+      },
+      "47422": {
+        "semester": 5,
+        "elective": false
+      },
+      "47423": {
+        "semester": 5,
+        "elective": false
+      },
+      "47424": {
+        "semester": 5,
+        "elective": false
+      },
+      "47450": {
+        "semester": 5,
+        "elective": true
+      },
+      "47449": {
+        "semester": 5,
+        "elective": true
+      },
+      "13985": {
+        "semester": null,
+        "elective": false
+      },
+      "13986": {
+        "semester": null,
+        "elective": false
+      },
+      "13987": {
+        "semester": null,
+        "elective": false
+      },
+      "13988": {
+        "semester": null,
+        "elective": false
+      },
+      "13989": {
+        "semester": null,
+        "elective": false
+      },
+      "13990": {
+        "semester": null,
+        "elective": false
+      },
+      "14012": {
+        "semester": null,
+        "elective": true
+      },
+      "13991": {
+        "semester": null,
+        "elective": false
+      },
+      "13992": {
+        "semester": null,
+        "elective": false
+      },
+      "13993": {
+        "semester": null,
+        "elective": false
+      },
+      "13994": {
+        "semester": null,
+        "elective": false
+      },
+      "13995": {
+        "semester": null,
+        "elective": false
+      },
+      "12240": {
+        "semester": null,
+        "elective": true
+      },
+      "13996": {
+        "semester": null,
+        "elective": false
+      },
+      "13997": {
+        "semester": null,
+        "elective": false
+      },
+      "13998": {
+        "semester": null,
+        "elective": false
+      },
+      "14024": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Artes Visuales · Ensenada": {
+      "32086": {
+        "semester": 1,
+        "elective": false
+      },
+      "32087": {
+        "semester": 1,
+        "elective": false
+      },
+      "32088": {
+        "semester": 1,
+        "elective": false
+      },
+      "32089": {
+        "semester": 1,
+        "elective": false
+      },
+      "32090": {
+        "semester": 1,
+        "elective": false
+      },
+      "32091": {
+        "semester": 1,
+        "elective": false
+      },
+      "38920": {
+        "semester": 1,
+        "elective": true
+      },
+      "47402": {
+        "semester": 2,
+        "elective": false
+      },
+      "47403": {
+        "semester": 2,
+        "elective": false
+      },
+      "47404": {
+        "semester": 2,
+        "elective": false
+      },
+      "47405": {
+        "semester": 2,
+        "elective": false
+      },
+      "47406": {
+        "semester": 2,
+        "elective": false
+      },
+      "47407": {
+        "semester": 2,
+        "elective": false
+      },
+      "47441": {
+        "semester": 2,
+        "elective": true
+      },
+      "47408": {
+        "semester": 3,
+        "elective": false
+      },
+      "47409": {
+        "semester": 3,
+        "elective": false
+      },
+      "47410": {
+        "semester": 3,
+        "elective": false
+      },
+      "47411": {
+        "semester": 3,
+        "elective": false
+      },
+      "47412": {
+        "semester": 3,
+        "elective": false
+      },
+      "47413": {
+        "semester": 3,
+        "elective": false
+      },
+      "47440": {
+        "semester": 3,
+        "elective": true
+      },
+      "47414": {
+        "semester": 4,
+        "elective": false
+      },
+      "47415": {
+        "semester": 4,
+        "elective": false
+      },
+      "47416": {
+        "semester": 4,
+        "elective": false
+      },
+      "47417": {
+        "semester": 4,
+        "elective": false
+      },
+      "47418": {
+        "semester": 4,
+        "elective": false
+      },
+      "47419": {
+        "semester": 4,
+        "elective": false
+      },
+      "47447": {
+        "semester": 4,
+        "elective": true
+      },
+      "47420": {
+        "semester": 5,
+        "elective": false
+      },
+      "47421": {
+        "semester": 5,
+        "elective": false
+      },
+      "47422": {
+        "semester": 5,
+        "elective": false
+      },
+      "47423": {
+        "semester": 5,
+        "elective": false
+      },
+      "47424": {
+        "semester": 5,
+        "elective": false
+      },
+      "47450": {
+        "semester": 5,
+        "elective": true
+      },
+      "47449": {
+        "semester": 5,
+        "elective": true
+      },
+      "13985": {
+        "semester": null,
+        "elective": false
+      },
+      "13986": {
+        "semester": null,
+        "elective": false
+      },
+      "13987": {
+        "semester": null,
+        "elective": false
+      },
+      "13988": {
+        "semester": null,
+        "elective": false
+      },
+      "13989": {
+        "semester": null,
+        "elective": false
+      },
+      "13990": {
+        "semester": null,
+        "elective": false
+      },
+      "14012": {
+        "semester": null,
+        "elective": true
+      },
+      "13991": {
+        "semester": null,
+        "elective": false
+      },
+      "13992": {
+        "semester": null,
+        "elective": false
+      },
+      "13993": {
+        "semester": null,
+        "elective": false
+      },
+      "13994": {
+        "semester": null,
+        "elective": false
+      },
+      "13995": {
+        "semester": null,
+        "elective": false
+      },
+      "12240": {
+        "semester": null,
+        "elective": true
+      },
+      "13996": {
+        "semester": null,
+        "elective": false
+      },
+      "13997": {
+        "semester": null,
+        "elective": false
+      },
+      "13998": {
+        "semester": null,
+        "elective": false
+      },
+      "14024": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Teatro · Tijuana": {},
+    "Danza · Mexicali": {
+      "32086": {
+        "semester": 1,
+        "elective": false
+      },
+      "32087": {
+        "semester": 1,
+        "elective": false
+      },
+      "32088": {
+        "semester": 1,
+        "elective": false
+      },
+      "32089": {
+        "semester": 1,
+        "elective": false
+      },
+      "32090": {
+        "semester": 1,
+        "elective": false
+      },
+      "32091": {
+        "semester": 1,
+        "elective": false
+      }
+    },
+    "Artes Cinematográficas y Producción Audiovisual · Mexicali": {
+      "32086": {
+        "semester": 1,
+        "elective": false
+      },
+      "32087": {
+        "semester": 1,
+        "elective": false
+      },
+      "32088": {
+        "semester": 1,
+        "elective": false
+      },
+      "32089": {
+        "semester": 1,
+        "elective": false
+      },
+      "32090": {
+        "semester": 1,
+        "elective": false
+      },
+      "32091": {
+        "semester": 1,
+        "elective": false
+      },
+      "38920": {
+        "semester": 1,
+        "elective": true
+      },
+      "40563": {
+        "semester": null,
+        "elective": false
+      },
+      "40566": {
+        "semester": null,
+        "elective": false
+      },
+      "40568": {
+        "semester": null,
+        "elective": false
+      },
+      "40570": {
+        "semester": null,
+        "elective": false
+      },
+      "40571": {
+        "semester": null,
+        "elective": false
+      },
+      "40572": {
+        "semester": null,
+        "elective": false
+      },
+      "40580": {
+        "semester": null,
+        "elective": false
+      },
+      "40582": {
+        "semester": null,
+        "elective": false
+      },
+      "40584": {
+        "semester": null,
+        "elective": false
+      },
+      "40586": {
+        "semester": null,
+        "elective": false
+      },
+      "40589": {
+        "semester": null,
+        "elective": false
+      },
+      "40591": {
+        "semester": null,
+        "elective": false
+      },
+      "40593": {
+        "semester": null,
+        "elective": false
+      },
+      "40597": {
+        "semester": null,
+        "elective": false
+      },
+      "40602": {
+        "semester": null,
+        "elective": true
+      },
+      "40603": {
+        "semester": null,
+        "elective": true
+      },
+      "40604": {
+        "semester": null,
+        "elective": true
+      },
+      "40605": {
+        "semester": null,
+        "elective": true
+      },
+      "40606": {
+        "semester": null,
+        "elective": true
+      },
+      "40608": {
+        "semester": null,
+        "elective": true
+      },
+      "40599": {
+        "semester": null,
+        "elective": true
+      },
+      "54144": {
+        "semester": null,
+        "elective": true
+      },
+      "52246": {
+        "semester": null,
+        "elective": true
+      },
+      "52248": {
+        "semester": null,
+        "elective": true
+      },
+      "40617": {
+        "semester": null,
+        "elective": true
+      }
+    },
+    "Animación Digital y Efectos Visuales · Mexicali": {
+      "32086": {
+        "semester": null,
+        "elective": false
+      },
+      "32087": {
+        "semester": null,
+        "elective": false
+      },
+      "32088": {
+        "semester": null,
+        "elective": false
+      },
+      "32089": {
+        "semester": null,
+        "elective": false
+      },
+      "32090": {
+        "semester": null,
+        "elective": false
+      },
+      "32091": {
+        "semester": null,
+        "elective": false
+      },
+      "38920": {
+        "semester": null,
+        "elective": false
+      },
+      "41239": {
+        "semester": null,
+        "elective": false
+      },
+      "41240": {
+        "semester": null,
+        "elective": false
+      },
+      "41241": {
+        "semester": null,
+        "elective": false
+      },
+      "41242": {
+        "semester": null,
+        "elective": false
+      },
+      "41243": {
+        "semester": null,
+        "elective": false
+      },
+      "41244": {
+        "semester": null,
+        "elective": false
+      },
+      "41245": {
+        "semester": null,
+        "elective": false
+      },
+      "41246": {
+        "semester": null,
+        "elective": false
+      },
+      "41247": {
+        "semester": null,
+        "elective": false
+      },
+      "41248": {
+        "semester": null,
+        "elective": false
+      },
+      "41249": {
+        "semester": null,
+        "elective": false
+      },
+      "41250": {
+        "semester": null,
+        "elective": false
+      },
+      "41251": {
+        "semester": null,
+        "elective": false
+      },
+      "41252": {
+        "semester": null,
+        "elective": false
+      },
+      "41253": {
+        "semester": null,
+        "elective": false
+      },
+      "41254": {
+        "semester": null,
+        "elective": false
+      },
+      "41255": {
+        "semester": null,
+        "elective": false
+      },
+      "41256": {
+        "semester": null,
+        "elective": false
+      },
+      "41257": {
+        "semester": null,
+        "elective": false
+      },
+      "41258": {
+        "semester": null,
+        "elective": false
+      },
+      "41259": {
+        "semester": null,
+        "elective": false
+      },
+      "41260": {
+        "semester": null,
+        "elective": false
+      },
+      "41261": {
+        "semester": null,
+        "elective": false
+      },
+      "41262": {
+        "semester": null,
+        "elective": false
+      },
+      "41263": {
+        "semester": null,
+        "elective": false
+      },
+      "41264": {
+        "semester": null,
+        "elective": false
+      },
+      "41265": {
+        "semester": null,
+        "elective": false
+      },
+      "41266": {
+        "semester": null,
+        "elective": false
+      },
+      "41267": {
+        "semester": null,
+        "elective": false
+      },
+      "41268": {
+        "semester": null,
+        "elective": false
+      },
+      "41269": {
+        "semester": null,
+        "elective": false
+      },
+      "41270": {
+        "semester": null,
+        "elective": false
+      },
+      "41271": {
+        "semester": null,
+        "elective": false
+      },
+      "41272": {
+        "semester": null,
+        "elective": false
+      },
+      "41273": {
+        "semester": null,
+        "elective": false
+      },
+      "41274": {
+        "semester": null,
+        "elective": false
+      },
+      "41275": {
+        "semester": null,
+        "elective": false
+      },
+      "41277": {
+        "semester": null,
+        "elective": false
+      },
+      "41279": {
+        "semester": null,
+        "elective": false
+      },
+      "41280": {
+        "semester": null,
+        "elective": false
+      },
+      "41284": {
+        "semester": null,
+        "elective": false
+      },
+      "41286": {
+        "semester": null,
+        "elective": false
+      },
+      "41287": {
+        "semester": null,
+        "elective": false
+      },
+      "41288": {
+        "semester": null,
+        "elective": false
+      },
+      "41289": {
+        "semester": null,
+        "elective": false
+      },
+      "50596": {
+        "semester": null,
+        "elective": false
+      },
+      "50599": {
+        "semester": null,
+        "elective": false
+      },
+      "50675": {
+        "semester": null,
+        "elective": false
+      },
+      "52237": {
+        "semester": null,
+        "elective": false
+      },
+      "52242": {
+        "semester": null,
+        "elective": false
+      }
+    }
+  },
+  "titlesByCareer": {
+    "Artes Visuales · Tijuana": {
+      "32086": "Ética",
+      "32087": "Introducción al Pensamiento Occidental",
+      "32088": "Lectura y Redacción",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Búsqueda de la Información",
+      "32091": "Introducción a la Disciplina",
+      "38920": "Desarrollo de Habilidades Socioemocionales",
+      "47402": "Arte Antiguo y Medieval",
+      "47403": "Fundamentos del Dibujo",
+      "47404": "Fundamentos de la Pintura",
+      "47405": "Cerámica y Modelado",
+      "47406": "Fotografía",
+      "47407": "Estética",
+      "47441": "Conservación y Restauración Preventiva",
+      "47408": "Arte Moderno",
+      "47409": "Dibujo del Natural",
+      "47410": "Pintura al Óleo",
+      "47411": "Técnicas Escultóricas",
+      "47412": "Postproducción Fotográfica",
+      "47413": "Administración del Arte",
+      "47440": "Cerámica Avanzada",
+      "47414": "Vanguardias y Arte Contemporáneo",
+      "47415": "Dibujo Actual",
+      "47416": "Pintura Actual",
+      "47417": "Escultura Actual",
+      "47418": "Fundamentos del Grabado y la Obra Gráfica",
+      "47419": "Escritura para las Artes",
+      "47447": "Procesos Alternativos de Fotografía",
+      "47420": "Métodos de Investigación en las Artes",
+      "47421": "Taller de Integración I",
+      "47422": "Educación Artística Visual",
+      "47423": "Video",
+      "47424": "Fundamentos del Huecograbado",
+      "47450": "Escultura e Impresión 3D",
+      "47449": "Ilustración",
+      "13985": "Críticas Sociales del Arte",
+      "13986": "Didáctica Aplicada al Arte",
+      "13987": "Taller de Experimentación Tridimensional",
+      "13988": "Proyectos Artísticos Bidimensionales",
+      "13989": "Arte y Cultura",
+      "13990": "Dibujo Concepto",
+      "14012": "Museografía",
+      "13991": "Críticas Semióticas del Arte",
+      "13992": "Prácticas en Educación Artística",
+      "13993": "Proyectos Artísticos Tridimensionales",
+      "13994": "Elaboración de Proyectos Culturales",
+      "13995": "Arte y Tecnología",
+      "12240": "Arte Público",
+      "13996": "Taller de Crítica de Arte",
+      "13997": "Clínica de Producción",
+      "13998": "Gestión Cultural",
+      "14024": "Plan de Desarrollo para Creadores"
+    },
+    "Artes Visuales · Mexicali": {
+      "32086": "Ética",
+      "32087": "Introducción al Pensamiento Occidental",
+      "32088": "Lectura y Redacción",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Búsqueda de la Información",
+      "32091": "Introducción a la Disciplina",
+      "38920": "Desarrollo de Habilidades Socioemocionales",
+      "47402": "Arte Antiguo y Medieval",
+      "47403": "Fundamentos del Dibujo",
+      "47404": "Fundamentos de la Pintura",
+      "47405": "Cerámica y Modelado",
+      "47406": "Fotografía",
+      "47407": "Estética",
+      "47441": "Conservación y Restauración Preventiva",
+      "47408": "Arte Moderno",
+      "47409": "Dibujo del Natural",
+      "47410": "Pintura al Óleo",
+      "47411": "Técnicas Escultóricas",
+      "47412": "Postproducción Fotográfica",
+      "47413": "Administración del Arte",
+      "47440": "Cerámica Avanzada",
+      "47414": "Vanguardias y Arte Contemporáneo",
+      "47415": "Dibujo Actual",
+      "47416": "Pintura Actual",
+      "47417": "Escultura Actual",
+      "47418": "Fundamentos del Grabado y la Obra Gráfica",
+      "47419": "Escritura para las Artes",
+      "47447": "Procesos Alternativos de Fotografía",
+      "47420": "Métodos de Investigación en las Artes",
+      "47421": "Taller de Integración I",
+      "47422": "Educación Artística Visual",
+      "47423": "Video",
+      "47424": "Fundamentos del Huecograbado",
+      "47450": "Escultura e Impresión 3D",
+      "47449": "Ilustración",
+      "13985": "Críticas Sociales del Arte",
+      "13986": "Didáctica Aplicada al Arte",
+      "13987": "Taller de Experimentación Tridimensional",
+      "13988": "Proyectos Artísticos Bidimensionales",
+      "13989": "Arte y Cultura",
+      "13990": "Dibujo Concepto",
+      "14012": "Museografía",
+      "13991": "Críticas Semióticas del Arte",
+      "13992": "Prácticas en Educación Artística",
+      "13993": "Proyectos Artísticos Tridimensionales",
+      "13994": "Elaboración de Proyectos Culturales",
+      "13995": "Arte y Tecnología",
+      "12240": "Arte Público",
+      "13996": "Taller de Crítica de Arte",
+      "13997": "Clínica de Producción",
+      "13998": "Gestión Cultural",
+      "14024": "Plan de Desarrollo para Creadores"
+    },
+    "Artes Visuales · Ensenada": {
+      "32086": "Ética",
+      "32087": "Introducción al Pensamiento Occidental",
+      "32088": "Lectura y Redacción",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Búsqueda de la Información",
+      "32091": "Introducción a la Disciplina",
+      "38920": "Desarrollo de Habilidades Socioemocionales",
+      "47402": "Arte Antiguo y Medieval",
+      "47403": "Fundamentos del Dibujo",
+      "47404": "Fundamentos de la Pintura",
+      "47405": "Cerámica y Modelado",
+      "47406": "Fotografía",
+      "47407": "Estética",
+      "47441": "Conservación y Restauración Preventiva",
+      "47408": "Arte Moderno",
+      "47409": "Dibujo del Natural",
+      "47410": "Pintura al Óleo",
+      "47411": "Técnicas Escultóricas",
+      "47412": "Postproducción Fotográfica",
+      "47413": "Administración del Arte",
+      "47440": "Cerámica Avanzada",
+      "47414": "Vanguardias y Arte Contemporáneo",
+      "47415": "Dibujo Actual",
+      "47416": "Pintura Actual",
+      "47417": "Escultura Actual",
+      "47418": "Fundamentos del Grabado y la Obra Gráfica",
+      "47419": "Escritura para las Artes",
+      "47447": "Procesos Alternativos de Fotografía",
+      "47420": "Métodos de Investigación en las Artes",
+      "47421": "Taller de Integración I",
+      "47422": "Educación Artística Visual",
+      "47423": "Video",
+      "47424": "Fundamentos del Huecograbado",
+      "47450": "Escultura e Impresión 3D",
+      "47449": "Ilustración",
+      "13985": "Críticas Sociales del Arte",
+      "13986": "Didáctica Aplicada al Arte",
+      "13987": "Taller de Experimentación Tridimensional",
+      "13988": "Proyectos Artísticos Bidimensionales",
+      "13989": "Arte y Cultura",
+      "13990": "Dibujo Concepto",
+      "14012": "Museografía",
+      "13991": "Críticas Semióticas del Arte",
+      "13992": "Prácticas en Educación Artística",
+      "13993": "Proyectos Artísticos Tridimensionales",
+      "13994": "Elaboración de Proyectos Culturales",
+      "13995": "Arte y Tecnología",
+      "12240": "Arte Público",
+      "13996": "Taller de Crítica de Arte",
+      "13997": "Clínica de Producción",
+      "13998": "Gestión Cultural",
+      "14024": "Plan de Desarrollo para Creadores"
+    },
+    "Teatro · Tijuana": {},
+    "Danza · Mexicali": {
+      "32086": "Ética",
+      "32087": "Introducción al Pensamiento Occidental",
+      "32088": "Lectura y Redacción",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Búsqueda de Información",
+      "32091": "Introducción a la Disciplina"
+    },
+    "Artes Cinematográficas y Producción Audiovisual · Mexicali": {
+      "32086": "Ética",
+      "32087": "Introducción al Pensamiento Occidental",
+      "32088": "Lectura y Redacción",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Búsqueda de Información",
+      "32091": "Introducción a la Disciplina",
+      "38920": "Desarrollo de Habilidades Socioemocionales",
+      "40563": "Fundamentos de la Escritura",
+      "40566": "Lenguaje Audiovisual",
+      "40568": "Imagen Digital",
+      "40570": "Emprendimiento",
+      "40571": "Taller de Escritura I",
+      "40572": "Gestión y Liderazgo",
+      "40580": "Cinefotografía I",
+      "40582": "Teorías Cinematográficas",
+      "40584": "Desarrollo de Proyectos Audiovisuales",
+      "40586": "Cinefotografía II",
+      "40589": "Preproducción",
+      "40591": "Corrección de Color",
+      "40593": "Seminario de Escritura",
+      "40597": "Comercialización Cinematográfica",
+      "40602": "Estética Cinematográfica",
+      "40603": "Fotoperiodismo",
+      "40604": "Géneros Cinematográficos",
+      "40605": "Historia del Cine Mexicano",
+      "40606": "Fotografía Comercial y de Servicio",
+      "40608": "Adaptación Audiovisual",
+      "40599": "Narrativas Contemporáneas",
+      "54144": "Creatividad y Mindfulness",
+      "52246": "Análisis Social del Cine",
+      "52248": "Cine y Emociones",
+      "40617": "Score"
+    },
+    "Animación Digital y Efectos Visuales · Mexicali": {
+      "32086": "Etica",
+      "32087": "Introduccion al Pensamiento Occidental",
+      "32088": "Lectura y Redaccion",
+      "32089": "Paradigmas del Arte",
+      "32090": "Herramientas para la Busqueda de Informacion",
+      "32091": "Introduccion a la Disciplina",
+      "38920": "Desarrollo de Habilidades Socioemocionales",
+      "41239": "Fundamentos de Dibujo",
+      "41240": "Historia de la Animación y Efectos Visuales",
+      "41241": "Dibujo de Figura Humana",
+      "41242": "Fotografía Digital",
+      "41243": "Introducción a la Animación Digital",
+      "41244": "Introducción al Modelado Digital",
+      "41245": "Metodología del Diseño",
+      "41246": "Narrativa y Lenguaje Audiovisual",
+      "41247": "Diseño e Ilustración de Personajes",
+      "41248": "Diseño e Ilustración de Escenarios",
+      "41249": "Escultura Tradicional",
+      "41250": "Introducción a la Animación 3D",
+      "41251": "Modelado Inorgánico",
+      "41252": "Introducción a Rigging",
+      "41253": "Composición Digital I",
+      "41254": "Diseño e Ilustración de Animales",
+      "41255": "Escultura Digital",
+      "41256": "Animación de Personajes",
+      "41257": "Modelado Orgánico",
+      "41258": "Rigging",
+      "41259": "Composición Digital II",
+      "41260": "Emprendimiento",
+      "41261": "Dinámicos I",
+      "41262": "Gesticulación y Lenguaje Corporal",
+      "41263": "Texturizado Digital",
+      "41264": "Tópicos Selectos de Animación",
+      "41265": "Composición Digital III",
+      "41266": "Gestión de Proyecto",
+      "41267": "Dinámicos II",
+      "41268": "Microexpresión Facial",
+      "41269": "Iluminación y Render",
+      "41270": "Edición de Audio y Video",
+      "41271": "Desarrollo de Proyecto Integrador",
+      "41272": "Captura de Movimiento",
+      "41273": "Análisis y Crítica de la Animación",
+      "41274": "Proyecto Integrador",
+      "41275": "Actuación para Animadores",
+      "41277": "Técnicas de Texturizado Avanzado",
+      "41279": "Simulación de Líquidos",
+      "41280": "Efectos Visuales por Sistemas de Nodos",
+      "41284": "Taller de Animación para Proyecto Integrador",
+      "41286": "Taller de Modelado para Proyecto Integrador",
+      "41287": "Taller de Efectos Visuales para Proyecto Integrador",
+      "41288": "Taller de Diseño Sonoro",
+      "41289": "Taller de Diseño para Proyecto Integrador",
+      "50596": "Escultura Digital Intermedia",
+      "50599": "Dibujo de Anatomía Humana",
+      "50675": "Storyboard",
+      "52237": "Empleabilidad",
+      "52242": "Producción para Animación"
+    }
+  },
+  "namedByCareer": {
+    "Artes Visuales · Tijuana": [
+      {
+        "title": "Teorías del Arte Siglo XIX y XX",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Teorías del Arte Siglo XXI",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Integración II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra I",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Didáctica de las Artes Visuales",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Prácticas Artísticas en Educación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Gestión de Proyectos Artísticos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Espacio y Acción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Arte Sonoro",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Lenguajes Gráficos Contemporáneos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Medios Digitales para la Producción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Mercadotecnia del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Curaduría",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Arte Latinoamericano",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Serigrafía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Litografía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Animación",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte y Género",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Psicología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Sociología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Performance",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte Textil",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Taller de Arte Público",
+        "elective": true,
+        "semester": null
+      }
+    ],
+    "Artes Visuales · Mexicali": [
+      {
+        "title": "Teorías del Arte Siglo XIX y XX",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Teorías del Arte Siglo XXI",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Integración II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra I",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Didáctica de las Artes Visuales",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Prácticas Artísticas en Educación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Gestión de Proyectos Artísticos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Espacio y Acción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Arte Sonoro",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Lenguajes Gráficos Contemporáneos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Medios Digitales para la Producción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Mercadotecnia del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Curaduría",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Arte Latinoamericano",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Serigrafía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Litografía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Animación",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte y Género",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Psicología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Sociología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Performance",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte Textil",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Taller de Arte Público",
+        "elective": true,
+        "semester": null
+      }
+    ],
+    "Artes Visuales · Ensenada": [
+      {
+        "title": "Teorías del Arte Siglo XIX y XX",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Teorías del Arte Siglo XXI",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Integración II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra I",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyectos de Producción de Obra II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Didáctica de las Artes Visuales",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Prácticas Artísticas en Educación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Gestión de Proyectos Artísticos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Espacio y Acción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Arte Sonoro",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Lenguajes Gráficos Contemporáneos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Medios Digitales para la Producción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Mercadotecnia del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Curaduría",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Arte Latinoamericano",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Serigrafía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Litografía",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Animación",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte y Género",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Psicología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Sociología del Arte",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Performance",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Arte Textil",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Taller de Arte Público",
+        "elective": true,
+        "semester": null
+      }
+    ],
+    "Teatro · Tijuana": [
+      {
+        "title": "Introducción al Pensamiento Occidental",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Lectura y Redacción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Paradigmas del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Herramientas para la Búsqueda de Información",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Introducción a la Disciplina",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Curso de Español Superior",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Teatro y las Ideas: Antigüedad",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Teatro y las Ideas: Edad Media y Renacimiento",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Teatro y las Ideas: Modernidad",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Historia del Teatro y las Ideas: Contemporáneo",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Estética y Teatralidad",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Principios del Drama",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Fonología y Respiración",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Método de Acciones Físicas",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Creación de Personaje",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Actuación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Práctica Escénica",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Teoría y Metodología para la Escena y la Actuación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Dramaturgia",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Dirección Escénica",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Puesta en Escena",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Diseño de Maquillaje y Vestuario",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Diseño de Escenografía e Iluminación",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Coordinación de Producción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Producción Ejecutiva",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Gestión y Mercadotecnia de Productos Teatrales",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Pedagogía Teatral",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Introducción a la Pedagogía",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Diseño y Evaluación de Proyectos",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Proyecto Escénico",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Filosofía y Crítica del Teatro",
+        "elective": false,
+        "semester": null
+      }
+    ],
+    "Danza · Mexicali": [
+      {
+        "title": "Ética",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Introducción al Pensamiento Occidental",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Lectura y Redacción",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Paradigmas del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Herramientas para la Búsqueda de Información",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Introducción a la Disciplina",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Acondicionamiento Físico",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Técnica Académica II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Técnica Académica III",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Técnica Académica IV",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Técnica de Danza II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Arte, Danza y Pensamiento: el Cuerpo Significado",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Investigación de la Danza",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Ritmo y Movimiento",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Principios Técnica Horton",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Principios de la Técnica Raza",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Desarrollo Técnico de la Danza II",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Economía del Arte",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Taller de Experimentación Creativa",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Principios de la Técnica Graham",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Recursos Actorales de la Danza",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Tendencias Artísticas Contemporáneas",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Escenotecnia para la Danza",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Integración Técnica de la Danza I",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Metodología de la Enseñanza Dancística",
+        "elective": false,
+        "semester": null
+      },
+      {
+        "title": "Repertorio de Bailes Folclóricos del Occidente de México",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Taller de Video Experimental",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Mercadotecnia Cultural",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Repertorio de Danza Contemporánea",
+        "elective": true,
+        "semester": null
+      },
+      {
+        "title": "Técnicas Alternativas",
+        "elective": true,
+        "semester": null
+      }
+    ]
+  }
+}

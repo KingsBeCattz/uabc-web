@@ -201,6 +201,8 @@ const COMPLETE_DISPLAY_NAMES: Record<string, string> = {
   comunicacionoralyescrita: "Comunicación Oral y Escrita",
   introduccionalaadministracion: "Introducción a la Administración",
   desarrollohumano: "Desarrollo Humano",
+  criticashermenuticas: "Críticas Hermenéuticas",
+  criticashermeneuticas: "Críticas Hermenéuticas",
 };
 
 export function completeSubjectDisplayName(subject: CatalogSubject) {

@@ -129,6 +129,21 @@ describe("ranking facets", () => {
     expect(rankingProfessors.length).toBeGreaterThan(professors.length + 500);
   });
 
+  it("lists official curriculum subjects for Facultad de Artes even without a 2027-1 timetable", () => {
+    const artsTijuana = rankingSubjects.filter((subject) => subject.campus === "Tijuana" && subject.faculty === "Facultad de Artes");
+    expect(artsTijuana.length).toBeGreaterThan(40);
+    expect(artsTijuana.some((subject) => subject.key === pdfCourseKey("Fundamentos del Dibujo"))).toBe(true);
+    expect(artsTijuana.some((subject) => subject.key === pdfCourseKey("Práctica Escénica"))).toBe(true);
+    expect(artsTijuana.some((subject) => subject.key === pdfCourseKey("Historia del Arte Latinoamericano") || subject.key === pdfCourseKey("Arte Latinoamericano"))).toBe(true);
+    expect(new Set(artsTijuana.map((subject) => subject.key)).size).toBe(artsTijuana.length);
+    expect(artsTijuana.every((subject) => subject.name.length < 8 || subject.name !== subject.name.toLocaleUpperCase("es-MX"))).toBe(true);
+    const artsMexicali = rankingSubjects.filter((subject) => subject.campus === "Mexicali" && subject.faculty === "Facultad de Artes");
+    expect(artsMexicali.length).toBeGreaterThan(40);
+    expect(artsMexicali.some((subject) => subject.key === pdfCourseKey("Fundamentos de Dibujo") || subject.key === pdfCourseKey("Fundamentos del Dibujo"))).toBe(true);
+    const idiomas = rankingSubjects.filter((subject) => subject.campus === "Tijuana" && subject.faculty === "Facultad de Idiomas");
+    expect(idiomas.length).toBeGreaterThan(20);
+  });
+
   it("does not list the same teacher twice and title-cases names and courses", () => {
     expect(new Set(rankingProfessors.map((professor) => teacherCluster(professor.key))).size).toBe(rankingProfessors.length);
     expect(rankingProfessors.every((professor) => professor.name !== professor.name.toLocaleUpperCase("es-MX"))).toBe(true);

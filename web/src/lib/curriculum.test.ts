@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseElectiveForCareer, coursePeriodUnitForCareer, courseSemesterForCareer } from "./curriculum";
+import { courseElectiveForCareer, coursePeriodUnitForCareer, courseSemesterForCareer, curriculumTitlesForFaculty, curriculumTitlesForOption } from "./curriculum";
 import { coursesForCareer } from "./scheduler";
 import type { Course } from "./scheduler";
 
@@ -59,6 +59,20 @@ describe("semester lookup", () => {
     expect(courseElectiveForCareer(graphic, { ...course("40129"), materia: "Caligrafía y Lettering (optativa)" })).toBe(true);
     expect(courseElectiveForCareer(graphic, { ...course("40131"), materia: "Maquetación" })).toBe(true);
     expect(courseSemesterForCareer("Diseño Industrial · Valle de las Palmas", course("40150"))).toBe(3);
+  });
+
+  it("exposes official Artes Visuales and Teatro titles for Tijuana ranking", () => {
+    const visuales = curriculumTitlesForOption({
+      campus: "Tijuana", faculty: "Facultad de Artes", career: "Licenciatura en Artes Visuales",
+    });
+    expect(visuales.length).toBeGreaterThan(40);
+    expect(visuales.some((title) => /fundamentos del dibujo/i.test(title))).toBe(true);
+    const teatro = curriculumTitlesForOption({
+      campus: "Tijuana", faculty: "Facultad de Artes", career: "Licenciatura en Teatro",
+    });
+    expect(teatro.length).toBeGreaterThan(20);
+    expect(teatro.some((title) => /práctica escénica/i.test(title))).toBe(true);
+    expect(curriculumTitlesForFaculty("Tijuana", "Facultad de Artes").length).toBeGreaterThan(50);
   });
 
   it("uses cuatrimestres for the online data and AI degree", () => {

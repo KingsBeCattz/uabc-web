@@ -214,7 +214,8 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
       if (location.campus !== campus || location.faculty !== faculty) continue;
       for (const course of location.courses) {
         const key = pdfCourseKey(course);
-        if (!subjectsByKey.has(key)) continue;
+        if (!key) continue;
+        if (!subjectsByKey.has(key)) subjectsByKey.set(key, { key, name: course });
         const local = localBySubject.get(key) ?? new Map();
         local.set(entry.professor.key, entry);
         localBySubject.set(key, local);

@@ -9,6 +9,8 @@ import { teacherCluster, teacherIdentity } from "@/lib/teacher-names";
 import { canonicalPublicProfessorKey, publicProfessorIndex } from "@/lib/public-professors";
 import { officialCourseTitle, rankingCourseTitles } from "@/lib/professor-courses";
 import { facultyNamesForProfile, pdfCourseKey, pdfCourseName } from "@/lib/ranking-facets";
+import { academicOptions } from "@/lib/academic-offer";
+import { curriculumTitlesForOption } from "@/lib/curriculum";
 
 export type Professor = {
   key: string;
@@ -98,11 +100,12 @@ function uniqueLabeled(names: string[]) {
 }
 
 function rememberSubject(campus: string, faculty: string, name: string) {
-  const key = pdfCourseKey(name);
+  const labeled = officialCourseTitle(name) || name;
+  const key = pdfCourseKey(labeled);
   if (!key) return;
   const id = `${campus}:${faculty}:${key}`;
   const previous = pdfSubjects.get(id);
-  if (!previous || courseLabelScore(name) > courseLabelScore(previous.name)) pdfSubjects.set(id, { campus, faculty, key, name });
+  if (!previous || courseLabelScore(labeled) > courseLabelScore(previous.name)) pdfSubjects.set(id, { campus, faculty, key, name: labeled });
 }
 
 function attachRankingCourse(professor: Professor, campus: string, faculty: string, subject: string, strict = false) {
@@ -190,6 +193,11 @@ for (const profile of publicProfessorIndex) {
     }
   }
   rankingByCluster.set(cluster, professor);
+}
+for (const option of academicOptions) {
+  for (const title of curriculumTitlesForOption(option)) {
+    rememberSubject(option.campus, option.faculty, officialCourseTitle(title) || title);
+  }
 }
 export const rankingSubjects = [...pdfSubjects.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 export const rankingProfessors: Professor[] = [...rankingByCluster.values()].map(polishProfessor).sort((a, b) => a.name.localeCompare(b.name, "es"));
