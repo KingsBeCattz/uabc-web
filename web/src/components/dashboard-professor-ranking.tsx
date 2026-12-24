@@ -23,11 +23,8 @@ function normalizedName(value: string) {
 
 const publicProfessors = publicProfessorIndex.map((entry) => {
   const courses = cleanProfessorCourses(entry.subjects);
-  const mentionByName = new Map(entry.subjects.map((subject) => [subject.name, subject.mentions ?? 1]));
   return {
     ...entry,
-    // Always expose catalog titles on subjects so ranking profiles never show raw MisProfesores junk.
-    subjects: courses.map((name) => ({ name, mentions: mentionByName.get(name) ?? 1 })),
     key: `misprofesores:${entry.id}`,
     rating: entry.rating_10 / 2,
     courses,
@@ -214,7 +211,7 @@ export function DashboardProfessorRanking({ professors, reviews, rankingSubjects
     [...entry.departments, ...(entry.school_names ?? [])],
     campus,
     localByName.get(normalizedName(entry.catalog_key))?.locations,
-    entry.courses,
+    entry.subjects.map((subject) => subject.name),
   )])), [campusProfiles, campus, localByName]);
   const campusLocalEntries = useMemo(() => {
     const scores = new Map<string, { sum: number; count: number }>();

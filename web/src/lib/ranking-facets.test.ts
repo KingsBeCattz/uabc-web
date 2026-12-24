@@ -75,6 +75,17 @@ describe("ranking facets", () => {
       "Facultad de Ciencias Administrativas",
       "Facultad de Derecho",
     ]);
+    expect(facultyNamesForProfile(["Ing Electronica"], "Ensenada")).toEqual(["Facultad de Ingeniería, Arquitectura y Diseño"]);
+    expect(facultyNamesForProfile(["Nanotecnología"], "Ensenada")).toEqual(["Facultad de Ingeniería, Arquitectura y Diseño"]);
+    expect(facultyNamesForProfile(["FAC SOCIALES Y POLÍTICAS"], "Mexicali")).toEqual(["Facultad de Ciencias Sociales y Políticas"]);
+    expect(facultyNamesForProfile(["Endocrinologia"], "Mexicali")).toEqual(["Facultad de Medicina y Nutrición"]);
+    expect(facultyNamesForProfile(["Derecjo"], "Tijuana")).toEqual(["Facultad de Derecho"]);
+    expect(facultyNamesForProfile(["Ramirez"], "Tijuana", ["Facultad de contaduría y administración"])).toEqual([
+      "Facultad de Contaduría y Administración",
+    ]);
+    expect(facultyNamesForProfile(["UABC (Ensenada)"], "Ensenada", ["Programación estructurada", "Arquitectura de pcs"])).toEqual([
+      "Facultad de Ingeniería, Arquitectura y Diseño",
+    ]);
   });
 
   it("has enough rated faculties and subjects to populate a campus drilldown", () => {
@@ -234,6 +245,16 @@ describe("ranking facets", () => {
     expect(unique("Tijuana", "Facultad de Economía y Relaciones Internacionales")).toBeGreaterThanOrEqual(5);
     expect(unique("Tijuana", "Facultad de Humanidades y Ciencias Sociales")).toBeGreaterThanOrEqual(8);
     expect(unique("Mexicali", "Facultad de Medicina y Nutrición")).toBeGreaterThan(5);
+    expect(publicOn("Ensenada", "Facultad de Ingeniería, Arquitectura y Diseño").some((profile) =>
+      teacherCluster(profile.name) === teacherCluster("Ricardo Cuesta"))).toBe(true);
+    expect(publicOn("Ensenada", "Facultad de Ingeniería, Arquitectura y Diseño").some((profile) =>
+      teacherCluster(profile.name) === teacherCluster("Pedro Nunez Yepiz"))).toBe(true);
+    expect(publicOn("Mexicali", "Facultad de Ciencias Sociales y Políticas").some((profile) =>
+      teacherCluster(profile.name) === teacherCluster("Lyneth Melissa Robles Moreno"))).toBe(true);
+    expect(publicOn("Mexicali", "Facultad de Medicina y Nutrición").some((profile) =>
+      teacherCluster(profile.name) === teacherCluster("Francisco Lopez Maldonado"))).toBe(true);
+    expect(publicOn("Tijuana", "Facultad de Contaduría y Administración").some((profile) =>
+      teacherCluster(profile.name) === teacherCluster("Margarita Ramirez"))).toBe(true);
     expect(publicProfessorIndex.some((profile) => profile.name === "Jorge Humberto Vargas Ramirez" && profile.campuses.includes("Mexicali"))).toBe(true);
     expect(publicProfessorIndex.some((profile) => /cisalud/i.test([...profile.departments, ...(profile.school_names ?? [])].join(" ")) && profile.campuses.includes("Tijuana"))).toBe(true);
   });
@@ -246,6 +267,7 @@ describe("ranking facets", () => {
     expect(inferredCampuses(["Facultad de Humanidades y Ciencias Sociales"])).toEqual(["Tijuana"]);
     expect(inferredCampuses(["Facultad de Ciencias Humanas"])).toEqual(["Mexicali"]);
     expect(inferredCampuses(["Facultad de Ciencias Administrativas y Sociales"])).toEqual(["Ensenada"]);
+    expect(inferredCampuses(["Nanotecnología"])).toEqual(["Ensenada"]);
   });
 
   it("keeps FIAD and FCITEC teachers published in the 2027-1 grids", () => {
@@ -257,6 +279,12 @@ describe("ranking facets", () => {
     expect(tamayo?.locations?.some((location) => location.campus === "Tijuana" && location.faculty.includes("Valle de las Palmas"))).toBe(true);
     expect(importedPrograms.some((program) => program.name === "Diseño Gráfico" && program.offerings.some((row) =>
       row.grupoPagina === "231" && /tipograf/i.test(row.materia) && teacherCluster(row.docente) === teacherCluster("Monserrat Tamayo Parra")))).toBe(true);
+  });
+
+  it("drops joke and non-teaching scrape profiles from the ranking", () => {
+    expect(rankingProfessors.some((professor) => /chivo/i.test(professor.name))).toBe(false);
+    expect(publicProfessorIndex.some((profile) => /chivo/i.test(profile.name))).toBe(false);
+    expect(publicProfessorIndex.some((profile) => /palafox/i.test(profile.name) && profile.departments.some((department) => /rectoria/i.test(department)))).toBe(false);
   });
 
   it("does not list leftover control numbers or school names as people", () => {

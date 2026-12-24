@@ -112,6 +112,10 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     direccionfcqi: "Facultad de Ciencias Químicas e Ingeniería",
     bufetejuridico: "Facultad de Derecho",
     maestriaencontaduria: "Facultad de Contaduría y Administración",
+    contaduria: "Facultad de Contaduría y Administración",
+    contaduriayadministracion: "Facultad de Contaduría y Administración",
+    facultaddecontaduriayadministracion: "Facultad de Contaduría y Administración",
+    derecjo: "Facultad de Derecho",
     diseno: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
     citec: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
     citecvalledelaspalmas: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",
@@ -143,7 +147,11 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     mercadotecnia: "Facultad de Ciencias Administrativas",
     facultadcienciassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
     facultaddeciencassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    facsocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    socialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
     cienciassocialesypoliticas: "Facultad de Ciencias Sociales y Políticas",
+    endocrinologia: "Facultad de Medicina y Nutrición",
+    derecjo: "Facultad de Derecho",
     cienciaspoliticas: "Facultad de Ciencias Sociales y Políticas",
     cspoliticas: "Facultad de Ciencias Sociales y Políticas",
     humanas: "Facultad de Ciencias Humanas",
@@ -208,6 +216,8 @@ const aliases: Record<string, Record<string, string | string[]>> = {
     dercho: "Facultad de Ciencias Administrativas y Sociales",
     ingnieria: "Facultad de Ingeniería, Arquitectura y Diseño",
     ingeniaria: "Facultad de Ingeniería, Arquitectura y Diseño",
+    ingelectronica: "Facultad de Ingeniería, Arquitectura y Diseño",
+    nanotecnologia: "Facultad de Ingeniería, Arquitectura y Diseño",
   },
 };
 
@@ -284,6 +294,7 @@ const SUBJECT_FACULTY_HINTS: Record<string, { pattern: RegExp; faculty: string }
     { pattern: /artesplasticas|escueladeartes|tallerdeteatro/, faculty: "Facultad de Artes" },
     { pattern: /ensenanzadelenguas|facultaddeidiomas/, faculty: "Facultad de Idiomas" },
     { pattern: /actividadfisica|educacionfisica/, faculty: "Facultad de Deportes" },
+    { pattern: /programacionestructurada|arquitecturadepcs|ambientesdeprogramacionvisual/, faculty: "Facultad de Ingeniería, Arquitectura y Diseño" },
   ],
 };
 
@@ -305,15 +316,19 @@ export function inferredCampuses(labels: string[]) {
   if (/ensenada|sanquintin/.test(blob)) found.add("Ensenada");
   if (/fcqi|fcitec|cisalud|facisalud|fasisalud|feyri|ftym|fcias|humanidadesycienciassociales|turismoymercadotecnia|medicinaypsicologia/.test(blob)) found.add("Tijuana");
   if (/fpie|iicv|fingv|guadalupevictoria|cienciashumanas|cienciasagricolas/.test(blob)) found.add("Mexicali");
-  if (/fcays|fiad|cienciasmarinas|cienciasadministrativasysociales/.test(blob)) found.add("Ensenada");
+  if (/fcays|fiad|cienciasmarinas|cienciasadministrativasysociales|nanotecnologia/.test(blob)) found.add("Ensenada");
   return [...found];
+}
+
+function facultyNamedSubjects(subjects: string[]) {
+  return subjects.filter((subject) => /^(facultad|escuela|instituto)\b/i.test(subject.trim()));
 }
 
 export function facultyNamesForProfile(departments: string[], campus: string, subjects: string[] = []) {
   const options = academicOptions.filter((option) => option.campus === campus);
   const faculties = [...new Set(options.map((option) => option.faculty))];
   const found = new Set<string>();
-  for (const department of departments.flatMap(departmentParts)) {
+  for (const department of [...departments, ...facultyNamedSubjects(subjects)].flatMap(departmentParts)) {
     for (const key of mappingKeys(department)) {
       const alias = aliasFaculties(campus, key);
       if (alias) { for (const faculty of alias) found.add(faculty); continue; }

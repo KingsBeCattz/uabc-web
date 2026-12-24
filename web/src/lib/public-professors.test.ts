@@ -12,6 +12,7 @@ describe("public professor index", () => {
       seen.add(key);
     }
     expect(publicProfessorIndex.length).toBeLessThan(rawIndex.length);
+    expect(publicProfessorIndex.some((profile) => /el chivo/i.test(profile.name))).toBe(false);
   });
 
   it("keeps reviews from an older duplicate profile linked to the visible profile", () => {

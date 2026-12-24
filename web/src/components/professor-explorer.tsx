@@ -13,6 +13,7 @@ import { canonicalPublicProfessorKey } from "@/lib/public-professors";
 import { canonicalReviewTag, parseReviewTags, reviewTags } from "@/lib/review-tags";
 import { cleanProfessorCourses } from "@/lib/professor-courses";
 import { defaultAvatarFor } from "@/lib/default-avatar";
+import { profileFacultyLabels } from "@/lib/ranking-facets";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -27,6 +28,7 @@ type PublicProfile = {
   catalog_key: string;
   campuses: string[];
   departments: string[];
+  school_names?: string[];
   rating_10: number;
   rating_count: number;
   subjects: { name: string; mentions: number }[];
@@ -35,6 +37,14 @@ type PublicProfile = {
   grade_count: number;
   profile_url: string;
 };
+
+function affiliationLine(profile: PublicProfile | undefined, careers: string[]) {
+  if (careers.length) return careers.join(" · ");
+  if (!profile) return "";
+  const faculties = [...new Set(profile.campuses.flatMap((campus) => profileFacultyLabels(profile, campus)))]
+    .map((faculty) => faculty.replace(/^(Facultad|Escuela|Instituto) de /i, ""));
+  return [...profile.campuses, ...faculties].join(" · ");
+}
 
 function normalizedName(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
@@ -136,7 +146,7 @@ export function ProfessorExplorer({ professors, reviews, signedIn, selectedProfe
 
     <Card className="professor-profile">
       {selected ? <>
-        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Image src={defaultAvatarFor(displayedName)} alt="" /><Avatar.Fallback>{initials(displayedName)}</Avatar.Fallback></Avatar><div><Typography type="h3">{displayedName}</Typography><Typography type="body-sm" color="muted">{selected.careers.length ? selected.careers.join(" · ") : [...(publicProfile?.campuses ?? []), ...(publicProfile?.departments.slice(0, 1) ?? [])].join(" · ")}</Typography></div></div></div>
+        <div className="profile-top"><div className="profile-identity"><Avatar size="lg"><Avatar.Image src={defaultAvatarFor(displayedName)} alt="" /><Avatar.Fallback>{initials(displayedName)}</Avatar.Fallback></Avatar><div><Typography type="h3">{displayedName}</Typography><Typography type="body-sm" color="muted">{affiliationLine(publicProfile, selected.careers)}</Typography></div></div></div>
         <div className="profile-facts">
           {selected.groups > 0 && <div><Users size={17} aria-hidden="true" /><span><strong>{selected.groups}</strong> {selected.groups === 1 ? "grupo ofertado" : "grupos ofertados"}</span></div>}
           <div><BookOpen size={17} aria-hidden="true" /><span><strong>{displayedCourses.length}</strong> {displayedCourses.length === 1 ? "materia" : "materias"}</span></div>

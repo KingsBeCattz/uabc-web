@@ -6,6 +6,15 @@ function identity(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
+function isNonTeacherProfile(profile: (typeof rawIndex)[number]) {
+  const name = identity(profile.name);
+  if (name.includes("elchivo")) return true;
+  const departments = identity((profile.departments ?? []).join(" "));
+  const subjects = identity((profile.subjects ?? []).map((subject) => subject.name).join(" "));
+  if (departments === "rectoria" || subjects.includes("rectordelauabc")) return true;
+  return false;
+}
+
 function withInferredCampuses(profile: (typeof rawIndex)[number]) {
   const campuses = [...new Set([
     ...profile.campuses,
@@ -18,7 +27,7 @@ function withInferredCampuses(profile: (typeof rawIndex)[number]) {
 
 // The source can list the same person several times at one campus. Keep the
 // most complete profile; ratings from those records may overlap, so do not sum them.
-const enrichedIndex = rawIndex.map(withInferredCampuses);
+const enrichedIndex = rawIndex.map(withInferredCampuses).filter((profile) => !isNonTeacherProfile(profile));
 const byPersonAndCampus = new Map<string, (typeof rawIndex)[number]>();
 for (const profile of enrichedIndex) {
   const key = `${identity(profile.name)}:${[...profile.campuses].sort().join("|")}`;
