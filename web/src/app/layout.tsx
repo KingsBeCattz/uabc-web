@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Consulta profesores y reseñas de estudiantes, y construye horarios sin choques con la oferta 2027-1 de Ingeniería Mexicali y Ciencias Ensenada.",
 };
 
-const themeBootScript = `(function(){try{if((location.pathname.indexOf("/dashboard")===0||location.pathname.indexOf("/profile/")===0||location.pathname.indexOf("/profesor/")===0||/^\\/status\\/\\d+$/.test(location.pathname))&&localStorage.getItem("uabc-app-theme")==="dark"){document.documentElement.dataset.appTheme="dark";document.documentElement.dataset.theme="dark";}}catch(e){}})();`;
+const themeBootScript = `(function(){try{if((location.pathname.indexOf("/dashboard")===0||location.pathname.indexOf("/admin")===0||location.hostname==="admin.uabc.app"||location.pathname.indexOf("/profile/")===0||location.pathname.indexOf("/profesor/")===0||/^\\/status\\/\\d+$/.test(location.pathname))&&localStorage.getItem("uabc-app-theme")==="dark"){document.documentElement.dataset.appTheme="dark";document.documentElement.dataset.theme="dark";}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="es" suppressHydrationWarning>

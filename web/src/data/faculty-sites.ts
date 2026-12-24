@@ -55,6 +55,22 @@ export function precinctForSite(site: FacultySite) {
   return campusPrecincts.find((item) => item.id === "otay") ?? campusPrecincts[0];
 }
 
+export function campusCityForPrecinct(precinct: CampusPrecinct): CampusCity {
+  if (precinct.id === "sauzal" || precinct.id === "ens-centro" || precinct.id === "sq") return "Ensenada";
+  if (precinct.id === "otay" || precinct.id === "valle" || precinct.id === "tecate") return "Tijuana";
+  return "Mexicali";
+}
+
+export function nearestPrecinct(lat: number, lng: number) {
+  return campusPrecincts.reduce((best, precinct) => {
+    const dLat = precinct.lat - lat;
+    const dLng = precinct.lng - lng;
+    const dBestLat = best.lat - lat;
+    const dBestLng = best.lng - lng;
+    return dLat * dLat + dLng * dLng < dBestLat * dBestLat + dBestLng * dBestLng ? precinct : best;
+  });
+}
+
 function paddedBox(lat: number, lng: number, meters = 160): [number, number][] {
   const latRad = lat * Math.PI / 180;
   const dLat = meters / 111320;

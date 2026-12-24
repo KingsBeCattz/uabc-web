@@ -300,6 +300,36 @@ export function db() {
   database.exec("INSERT OR IGNORE INTO post_public_ids (post_id) SELECT id FROM feed_posts ORDER BY created_at, rowid");
   database.exec(`CREATE TRIGGER IF NOT EXISTS post_public_ids_insert AFTER INSERT ON feed_posts
     BEGIN INSERT INTO post_public_ids (post_id) VALUES (NEW.id); END`);
+  database.exec(`CREATE TABLE IF NOT EXISTS admin_totp (
+    id TEXT PRIMARY KEY CHECK (id = 'primary'),
+    secret TEXT NOT NULL,
+    confirmed INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
+  database.exec(`CREATE TABLE IF NOT EXISTS admin_sessions (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
+  database.exec(`CREATE TABLE IF NOT EXISTS admin_login_attempts (
+    id TEXT PRIMARY KEY,
+    ip TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`);
+  database.exec("CREATE INDEX IF NOT EXISTS admin_login_attempts_ip ON admin_login_attempts(ip, created_at)");
+  database.exec(`CREATE TABLE IF NOT EXISTS admin_restaurants (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    campus TEXT NOT NULL,
+    area TEXT NOT NULL DEFAULT '',
+    hours TEXT NOT NULL DEFAULT '',
+    cuisine TEXT NOT NULL DEFAULT 'Restaurante',
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    photo TEXT NOT NULL DEFAULT '',
+    logo TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`);
   connection = database;
   return database;
 }

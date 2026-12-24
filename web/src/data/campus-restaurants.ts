@@ -374,6 +374,10 @@ const featuredRestaurants: CampusRestaurant[] = [
   },
 ];
 
+export function bannerForCuisine(cuisine: string, amenity = "") {
+  return photoFor(cuisine, amenity);
+}
+
 function photoFor(cuisine: string, amenity: string) {
   const key = `${cuisine} ${amenity}`.toLowerCase();
   if (/taco|mexican|taquer/.test(key)) return PHOTO.taco;
@@ -444,6 +448,16 @@ export const campusRestaurants: CampusRestaurant[] = [...featuredWithLogos, ...s
 
 const NEARBY_METERS = 1400;
 
+export function mergeRestaurantCatalog(extra: CampusRestaurant[] = []) {
+  if (!extra.length) return campusRestaurants;
+  const next = [...campusRestaurants];
+  for (const place of extra) {
+    if (next.some((item) => item.id === place.id || isDuplicate(item, place))) continue;
+    next.push(place);
+  }
+  return next;
+}
+
 function ranked(site: FacultySite, places: CampusRestaurant[]) {
   return [...places].sort((left, right) => {
     if (right.rating !== left.rating) return right.rating - left.rating;
@@ -451,12 +465,13 @@ function ranked(site: FacultySite, places: CampusRestaurant[]) {
   });
 }
 
-export function nearbyRestaurants(site: FacultySite, radius = NEARBY_METERS) {
-  const close = ranked(site, campusRestaurants.filter((place) => distanceMeters(site, place) <= radius));
+export function nearbyRestaurants(site: FacultySite, extra: CampusRestaurant[] = []) {
+  const catalog = mergeRestaurantCatalog(extra);
+  const close = ranked(site, catalog.filter((place) => distanceMeters(site, place) <= NEARBY_METERS));
   if (close.length) return close;
-  const wider = ranked(site, campusRestaurants.filter((place) => distanceMeters(site, place) <= 3000));
+  const wider = ranked(site, catalog.filter((place) => distanceMeters(site, place) <= 3000));
   if (wider.length) return wider;
-  return ranked(site, campusRestaurants.filter((place) => place.campus === site.campus)).slice(0, 12);
+  return ranked(site, catalog.filter((place) => place.campus === site.campus)).slice(0, 12);
 }
 
 export function bestRatedNearby(site: FacultySite) {

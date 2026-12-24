@@ -20,7 +20,7 @@ export function AppTheme() {
   const pathname = usePathname();
   useLayoutEffect(() => {
     const sync = () => {
-      if (pathname.startsWith("/dashboard") || pathname.startsWith("/profile/") || pathname.startsWith("/profesor/") || /^\/status\/\d+$/.test(pathname)) setAppTheme(getAppTheme());
+      if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/profile/") || pathname.startsWith("/profesor/") || /^\/status\/\d+$/.test(pathname)) setAppTheme(getAppTheme());
       else {
         delete document.documentElement.dataset.appTheme;
         delete document.documentElement.dataset.theme;

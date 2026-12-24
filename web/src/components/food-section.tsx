@@ -101,7 +101,8 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     const split = facultyKey.indexOf("::");
     return resolveFacultySite(facultyKey.slice(0, split), facultyKey.slice(split + 2));
   }, [facultyKey]);
-  const nearby = useMemo(() => nearbyRestaurants(site), [site]);
+  const [extras, setExtras] = useState<CampusRestaurant[]>([]);
+  const nearby = useMemo(() => nearbyRestaurants(site, extras), [site, extras]);
   const precinct = useMemo(() => precinctForSite(site), [site]);
   const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
   const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
@@ -146,6 +147,13 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   useEffect(() => {
     setOwnReviews(readOwnReviews(viewerId));
   }, [viewerId]);
+
+  useEffect(() => {
+    void fetch("/api/restaurants")
+      .then((response) => response.ok ? response.json() : { places: [] })
+      .then((payload) => setExtras(Array.isArray(payload.places) ? payload.places : []))
+      .catch(() => setExtras([]));
+  }, []);
 
   useEffect(() => {
     setWriting(false);

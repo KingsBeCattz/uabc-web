@@ -16,7 +16,7 @@ export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
     name: "uabc-app",
-    domains: ["uabc.app", "www.uabc.app"],
+    domains: ["uabc.app", "www.uabc.app", "admin.uabc.app"],
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",

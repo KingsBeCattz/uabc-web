@@ -39,6 +39,26 @@ describe("campus restaurants", () => {
     expect(priceBandFromSpends(["$32", "$40"])).toBe("$");
     expect(priceBandFromSpends(["$80", "$95"])).toBe("$$");
   });
+
+  it("merges hand-pinned places into the nearby list", () => {
+    const site = resolveFacultySite("Mexicali", "Facultad de Ingeniería");
+    const extra = [{
+      id: "admin-test-pin",
+      name: "Pin de prueba",
+      campus: "Mexicali" as const,
+      area: "FIM",
+      hours: "8:00 – 16:00",
+      rating: 0,
+      reviews: 0,
+      lat: site.lat + 0.001,
+      lng: site.lng + 0.001,
+      photo: "https://example.com/photo.jpg",
+      logo: "",
+      cuisine: "Tacos",
+      dishes: [],
+    }];
+    expect(nearbyRestaurants(site, extra).some((place) => place.id === "admin-test-pin")).toBe(true);
+  });
 });
 
 describe("faculty sites", () => {
