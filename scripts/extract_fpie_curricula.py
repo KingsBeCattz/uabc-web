@@ -17,7 +17,7 @@ PAGES = {
     "Licenciatura en Psicopedagogía": "licenciatura-en-psicopedagogia/",
     "Licenciatura en Docencia de las Ciencias": "docencia-de-las-ciencias/",
     "Licenciatura en Docencia de la Matemática": "docencia-de-la-matematica/",
-    "Licenciatura en Docencia de la Lengua y Literatura": "licenciatura-en-docencia-de-la-lengua-y-la-literatura/",
+    "Licenciatura en Docencia de la Lengua y la Literatura": "licenciatura-en-docencia-de-la-lengua-y-la-literatura/",
 }
 PSYCHOPEDAGOGY_PLAN = "https://sriagral.uabc.mx/secretaria_general/consejo/202305/13.pdf"
 PSYCHOPEDAGOGY_ELECTIVES = {

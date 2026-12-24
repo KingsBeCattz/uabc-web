@@ -168,7 +168,7 @@ def main():
             names.setdefault(row["clave"], set()).add(row["materia"])
     fpie_names = {
         "63": "Tronco común de Pedagogía", "7": "Licenciatura en Docencia de la Matemática",
-        "8": "Licenciatura en Docencia de la Lengua y Literatura",
+        "8": "Licenciatura en Docencia de la Lengua y la Literatura",
         "14": "Licenciatura en Psicopedagogía", "13": "Licenciatura en Docencia de las Ciencias",
     }
     fpie_rows = {name: [] for name in fpie_names.values()}

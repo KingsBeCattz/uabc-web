@@ -80,6 +80,13 @@ describe("catálogo 2027-1", () => {
       b.carrera === "Tronco común de Arquitectura y Diseño · Tijuana"))).toBe(true);
   });
 
+  it("asocia el horario FPIE 2027-1 a Docencia de la Lengua y la Literatura", () => {
+    const school = faculties.find(f => f.campus === "Mexicali" && f.faculty === "Facultad de Pedagogía e Innovación Educativa");
+    const item = school?.items.find(i => i.name === "Licenciatura en Docencia de la Lengua y la Literatura");
+    expect(item?.key).toBe("Licenciatura en Docencia de la Lengua y la Literatura · Mexicali");
+    expect(coursesForCareer(item!.key).length).toBeGreaterThan(0);
+  });
+
   it("incluye tronco común y carreras de los tres campus", () => {
     expect(careers.length).toBeGreaterThan(48);
     expect(new Set(careers).size).toBe(careers.length);
