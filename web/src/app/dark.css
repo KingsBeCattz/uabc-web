@@ -79,6 +79,9 @@ html[data-app-theme="dark"] .image-crop-zoom input[type="range"] { accent-color:
 html[data-app-theme="dark"] .image-crop-hint { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .image-crop-error { color: #ffb4a8; }
 html[data-app-theme="dark"] .media-gallery-images img { background: transparent; }
+html[data-app-theme="dark"] .pdf-thumb { background: var(--app-dark-raised); }
+html[data-app-theme="dark"] .pdf-thumb-badge { background: rgba(12, 16, 14, .86); color: var(--app-dark-text); }
+html[data-app-theme="dark"] .pdf-thumb-fallback { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] :is(.profile-wall-handle,.profile-wall-stats span) { color: var(--app-dark-muted); }
 html[data-app-theme="dark"] .profile-wall-friends-block { border-top-color: var(--app-dark-line); }
 html[data-app-theme="dark"] .profile-wall-tabs { border-bottom-color: var(--app-dark-line); }

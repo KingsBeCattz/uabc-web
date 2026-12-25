@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentAccount } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { mediaContentDisposition } from "@/lib/media-mime";
 import { readMedia } from "@/lib/platform";
 
 export const runtime = "nodejs";
@@ -20,10 +21,9 @@ export async function GET(_request: Request, context: Context) {
   if (item.owner_type === "message") accessible = Boolean(await db().prepare("SELECT 1 FROM direct_messages WHERE id = ? AND (sender_id = ? OR recipient_id = ?)").get(item.owner_id, account.id, account.id));
   if (!accessible) return new Response(null, { status: 404 });
 
-  const inline = item.mime.startsWith("image/");
   return new Response(await readMedia(item.data as Buffer), { headers: {
     "Content-Type": item.mime,
-    "Content-Disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(item.filename)}`,
+    "Content-Disposition": mediaContentDisposition(item.mime, item.filename),
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": "sandbox",

@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BadgeCheck, FileText, GraduationCap, Link2, MapPin, MessageCircle, RefreshCw, UserCheck, UserPlus, UserRound, Users } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
+import { isVisualMime } from "@/lib/media-mime";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedPostCard, type FeedPost } from "@/components/community-feed";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
@@ -247,8 +248,8 @@ export function PublicProfilePage({
     setProfileSelection({ userId: targetId, anchor });
   }
 
-  const images = media.filter((item) => item.mime.startsWith("image/"));
-  const files = media.filter((item) => !item.mime.startsWith("image/"));
+  const images = media.filter((item) => isVisualMime(item.mime));
+  const files = media.filter((item) => !isVisualMime(item.mime));
   const website = profile?.website?.trim() || "";
 
   return <div className="profile-wall public-profile-page" style={accentCssVars("profile", profile?.favorite_color)}>

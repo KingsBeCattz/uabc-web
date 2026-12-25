@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
 import { Button } from "@heroui/react";
 import type { MediaItem } from "@/lib/media";
+import { isImageMime, isPdfFile, isPdfMime, isVisualMime, mediaUrl } from "@/lib/media-mime";
+import { PdfPagePreview, PdfViewer } from "@/components/pdf-preview";
 
 const fileAccept = ".pdf,.txt,.docx,.xlsx,.pptx,.zip";
 const emojis = ["😀", "😂", "🥹", "😍", "😎", "🤔", "😭", "😤", "🥳", "🤩", "😅", "😊", "💚", "❤️", "🔥", "✨", "👍", "👏", "🙌", "🙏", "👀", "💀", "🎉", "🤝", "📚", "☕", "🌮", "🎓", "🐱", "🐶", "🌈", "⭐"];
@@ -68,17 +70,25 @@ export function pasteAttachedImages(event: { clipboardData: DataTransfer | null;
 
 export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
   const [previews, setPreviews] = useState<string[]>([]);
+  const [openPdf, setOpenPdf] = useState<File | null>(null);
   useEffect(() => {
     const urls = files.map(file => file.type.startsWith("image/") ? URL.createObjectURL(file) : "");
     setPreviews(urls);
     return () => urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
   }, [files]);
+  useEffect(() => {
+    if (openPdf && !files.includes(openPdf)) setOpenPdf(null);
+  }, [files, openPdf]);
   if (!files.length) return null;
-  return <div className="media-picker-previews">{files.map((file, index) => <div className="media-picker-preview" data-image={Boolean(previews[index])} key={`${file.name}-${index}`}>
-    {previews[index] ? <img src={previews[index]} alt={file.name} /> : <FileText size={20} aria-hidden="true" />}
-    <span title={file.name}>{file.name}</span>
-    <Button variant="ghost" size="sm" isIconOnly aria-label={`Quitar ${file.name}`} onPress={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}><X size={14} /></Button>
-  </div>)}</div>;
+  return <div className="media-picker-previews">{files.map((file, index) => {
+    const pdf = isPdfFile(file);
+    return <div className="media-picker-preview" data-image={Boolean(previews[index] || pdf)} data-pdf={pdf || undefined} key={`${file.name}-${index}`}>
+      {pdf ? <button type="button" className="pdf-thumb-open" aria-label={`Ver ${file.name}`} onClick={() => setOpenPdf(file)}><PdfPagePreview source={file} filename={file.name} maxWidth={224} /></button>
+        : previews[index] ? <img src={previews[index]} alt={file.name} /> : <FileText size={20} aria-hidden="true" />}
+      <span title={file.name}>{file.name}</span>
+      <Button variant="ghost" size="sm" isIconOnly aria-label={`Quitar ${file.name}`} onPress={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}><X size={14} /></Button>
+    </div>;
+  })}{openPdf && <PdfViewer source={openPdf} filename={openPdf.name} onClose={() => setOpenPdf(null)} />}</div>;
 }
 
 export function MediaFilesPicker({ files, onChange, compact = false, inline = false, showPreviews = true, onEmojiSelect, children }: { files: File[]; onChange: (files: File[]) => void; compact?: boolean; inline?: boolean; showPreviews?: boolean; onEmojiSelect?: (emoji: string) => void; children?: ReactNode }) {
@@ -145,14 +155,27 @@ function MediaLightbox({ images, index, onClose, onIndex }: { images: MediaItem[
 
 export function MediaGallery({ json, onImageOpen }: { json?: string | null; onImageOpen?: (index: number) => void }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [openPdf, setOpenPdf] = useState<MediaItem | null>(null);
   let items: MediaItem[] = [];
   try { items = JSON.parse(json || "[]") as MediaItem[]; } catch { return null; }
   if (!items.length) return null;
-  const images = items.filter(item => item.mime.startsWith("image/"));
-  const documents = items.filter(item => !item.mime.startsWith("image/"));
+  const images = items.filter(item => isImageMime(item.mime));
+  const visuals = items.filter(item => isVisualMime(item.mime));
+  const documents = items.filter(item => !isVisualMime(item.mime));
   return <div className="media-gallery">
-    {images.length > 0 && <div className="media-gallery-images" data-count={images.length}>{images.map((item, index) => <button type="button" onClick={() => onImageOpen ? onImageOpen(index) : setSelectedIndex(index)} key={item.id} aria-label={`Ver ${item.filename}`}><img src={`/api/media/${encodeURIComponent(item.id)}`} alt={item.filename} loading="lazy" /></button>)}</div>}
-    {documents.length > 0 && <div className="media-gallery-files">{documents.map(item => <a href={`/api/media/${encodeURIComponent(item.id)}`} key={item.id} download={item.filename}><FileText size={17} /><span>{item.filename}</span><small>{(item.size / 1024).toFixed(0)} KB</small></a>)}</div>}
+    {visuals.length > 0 && <div className="media-gallery-images" data-count={visuals.length}>{visuals.map((item) => {
+      if (isPdfMime(item.mime)) {
+        return <button type="button" onClick={() => setOpenPdf(item)} key={item.id} aria-label={`Ver ${item.filename}`}>
+          <PdfPagePreview source={mediaUrl(item.id)} filename={item.filename} />
+        </button>;
+      }
+      const index = images.findIndex(image => image.id === item.id);
+      return <button type="button" onClick={() => onImageOpen ? onImageOpen(index) : setSelectedIndex(index)} key={item.id} aria-label={`Ver ${item.filename}`}>
+        <img src={mediaUrl(item.id)} alt={item.filename} loading="lazy" />
+      </button>;
+    })}</div>}
+    {documents.length > 0 && <div className="media-gallery-files">{documents.map(item => <a href={mediaUrl(item.id)} key={item.id} download={item.filename}><FileText size={17} /><span>{item.filename}</span><small>{(item.size / 1024).toFixed(0)} KB</small></a>)}</div>}
     {selectedIndex !== null && <MediaLightbox images={images} index={selectedIndex} onClose={() => setSelectedIndex(null)} onIndex={setSelectedIndex} />}
+    {openPdf && <PdfViewer source={mediaUrl(openPdf.id)} filename={openPdf.filename} downloadHref={mediaUrl(openPdf.id)} onClose={() => setOpenPdf(null)} />}
   </div>;
 }

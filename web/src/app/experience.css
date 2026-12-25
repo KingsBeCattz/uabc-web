@@ -985,6 +985,9 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-composer-field .media-picker-preview { position: relative; display: flex; flex-direction: column; justify-content: center; width: 112px; height: 112px; padding: 8px; overflow: hidden; border-radius: 10px; }
 .feed-composer-field .media-picker-preview[data-image="true"] { padding: 0; }
 .feed-composer-field .media-picker-preview img { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.feed-composer-field .media-picker-preview canvas { width: 100%; height: 100%; border-radius: 0; object-fit: contain; background: #fff; }
+.feed-composer-field .media-picker-preview .pdf-thumb-open,.feed-composer-field .media-picker-preview .pdf-thumb { width: 100%; height: 100%; min-height: 100%; }
+.feed-composer-field .media-picker-preview .pdf-thumb-badge { display: inline-flex; left: 6px; bottom: 6px; }
 .feed-composer-field .media-picker-preview[data-image="true"] span { display: none; }
 .feed-composer-field .media-picker-preview > button { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,.92); }
 .feed-composer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0 52px; color: #7a827b; font-size: 12px; }
@@ -1021,7 +1024,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-card-author .feed-person-trigger { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .feed-card-main { cursor: pointer; }
 .feed-card-main .feed-card-actions,.feed-card-main .feed-comments,.feed-card-main .feed-more,.feed-card-main .media-gallery-files { cursor: default; }
-.feed-card-main .media-gallery,.feed-card-main .media-gallery-images,.feed-card-main .media-gallery-images button { cursor: pointer; }
+.feed-card-main .media-gallery,.feed-card-main .media-gallery-images,.feed-card-main .media-gallery-images button,.feed-card-main .pdf-thumb-open { cursor: pointer; }
 .feed-card-author strong,.feed-activity strong { color: #202420; font-size: 14px; font-weight: 600; }
 .feed-comment-meta .feed-person-trigger strong { color: #202420; }
 .feed-card-author span,.feed-activity > div > span,.feed-activity time { color: #778078; font-size: 12px; }

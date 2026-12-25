@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BadgeCheck, Check, FileText, GraduationCap, Link2, MapPin, RefreshCw, UserPlus, UserRound, Users, Pencil, X } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { ImageLightbox, MediaGallery } from "@/components/media-attachments";
+import { isVisualMime } from "@/lib/media-mime";
 import { LevelBadge } from "@/components/level-badge";
 import { FeedProfilePreview } from "@/components/feed-profile-preview";
 import { FeedMarkdown } from "@/components/feed-markdown";
@@ -238,8 +239,8 @@ export function ProfileWall({
   const showCampus = account.showCampus !== false && account.campus;
   const showCareer = account.showCareer !== false && account.career;
   const website = account.website?.trim() || "";
-  const images = media.filter((item) => item.mime.startsWith("image/"));
-  const files = media.filter((item) => !item.mime.startsWith("image/"));
+  const images = media.filter((item) => isVisualMime(item.mime));
+  const files = media.filter((item) => !isVisualMime(item.mime));
 
   return <div className="profile-wall" style={accentCssVars("profile", account.favoriteColor)}>
     <button
