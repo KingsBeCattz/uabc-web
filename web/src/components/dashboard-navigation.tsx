@@ -440,6 +440,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
             onClick={() => selectNav(id)}
           >
             <span className="dashboard-nav-icon"><Icon size={26} strokeWidth={1.8} aria-hidden={true} />{id === "feed" && unreadFeed > 0 && <span className="dashboard-feed-badge" aria-hidden="true">{unreadFeed > 9 ? "9+" : unreadFeed}</span>}</span>
+            <span className="dashboard-nav-label">{label}</span>
           </button>,
         )}
       </nav>

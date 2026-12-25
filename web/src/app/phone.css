@@ -1,0 +1,613 @@
+/* Phone and Capacitor shell. Campus green, quiet chrome. Spacing on the 4px grid. */
+
+html.native,
+html.capacitor {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.native .auth-bento-close,
+html.capacitor .auth-bento-close {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .landing-page,
+  .dashboard-page,
+  .auth-page {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--uabc-green) 12%, transparent);
+  }
+
+  .dashboard-nav-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+  }
+
+  .dashboard-nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .dashboard-brand-cluster {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    gap: 12px;
+  }
+
+  .dashboard-level-status {
+    display: none;
+  }
+
+  .dashboard-profile-search {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: min(280px, calc(100vw - 148px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+
+  .dashboard-profile-search-shell {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .dashboard-profile-search-input {
+    height: 44px;
+  }
+
+  .dashboard-profile-search-panel {
+    left: auto;
+    right: 0;
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(360px, calc(100dvh - 96px));
+    overflow: auto;
+  }
+
+  .dashboard-header {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: #fff;
+    border-top: 1px solid #e3e8e4;
+    transform: none;
+  }
+
+  .dashboard-header[data-feed="true"],
+  .dashboard-header[data-scroll-nav="true"] {
+    position: fixed;
+    top: auto;
+    background: #fff;
+  }
+
+  .dashboard-header[data-feed="true"][data-visible="false"],
+  .dashboard-header[data-scroll-nav="true"][data-visible="false"] {
+    transform: none;
+  }
+
+  .dashboard-top-navigation {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: 56px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dashboard-nav-indicator {
+    display: none;
+  }
+
+  .dashboard-nav-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .dashboard-nav-item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .dashboard-feed-refresh {
+    top: calc(56px + env(safe-area-inset-top));
+  }
+
+  .dashboard-shell {
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(136px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-sidebar {
+    position: static;
+    width: calc(100% - 24px);
+    margin: 60px auto 0;
+    transform: none;
+  }
+
+  .dashboard-sidebar-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+  }
+
+  .dashboard-sidebar-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 4px;
+    font-size: 11px;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  .dashboard-sidebar-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dashboard-content,
+  .dashboard-shell:has(.dashboard-ranking) > .dashboard-content,
+  .dashboard-shell:has(.profile-wall) > .dashboard-content,
+  .dashboard-content:has(.profile-wall),
+  .dashboard-shell:has(.restaurants-view) > .dashboard-content,
+  .dashboard-content:has(.restaurants-view) {
+    width: calc(100% - 24px);
+    margin: 16px auto 0;
+  }
+
+  .dashboard-content h1 {
+    margin-bottom: 12px;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .dashboard-account-dock {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-account-menu {
+    width: 52px;
+    border-radius: 50%;
+  }
+
+  .dashboard-account-menu[data-open="true"] {
+    width: min(240px, calc(100vw - 80px));
+    border-radius: 16px;
+  }
+
+  .dashboard-account-trigger,
+  .dashboard-account-item {
+    min-height: 44px;
+  }
+
+  .dashboard-account-menu:not([data-open="true"]) .dashboard-account-trigger {
+    justify-content: center;
+    height: 50px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .dashboard-account-menu:not([data-open="true"]) :is(.dashboard-account-name, .dashboard-account-chevron) {
+    display: none;
+  }
+
+  .dashboard-version {
+    display: none;
+  }
+
+  .dashboard-message-dock {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    width: min(380px, calc(100vw - 24px));
+  }
+
+  .dashboard-message-dock[data-open="false"] {
+    width: 52px;
+  }
+
+  .dashboard-message-dock[data-open="false"] .dashboard-message-window,
+  .dashboard-message-dock[data-open="false"] .direct-messages {
+    border-radius: 50%;
+  }
+
+  .dashboard-message-dock[data-open="false"] .direct-messages-header {
+    padding: 0;
+  }
+
+  .dashboard-message-dock[data-open="false"] .direct-messages-header > :not(.direct-messages-mobile-toggle) {
+    display: none;
+  }
+
+  .dashboard-message-dock[data-open="false"] .direct-messages-mobile-toggle {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+  }
+
+  .dashboard-message-window[data-open="true"] {
+    height: min(520px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+
+  .feed-composer,
+  .feed-card,
+  .feed-activity {
+    padding: 16px;
+  }
+
+  .feed-composer-bottom,
+  .feed-poll-composer,
+  .feed-error {
+    margin-left: 0;
+  }
+
+  .feed-composer-bottom > button {
+    min-height: 44px;
+  }
+
+  .media-picker-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .feed-card-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .feed-card-actions button,
+  .feed-views {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .feed-post-detail-body .feed-card-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .feed-schedule-card .saved-calendar {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .feed-mention-list {
+    max-width: 100%;
+  }
+
+  .feed-post-detail,
+  .user-profile-modal {
+    padding: 0;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+
+  .feed-post-detail-dialog,
+  .user-profile-dialog {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .dashboard-ranking-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dashboard-ranking-heading h2 {
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .dashboard-ranking-route {
+    gap: 8px;
+  }
+
+  .dashboard-ranking-navigation {
+    width: 100%;
+  }
+
+  .dashboard-ranking-navigation button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .dashboard-ranking-facet-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .dashboard-ranking-facet-label {
+    flex-basis: auto;
+  }
+
+  .dashboard-ranking-chip-viewport {
+    flex: 1 1 100%;
+  }
+
+  .dashboard-ranking-chips button {
+    min-height: 44px;
+  }
+
+  .dashboard-ranking-search-slot {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .dashboard-ranking-search {
+    min-height: 44px;
+  }
+
+  .dashboard-ranking-search input {
+    height: 44px;
+  }
+
+  .dashboard-ranking-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: min(360px, 46dvh);
+    z-index: 80;
+  }
+
+  .dashboard-ranking-suggest {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    z-index: 80;
+  }
+
+  .dashboard-ranking-suggest {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    max-height: none;
+    overflow: auto;
+  }
+
+  .dashboard-ranking-hit {
+    min-height: 48px;
+  }
+
+  .dashboard-ranking-suggest-cta,
+  .dashboard-ranking-suggest-choices button {
+    min-height: 44px;
+  }
+
+  .dashboard-ranking-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-ranking-card {
+    height: auto;
+    padding: 16px;
+  }
+
+  .dashboard-ranking-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .dashboard-ranking-row {
+    min-height: 56px;
+  }
+
+  .professor-detail-fullscreen {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .professor-detail-fullscreen-panel {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .restaurants-map {
+    width: calc(100% + 24px);
+    min-height: 240px;
+    height: min(320px, 52vw);
+    margin-left: -12px;
+  }
+
+  .restaurants-bento {
+    width: 100%;
+    max-width: none;
+    padding: 12px;
+  }
+
+  .restaurants-chip {
+    min-height: 72px;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .restaurants-faculty select {
+    width: 100%;
+    min-height: 44px;
+    max-width: none;
+  }
+
+  .auth-page {
+    align-items: stretch;
+    justify-items: stretch;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .auth-stage {
+    width: 100%;
+    margin: auto;
+  }
+
+  .auth-mode-switch button {
+    min-height: 36px;
+  }
+
+  .auth-bento {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .auth-bento-main {
+    min-height: 0;
+    padding: 20px 20px 16px;
+  }
+
+  .auth-bento-form,
+  .auth-local-admin {
+    width: 100%;
+  }
+
+  .auth-bento-form [data-slot="input"],
+  .auth-email-combo,
+  .auth-bento-submit,
+  .auth-local-admin > button {
+    min-height: 44px;
+  }
+
+  .auth-otp-field .input-otp__group {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .auth-otp-field .input-otp__slot {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 48px;
+    height: 48px;
+  }
+
+  .auth-bento-aside {
+    padding: 20px;
+  }
+
+  .welcome-bento {
+    padding: 20px;
+  }
+
+  .welcome-panel h1 {
+    font-size: 24px;
+  }
+
+  .welcome-form [data-slot="input"],
+  .welcome-actions button {
+    min-height: 44px;
+  }
+
+  .media-lightbox-stage {
+    padding: calc(48px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .media-lightbox-close {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 430px) {
+  .dashboard-profile-search {
+    width: min(220px, calc(100vw - 132px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+
+  .dashboard-brand {
+    width: 96px;
+    height: 36px;
+  }
+
+  .dashboard-nav-label {
+    font-size: 10px;
+  }
+
+  .dashboard-content h1 {
+    font-size: 20px;
+  }
+
+  .auth-bento-main h1 {
+    margin-top: 20px;
+    font-size: 20px;
+  }
+
+  .dashboard-ranking-path [data-slot="breadcrumbs-item"] a {
+    max-width: min(42vw, 180px);
+  }
+}
+
+@media (max-width: 700px) {
+  html[data-app-theme="dark"] .dashboard-header,
+  html[data-app-theme="dark"] .dashboard-header[data-feed="true"],
+  html[data-app-theme="dark"] .dashboard-header[data-scroll-nav="true"] {
+    background: var(--app-dark-bg);
+    border-top-color: var(--app-dark-line);
+  }
+
+  html[data-app-theme="dark"] .dashboard-ranking-suggestions,
+  html[data-app-theme="dark"] .dashboard-ranking-suggest,
+  html[data-app-theme="dark"] .dashboard-profile-search-panel {
+    background: var(--app-dark-card);
+    border-color: var(--app-dark-line);
+  }
+
+  html[data-app-theme="dark"] .feed-post-detail-dialog,
+  html[data-app-theme="dark"] .user-profile-dialog,
+  html[data-app-theme="dark"] .professor-detail-fullscreen-panel {
+    background: var(--app-dark-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-header,
+  .dashboard-message-dock {
+    transition: none;
+  }
+}

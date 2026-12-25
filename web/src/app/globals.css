@@ -17,6 +17,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: #202020; }
+html, body { min-width: 0; }
 .app-shell { position: relative; min-height: 100dvh; }
 
 .career-screen { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
