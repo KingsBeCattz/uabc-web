@@ -11,7 +11,12 @@ import "@/components/mirage-landing/landing.css";
 
 export const metadata: Metadata = {
   title: "Home · UABC.app",
-  icons: { icon: { url: "/uabc-icon-green.svg", type: "image/svg+xml" } },
+  icons: {
+    icon: [
+      { url: "/brand/uabc-icon.svg", type: "image/svg+xml" },
+      { url: "/brand/uabc-icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+  },
   description: "Consulta profesores y reseñas de estudiantes, y construye horarios sin choques con la oferta 2027-1 de Ingeniería Mexicali y Ciencias Ensenada.",
 };
 

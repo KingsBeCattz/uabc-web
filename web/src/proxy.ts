@@ -20,6 +20,10 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/maplibre") ||
+    pathname.startsWith("/brand/") ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/icon.svg" ||
+    pathname === "/apple-icon.png" ||
     pathname === "/uabc-icon-green.svg" ||
     pathname === "/uabc-app-logo-white.png" ||
     pathname === "/favicon.ico"
