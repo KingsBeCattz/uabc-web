@@ -5,12 +5,7 @@ import { currentAccount } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  icons: {
-    icon: [
-      { url: "/brand/uabc-icon.svg", type: "image/svg+xml" },
-      { url: "/brand/uabc-icon-192.png", sizes: "192x192", type: "image/png" },
-    ],
-  },
+  icons: { icon: { url: "/uabc-icon-green.svg", type: "image/svg+xml" } },
 };
 
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
