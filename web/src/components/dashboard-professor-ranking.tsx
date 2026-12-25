@@ -488,7 +488,7 @@ export function DashboardProfessorRanking({ professors, publicProfiles, canonica
     <AnimatePresence mode="wait" initial={false}>
       {selectedKey ? <motion.div key={`profile:${selectedKey}`} className="dashboard-ranking-detail" ref={detailRef} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
         <ProfessorExplorer key={selectedKey} professors={professors} reviews={reviews} signedIn selectedProfessorKey={selectedKey} publicProfile={selectedPublic} canonicalIds={canonicalIds} />
-      </motion.div> : <motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
+      </motion.div> : <motion.div key={`${campus}:${faculty}:${subject}`} className="dashboard-ranking-grid" data-phase={phase} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>
       {boards.map(({ key, title, entries, reviewedCount }) => <Card className="dashboard-ranking-card" key={key}>
         <div className="dashboard-ranking-card-header"><Typography type="h3">{title}</Typography><span aria-label={`${reviewedCount} docentes calificados`}>{reviewedCount}</span></div>
         <ScrollShadow className="dashboard-ranking-scroll" size={16}>

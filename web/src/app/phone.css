@@ -259,6 +259,16 @@ html.capacitor .auth-bento-close {
     height: min(520px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
 
+  .dashboard-message-dock[data-open="true"] {
+    right: max(8px, env(safe-area-inset-right));
+    left: max(8px, env(safe-area-inset-left));
+    width: auto;
+  }
+
+  body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) :is(.dashboard-account-dock, .dashboard-message-dock[data-open="false"]) {
+    display: none;
+  }
+
   .feed-composer,
   .feed-card,
   .feed-activity {
@@ -421,6 +431,27 @@ html.capacitor .auth-bento-close {
     gap: 12px;
   }
 
+  .dashboard-ranking-grid[data-phase="0"] {
+    display: flex;
+    width: calc(100vw - 24px);
+    margin-inline: 0;
+    padding: 0 12px 8px 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 0 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .dashboard-ranking-grid[data-phase="0"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dashboard-ranking-grid[data-phase="0"] .dashboard-ranking-card {
+    flex: 0 0 calc(100vw - 48px);
+    scroll-snap-align: start;
+  }
+
   .dashboard-ranking-card {
     height: auto;
     padding: 16px;
@@ -552,6 +583,25 @@ html.capacitor .auth-bento-close {
   .media-lightbox-close {
     top: max(12px, env(safe-area-inset-top));
     left: max(12px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 700px) and (max-height: 620px) {
+  .dashboard-sidebar {
+    margin-top: 52px;
+  }
+
+  .dashboard-shell {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-message-window[data-open="true"] {
+    height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .dashboard-ranking-suggest {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
 
