@@ -18,6 +18,10 @@ import { RestaurantsMap } from "@/components/restaurants-map";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const REVIEW_STEPS = ["Calificación", "Precio", "Reseña"] as const;
+const emptyPlace: CampusRestaurant = {
+  id: "", name: "", campus: "Mexicali", area: "", hours: "", rating: 0, reviews: 0,
+  lat: 0, lng: 0, photo: "", logo: "", cuisine: "", dishes: [],
+};
 
 function reviewsKey(viewerId: string) {
   return `uabc-food-reviews:${viewerId}`;
@@ -105,8 +109,8 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   const [hidden, setHidden] = useState<string[]>([]);
   const nearby = useMemo(() => nearbyRestaurants(site, extras, hidden), [site, extras, hidden]);
   const precinct = useMemo(() => precinctForSite(site), [site]);
-  const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite).id);
-  const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? bestRatedNearby(site);
+  const [selectedId, setSelectedId] = useState(() => bestRatedNearby(initialSite)?.id ?? "");
+  const selected = nearby.find((place) => place.id === selectedId) ?? nearby[0] ?? emptyPlace;
   const walkMinutes = walkMinutesBetween(site, selected);
   const spendChoices = useMemo(() => {
     const mid = typicalSpend(selected);
@@ -142,7 +146,7 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
   }, [ownReviews]);
 
   useEffect(() => {
-    setSelectedId(bestRatedNearby(site).id);
+    setSelectedId(bestRatedNearby(site)?.id ?? "");
   }, [site]);
 
   useEffect(() => {
@@ -220,6 +224,8 @@ export function FoodSection({ campus, faculty, viewerId, viewerName }: { campus:
     exit: { opacity: 0, y: reduceMotion ? 0 : -6 },
     transition: { duration, ease },
   };
+
+  if (!nearby.length) return <div className="dashboard-ranking-empty">Aún no hay restaurantes registrados.</div>;
 
   return <div className="restaurants-view">
     <div className="restaurants-stage">

@@ -4,37 +4,10 @@ import { bestRatedNearby, campusRestaurants, nearbyRestaurants, priceBand, price
 import { campusOutlineFeature, defaultFacultySite, facultiesByCity, facultySites, precinctForSite, resolveFacultySite } from "@/data/faculty-sites";
 
 describe("campus restaurants", () => {
-  it("covers every campus with a map pin", () => {
-    expect(new Set(campusRestaurants.map((place) => place.campus))).toEqual(new Set(["Tijuana", "Mexicali", "Ensenada"]));
-    expect(campusRestaurants.length).toBeGreaterThan(40);
-    for (const place of campusRestaurants) {
-      expect(place.lat).toBeGreaterThan(29);
-      expect(place.lng).toBeLessThan(-114);
-      expect(place.photo.length).toBeGreaterThan(8);
-      expect(place.cuisine.length).toBeGreaterThan(2);
-      expect(restaurantMapSrc(place)).toContain("openstreetmap.org");
-      expect(restaurantMapSrc(place)).toContain(String(place.lat));
-    }
-  });
-
-  it("defaults to the faculty pin and the best rated place nearby", () => {
-    const nearby = nearbyRestaurants(defaultFacultySite);
-    expect(nearby.length).toBeGreaterThan(0);
-    const best = bestRatedNearby(defaultFacultySite);
-    expect(best.rating).toBe(Math.max(...nearby.map((place) => place.rating)));
-    expect(priceBand(best)).toMatch(/^\$+$/);
-  });
-
-  it("pins named places around UABC Mexicali central", () => {
-    const site = resolveFacultySite("Mexicali", "Facultad de Ingeniería");
-    const names = nearbyRestaurants(site).map((place) => place.name);
-    for (const name of ["Restaurant Sara's", "El Burrito Cimarrón", "Little Caesars", "B19 Coffee Bar", "Sakura Restaurant Bar"]) {
-      expect(names).toContain(name);
-    }
-    const saras = campusRestaurants.find((place) => place.id === "saras-mxl");
-    expect(saras?.hours).toContain("8:00");
-    expect(saras?.photo.startsWith("https://")).toBe(true);
-    expect(saras?.rating).toBe(0);
+  it("starts without bundled restaurant information", () => {
+    expect(campusRestaurants).toEqual([]);
+    expect(nearbyRestaurants(defaultFacultySite)).toEqual([]);
+    expect(bestRatedNearby(defaultFacultySite)).toBeUndefined();
     expect(priceBandFromSpends([])).toBe("");
     expect(priceBandFromSpends(["$32", "$40"])).toBe("$");
     expect(priceBandFromSpends(["$80", "$95"])).toBe("$$");
@@ -59,6 +32,9 @@ describe("campus restaurants", () => {
     }];
     expect(nearbyRestaurants(site, extra).some((place) => place.id === "admin-test-pin")).toBe(true);
     expect(nearbyRestaurants(site, extra, ["admin-test-pin"]).some((place) => place.id === "admin-test-pin")).toBe(false);
+    expect(bestRatedNearby(site)).toBeUndefined();
+    expect(priceBand(extra[0])).toBe("$$");
+    expect(restaurantMapSrc(extra[0])).toContain("openstreetmap.org");
   });
 });
 
@@ -76,7 +52,6 @@ describe("faculty sites", () => {
     expect(mexicali.geometry.coordinates[0].length).toBeGreaterThan(10);
     expect(mexicali.geometry.coordinates[0].length).toBeLessThan(60);
     for (const site of facultySites) {
-      expect(nearbyRestaurants(site).length).toBeGreaterThan(0);
       const ring = campusOutlineFeature(precinctForSite(site)).geometry.coordinates[0];
       expect(ring.length).toBeGreaterThan(3);
       expect(ring[0]).toEqual(ring[ring.length - 1]);
