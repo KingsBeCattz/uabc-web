@@ -75,7 +75,7 @@ export async function DELETE(request: Request, context: Context) {
     return NextResponse.json({ error: "Solo puedes eliminar tus publicaciones." }, { status: 403 });
   }
 
-  batch([
+  await batch([
     ["DELETE FROM media_attachments WHERE owner_type = 'comment' AND owner_id IN (SELECT id FROM feed_comments WHERE post_id = ?)", id],
     ["DELETE FROM media_attachments WHERE owner_type = 'post' AND owner_id = ?", id],
     (staff || moderator) && existing.user_id !== account.id
