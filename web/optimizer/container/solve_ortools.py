@@ -1,7 +1,7 @@
 """CP-SAT schedule optimizer. Reads one JSON request on stdin, writes one JSON response.
 
 The Next.js API derives all options from the checked-in PDF catalog before calling
-this process. Run directly with `python scripts/solve_ortools.py < request.json`.
+this process. Run directly with `python web/optimizer/container/solve_ortools.py < request.json`.
 """
 
 from __future__ import annotations

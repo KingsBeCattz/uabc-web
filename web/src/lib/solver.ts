@@ -6,7 +6,7 @@ export function runSolver(payload: unknown): Promise<string> {
   const venv = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   const python = process.env.PYTHON_BIN || (existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
   return new Promise((resolve, reject) => {
-    const child = spawn(python, [path.join(root, "scripts/solve_ortools.py")], { cwd: root, windowsHide: true });
+    const child = spawn(python, [path.join(root, "web/optimizer/container/solve_ortools.py")], { cwd: root, windowsHide: true });
     let output = "";
     let errors = "";
     const timer = setTimeout(() => child.kill(), 20_000);

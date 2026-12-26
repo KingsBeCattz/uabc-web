@@ -4,11 +4,7 @@ __pycache__/
 *.md
 .agents/
 docs/
-scripts/build_curriculum_semesters.py
-scripts/build_curriculum_stages.py
-scripts/extract_2024_2.py
-scripts/requirements-curriculum.txt
-scripts/pdf-cache/
+scripts/
 web/mvp-preview.png
 web/src/generated/recent-changes.json
 .env
