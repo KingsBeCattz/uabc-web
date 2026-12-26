@@ -3,7 +3,6 @@ __pycache__/
 *.pyc
 *.md
 .agents/
-!/AGENTS.md
 !.agents/
 .agents/*
 !.agents/AGENTS.md
