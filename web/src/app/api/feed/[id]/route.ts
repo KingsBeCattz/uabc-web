@@ -7,6 +7,8 @@ import { canModerateMessages, isTechnicalStaff, staffPinUntil } from "@/lib/staf
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
+export const id_regexp = /^(?:schedule-)?[0-9a-f-]{36}$/i;
+
 function refuseCrossSite(request: Request) {
   const site = request.headers.get("sec-fetch-site");
   return Boolean(site && site !== "same-origin" && site !== "none");
@@ -26,7 +28,7 @@ export async function PATCH(request: Request, context: Context) {
   const account = await currentAccountWithRole();
   if (!account) return NextResponse.json({ error: "Inicia sesión para gestionar la publicación." }, { status: 401 });
   const { id } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Publicación inválida." }, { status: 400 });
+  if (!id_regexp.test(id)) return NextResponse.json({ error: "Publicación inválida." }, { status: 400 });
 
   const body = await request.json().catch(() => null) as { pinned?: boolean; staffPinned?: boolean } | null;
   const existing = await db().prepare("SELECT id, user_id FROM feed_posts WHERE id = ?").get(id) as { id: string; user_id: string } | undefined;
@@ -65,7 +67,7 @@ export async function DELETE(request: Request, context: Context) {
   const account = await currentAccountWithRole();
   if (!account) return NextResponse.json({ error: "Inicia sesión para eliminar la publicación." }, { status: 401 });
   const { id } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Publicación inválida." }, { status: 400 });
+  if (!id_regexp.test(id)) return NextResponse.json({ error: "Publicación inválida." }, { status: 400 });
 
   const existing = await db().prepare("SELECT id, user_id FROM feed_posts WHERE id = ?").get(id) as { id: string; user_id: string } | undefined;
   if (!existing) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
