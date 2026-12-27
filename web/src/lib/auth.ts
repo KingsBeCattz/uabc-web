@@ -63,6 +63,11 @@ export async function accountForToken(token?: string): Promise<Account | null> {
     .get(hashToken(token), Date.now()) as Account | undefined ?? null;
 }
 
+export async function currentTokenHash(): Promise<string | null> {
+  const token = (await cookies()).get("session")?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function currentAccount() {
   const token = (await cookies()).get(sessionCookie)?.value;
   return await accountForToken(token);
@@ -73,6 +78,10 @@ export async function currentAccountWithRole() {
   if (!account) return null;
   const row = await db().prepare("SELECT role FROM users WHERE id = ?").get(account.id) as { role: Role; } | undefined;
   return { ...account, role: row?.role ?? "user" };
+}
+
+export function validPassword(password: string) {
+  return password.length >= 8 && password.length <= 200;
 }
 
 export const sessionOptions = {
