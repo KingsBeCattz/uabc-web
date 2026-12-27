@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const account = await registerAccount("", email, password);
     const response = NextResponse.json({ account: { id: account.id, name: account.name } });
     response.cookies.set(sessionCookie, await newSession(account.id), sessionOptions);
-    response.cookies.set(verifiedEmailCookie, "", { path: "/api/auth/register", maxAge: 0 });
+    response.cookies.set(verifiedEmailCookie, "", { path: "/api", maxAge: 0 });
     return response;
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE constraint")) {
