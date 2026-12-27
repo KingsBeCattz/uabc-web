@@ -6,7 +6,8 @@ export const sessionCookie = "ruta_session";
 export const localAdminEmail = "admin@uabc.app.test";
 const sessionAgeSeconds = 60 * 60 * 24 * 14;
 
-type CredentialRow = Account & { password_hash: string; salt: string };
+type CredentialRow = Account & { password_hash: string; salt: string; };
+export type Role = "user" | "admin" | "mod";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -34,7 +35,7 @@ export async function localAdminAccount(): Promise<Account> {
   if (process.env.NODE_ENV !== "development") throw new Error("Acceso local no disponible.");
   const database = db();
   const existing = await database.prepare("SELECT id, name, email, created_at, role FROM users WHERE email = ?")
-    .get(localAdminEmail) as (Account & { role: string }) | undefined;
+    .get(localAdminEmail) as (Account & { role: string; }) | undefined;
   if (existing) {
     if (existing.role !== "admin") throw new Error("La cuenta admin local ya está ocupada.");
     return existing;
@@ -62,6 +63,11 @@ export async function accountForToken(token?: string): Promise<Account | null> {
     .get(hashToken(token), Date.now()) as Account | undefined ?? null;
 }
 
+export async function currentTokenHash(): Promise<string | null> {
+  const token = (await cookies()).get("session")?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function currentAccount() {
   const token = (await cookies()).get(sessionCookie)?.value;
   return await accountForToken(token);
@@ -70,8 +76,12 @@ export async function currentAccount() {
 export async function currentAccountWithRole() {
   const account = await currentAccount();
   if (!account) return null;
-  const row = await db().prepare("SELECT role FROM users WHERE id = ?").get(account.id) as { role: string } | undefined;
+  const row = await db().prepare("SELECT role FROM users WHERE id = ?").get(account.id) as { role: Role; } | undefined;
   return { ...account, role: row?.role ?? "user" };
+}
+
+export function validPassword(password: string) {
+  return password.length >= 8 && password.length <= 200;
 }
 
 export const sessionOptions = {
