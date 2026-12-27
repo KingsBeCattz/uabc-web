@@ -5,7 +5,7 @@ import { readBoundedJson, RequestBodyTooLargeError } from "@/lib/bounded-body";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; code?: unknown };
+  let body: { email?: unknown; code?: unknown; };
   try { body = await readBoundedJson(request, 4_096); }
   catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "Datos inválidos." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const response = NextResponse.json({ ok: true });
   response.cookies.set(verifiedEmailCookie, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    path: "/api/auth/register", maxAge: 20 * 60,
+    path: "/api", maxAge: 20 * 60,
   });
   return response;
 }
