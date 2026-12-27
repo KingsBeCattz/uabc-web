@@ -138,7 +138,7 @@ describe("ranking facets", () => {
     const deportes = importedPrograms.find((program) => program.campus === "Mexicali" && program.faculty === "Facultad de Deportes");
     expect(deportes?.offerings.length).toBeGreaterThan(200);
     expect(recentSchedules.every((program) => program.rows.every((row) => row.materia.length > 0 && !row.materia.includes("�")))).toBe(true);
-    expect(rankingHistory.every((row) => row.period.startsWith("2025-") || row.period.startsWith("2026-"))).toBe(true);
+    expect(rankingHistory.every((row) => /^20\d{2}-[12]$/.test(row.period) && row.period < "2027-1")).toBe(true);
     expect(rankingProfessors.length).toBeGreaterThan(professors.length);
     expect(rankingProfessors.some((professor) => professor.key === "BELTRAN PRADO PAOLA XIMENA" && professor.locations?.some((location) => location.campus === "Ensenada"))).toBe(true);
   });
