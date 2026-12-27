@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { professors, professorKeys, rankingProfessors } from "./professors";
+import { professors, professorKeys, rankingProfessorFor, rankingProfessors } from "./professors";
 import { teacherIdentity } from "./teacher-names";
 import { importedPrograms } from "./faculty-catalog";
+import { pdfCourseKey } from "./ranking-facets";
 
 describe("2027 professor index", () => {
   it("includes teachers from imported faculty schedules", () => {
@@ -35,5 +36,21 @@ describe("2027 professor index", () => {
     expect(rankingProfessors.length).toBeGreaterThan(professors.length);
     expect(professorKeys.size).toBe(rankingProfessors.length);
     expect(rankingProfessors.every((professor) => professorKeys.has(professor.key))).toBe(true);
+  });
+
+  it("shows verified FCA Tijuana teachers only in the ranking with their documented courses", () => {
+    const faculty = "Facultad de Contaduría y Administración";
+    const verified = [
+      ["CERDA FLORES MAYRA VANESSA", ["Entorno legal de los negocios", "Derecho corporativo"]],
+      ["BUSTOS OSUNA CAROLINA", ["Introducción a la administración", "Introducción a la mercadotecnia", "Mercadotecnia avanzada", "Mercadotecnia estratégica"]],
+    ] as const;
+    for (const [name, courses] of verified) {
+      const professor = rankingProfessorFor(name);
+      const location = professor?.locations?.find((item) => item.campus === "Tijuana" && item.faculty === faculty);
+      expect(professor).toBeDefined();
+      expect(location).toBeDefined();
+      expect(new Set(location?.courses.map(pdfCourseKey))).toEqual(new Set(courses.map(pdfCourseKey)));
+      expect(professors.some((item) => teacherIdentity(item.key) === teacherIdentity(name))).toBe(false);
+    }
   });
 });
