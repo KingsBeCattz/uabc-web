@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { currentAccount } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { currentAccount, currentAccountWithRole, Role } from "@/lib/auth";
 import { userXpSql } from "@/lib/levels";
+import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
 
-type Context = { params: Promise<{ id: string }> };
+type Context = { params: Promise<{ id: string; }>; };
 
 export async function GET(_request: Request, context: Context) {
   const account = await currentAccount();
@@ -24,3 +24,4 @@ export async function GET(_request: Request, context: Context) {
   if (!profile) return NextResponse.json({ error: "Perfil no encontrado." }, { status: 404 });
   return NextResponse.json({ profile }, { headers: { "Cache-Control": "private, no-store" } });
 }
+
