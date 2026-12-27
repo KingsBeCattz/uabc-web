@@ -61,5 +61,13 @@
     "teacher": "BECERRA LUGO CLAUDIA IVETH",
     "subject": "Radio",
     "source": "faculty-directory"
+  },
+  {
+    "campus": "Tijuana",
+    "faculty": "Facultad de Contaduría y Administración",
+    "teacher": "BUSTOS OSUNA CAROLINA",
+    "subject": "Mercadotecnia Avanzada",
+    "source": "gaceta-uabc",
+    "url": "https://gaceta.uabc.mx/~gacetaua/notas/academia/imparten-conferencia-la-importancia-del-marketing-en-el-siglo-xxi"
   }
 ]
