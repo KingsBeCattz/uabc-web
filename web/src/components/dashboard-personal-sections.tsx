@@ -951,7 +951,7 @@ export function SettingsSection({
         await applyEmail(email);
         return;
       }
-      const result = await sendJson("/api/auth/otp", "POST", { email });
+      const result = await sendJson("/api/auth/otp", "POST", { email, new_user: false });
       setCode("");
       setDevCode(result.devCode ?? "");
       setCodeSent(true);

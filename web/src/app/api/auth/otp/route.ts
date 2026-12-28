@@ -8,7 +8,7 @@ import { registrationEmailError } from "@/lib/registration-email";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  let body: { email?: unknown };
+  let body: { email?: unknown, new_user?: boolean };
   try { body = await readBoundedJson(request, 4_096); }
   catch (error) { return NextResponse.json({ error: error instanceof RequestBodyTooLargeError ? error.message : "Datos inválidos." }, { status: error instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   }
   const code = await issueRegistrationCode(email);
   try {
-    return NextResponse.json(await deliverCode(email, code));
+    return NextResponse.json(await deliverCode(email, code, body.new_user));
   } catch (error) {
     await db().prepare("DELETE FROM registration_codes WHERE email = ?").run(email);
     const code = error && typeof error === "object" && "code" in error ? String(error.code) : "unknown";

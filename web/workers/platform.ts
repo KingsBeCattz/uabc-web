@@ -36,8 +36,8 @@ export async function readMedia(key: string) {
 
 export async function checkMediaStore() { await env.MEDIA.list({ limit: 1 }); }
 
-export async function deliverCode(email: string, code: string) {
-  const message = verificationEmail(code);
+export async function deliverCode(email: string, code: string, new_user = true) {
+  const message = verificationEmail(code, new_user);
   await env.EMAIL.send({
     from: { email: "registro@mail.uabc.app", name: "UABC.app" },
     to: email,
